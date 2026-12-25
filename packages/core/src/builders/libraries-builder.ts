@@ -36,7 +36,8 @@ export class LibrariesBuilder extends FileEmitter {
      */
     public async initialize() {
         this.absDestSiteContentPath = this.docgeni.paths.absSiteContentPath;
-        const normalizedConfigs = this.config.libs.map((lib) => {
+        const libraries = toolkit.utils.coerceArray(this.config.libs || this.config.lib || []);
+        const normalizedConfigs = libraries.map((lib) => {
             const result = normalizeLibConfig(lib);
             return result;
         });

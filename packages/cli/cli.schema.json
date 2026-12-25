@@ -26,7 +26,7 @@
         },
         "lib": {
           "type": "string",
-          "description": "Lib name for libs"
+          "description": "Lib name for lib"
         },
         "locales": {
           "type": "object",
@@ -274,12 +274,33 @@
         }
       }
     },
+    "lib": {
+      "description": "Angular libraries. Accepts one library or an array.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/DocgeniLibrary"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DocgeniLibrary"
+          }
+        }
+      ]
+    },
     "libs": {
-      "type": "array",
-      "description": "Angular libraries",
-      "items": {
-        "$ref": "#/definitions/DocgeniLibrary"
-      }
+      "description": "Deprecated alias of lib. Accepts one library or an array.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/DocgeniLibrary"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DocgeniLibrary"
+          }
+        }
+      ]
     },
     "navs": {
       "type": "array",

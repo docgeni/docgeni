@@ -131,6 +131,54 @@ describe('#config', () => {
             });
         });
 
+        it('should normalize lib and keep libs compatible', () => {
+            const library = {
+                name: 'alib',
+                rootDir: './packages/a-lib',
+            };
+            const fromLib = new Docgeni({
+                config: {
+                    lib: library,
+                },
+            });
+            expect(fromLib.config.libs).toEqual([library]);
+            expect(fromLib.config.lib).toEqual([library]);
+
+            const fromLibArray = new Docgeni({
+                config: {
+                    lib: [library],
+                },
+            });
+            expect(fromLibArray.config.libs).toEqual([library]);
+            expect(fromLibArray.config.lib).toEqual([library]);
+
+            const fromLibs = new Docgeni({
+                config: {
+                    libs: [library],
+                },
+            });
+            expect(fromLibs.config.libs).toEqual([library]);
+            expect(fromLibs.config.lib).toBeUndefined();
+
+            const fromLibsObject = new Docgeni({
+                config: {
+                    libs: library,
+                },
+            });
+            expect(fromLibsObject.config.libs).toEqual([library]);
+            expect(fromLibsObject.config.lib).toBeUndefined();
+
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            lib: library,
+                            libs: [library],
+                        },
+                    }),
+            ).toThrowError(/either "lib" or "libs"/);
+        });
+
         it('should use custom locales', () => {
             const docgeni = new Docgeni({
                 config: {

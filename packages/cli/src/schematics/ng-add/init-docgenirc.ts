@@ -63,7 +63,7 @@ export class InitDocgenirc {
                 categories: [],
             });
         });
-        this.addProperty('libs', libs as DocgeniLibrary[]);
+        this.addProperty('lib', libs as DocgeniLibrary[]);
         this.addProperty('navs', navs as DocgeniNavItem[]);
     }
 

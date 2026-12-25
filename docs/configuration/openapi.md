@@ -5,20 +5,30 @@ order: 30
 toc: menu
 ---
 
-`openapi` 用于配置由 OpenAPI 3.x 规范生成的接口文档。
+`openapi` 用于配置由 OpenAPI 3.x 规范生成的接口文档。它可以是一份规范，也可以是多份规范的数组。
 
 ```ts
 module.exports = {
-    openapi: {
-        spec: './docs/openapi.yaml',
-        path: 'api',
-        title: 'REST API',
-        groupBy: 'tag',
-        toc: false,
-        servers: true,
-    },
+    openapi: [
+        {
+            spec: './docs/openapi.yaml',
+            path: 'api',
+            title: 'REST API',
+            groupBy: 'tag',
+            toc: false,
+            servers: true,
+        },
+        {
+            spec: './docs/partner.yaml',
+            path: 'partner',
+            title: 'Partner API',
+            groupBy: 'path',
+        },
+    ],
 };
 ```
+
+单份规范可以直接写成对象。数组按书写顺序生成。每份规范的 `path` 必须唯一。
 
 ## spec
 
@@ -32,14 +42,19 @@ OpenAPI 3.x 规范文件路径（YAML 或 JSON），相对于项目根目录。
 - 类型：`string`
 - 默认：`openapi`
 
-生成页面的路由前缀。若在 [navs](/configuration/global#navs) 中配置了 `openapi: true` 的频道，则以该频道的 `path` 为准。
+生成页面的路由前缀。若在 [navs](/configuration/global#navs) 中把频道绑定到这份规范，则以该频道的 `path` 为准。
+
+- `openapi: true` 只在 `openapi` 是单个对象时绑定这份规范
+- `openapi: '<path>'` 绑定 `path` 与该值相同的规范
+
+未绑定导航的规范会作为独立频道，插入到 `null` 占位的文档导航之后。
 
 ## title
 
 - 类型：`string`
 - 默认：规范中的 `info.title`
 
-生成频道的标题。若在 [navs](/configuration/global#navs) 中配置了 `openapi: true` 的频道，则以该频道的 `title` 为准。
+生成频道的标题。若该规范已绑定导航频道，则以该频道的 `title` 为准。
 
 ## groupBy
 

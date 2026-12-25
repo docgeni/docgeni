@@ -59,7 +59,7 @@ export default {
             },
         },
     ],
-    libs: [
+    lib: [
         {
             name: 'alib',
             rootDir: './packages/a-lib',

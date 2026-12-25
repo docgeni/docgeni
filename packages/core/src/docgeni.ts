@@ -180,8 +180,13 @@ export class Docgeni implements DocgeniContext {
                 },
             ];
         }
-        if (!config.libs) {
-            config.libs = [];
+        if (config.lib !== undefined && config.libs !== undefined) {
+            throw new ValidationError('Configure either "lib" or "libs", not both');
+        }
+        const libraries = config.lib !== undefined ? config.lib : config.libs;
+        config.libs = toolkit.utils.coerceArray(libraries || []);
+        if (config.lib !== undefined) {
+            config.lib = config.libs;
         }
 
         if (!config.navs) {

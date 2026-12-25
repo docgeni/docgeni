@@ -15,7 +15,7 @@ module.exports = {
             locales: {}
         }
     ],
-    libs: [
+    lib: [
         {
             name: 'lib-test',
             rootDir: 'projects/lib-test',
