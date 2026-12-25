@@ -5,6 +5,7 @@ import { DocgeniContext } from '../docgeni.interface';
 import { DocgeniConfig, DocgeniLibrary, DocgeniTheme } from '../interfaces';
 import { createTestDocgeniFsHost } from '../../../toolkit/src/testing';
 import { DocsBuilder, LibrariesBuilder } from '../builders';
+import { OpenApiBuilder } from '../openapi/builder';
 import { Docgeni } from '../docgeni';
 
 export const DEFAULT_TEST_ROOT_PATH = normalize(`/D/test`);
@@ -67,6 +68,7 @@ export function createTestDocgeniContext(options?: TestDocgeniContextOptions): D
     Object.assign(context, {
         librariesBuilder: new LibrariesBuilder(context),
         docsBuilder: new DocsBuilder(context),
+        openApiBuilder: new OpenApiBuilder(context),
     });
     return context;
 }

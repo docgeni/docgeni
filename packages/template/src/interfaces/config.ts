@@ -45,6 +45,8 @@ export interface DocgeniNavItem {
     isExternal?: boolean;
     /** Lib name for libs **/
     lib?: string;
+    /** Mark this channel as the OpenAPI docs channel **/
+    openapi?: boolean;
     /** Locales **/
     locales?: {
         [key: string]: {

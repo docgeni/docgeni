@@ -1,0 +1,737 @@
+openapi: 3.0.3
+info:
+    title: Docgeni 示例 REST API
+    version: 1.0.0
+    description: |
+        用于演示 Docgeni OpenAPI 文档能力的示例规范。
+
+        - 按 `x-tagGroups` 与 `tags` 生成两级左侧菜单
+        - 包含用户、订单、商品多个模块的增删改查接口
+        - 展示参数、请求体、响应、示例与可复用模型
+    contact:
+        name: Docgeni
+        url: https://github.com/docgeni/docgeni
+    license:
+        name: MIT
+        url: https://github.com/docgeni/docgeni/blob/master/LICENSE
+servers:
+    - url: https://{env}.api.docgeni.example.com/v1
+      description: 示例服务
+      variables:
+          env:
+              default: dev
+              enum:
+                  - dev
+                  - staging
+                  - prod
+              description: 部署环境
+    - url: http://127.0.0.1:3000/v1
+      description: 本地开发服务
+security:
+    - bearerAuth: []
+tags:
+    - name: 用户管理
+      description: 用户的查询、创建、更新与删除
+    - name: 订单管理
+      description: 订单的查询、创建、更新与删除
+    - name: 商品管理
+      description: 商品资料的查询、创建、更新与删除
+x-tagGroups:
+    - name: 业务模块
+      tags:
+          - 用户管理
+          - 订单管理
+    - name: 基础数据
+      tags:
+          - 商品管理
+paths:
+    /users:
+        get:
+            operationId: listUsers
+            tags:
+                - 用户管理
+            summary: 查询用户列表
+            description: 分页查询用户，支持按关键字与状态过滤。
+            parameters:
+                - $ref: '#/components/parameters/Page'
+                - $ref: '#/components/parameters/PageSize'
+                - name: keyword
+                  in: query
+                  required: false
+                  description: 按用户名或邮箱模糊搜索
+                  schema:
+                      type: string
+                  example: admin
+                - name: status
+                  in: query
+                  required: false
+                  description: 用户状态
+                  schema:
+                      type: string
+                      enum:
+                          - active
+                          - disabled
+                  example: active
+            responses:
+                '200':
+                    description: 用户列表
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required:
+                                    - total
+                                    - items
+                                properties:
+                                    total:
+                                        type: integer
+                                        description: 用户总数
+                                    items:
+                                        type: array
+                                        items:
+                                            $ref: '#/components/schemas/User'
+                            example:
+                                total: 1
+                                items:
+                                    - id: usr_10001
+                                      username: zhangsan
+                                      email: zhangsan@example.com
+                                      status: active
+                                      createdAt: '2026-01-01T08:00:00Z'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+        post:
+            operationId: createUser
+            tags:
+                - 用户管理
+            summary: 创建用户
+            description: 创建一个新用户，用户名与邮箱必须唯一。
+            requestBody:
+                required: true
+                description: 用户创建信息
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UserInput'
+                        example:
+                            username: lisi
+                            email: lisi@example.com
+                            password: '12345678'
+            responses:
+                '201':
+                    description: 创建成功
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/User'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+    /users/{userId}:
+        parameters:
+            - $ref: '#/components/parameters/UserId'
+        get:
+            operationId: getUser
+            tags:
+                - 用户管理
+            summary: 查询用户详情
+            description: 按用户 ID 返回用户信息。
+            responses:
+                '200':
+                    description: 用户详情
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/User'
+                '404':
+                    $ref: '#/components/responses/NotFound'
+        put:
+            operationId: updateUser
+            tags:
+                - 用户管理
+            summary: 更新用户
+            description: 更新指定用户的基础信息与状态。
+            requestBody:
+                required: true
+                description: 需要更新的字段
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UserUpdate'
+            responses:
+                '200':
+                    description: 更新后的用户
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/User'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+                '404':
+                    $ref: '#/components/responses/NotFound'
+        delete:
+            operationId: deleteUser
+            tags:
+                - 用户管理
+            summary: 删除用户
+            description: 永久删除指定用户。
+            responses:
+                '204':
+                    description: 删除成功
+                '404':
+                    $ref: '#/components/responses/NotFound'
+    /orders:
+        get:
+            operationId: listOrders
+            tags:
+                - 订单管理
+            summary: 查询订单列表
+            description: 分页查询订单，支持按用户与订单状态过滤。
+            parameters:
+                - $ref: '#/components/parameters/Page'
+                - $ref: '#/components/parameters/PageSize'
+                - name: userId
+                  in: query
+                  required: false
+                  description: 下单用户 ID
+                  schema:
+                      type: string
+                  example: usr_10001
+                - name: status
+                  in: query
+                  required: false
+                  description: 订单状态
+                  schema:
+                      type: string
+                      enum:
+                          - pending
+                          - paid
+                          - cancelled
+            responses:
+                '200':
+                    description: 订单列表
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required:
+                                    - total
+                                    - items
+                                properties:
+                                    total:
+                                        type: integer
+                                        description: 订单总数
+                                    items:
+                                        type: array
+                                        items:
+                                            $ref: '#/components/schemas/Order'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+        post:
+            operationId: createOrder
+            tags:
+                - 订单管理
+            summary: 创建订单
+            description: 为指定用户创建一个订单。
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/OrderInput'
+            responses:
+                '201':
+                    description: 创建成功
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+    /orders/{orderId}:
+        parameters:
+            - $ref: '#/components/parameters/OrderId'
+        get:
+            operationId: getOrder
+            tags:
+                - 订单管理
+            summary: 查询订单详情
+            description: 按订单 ID 返回订单及商品明细。
+            responses:
+                '200':
+                    description: 订单详情
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
+                '404':
+                    $ref: '#/components/responses/NotFound'
+        put:
+            operationId: updateOrder
+            tags:
+                - 订单管理
+            summary: 更新订单
+            description: 更新订单状态或商品明细。
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/OrderUpdate'
+            responses:
+                '200':
+                    description: 更新后的订单
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+                '404':
+                    $ref: '#/components/responses/NotFound'
+        delete:
+            operationId: deleteOrder
+            tags:
+                - 订单管理
+            summary: 删除订单
+            description: 删除指定订单。
+            responses:
+                '204':
+                    description: 删除成功
+                '404':
+                    $ref: '#/components/responses/NotFound'
+    /products:
+        get:
+            operationId: listProducts
+            tags:
+                - 商品管理
+            summary: 查询商品列表
+            description: 分页查询商品，支持按分类过滤。
+            parameters:
+                - $ref: '#/components/parameters/Page'
+                - $ref: '#/components/parameters/PageSize'
+                - name: category
+                  in: query
+                  required: false
+                  description: 商品分类
+                  schema:
+                      type: string
+                  example: 数码
+            responses:
+                '200':
+                    description: 商品列表
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required:
+                                    - total
+                                    - items
+                                properties:
+                                    total:
+                                        type: integer
+                                        description: 商品总数
+                                    items:
+                                        type: array
+                                        items:
+                                            $ref: '#/components/schemas/Product'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+        post:
+            operationId: createProduct
+            tags:
+                - 商品管理
+            summary: 创建商品
+            description: 创建一件新商品。
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ProductInput'
+            responses:
+                '201':
+                    description: 创建成功
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Product'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+    /products/{productId}:
+        parameters:
+            - $ref: '#/components/parameters/ProductId'
+        get:
+            operationId: getProduct
+            tags:
+                - 商品管理
+            summary: 查询商品详情
+            description: 按商品 ID 返回商品信息。
+            responses:
+                '200':
+                    description: 商品详情
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Product'
+                '404':
+                    $ref: '#/components/responses/NotFound'
+        put:
+            operationId: updateProduct
+            tags:
+                - 商品管理
+            summary: 更新商品
+            description: 更新商品的价格、库存或描述。
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ProductUpdate'
+            responses:
+                '200':
+                    description: 更新后的商品
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Product'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+                '404':
+                    $ref: '#/components/responses/NotFound'
+        delete:
+            operationId: deleteProduct
+            tags:
+                - 商品管理
+            summary: 删除商品
+            description: 删除指定商品。
+            responses:
+                '204':
+                    description: 删除成功
+                '404':
+                    $ref: '#/components/responses/NotFound'
+components:
+    securitySchemes:
+        bearerAuth:
+            type: http
+            scheme: bearer
+            bearerFormat: JWT
+            description: '通过 `Authorization: Bearer <token>` 传递访问令牌'
+    parameters:
+        Page:
+            name: page
+            in: query
+            required: false
+            description: 页码，从 1 开始
+            schema:
+                type: integer
+                minimum: 1
+                default: 1
+        PageSize:
+            name: pageSize
+            in: query
+            required: false
+            description: 每页条数
+            schema:
+                type: integer
+                minimum: 1
+                maximum: 100
+                default: 20
+        UserId:
+            name: userId
+            in: path
+            required: true
+            description: 用户 ID
+            schema:
+                type: string
+            example: usr_10001
+        OrderId:
+            name: orderId
+            in: path
+            required: true
+            description: 订单 ID
+            schema:
+                type: string
+            example: ord_20001
+        ProductId:
+            name: productId
+            in: path
+            required: true
+            description: 商品 ID
+            schema:
+                type: string
+            example: prd_30001
+    responses:
+        BadRequest:
+            description: 请求参数不合法
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/ErrorResponse'
+                    example:
+                        code: INVALID_ARGUMENT
+                        message: 请求参数不合法
+        NotFound:
+            description: 资源不存在
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/ErrorResponse'
+                    example:
+                        code: NOT_FOUND
+                        message: 资源不存在
+    schemas:
+        User:
+            type: object
+            description: 用户信息
+            required:
+                - id
+                - username
+                - email
+                - status
+            properties:
+                id:
+                    type: string
+                    description: 用户 ID
+                    example: usr_10001
+                username:
+                    type: string
+                    description: 用户名
+                    example: zhangsan
+                email:
+                    type: string
+                    format: email
+                    description: 邮箱
+                    example: zhangsan@example.com
+                status:
+                    type: string
+                    enum:
+                        - active
+                        - disabled
+                    description: 用户状态
+                createdAt:
+                    type: string
+                    format: date-time
+                    description: 创建时间
+                profile:
+                    $ref: '#/components/schemas/UserProfile'
+        UserProfile:
+            type: object
+            description: 用户扩展资料
+            nullable: true
+            properties:
+                nickname:
+                    type: string
+                    description: 昵称
+                avatarUrl:
+                    type: string
+                    format: uri
+                    description: 头像地址
+        UserInput:
+            type: object
+            description: 创建用户入参
+            required:
+                - username
+                - email
+                - password
+            properties:
+                username:
+                    type: string
+                    description: 用户名
+                email:
+                    type: string
+                    format: email
+                    description: 邮箱
+                password:
+                    type: string
+                    format: password
+                    description: 密码
+        UserUpdate:
+            type: object
+            description: 更新用户入参
+            properties:
+                email:
+                    type: string
+                    format: email
+                    description: 邮箱
+                status:
+                    type: string
+                    enum:
+                        - active
+                        - disabled
+                    description: 用户状态
+                profile:
+                    $ref: '#/components/schemas/UserProfile'
+        Order:
+            type: object
+            description: 订单信息
+            required:
+                - id
+                - userId
+                - status
+                - items
+                - totalAmount
+            properties:
+                id:
+                    type: string
+                    description: 订单 ID
+                userId:
+                    type: string
+                    description: 下单用户 ID
+                status:
+                    type: string
+                    enum:
+                        - pending
+                        - paid
+                        - cancelled
+                    description: 订单状态
+                items:
+                    type: array
+                    description: 订单商品明细
+                    items:
+                        $ref: '#/components/schemas/OrderItem'
+                totalAmount:
+                    type: number
+                    format: double
+                    description: 订单总金额（元）
+                createdAt:
+                    type: string
+                    format: date-time
+                    description: 下单时间
+        OrderItem:
+            type: object
+            description: 订单商品明细项
+            required:
+                - productId
+                - quantity
+            properties:
+                productId:
+                    type: string
+                    description: 商品 ID
+                quantity:
+                    type: integer
+                    minimum: 1
+                    description: 购买数量
+                price:
+                    type: number
+                    format: double
+                    description: 成交单价（元）
+        OrderInput:
+            type: object
+            description: 创建订单入参
+            required:
+                - userId
+                - items
+            properties:
+                userId:
+                    type: string
+                    description: 下单用户 ID
+                items:
+                    type: array
+                    description: 购买商品列表
+                    items:
+                        $ref: '#/components/schemas/OrderItem'
+        OrderUpdate:
+            type: object
+            description: 更新订单入参
+            properties:
+                status:
+                    type: string
+                    enum:
+                        - pending
+                        - paid
+                        - cancelled
+                    description: 订单状态
+                items:
+                    type: array
+                    description: 订单商品明细
+                    items:
+                        $ref: '#/components/schemas/OrderItem'
+        Product:
+            type: object
+            description: 商品信息
+            required:
+                - id
+                - name
+                - price
+                - stock
+            properties:
+                id:
+                    type: string
+                    description: 商品 ID
+                name:
+                    type: string
+                    description: 商品名称
+                category:
+                    type: string
+                    description: 商品分类
+                price:
+                    type: number
+                    format: double
+                    description: 商品价格（元）
+                stock:
+                    type: integer
+                    description: 库存数量
+                description:
+                    type: string
+                    description: 商品描述
+                createdAt:
+                    type: string
+                    format: date-time
+                    description: 创建时间
+        ProductInput:
+            type: object
+            description: 创建商品入参
+            required:
+                - name
+                - price
+                - stock
+            properties:
+                name:
+                    type: string
+                    description: 商品名称
+                category:
+                    type: string
+                    description: 商品分类
+                price:
+                    type: number
+                    format: double
+                    description: 商品价格（元）
+                stock:
+                    type: integer
+                    description: 库存数量
+                description:
+                    type: string
+                    description: 商品描述
+        ProductUpdate:
+            type: object
+            description: 更新商品入参
+            properties:
+                name:
+                    type: string
+                    description: 商品名称
+                category:
+                    type: string
+                    description: 商品分类
+                price:
+                    type: number
+                    format: double
+                    description: 商品价格（元）
+                stock:
+                    type: integer
+                    description: 库存数量
+                description:
+                    type: string
+                    description: 商品描述
+        ErrorResponse:
+            type: object
+            description: 统一错误响应
+            required:
+                - code
+                - message
+            properties:
+                code:
+                    type: string
+                    description: 错误码
+                message:
+                    type: string
+                    description: 错误信息

@@ -1,4 +1,5 @@
 import { DocsBuilder } from './builders/docs-builder';
+import type { OpenApiBuilder } from './openapi/builder';
 import { DocgeniConfig, DocItem } from './interfaces';
 import { AsyncSeriesHook, SyncHook } from 'tapable';
 import { Print, fs } from '@docgeni/toolkit';
@@ -34,6 +35,7 @@ export interface DocgeniContext {
     readonly librariesBuilder: LibrariesBuilder;
     readonly docsBuilder: DocsBuilder;
     readonly navsBuilder: NavsBuilder;
+    readonly openApiBuilder?: OpenApiBuilder;
     readonly fs: virtualFs.Host;
     readonly host: fs.DocgeniFsHost;
     compile(increment?: CompilationIncrement): Promise<void>;

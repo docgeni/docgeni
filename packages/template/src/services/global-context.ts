@@ -160,13 +160,47 @@ export class GlobalContext {
                     navs: NavigationItem[];
                     docs: NavigationItem[];
                     homeMeta?: HomeDocMeta;
+                    contentsPath?: string;
                 }>(`assets/content/navigations-${this.locale}.json?t=${this.getNowTimestamp()}`)
                 .subscribe({
-                    next: (response: { navs: NavigationItem[]; docs: NavigationItem[]; homeMeta?: HomeDocMeta }) => {
+                    next: (response: {
+                        navs: NavigationItem[];
+                        docs: NavigationItem[];
+                        homeMeta?: HomeDocMeta;
+                        contentsPath?: string;
+                    }) => {
                         this.homeMeta = response.homeMeta;
                         this.navs = response.navs;
                         this.docItems = this.sortDocItems(this.navs);
-                        resolve(response);
+                        if (response.contentsPath) {
+                            this.loadInlineContents(response.contentsPath).then(
+                                () => resolve(response),
+                                (error) => reject(error),
+                            );
+                        } else {
+                            resolve(response);
+                        }
+                    },
+                    error: (error) => {
+                        reject(error);
+                    },
+                });
+        });
+    }
+
+    private loadInlineContents(contentsPath: string) {
+        return new Promise<void>((resolve, reject) => {
+            this.http
+                .get<Record<string, string>>(`${this.getAssetsContentPath(contentsPath)}?t=${this.getNowTimestamp()}`)
+                .subscribe({
+                    next: (contents) => {
+                        this.docItems.forEach((docItem) => {
+                            const content = contents[docItem.id];
+                            if (content !== undefined) {
+                                docItem.content = content;
+                            }
+                        });
+                        resolve();
                     },
                     error: (error) => {
                         reject(error);

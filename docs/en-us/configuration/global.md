@@ -230,6 +230,8 @@ module.exports = {
 ```
 
 > Top-level navigation generated from the `docs` directory is appended to the end of the `navs` array by default. Insert `null` as a placeholder to control the order. In the example above, the generated navigation appears before the GitHub link.
+>
+> A nav item can also use `lib: '<library-name>'` to bind a component library channel, or `openapi: true` to mark the OpenAPI docs channel. When no `openapi: true` channel is configured, the OpenAPI channel is inserted after the docs navigation at the `null` placeholder by default.
 
 ## libs
 

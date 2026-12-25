@@ -12,6 +12,7 @@ import { DocgeniBuiltInComponent } from '../built-in-component';
         tabindex: '0',
     },
     changeDetection: ChangeDetectionStrategy.OnPush,
+    standalone: true,
 })
 export class DocgeniCodeCopyComponent extends DocgeniBuiltInComponent {
     private copier = inject(CopierService);
@@ -39,7 +40,7 @@ export class DocgeniCodeCopyComponent extends DocgeniBuiltInComponent {
         event.stopPropagation();
 
         const pre = this.hostElement.closest('pre');
-        const code = pre?.querySelector('code');
+        const code = pre?.querySelector('code') ?? this.hostElement.closest('.dg-openapi-code')?.querySelector('pre code');
         const text = code?.textContent ?? '';
         if (!text || !this.copier.copyText(text)) {
             return;

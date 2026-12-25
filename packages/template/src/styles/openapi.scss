@@ -1,0 +1,954 @@
+@use 'variables';
+
+.dg-openapi {
+    color: variables.$dg-text-color;
+    line-height: 1.65;
+    font-size: variables.$dg-font-size-base;
+
+    a {
+        color: variables.$dg-primary;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+        font-size: 0.9em;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: variables.$dg-gray-100;
+        color: variables.$dg-gray-800;
+    }
+
+    p {
+        margin: 0.55em 0;
+    }
+
+    .dg-openapi-heading {
+        margin: 28px 0 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid variables.$dg-border-color;
+        font-size: 1.25rem;
+        font-weight: 600;
+
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+
+    .dg-openapi-subheading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 18px 0 8px;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+}
+
+.dg-openapi-menu-method {
+    min-width: 0;
+    padding: 2px 6px;
+    margin-right: 6px;
+    border-radius: 4px;
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+    vertical-align: middle;
+}
+
+.dg-openapi-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 16px;
+    color: variables.$dg-gray-600;
+    font-size: 0.8125rem;
+
+    .dg-openapi-breadcrumb-sep {
+        color: variables.$dg-gray-400;
+    }
+
+    .dg-openapi-breadcrumb-link {
+        color: variables.$dg-gray-600;
+
+        &:hover {
+            color: variables.$dg-primary;
+        }
+    }
+
+    .dg-openapi-breadcrumb-current {
+        color: variables.$dg-gray-800;
+    }
+}
+
+.dg-openapi-hero {
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    border: 1px solid variables.$dg-border-color;
+    border-radius: 8px;
+    background: variables.$dg-gray-80;
+
+    .dg-openapi-hero-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .dg-openapi-version {
+        display: inline-block;
+        padding: 1px 8px;
+        border-radius: 10px;
+        background: variables.$dg-primary;
+        color: #fff;
+        font-size: 0.75rem;
+        font-weight: 500;
+        vertical-align: middle;
+    }
+
+    .dg-openapi-hero-meta {
+        margin-top: 8px;
+        color: variables.$dg-gray-600;
+        font-size: 0.8125rem;
+    }
+}
+
+.dg-method {
+    display: inline-block;
+    min-width: 54px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: variables.$dg-gray-300;
+    color: #fff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.02em;
+
+    &.dg-method-get {
+        background: #2f80ed;
+    }
+    &.dg-method-post {
+        background: #27ae60;
+    }
+    &.dg-method-put {
+        background: #e67e22;
+    }
+    &.dg-method-patch {
+        background: #9b51e0;
+    }
+    &.dg-method-delete {
+        background: #eb5757;
+    }
+    &.dg-method-options,
+    &.dg-method-head,
+    &.dg-method-trace {
+        background: #6b7280;
+    }
+}
+
+.dg-openapi-table {
+    width: 100%;
+    margin: 10px 0 14px;
+    border-collapse: collapse;
+    display: table;
+
+    th,
+    td {
+        padding: 8px 10px;
+        border: 1px solid variables.$dg-border-color;
+        text-align: left;
+        vertical-align: top;
+        word-break: break-word;
+    }
+
+    th {
+        background: variables.$dg-gray-80;
+        font-weight: 600;
+    }
+
+    td p {
+        margin: 0;
+    }
+}
+
+.dg-openapi-properties,
+.dg-openapi-property-list,
+.dg-openapi-schema-properties,
+.dg-openapi-parameter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dg-openapi-schema-property {
+    display: block;
+    padding: 10px 12px;
+    border: 1px solid variables.$dg-border-color;
+    border-radius: 6px;
+    background: variables.$dg-bg-color;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+    &:hover {
+        border-color: rgba(variables.$dg-primary, 0.45);
+        box-shadow: 0 2px 8px rgba(variables.$dg-primary, 0.08);
+    }
+
+    &.dg-openapi-schema-property--nested {
+        padding: 0;
+
+        > summary {
+            padding: 10px 12px;
+            border-radius: 6px;
+            list-style: none;
+            cursor: pointer;
+            user-select: none;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+
+            &:hover {
+                background: variables.$dg-gray-80;
+            }
+        }
+
+        > .dg-openapi-property-body {
+            padding: 0 12px 12px 30px;
+        }
+    }
+}
+
+.dg-openapi-property-head,
+.dg-openapi-parameter-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.dg-openapi-property-name,
+.dg-openapi-parameter-name {
+    font-weight: 600;
+    color: variables.$dg-gray-800;
+}
+
+.dg-openapi-required-star {
+    display: inline-block;
+    margin-left: -4px;
+    color: #e5484d;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.dg-openapi-property-description,
+.dg-openapi-parameter-description {
+    margin-top: 6px;
+    color: variables.$dg-gray-700;
+
+    p {
+        margin: 0;
+    }
+}
+
+.dg-openapi-property-body {
+    .dg-openapi-schema {
+        margin-top: 8px;
+    }
+}
+
+.dg-openapi-arrow {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 1em;
+    height: 1em;
+    color: variables.$dg-gray-500;
+    transition: transform 0.2s ease;
+
+    svg {
+        width: 1em;
+        height: 1em;
+        fill: currentColor;
+    }
+}
+
+details[open] > summary .dg-openapi-arrow {
+    transform: rotate(90deg);
+}
+
+.dg-openapi-parameter {
+    padding: 12px 14px;
+    border: 1px solid variables.$dg-border-color;
+    border-radius: 6px;
+    background: variables.$dg-bg-color;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+    &:hover {
+        border-color: rgba(variables.$dg-primary, 0.45);
+        box-shadow: 0 2px 8px rgba(variables.$dg-primary, 0.08);
+    }
+
+    .dg-openapi-parameter-type,
+    .dg-openapi-parameter-field {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.8125rem;
+        color: variables.$dg-gray-700;
+    }
+
+    .dg-openapi-field-label {
+        color: variables.$dg-gray-500;
+        font-size: 0.75rem;
+
+        &::after {
+            content: ':';
+            margin-left: 1px;
+        }
+    }
+
+    .dg-openapi-parameter-description {
+        font-size: 0.8125rem;
+        line-height: 1.6;
+    }
+}
+
+.dg-openapi-type {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: variables.$dg-gray-100;
+    color: variables.$dg-gray-800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.8125rem;
+    word-break: break-word;
+}
+
+.dg-openapi-type-ref {
+    background: rgba(variables.$dg-primary, 0.12);
+    color: variables.$dg-primary;
+}
+
+.dg-openapi-required {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(235, 87, 87, 0.12);
+    color: #d64545;
+    font-size: 0.75rem;
+}
+
+.dg-openapi-optional {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: variables.$dg-gray-100;
+    color: variables.$dg-gray-600;
+    font-size: 0.75rem;
+}
+
+.dg-openapi-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+
+    &.dg-openapi-badge-deprecated {
+        background: rgba(235, 87, 87, 0.12);
+        color: #d64545;
+    }
+    &.dg-openapi-badge-readonly,
+    &.dg-openapi-badge-writeonly {
+        background: rgba(47, 128, 237, 0.12);
+        color: #2f80ed;
+    }
+}
+
+.dg-openapi-schema-meta {
+    margin-top: 6px;
+    color: variables.$dg-gray-600;
+    font-size: 0.8125rem;
+
+    .dg-openapi-meta-item {
+        margin-right: 8px;
+    }
+
+    .dg-openapi-sep {
+        margin: 0 5px;
+        color: variables.$dg-gray-400;
+    }
+}
+
+.dg-openapi-schema-details,
+.dg-openapi-property-details {
+    margin-top: 8px;
+
+    > summary {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        list-style: none;
+        cursor: pointer;
+        color: variables.$dg-primary;
+        font-size: 0.8125rem;
+        user-select: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &:hover {
+            color: variables.$dg-primary-light;
+        }
+    }
+
+    &[open] > summary .dg-openapi-arrow {
+        transform: rotate(90deg);
+    }
+
+    > .dg-openapi-schema {
+        margin-top: 8px;
+        padding-left: 8px;
+        border-left: 2px solid variables.$dg-border-color;
+    }
+}
+
+.dg-openapi-schema-ref,
+.dg-openapi-cycle {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.dg-openapi-schema-ref {
+    margin-top: 6px;
+    font-size: 0.8125rem;
+}
+
+.dg-openapi-model-ref-label {
+    color: variables.$dg-gray-600;
+}
+
+.dg-openapi-cycle-hint {
+    color: variables.$dg-gray-600;
+    font-size: 0.75rem;
+}
+
+.dg-openapi-schema-object,
+.dg-openapi-schema-array {
+    margin-top: 4px;
+}
+
+.dg-openapi-schema-object > .dg-openapi-schema-properties {
+    margin-top: 0;
+}
+
+.dg-openapi-schema-type-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.dg-openapi-schema-description {
+    margin-bottom: 6px;
+    color: variables.$dg-gray-700;
+}
+
+.dg-openapi-composition {
+    margin: 8px 0;
+
+    .dg-openapi-composition-title {
+        display: inline-block;
+        margin-bottom: 4px;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: variables.$dg-gray-100;
+        color: variables.$dg-gray-700;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .dg-openapi-composition-item {
+        padding: 8px 10px;
+        margin-bottom: 6px;
+        border: 1px solid variables.$dg-border-color;
+        border-left: 3px solid variables.$dg-border-color;
+        border-radius: 4px;
+    }
+
+    .dg-openapi-composition-or {
+        margin: 4px 0;
+        color: variables.$dg-gray-500;
+        font-size: 0.75rem;
+    }
+}
+
+.dg-openapi-operation-head {
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border: 1px solid variables.$dg-border-color;
+    border-radius: 8px;
+    background: variables.$dg-gray-80;
+
+    .dg-openapi-operation-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .dg-openapi-path {
+        font-size: 1.0625rem;
+        font-weight: 600;
+        background: transparent;
+        padding: 0;
+    }
+
+    .dg-openapi-operation-id,
+    .dg-openapi-operation-tags,
+    .dg-openapi-operation-external {
+        margin-top: 8px;
+        color: variables.$dg-gray-700;
+        font-size: 0.8125rem;
+    }
+
+    .dg-openapi-description {
+        margin-top: 8px;
+        color: variables.$dg-gray-700;
+        font-size: 0.875rem;
+    }
+
+    .dg-openapi-tag {
+        display: inline-block;
+        margin-right: 6px;
+        padding: 1px 8px;
+        border-radius: 10px;
+        background: variables.$dg-gray-100;
+        font-size: 0.75rem;
+    }
+}
+
+.dg-openapi-endpoint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    margin: 8px 0 12px;
+    border: 1px solid variables.$dg-border-color;
+    border-radius: 6px;
+    background: variables.$dg-gray-80;
+
+    .dg-openapi-full-url {
+        background: transparent;
+        padding: 0;
+        font-size: 0.8125rem;
+        word-break: break-all;
+    }
+}
+
+.dg-openapi-layout-left-right {
+    .dg-openapi-operation-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+    }
+
+    .dg-openapi-operation-main,
+    .dg-openapi-operation-aside {
+        min-width: 0;
+    }
+
+    .dg-openapi-operation-aside {
+        position: sticky;
+        top: 76px;
+    }
+
+    .dg-openapi-operation-aside > .dg-openapi-heading:first-child {
+        margin-top: 0;
+    }
+}
+
+@media (max-width: 992px) {
+    .dg-openapi-layout-left-right {
+        .dg-openapi-operation-layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .dg-openapi-operation-aside {
+            position: static;
+        }
+    }
+}
+
+.dg-openapi-operation-tags {
+    .dg-openapi-tag {
+        display: inline-block;
+        margin-right: 6px;
+        padding: 1px 8px;
+        border-radius: 10px;
+        background: variables.$dg-gray-100;
+        font-size: 0.75rem;
+    }
+}
+
+.dg-openapi-security-requirement {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border: 1px solid variables.$dg-border-color;
+    border-radius: 6px;
+}
+
+.dg-openapi-security-requirement-label,
+.dg-openapi-label {
+    margin-bottom: 4px;
+    color: variables.$dg-gray-600;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.dg-openapi-security-and,
+.dg-openapi-security-or {
+    margin: 6px 0;
+    color: variables.$dg-gray-600;
+    font-size: 0.75rem;
+}
+
+.dg-openapi-security-scheme {
+    padding: 8px 10px;
+    margin-top: 6px;
+    border-radius: 6px;
+    background: variables.$dg-gray-80;
+
+    .dg-openapi-security-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .dg-openapi-security-type {
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: variables.$dg-gray-200;
+        font-size: 0.75rem;
+    }
+
+    .dg-openapi-scopes {
+        margin: 4px 0 0;
+        padding-left: 18px;
+    }
+}
+
+.dg-openapi-media-type {
+    padding: 12px 14px;
+    margin: 10px 0;
+    border: 1px solid variables.$dg-border-color;
+    border-radius: 8px;
+    background: variables.$dg-bg-color;
+
+    .dg-openapi-media-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 10px;
+
+        .dg-openapi-label {
+            margin-bottom: 0;
+        }
+    }
+}
+
+.dg-openapi-body-groups {
+    .dg-tabs-host {
+        margin: 0;
+    }
+
+    .dg-tabs.dg-tabs-mode-code-group {
+        border: 1px solid variables.$dg-border-color;
+        background: variables.$dg-bg-color;
+    }
+
+    .dg-tab-links {
+        padding: 0 10px;
+        background: variables.$dg-gray-80;
+
+        .dg-tab-link {
+            padding: 8px 12px;
+            margin-right: 8px;
+            font-size: 0.8125rem;
+        }
+    }
+
+    .dg-tab-panels {
+        padding: 12px;
+    }
+
+    .dg-openapi-schema-properties,
+    .dg-openapi-parameter-list {
+        margin-top: 0;
+    }
+
+    .dg-openapi-code pre {
+        border: 0;
+    }
+}
+
+.dg-openapi-request-body,
+.dg-openapi-response {
+    .dg-openapi-required-line {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 4px 0 8px;
+        color: variables.$dg-gray-700;
+        font-size: 0.8125rem;
+    }
+}
+
+.dg-openapi-response {
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    border: 1px solid variables.$dg-border-color;
+    border-radius: 8px;
+    background: variables.$dg-bg-color;
+
+    .dg-openapi-response-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .dg-openapi-status {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        background: variables.$dg-gray-200;
+
+        &.dg-openapi-status-success {
+            background: rgba(39, 174, 96, 0.15);
+            color: #1e8449;
+        }
+        &.dg-openapi-status-info {
+            background: rgba(47, 128, 237, 0.15);
+            color: #1c65c9;
+        }
+        &.dg-openapi-status-warning {
+            background: rgba(230, 126, 34, 0.15);
+            color: #b96014;
+        }
+        &.dg-openapi-status-danger {
+            background: rgba(235, 87, 87, 0.15);
+            color: #c0392b;
+        }
+    }
+
+    .dg-openapi-response-description {
+        color: variables.$dg-gray-700;
+        font-size: 0.8125rem;
+    }
+}
+
+.dg-openapi-response-headers {
+    margin: 8px 0 12px;
+}
+
+.dg-openapi-example {
+    margin-top: 8px;
+
+    .dg-openapi-example-title {
+        margin-bottom: 4px;
+        color: variables.$dg-gray-600;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    pre {
+        margin: 0;
+    }
+}
+
+.dg-openapi-samples {
+    .dg-tabs-host {
+        margin: 0;
+    }
+
+    .dg-tabs.dg-tabs-mode-code-group {
+        border: 1px solid variables.$dg-border-color;
+        border-radius: 8px;
+        background: variables.$dg-bg-color;
+    }
+
+    .dg-tab-links {
+        padding: 0 10px;
+        background: variables.$dg-gray-80;
+
+        .dg-tab-link {
+            padding: 8px 12px;
+            margin-right: 8px;
+            font-size: 0.8125rem;
+        }
+    }
+
+    .dg-tab-panels {
+        padding: 0;
+    }
+
+    .dg-tab-panel {
+        pre {
+            margin: 0;
+            border: 0;
+            border-radius: 0;
+        }
+    }
+
+    .dg-openapi-code {
+        pre {
+            margin: 0;
+        }
+    }
+}
+
+.dg-openapi-code {
+    overflow: hidden;
+    border-radius: 6px;
+
+    .dg-openapi-code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 10px;
+        background: variables.$dg-gray-100;
+        color: variables.$dg-gray-700;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    pre {
+        margin: 0;
+    }
+}
+
+.dg-openapi-group-list,
+.dg-openapi-model-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.dg-openapi-group-card,
+.dg-openapi-model-card {
+    display: block;
+    padding: 12px 14px;
+    border: 1px solid variables.$dg-border-color;
+    border-radius: 8px;
+    color: variables.$dg-text-color !important;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+    &:hover {
+        border-color: variables.$dg-primary;
+        box-shadow: 0 2px 8px rgba(variables.$dg-primary, 0.08);
+        text-decoration: none !important;
+    }
+
+    .dg-openapi-group-card-title {
+        font-weight: 600;
+    }
+
+    .dg-openapi-group-card-meta {
+        margin-top: 4px;
+        color: variables.$dg-gray-600;
+        font-size: 0.75rem;
+    }
+
+    .dg-openapi-group-card-description {
+        margin-top: 6px;
+        color: variables.$dg-gray-600;
+        font-size: 0.8125rem;
+    }
+}
+
+.dg-openapi-operation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dg-openapi-operation-card {
+    display: block;
+    padding: 12px 14px;
+    border: 1px solid variables.$dg-border-color;
+    border-radius: 8px;
+    color: variables.$dg-text-color !important;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+    &:hover {
+        border-color: variables.$dg-primary;
+        box-shadow: 0 2px 8px rgba(variables.$dg-primary, 0.08);
+        text-decoration: none !important;
+    }
+
+    .dg-openapi-operation-card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .dg-openapi-operation-card-title {
+        margin-top: 6px;
+        font-weight: 600;
+    }
+
+    .dg-openapi-operation-card-id,
+    .dg-openapi-operation-card-summary {
+        margin-top: 3px;
+        color: variables.$dg-gray-600;
+        font-size: 0.8125rem;
+    }
+}
+
+.dg-openapi-count {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 0 7px;
+    border-radius: 10px;
+    background: variables.$dg-gray-100;
+    color: variables.$dg-gray-600;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.dg-openapi-empty {
+    color: variables.$dg-gray-600;
+    font-size: 0.8125rem;
+}
