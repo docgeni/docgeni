@@ -67,6 +67,9 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
 
                 await this.docgeni.docsBuilder.emit();
                 this.emits.componentFiles = await this.docgeni.librariesBuilder.emit();
+                if (this.docgeni.openApiBuilder) {
+                    await this.docgeni.openApiBuilder.run();
+                }
                 await this.docgeni.navsBuilder.run();
 
                 this.emits.components = [];
@@ -84,6 +87,7 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
             }
         } catch (error) {
             this.docgeni.logger.error(error);
+            throw error;
         } finally {
             await this.seal();
             this.hooks.finish.call();

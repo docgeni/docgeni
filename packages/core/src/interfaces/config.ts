@@ -67,6 +67,19 @@ export interface DocgeniSitemapConfig {
     host?: string;
 }
 
+export type DocgeniOpenApiGroupBy = 'tag' | 'path';
+
+export interface DocgeniOpenApiConfig {
+    /** Path to the OpenAPI 3.x spec file (YAML or JSON), relative to the project root **/
+    spec: string;
+    /** Route path prefix for generated pages, default is 'openapi' **/
+    path?: string;
+    /** How operations are grouped in the left menu, default is 'tag' **/
+    groupBy?: DocgeniOpenApiGroupBy;
+    /** Title of the generated navigation channel, default is info.title of the spec **/
+    title?: string;
+}
+
 export interface DocgeniBuildAsset {
     /** Source path relative to the repository root **/
     input: string;
@@ -144,6 +157,8 @@ export interface DocgeniConfig {
     toc?: DocItemToc;
     /** sitemap config */
     sitemap?: DocgeniSitemapConfig;
+    /** OpenAPI 3.x docs generated from a spec file */
+    openapi?: DocgeniOpenApiConfig;
     /** Progress */
     progress?: boolean;
     /** Site render mode, default is csr */

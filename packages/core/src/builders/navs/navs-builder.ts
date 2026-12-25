@@ -84,17 +84,16 @@ export class NavsBuilder {
             const isDefaultLocale = locale.key === this.config.defaultLocale;
             const localeDocsPath = await this.getLocaleDocsPath(locale);
             const configNavs = this.configNavsPreparer!.cloneNavsForLocale(locale.key);
+            let docsNavs: NavigationItem[] = [];
             if (await this.docgeni.host.pathExists(localeDocsPath)) {
-                const { navs: docsNavs, homeMeta } = await this.buildLocalNavs(
-                    localeDocsPath,
-                    artifact.docs,
-                    isDefaultLocale ? localeKeys : [],
-                );
-                artifact.navs = mergeDocsNavs(configNavs, docsNavs, this.configNavsPreparer!.docsNavInsertIndex);
-                artifact.homeMeta = homeMeta;
-            } else {
-                artifact.navs = configNavs;
+                const localNavsResult = await this.buildLocalNavs(localeDocsPath, artifact.docs, isDefaultLocale ? localeKeys : []);
+                docsNavs = localNavsResult.navs;
+                artifact.homeMeta = localNavsResult.homeMeta;
             }
+            const openApiNavs = this.docgeni.openApiBuilder?.getNavs(locale.key) || [];
+            const openApiDocs = this.docgeni.openApiBuilder?.getDocs(locale.key) || [];
+            artifact.navs = mergeDocsNavs(configNavs, [...docsNavs, ...openApiNavs], this.configNavsPreparer!.docsNavInsertIndex);
+            artifact.docs = artifact.docs.concat(openApiDocs);
 
             let componentDocItems: ComponentDocItem[] = [];
             this.docgeni.librariesBuilder.libraries.forEach((libraryBuilder) => {

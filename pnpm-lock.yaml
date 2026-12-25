@@ -379,6 +379,9 @@ importers:
       vinyl-fs:
         specifier: ^3.0.3
         version: 3.0.3
+      yaml:
+        specifier: ^2.9.0
+        version: 2.9.0
     devDependencies:
       '@types/fs-extra':
         specifier: ^8.1.0
