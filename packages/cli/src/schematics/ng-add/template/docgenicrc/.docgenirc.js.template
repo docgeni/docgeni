@@ -7,6 +7,6 @@ module.exports = {
     description: '<%= config.description %>',
     docsDir: '<%= config.docsDir %>',<% if(config.repoUrl) { %>
     repoUrl: '<%= config.repoUrl %>',<% } %><% if(config.navs) { %>
-    navs: <%= util.stringify(config.navs,4,4) %>,<% } %><% if(config.libs) { %>
-    libs: <%= util.stringify(config.libs,4,4) %><% } %>
+    navs: <%= util.stringify(config.navs,4,4) %>,<% } %><% if(config.lib) { %>
+    lib: <%= util.stringify(config.lib,4,4) %><% } %>
 };

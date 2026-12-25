@@ -203,11 +203,11 @@ order: 30
 
 ## 类库导航与菜单
 
-Angular 组件库的文档与普通 Markdown 文档展示形式不同（概览、示例、API 等 Tab），需在 `navs` 中显式声明类库一级导航，并在 `libs` 中注册类库。
+Angular 组件库的文档与普通 Markdown 文档展示形式不同（概览、示例、API 等 Tab），需在 `navs` 中显式声明类库一级导航，并在 `lib` 中注册类库。
 
 ![Lib Component](assets/images/lib-component.png)
 
-### 关联 navs 与 libs
+### 关联 navs 与 lib
 
 ```ts
 export default {
@@ -216,10 +216,10 @@ export default {
         {
             title: '组件',
             path: 'components',
-            lib: 'alib', // 对应 libs 中的 name
+            lib: 'alib', // 对应 lib 中的 name
         },
     ],
-    libs: [
+    lib: [
         {
             name: 'alib',
             rootDir: './packages/a-lib',
@@ -229,14 +229,14 @@ export default {
 };
 ```
 
-`lib` 字段将一级导航与 `libs` 数组中的类库绑定。`full` 模式下，该导航项出现在顶部导航栏；进入后左侧菜单展示组件列表。
+导航项的 `lib` 字段与类库配置中的 `name` 对应。`full` 模式下，该导航项出现在顶部导航栏；进入后左侧菜单展示组件列表。
 
 ### 多类库
 
-可同时配置多个类库，例如 Angular Material 包含 CDK 与 Components 两个库，分别对应不同的 `navs` 一级导航与 `libs` 条目。Docgeni 会扫描各 `rootDir` 下的组件目录并生成组件文档，详见 [类库配置](configuration/lib)。
+可同时配置多个类库，例如 Angular Material 包含 CDK 与 Components 两个库，分别对应不同的 `navs` 一级导航与 `lib` 条目。Docgeni 会扫描各 `rootDir` 下的组件目录并生成组件文档，详见 [类库配置](configuration/lib)。
 
 ```ts
-libs: [
+lib: [
     {
         name: 'alib',
         rootDir: './packages/a-lib',

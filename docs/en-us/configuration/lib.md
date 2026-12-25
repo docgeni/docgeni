@@ -5,7 +5,7 @@ order: 20
 toc: menu
 ---
 
-The `libs` option configures how Docgeni scans a component library, organizes documentation, generates API docs, and groups components. Each entry in the `libs` array represents one library.
+The `lib` option configures how Docgeni scans a component library, organizes documentation, generates API docs, and groups components. It accepts one library object or an array of libraries. The earlier `libs` option is still accepted and must not be set together with `lib`.
 
 ## name
 

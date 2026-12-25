@@ -24,7 +24,7 @@ module.exports = {
             isExternal: true,
         },
     ],
-    libs: [
+    lib: [
         {
             name: 'alib',
             rootDir: './src',

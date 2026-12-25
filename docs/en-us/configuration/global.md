@@ -231,19 +231,19 @@ module.exports = {
 
 > Top-level navigation generated from the `docs` directory is appended to the end of the `navs` array by default. Insert `null` as a placeholder to control the order. In the example above, the generated navigation appears before the GitHub link.
 >
-> A nav item can also use `lib: '<library-name>'` to bind a component library channel, or `openapi: true` to mark the OpenAPI docs channel. When no `openapi: true` channel is configured, the OpenAPI channel is inserted after the docs navigation at the `null` placeholder by default.
+> A nav item can also use `lib: '<library-name>'` to bind a component library channel. An OpenAPI channel can use `openapi: true` when `openapi` is a single object, or `openapi: '<path>'` to bind the spec with that `path`. Specs that are not bound to a nav channel are inserted after the docs navigation at the `null` placeholder by default.
 
-## libs
+## lib
 
-- Type: `Array<DocgeniLibrary>`
+- Type: `DocgeniLibrary | Array<DocgeniLibrary>`
 - Default: `[]`
 
-Component library configuration. See [configuration/lib](configuration/lib) for field details.
+Component library configuration. Accepts one library object or an array of libraries. See [configuration/lib](configuration/lib) for field details. The earlier `libs` option is still accepted and must not be set together with `lib`.
 
 ```ts
 module.exports = {
     ...
-    libs: [
+    lib: [
         {
             name: 'alib',
             rootDir: './packages/a-lib',

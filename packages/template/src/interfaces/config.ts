@@ -43,10 +43,10 @@ export interface DocgeniNavItem {
     path: string;
     /** Whether is external link **/
     isExternal?: boolean;
-    /** Lib name for libs **/
+    /** Lib name for the library configured in lib or libs **/
     lib?: string;
-    /** Mark this channel as the OpenAPI docs channel **/
-    openapi?: boolean;
+    /** Bind this channel to an OpenAPI spec: true for a single openapi object, or the spec path **/
+    openapi?: boolean | string;
     /** Locales **/
     locales?: {
         [key: string]: {
@@ -127,8 +127,10 @@ export interface DocgeniConfig {
     outputDir?: string;
     /** Angular demo site name in angular.json **/
     siteProjectName?: string;
-    /** Angular libraries **/
-    libs?: DocgeniLibrary[];
+    /** Angular libraries. Accepts one library or an array. **/
+    lib?: DocgeniLibrary | DocgeniLibrary[];
+    /** @deprecated Use lib. Kept for compatibility with earlier configs. **/
+    libs?: DocgeniLibrary | DocgeniLibrary[];
     /** Navigations for menu and nav **/
     navs?: DocgeniNavItem[];
     /** Locales **/
