@@ -36,4 +36,74 @@ describe('#built-in-code-copy', () => {
         spectator.click(spectator.element);
         expect(copyText).toHaveBeenCalledWith('console.log(1)');
     });
+
+    it('should animate to the check icon after a successful copy and restore the copy icon', () => {
+        vi.useFakeTimers();
+        const spectator = createComponent();
+        vi.spyOn(spectator.inject(CopierService), 'copyText').mockReturnValue(true);
+        const pre = document.createElement('pre');
+        const code = document.createElement('code');
+        code.textContent = 'const copied = true;';
+        pre.appendChild(code);
+        pre.appendChild(spectator.element);
+        spectator.detectChanges();
+
+        expect(spectator.element.querySelectorAll('svg')).toHaveLength(2);
+        expect(spectator.element.classList.contains('dg-copied')).toBe(false);
+
+        spectator.click(spectator.element);
+        spectator.detectChanges();
+        expect(spectator.element.classList.contains('dg-copied')).toBe(true);
+        expect(spectator.element.getAttribute('title')).toBe('Copied!');
+        expect(spectator.element.getAttribute('aria-label')).toBe('Copied!');
+
+        vi.advanceTimersByTime(2000);
+        spectator.detectChanges();
+        expect(spectator.element.classList.contains('dg-copied')).toBe(false);
+        expect(spectator.element.getAttribute('title')).toBe('Copy');
+        expect(spectator.element.getAttribute('aria-label')).toBe('Copy');
+        vi.useRealTimers();
+    });
+
+    it('should keep the copied state when copy is clicked again before reset', () => {
+        vi.useFakeTimers();
+        const spectator = createComponent();
+        vi.spyOn(spectator.inject(CopierService), 'copyText').mockReturnValue(true);
+        const pre = document.createElement('pre');
+        const code = document.createElement('code');
+        code.textContent = 'const copied = true;';
+        pre.appendChild(code);
+        pre.appendChild(spectator.element);
+
+        spectator.click(spectator.element);
+        vi.advanceTimersByTime(1500);
+        spectator.click(spectator.element);
+        spectator.detectChanges();
+        expect(spectator.element.classList.contains('dg-copied')).toBe(true);
+
+        vi.advanceTimersByTime(1500);
+        spectator.detectChanges();
+        expect(spectator.element.classList.contains('dg-copied')).toBe(true);
+
+        vi.advanceTimersByTime(500);
+        spectator.detectChanges();
+        expect(spectator.element.classList.contains('dg-copied')).toBe(false);
+        vi.useRealTimers();
+    });
+
+    it('should stay on the copy icon when copying fails', () => {
+        const spectator = createComponent();
+        vi.spyOn(spectator.inject(CopierService), 'copyText').mockReturnValue(false);
+        const pre = document.createElement('pre');
+        const code = document.createElement('code');
+        code.textContent = 'const copied = false;';
+        pre.appendChild(code);
+        pre.appendChild(spectator.element);
+        spectator.detectChanges();
+
+        spectator.click(spectator.element);
+        spectator.detectChanges();
+        expect(spectator.element.classList.contains('dg-copied')).toBe(false);
+        expect(spectator.element.getAttribute('title')).toBe('Copy');
+    });
 });

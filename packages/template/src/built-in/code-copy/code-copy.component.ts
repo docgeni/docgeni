@@ -1,7 +1,9 @@
-import { effect, ChangeDetectionStrategy, Component, HostBinding, HostListener, signal, inject } from '@angular/core';
+import { effect, ChangeDetectionStrategy, Component, HostBinding, HostListener, OnDestroy, signal, inject } from '@angular/core';
 import { BUILTIN_SVGS } from '../../shared/icon/svgs';
 import { CopierService } from '../../shared/copier/copier.service';
 import { DocgeniBuiltInComponent } from '../built-in-component';
+
+const COPIED_RESET_MS = 2000;
 
 @Component({
     selector: 'code-copy',
@@ -14,10 +16,14 @@ import { DocgeniBuiltInComponent } from '../built-in-component';
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
 })
-export class DocgeniCodeCopyComponent extends DocgeniBuiltInComponent {
+export class DocgeniCodeCopyComponent extends DocgeniBuiltInComponent implements OnDestroy {
     private copier = inject(CopierService);
 
-    readonly icon = signal<'copy' | 'check'>('copy');
+    readonly copied = signal(false);
+
+    private resetTimer: number | null = null;
+
+    private iconsReady = false;
 
     @HostBinding('attr.title')
     title = 'Copy';
@@ -25,13 +31,40 @@ export class DocgeniCodeCopyComponent extends DocgeniBuiltInComponent {
     @HostBinding('attr.aria-label')
     ariaLabel = 'Copy';
 
-    private readonly iconEffect = effect(() => {
-        this.icon();
-        this.renderIcon();
+    private readonly copiedEffect = effect(() => {
+        const copied = this.copied();
+        const label = copied ? 'Copied!' : 'Copy';
+        this.title = label;
+        this.ariaLabel = label;
+        this.renderCopiedState(copied);
+        this.hostElement.setAttribute('title', label);
+        this.hostElement.setAttribute('aria-label', label);
     });
 
-    private renderIcon(): void {
-        this.hostElement.innerHTML = BUILTIN_SVGS[this.icon()] ?? '';
+    ngOnDestroy(): void {
+        this.clearResetTimer();
+    }
+
+    private renderCopiedState(copied: boolean): void {
+        if (!this.iconsReady) {
+            this.hostElement.innerHTML = [
+                `<span class="dg-code-copy-icon dg-code-copy-icon-copy" aria-hidden="true">${BUILTIN_SVGS['copy'] ?? ''}</span>`,
+                `<span class="dg-code-copy-icon dg-code-copy-icon-check" aria-hidden="true">${BUILTIN_SVGS['check'] ?? ''}</span>`,
+            ].join('');
+            this.iconsReady = true;
+        }
+        this.hostElement.classList.toggle('dg-copied', copied);
+    }
+
+    private clearResetTimer(): void {
+        if (this.resetTimer !== null) {
+            window.clearTimeout(this.resetTimer);
+            this.resetTimer = null;
+        }
+    }
+
+    private setCopied(copied: boolean): void {
+        this.copied.set(copied);
     }
 
     @HostListener('click', ['$event'])
@@ -46,13 +79,12 @@ export class DocgeniCodeCopyComponent extends DocgeniBuiltInComponent {
             return;
         }
 
-        this.icon.set('check');
-        this.title = 'Copied!';
-
-        window.setTimeout(() => {
-            this.icon.set('copy');
-            this.title = 'Copy';
-        }, 2000);
+        this.setCopied(true);
+        this.clearResetTimer();
+        this.resetTimer = window.setTimeout(() => {
+            this.setCopied(false);
+            this.resetTimer = null;
+        }, COPIED_RESET_MS);
     }
 }
 
