@@ -1,9 +1,9 @@
 import * as Prism from 'node-prismjs';
-import { DocgeniOpenApiLayout, HeadingLink } from '../interfaces';
+import { marked } from 'marked';
+import { HeadingLink } from '../interfaces';
 import { htmlToPlainText } from '../builders/search-index-builder';
 import {
     OpenApiDocumentModel,
-    OpenApiGroupModel,
     OpenApiMediaModel,
     OpenApiModelEntry,
     OpenApiOperationModel,
@@ -83,26 +83,11 @@ function stringifyPretty(value: unknown): string {
     }
 }
 
-function renderInlineMarkdown(text: string): string {
-    let html = escapeHtml(text);
-    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
-    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    html = html.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
-    return html;
-}
-
 function renderMarkdown(text?: string): string {
     if (!text || !text.trim()) {
         return '';
     }
-    if (/^\s*<[a-zA-Z]/.test(text)) {
-        return text;
-    }
-    return text
-        .trim()
-        .split(/\n{2,}/)
-        .map((paragraph) => `<p>${renderInlineMarkdown(paragraph).replace(/\n/g, '<br />')}</p>`)
-        .join('\n');
+    return (marked.parse(text.trim(), { async: false, gfm: true }) as string).trim();
 }
 
 function highlightCode(code: string, language: string): string {
@@ -440,7 +425,7 @@ function renderSchemaProperty(
     const cycle = !!modelName && stack.includes(`model:${modelName}`);
     const cycleHint = cycle ? '<span class="dg-openapi-cycle-hint">（循环引用）</span>' : '';
     const nested = !cycle && isNestedSchema(property, filePath, model);
-    const head = `<code class="dg-openapi-property-name">${escapeHtml(name)}</code>${requiredStar}${typeHtml}${badges}${cycleHint}`;
+    const head = `<span class="dg-openapi-property-name">${escapeHtml(name)}</span>${typeHtml}${badges}${cycleHint}${requiredStar}`;
 
     if (nested) {
         const nestedContent = renderSchema(property, filePath, ctx, {
@@ -449,10 +434,13 @@ function renderSchemaProperty(
             showDescription: false,
             omitModelLink: true,
         });
-        return `<details class="dg-openapi-schema-property dg-openapi-schema-property--nested">
+        return `<div class="dg-openapi-schema-property dg-openapi-schema-property--nested">
+<details>
 <summary class="dg-openapi-property-head">${renderArrow()}${head}</summary>
-<div class="dg-openapi-property-body">${descriptionHtml}${metaHtml}${nestedContent}</div>
-</details>`;
+<div class="dg-openapi-property-body">${nestedContent}</div>
+</details>
+${descriptionHtml}${metaHtml}
+</div>`;
     }
 
     return `<div class="dg-openapi-schema-property">
@@ -521,15 +509,15 @@ function renderSchemaBody(
             .join('\n');
         let additionalHtml = '';
         if (schema.additionalProperties === true) {
-            additionalHtml = `<div class="dg-openapi-schema-property"><div class="dg-openapi-property-head"><code class="dg-openapi-property-name">[key: string]</code><span class="dg-openapi-type">any</span><span class="dg-openapi-optional">额外属性</span></div></div>`;
+            additionalHtml = `<div class="dg-openapi-schema-property"><div class="dg-openapi-property-head"><span class="dg-openapi-property-name">[key: string]</span><span class="dg-openapi-type">any</span><span class="dg-openapi-optional">额外属性</span></div></div>`;
         } else if (isPlainObject(schema.additionalProperties)) {
             const additionalType = renderPropertyType(schema.additionalProperties, filePath, ctx);
-            additionalHtml = `<details class="dg-openapi-schema-property dg-openapi-schema-property--nested"><summary class="dg-openapi-property-head">${renderArrow()}<code class="dg-openapi-property-name">[key: string]</code>${additionalType}</summary><div class="dg-openapi-property-body">${renderSchema(
+            additionalHtml = `<div class="dg-openapi-schema-property dg-openapi-schema-property--nested"><details><summary class="dg-openapi-property-head">${renderArrow()}<span class="dg-openapi-property-name">[key: string]</span>${additionalType}</summary><div class="dg-openapi-property-body">${renderSchema(
                 schema.additionalProperties,
                 filePath,
                 ctx,
                 { depth: depth + 1, stack, showDescription: false, omitModelLink: true },
-            )}</div></details>`;
+            )}</div></details></div>`;
         }
         html += `<div class="dg-openapi-schema-object">${propertiesHtml || additionalHtml ? `<div class="dg-openapi-schema-properties">${propertiesHtml}${additionalHtml}</div>` : `<div class="dg-openapi-schema-type-line"><span class="dg-openapi-type">${escapeHtml(typeLabel || 'object')}</span>${renderSchemaMeta(schema, filePath, model)}</div>`}</div>`;
         return html;
@@ -903,16 +891,16 @@ interface ExampleEntry {
     externalValue?: string;
 }
 
-function renderExampleGroup(media: OpenApiMediaModel, model: OpenApiDocumentModel): string {
+function renderJsonExampleGroup(media: OpenApiMediaModel, model: OpenApiDocumentModel): string {
     const entries = resolveExampleEntries(media.example, media.examples, media.filePath, model);
     if (!entries.length && media.schema !== undefined) {
         const sample = generateSampleFromSchema(media.schema, media.filePath, model);
         if (sample !== undefined) {
-            entries.push({ name: '示例（根据 Schema 生成）', value: sample });
+            entries.push({ name: '示例', value: sample });
         }
     }
     if (!entries.length) {
-        return `<p class="dg-openapi-empty">暂无示例</p>`;
+        return '';
     }
     return `<div class="dg-openapi-examples">${entries
         .map((entry) => {
@@ -926,6 +914,21 @@ function renderExampleGroup(media: OpenApiMediaModel, model: OpenApiDocumentMode
             return `<div class="dg-openapi-example">${titleHtml}${renderCodeBlock(stringifyPretty(entry.value), 'json')}</div>`;
         })
         .join('')}</div>`;
+}
+
+function renderTypeExample(media: OpenApiMediaModel, model: OpenApiDocumentModel): string {
+    if (media.schema === undefined) {
+        return '';
+    }
+    const sample = generateTypeSampleFromSchema(media.schema, media.filePath, model);
+    if (sample === undefined) {
+        return '';
+    }
+    const code = JSON.stringify(sample, null, 2);
+    if (!code) {
+        return '';
+    }
+    return `<div class="dg-openapi-examples"><div class="dg-openapi-example">${renderCodeBlock(code, 'json')}</div></div>`;
 }
 
 function getParameterSchema(parameter: OpenApiParameterModel): { schema?: Record<string, any> | boolean; filePath: string } {
@@ -1129,6 +1132,111 @@ export function generateSampleFromSchema(
     return undefined;
 }
 
+export function generateTypeSampleFromSchema(
+    schema: unknown,
+    filePath: string,
+    model: OpenApiDocumentModel,
+    stack: Set<string> = new Set(),
+    depth = 0,
+): unknown {
+    if (depth > 10) {
+        return getSchemaTypeLabel(schema, filePath, model);
+    }
+    if (typeof schema === 'boolean') {
+        return schema ? 'any' : 'never';
+    }
+    if (!isPlainObject(schema)) {
+        return 'any';
+    }
+    if (typeof schema.$ref === 'string') {
+        const modelName = getModelNameByRef(schema.$ref, filePath, model);
+        let key = schema.$ref;
+        if (modelName) {
+            key = `model:${modelName}`;
+        } else {
+            try {
+                const target = model.resolver.resolveRefTarget(schema.$ref, filePath);
+                key = `${target.filePath}#${target.pointer}`;
+            } catch {
+                // keep raw ref key
+            }
+        }
+        if (stack.has(key)) {
+            return modelName || getSchemaTypeLabel(schema, filePath, model);
+        }
+        const nextStack = new Set(stack);
+        nextStack.add(key);
+        try {
+            const resolved = model.resolver.deref(schema, filePath);
+            return generateTypeSampleFromSchema(resolved.value, resolved.filePath, model, nextStack, depth + 1);
+        } catch {
+            return modelName || getSchemaTypeLabel(schema, filePath, model);
+        }
+    }
+    const compositionSamples: unknown[] = [];
+    if (Array.isArray(schema.allOf)) {
+        schema.allOf.forEach((item: unknown) => {
+            const sample = generateTypeSampleFromSchema(item, filePath, model, stack, depth + 1);
+            if (sample !== undefined) {
+                compositionSamples.push(sample);
+            }
+        });
+    }
+    if (Array.isArray(schema.oneOf) && schema.oneOf.length) {
+        return generateTypeSampleFromSchema(schema.oneOf[0], filePath, model, stack, depth + 1);
+    }
+    if (Array.isArray(schema.anyOf) && schema.anyOf.length) {
+        return generateTypeSampleFromSchema(schema.anyOf[0], filePath, model, stack, depth + 1);
+    }
+    const rawType = schema.type;
+    const type = Array.isArray(rawType) ? rawType.find((item: string) => item !== 'null') : rawType;
+    if (type === 'array' || schema.items) {
+        const itemSample =
+            schema.items !== undefined
+                ? generateTypeSampleFromSchema(schema.items, filePath, model, stack, depth + 1)
+                : getSchemaTypeLabel(schema, filePath, model);
+        return [itemSample === undefined ? 'any' : itemSample];
+    }
+    if (type === 'object' || schema.properties || schema.additionalProperties !== undefined || compositionSamples.length > 0) {
+        const result: Record<string, any> = {};
+        compositionSamples.forEach((sample) => {
+            if (isPlainObject(sample)) {
+                Object.assign(result, sample);
+            }
+        });
+        if (isPlainObject(schema.properties)) {
+            Object.keys(schema.properties).forEach((name) => {
+                const sample = generateTypeSampleFromSchema(schema.properties[name], filePath, model, stack, depth + 1);
+                result[name] = sample === undefined ? getSchemaTypeLabel(schema.properties[name], filePath, model) : sample;
+            });
+        }
+        if (isPlainObject(schema.additionalProperties)) {
+            const sample = generateTypeSampleFromSchema(schema.additionalProperties, filePath, model, stack, depth + 1);
+            result.additionalProp1 = sample === undefined ? getSchemaTypeLabel(schema.additionalProperties, filePath, model) : sample;
+        } else if (schema.additionalProperties === true) {
+            result.additionalProp1 = 'any';
+        }
+        if (Object.keys(result).length) {
+            return result;
+        }
+        return getSchemaTypeLabel(schema, filePath, model);
+    }
+    if (compositionSamples.length) {
+        const first = compositionSamples[0];
+        if (isPlainObject(first)) {
+            const merged: Record<string, any> = {};
+            compositionSamples.forEach((sample) => {
+                if (isPlainObject(sample)) {
+                    Object.assign(merged, sample);
+                }
+            });
+            return merged;
+        }
+        return first;
+    }
+    return getSchemaTypeLabel(schema, filePath, model);
+}
+
 function resolveServerUrl(server: OpenApiServerModel): string {
     let url = server.url || '/';
     if (isPlainObject(server.variables)) {
@@ -1167,7 +1275,7 @@ function renderServers(servers: OpenApiServerModel[]): string {
     if (!servers.length) {
         return '';
     }
-    const rows = servers
+    const items = servers
         .map((server) => {
             const url = resolveServerUrl(server);
             const variables =
@@ -1180,10 +1288,69 @@ function renderServers(servers: OpenApiServerModel[]): string {
                           })
                           .join('、')}</div>`
                     : '';
-            return `<tr><td><code>${escapeHtml(url)}</code>${variables}</td><td>${escapeHtml(server.description || '-')}</td></tr>`;
+            const description = server.description
+                ? `<span class="dg-openapi-server-description">${escapeHtml(server.description)}</span>`
+                : '';
+            return `<li class="dg-openapi-server"><div class="dg-openapi-server-line"><code class="dg-openapi-server-url">${escapeHtml(url)}</code>${description}</div>${variables}</li>`;
         })
         .join('');
-    return `<table class="dg-openapi-table dg-openapi-servers"><thead><tr><th>URL</th><th>说明</th></tr></thead><tbody>${rows}</tbody></table>`;
+    return `<div class="dg-openapi-servers"><ul class="dg-openapi-server-list">${items}</ul></div>`;
+}
+
+function renderFieldBlock(options: {
+    name: string;
+    required?: boolean;
+    deprecated?: boolean;
+    description?: string;
+    typeLabel: string;
+    defaultValue: unknown;
+    example: unknown;
+    location?: string;
+}): string {
+    const requiredStar = options.required ? '<span class="dg-openapi-required-star" title="必填">*</span>' : '';
+    const deprecated = options.deprecated ? '<span class="dg-openapi-badge dg-openapi-badge-deprecated">已废弃</span>' : '';
+    const location = options.location ? `<span class="dg-openapi-parameter-location">${escapeHtml(options.location)}</span>` : '';
+    const descriptionHtml = options.description
+        ? `<div class="dg-openapi-parameter-description">${renderMarkdown(options.description)}</div>`
+        : '';
+    const fields: string[] = [];
+    if (options.defaultValue !== undefined) {
+        fields.push(
+            `<div class="dg-openapi-parameter-field"><span class="dg-openapi-field-label">Default</span><code class="dg-openapi-value-tag">${escapeHtml(
+                stringifyValue(options.defaultValue),
+            )}</code></div>`,
+        );
+    }
+    if (options.example !== undefined) {
+        fields.push(
+            `<div class="dg-openapi-parameter-field"><span class="dg-openapi-field-label">Example</span><code class="dg-openapi-value-tag">${escapeHtml(
+                stringifyValue(options.example),
+            )}</code></div>`,
+        );
+    }
+    const metaHtml = fields.length ? `<div class="dg-openapi-parameter-meta">${fields.join('')}</div>` : '';
+    return `<div class="dg-openapi-parameter">
+<div class="dg-openapi-parameter-name-row"><span class="dg-openapi-parameter-name">${escapeHtml(options.name)}</span><span class="dg-openapi-type">${escapeHtml(
+        options.typeLabel,
+    )}</span>${requiredStar}${deprecated}${location}</div>
+${descriptionHtml}
+${metaHtml}
+</div>`;
+}
+
+function renderMediaTypeNames(content: OpenApiMediaModel[]): string {
+    const names = Array.from(new Set(content.map((media) => media.mediaType).filter(Boolean)));
+    return names.map((name) => `<code class="dg-openapi-media-type-name">${escapeHtml(name)}</code>`).join('');
+}
+
+function renderSegments(parts: Array<{ label: string; html: string }>): string {
+    const visible = parts.filter((part) => part.html);
+    if (!visible.length) {
+        return '';
+    }
+    return `<div class="dg-openapi-body-groups"><segments>${visible
+        .map((part) => `<segment label="${escapeAttr(part.label)}">${part.html}</segment>`)
+        .join('')}</segments></div>`;
 }
 
 function renderSecuritySchemeDetails(schemeName: string, requirementScopes: string[], ctx: RenderContext): string {
@@ -1240,79 +1407,63 @@ function renderSecuritySchemeDetails(schemeName: string, requirementScopes: stri
     )}</code><span class="dg-openapi-security-type">${escapeHtml(type)}</span></div>${details.join('')}</div>`;
 }
 
-function renderSecurityRequirements(security: Array<Record<string, string[]>>, ctx: RenderContext): string {
-    if (!security || security.length === 0 || security.every((requirement) => Object.keys(requirement).length === 0)) {
-        return `<p class="dg-openapi-empty">无需认证</p>`;
-    }
-    const requirements = security.filter((requirement) => Object.keys(requirement).length > 0);
-    return `<div class="dg-openapi-security">${requirements
-        .map((requirement, index) => {
-            const schemes = Object.entries(requirement).map(([name, scopes]) => renderSecuritySchemeDetails(name, scopes || [], ctx));
-            return `<div class="dg-openapi-security-requirement"><div class="dg-openapi-security-requirement-label">${
-                requirements.length > 1 ? `认证方案 ${index + 1}` : '认证要求'
-            }</div>${schemes.join('<div class="dg-openapi-security-and">且</div>')}</div>`;
-        })
-        .join('<div class="dg-openapi-security-or">或</div>')}</div>`;
-}
-
 function renderAllSecuritySchemes(ctx: RenderContext): string {
     const schemes = Array.from(ctx.model.securitySchemes.keys());
     if (!schemes.length) {
-        return `<p class="dg-openapi-empty">未定义认证方式（无需认证）</p>`;
+        return '';
     }
     return `<div class="dg-openapi-security">${schemes.map((name) => renderSecuritySchemeDetails(name, [], ctx)).join('')}</div>`;
 }
 
 function renderParameters(parameters: OpenApiParameterModel[], ctx: RenderContext): string {
     if (!parameters.length) {
-        return `<p class="dg-openapi-empty">无请求参数</p>`;
+        return '';
     }
     const model = ctx.model;
-    const groups = ['path', 'query', 'header', 'cookie'];
-    const html = groups
+    const renderParameterItem = (parameter: OpenApiParameterModel, showLocation: boolean) => {
+        const { schema, filePath } = getParameterSchema(parameter);
+        const typeLabel = schema !== undefined ? getSchemaTypeLabel(schema, filePath, model) : '-';
+        const defaultValue = getParameterDefault(parameter, model);
+        const example = getParameterExplicitExample(parameter, model);
+        const description = parameter.description || (schema !== undefined ? getSchemaDescription(schema, filePath, model) : '');
+        const location = parameter.in ? parameter.in.charAt(0).toUpperCase() + parameter.in.slice(1) : '';
+        return renderFieldBlock({
+            name: parameter.name,
+            required: parameter.required,
+            deprecated: parameter.deprecated,
+            description,
+            typeLabel,
+            defaultValue,
+            example,
+            location: showLocation ? location : undefined,
+        });
+    };
+    const pathAndQuery = parameters.filter((parameter) => parameter.in === 'path' || parameter.in === 'query');
+    const otherGroups = ['header', 'cookie']
         .map((location) => {
             const list = parameters.filter((parameter) => parameter.in === location);
             if (!list.length) {
                 return '';
             }
-            const items = list
-                .map((parameter) => {
-                    const { schema, filePath } = getParameterSchema(parameter);
-                    const typeLabel = schema !== undefined ? getSchemaTypeLabel(schema, filePath, model) : '-';
-                    const defaultValue = getParameterDefault(parameter, model);
-                    const example = getParameterExplicitExample(parameter, model);
-                    const description =
-                        parameter.description || (schema !== undefined ? getSchemaDescription(schema, filePath, model) : '');
-                    const requiredStar = parameter.required ? '<span class="dg-openapi-required-star" title="必填">*</span>' : '';
-                    return `<div class="dg-openapi-parameter">
-<div class="dg-openapi-parameter-head">
-<code class="dg-openapi-parameter-name">${escapeHtml(parameter.name)}</code>${requiredStar}
-<span class="dg-openapi-parameter-type"><span class="dg-openapi-field-label">类型</span><span class="dg-openapi-type">${escapeHtml(
-                        typeLabel,
-                    )}</span></span>
-<span class="dg-openapi-parameter-field"><span class="dg-openapi-field-label">默认值</span><code>${
-                        defaultValue !== undefined ? escapeHtml(stringifyValue(defaultValue)) : '-'
-                    }</code></span>
-<span class="dg-openapi-parameter-field"><span class="dg-openapi-field-label">示例</span><code>${
-                        example !== undefined ? escapeHtml(stringifyValue(example)) : '-'
-                    }</code></span>
-${parameter.deprecated ? '<span class="dg-openapi-badge dg-openapi-badge-deprecated">已废弃</span>' : ''}
-</div>
-<div class="dg-openapi-parameter-description">${description ? renderMarkdown(description) : '-'}</div>
-</div>`;
-                })
-                .join('');
+            const items = list.map((parameter) => renderParameterItem(parameter, true)).join('');
             return `<h3 class="dg-openapi-subheading">${escapeHtml(
                 PARAMETER_LOCATION_LABELS[location] || location,
             )}<span class="dg-openapi-count">${list.length}</span></h3><div class="dg-openapi-parameter-list">${items}</div>`;
         })
         .join('');
-    return html || `<p class="dg-openapi-empty">无请求参数</p>`;
+    const mergedHtml = pathAndQuery.length
+        ? `<div class="dg-openapi-parameter-list">${pathAndQuery.map((parameter) => renderParameterItem(parameter, true)).join('')}</div>`
+        : '';
+    return `${mergedHtml}${otherGroups}`;
 }
 
-function renderMediaContent(content: OpenApiMediaModel[], ctx: RenderContext, options: { typeNamePrefix?: string } = {}): string {
+function renderMediaContent(
+    content: OpenApiMediaModel[],
+    ctx: RenderContext,
+    options: { typeNamePrefix?: string; showContentType?: boolean } = {},
+): string {
     if (!content.length) {
-        return `<p class="dg-openapi-empty">无内容定义</p>`;
+        return '';
     }
     const baseName = options.typeNamePrefix || 'Schema';
     return content
@@ -1326,27 +1477,37 @@ function renderMediaContent(content: OpenApiMediaModel[], ctx: RenderContext, op
                           showDescription: true,
                           root: true,
                       })
-                    : `<p class="dg-openapi-empty">无 Schema</p>`;
-            const exampleHtml = renderExampleGroup(media, ctx.model);
+                    : '';
+            const exampleHtml = renderJsonExampleGroup(media, ctx.model);
+            const jsonHtml = renderTypeExample(media, ctx.model);
             const typeHtml =
                 media.schema !== undefined
                     ? renderCodeBlock(buildTypeScriptContent(media.schema, media.filePath, ctx, typeName), 'typescript')
-                    : `<p class="dg-openapi-empty">无 Schema</p>`;
-            return `<div class="dg-openapi-media-type">
-<div class="dg-openapi-media-header"><span class="dg-openapi-label">Content-Type</span><code>${escapeHtml(media.mediaType)}</code></div>
-<div class="dg-openapi-body-groups"><tabs mode="code-group"><tab label="Schema">${schemaHtml}</tab><tab label="Example">${exampleHtml}</tab><tab label="Type">${typeHtml}</tab></tabs></div>
-</div>`;
+                    : '';
+            const contentTypeHtml = options.showContentType
+                ? `<div class="dg-openapi-content-type">Content-Type <code>${escapeHtml(media.mediaType)}</code></div>`
+                : '';
+            const segmentsHtml = renderSegments([
+                { label: 'Schema', html: schemaHtml },
+                { label: 'Example', html: exampleHtml },
+                { label: 'JSON', html: jsonHtml },
+                { label: 'Type', html: typeHtml },
+            ]);
+            if (!contentTypeHtml && !segmentsHtml) {
+                return '';
+            }
+            return `<div class="dg-openapi-media-type">${contentTypeHtml}${segmentsHtml}</div>`;
         })
         .join('');
 }
 
 function renderRequestBody(body: OpenApiRequestBodyModel | undefined, ctx: RenderContext): string {
     if (!body) {
-        return `<p class="dg-openapi-empty">无请求体</p>`;
+        return '';
     }
     const descriptionHtml = body.description ? `<div class="dg-openapi-description">${renderMarkdown(body.description)}</div>` : '';
     const requiredBadge = body.required ? '<span class="dg-openapi-required">必填</span>' : '<span class="dg-openapi-optional">可选</span>';
-    return `<div class="dg-openapi-request-body">${descriptionHtml}<div class="dg-openapi-required-line">请求体${requiredBadge}</div>${renderMediaContent(
+    return `<div class="dg-openapi-request-body">${descriptionHtml}<div class="dg-openapi-required-line">${requiredBadge}</div>${renderMediaContent(
         body.content,
         ctx,
         { typeNamePrefix: 'RequestBody' },
@@ -1373,24 +1534,15 @@ function renderResponseHeaders(headers: OpenApiResponseModel['headers'], ctx: Re
                     }
                 }
             }
-            return `<div class="dg-openapi-parameter">
-<div class="dg-openapi-parameter-head">
-<code class="dg-openapi-parameter-name">${escapeHtml(header.name)}</code>${
-                header.required ? '<span class="dg-openapi-required-star" title="必填">*</span>' : ''
-            }
-<span class="dg-openapi-parameter-type"><span class="dg-openapi-field-label">类型</span><span class="dg-openapi-type">${escapeHtml(
+            return renderFieldBlock({
+                name: header.name,
+                required: header.required,
+                deprecated: header.deprecated,
+                description: header.description,
                 typeLabel,
-            )}</span></span>
-<span class="dg-openapi-parameter-field"><span class="dg-openapi-field-label">默认值</span><code>${
-                defaultValue !== undefined ? escapeHtml(stringifyValue(defaultValue)) : '-'
-            }</code></span>
-<span class="dg-openapi-parameter-field"><span class="dg-openapi-field-label">示例</span><code>${
-                exampleValue !== undefined ? escapeHtml(stringifyValue(exampleValue)) : '-'
-            }</code></span>
-${header.deprecated ? '<span class="dg-openapi-badge dg-openapi-badge-deprecated">已废弃</span>' : ''}
-</div>
-<div class="dg-openapi-parameter-description">${header.description ? renderMarkdown(header.description) : '-'}</div>
-</div>`;
+                defaultValue,
+                example: exampleValue,
+            });
         })
         .join('');
     return `<div class="dg-openapi-response-headers"><div class="dg-openapi-label">响应头</div><div class="dg-openapi-parameter-list">${items}</div></div>`;
@@ -1398,7 +1550,7 @@ ${header.deprecated ? '<span class="dg-openapi-badge dg-openapi-badge-deprecated
 
 function renderResponses(responses: OpenApiResponseModel[], ctx: RenderContext): string {
     if (!responses.length) {
-        return `<p class="dg-openapi-empty">无响应定义</p>`;
+        return '';
     }
     return `<div class="dg-openapi-responses">${responses
         .map((response) => {
@@ -1413,13 +1565,15 @@ function renderResponses(responses: OpenApiResponseModel[], ctx: RenderContext):
                       ? 'danger'
                       : 'default';
             const typePrefix = `Response${String(response.status).replace(/[^A-Za-z0-9]/g, '') || 'Default'}`;
+            const descriptionHtml = response.description
+                ? `<div class="dg-openapi-response-description">${renderMarkdown(response.description)}</div>`
+                : '';
             return `<div class="dg-openapi-response"><div class="dg-openapi-response-header"><span class="dg-openapi-status dg-openapi-status-${statusClass}">${escapeHtml(
                 response.status,
-            )}</span><span class="dg-openapi-response-description">${escapeHtml(response.description || '')}</span></div>${headersHtml}${renderMediaContent(
-                response.content,
-                ctx,
-                { typeNamePrefix: typePrefix },
-            )}</div>`;
+            )}</span></div>${descriptionHtml}${headersHtml}${renderMediaContent(response.content, ctx, {
+                typeNamePrefix: typePrefix,
+                showContentType: true,
+            })}</div>`;
         })
         .join('')}</div>`;
 }
@@ -1646,55 +1800,49 @@ function heading(level: number, id: string, name: string): HeadingLink {
     return { id, name, level, type: `h${level}` };
 }
 
-function renderBreadcrumb(ctx: RenderContext, items: Array<{ title: string; path?: string }>): string {
-    return `<div class="dg-openapi-breadcrumb">${items
-        .map((item) =>
-            item.path
-                ? linkTo(ctx, item.path, escapeHtml(item.title), 'dg-openapi-breadcrumb-link')
-                : `<span class="dg-openapi-breadcrumb-current">${escapeHtml(item.title)}</span>`,
-        )
-        .join('<span class="dg-openapi-breadcrumb-sep">/</span>')}</div>`;
+export interface OpenApiRenderOptions {
+    toc?: boolean;
+    servers?: boolean;
 }
 
-function renderOverviewPage(model: OpenApiDocumentModel, basePath: string, ctx: RenderContext): RenderedOpenApiPage {
+function renderOverviewPage(
+    model: OpenApiDocumentModel,
+    basePath: string,
+    ctx: RenderContext,
+    options: OpenApiRenderOptions,
+): RenderedOpenApiPage {
     const headings: HeadingLink[] = [];
     const info = model.info;
     const sections: string[] = [];
-    sections.push(
-        `<div class="dg-openapi-hero"><div class="dg-openapi-hero-title">${escapeHtml(
-            info.title,
-        )}${info.version ? ` <span class="dg-openapi-version">v${escapeHtml(info.version)}</span>` : ''}</div>${
-            info.description ? `<div class="dg-openapi-description">${renderMarkdown(info.description)}</div>` : ''
-        }${
-            info.license?.name
-                ? `<div class="dg-openapi-hero-meta">License：${info.license.url ? `<a href="${escapeAttr(info.license.url)}" target="_blank" rel="noopener">${escapeHtml(info.license.name)}</a>` : escapeHtml(info.license.name)}</div>`
-                : ''
-        }</div>`,
-    );
-
-    if (model.servers.length) {
-        headings.push(heading(2, 'servers', '服务器'));
-        sections.push(`<h2 id="servers" class="dg-openapi-heading">服务器</h2>${renderServers(model.servers)}`);
+    if (info.description) {
+        sections.push(`<div class="dg-openapi-hero"><div class="dg-openapi-description">${renderMarkdown(info.description)}</div></div>`);
     }
 
-    headings.push(heading(2, 'authentication', '认证方式'));
-    sections.push(`<h2 id="authentication" class="dg-openapi-heading">认证方式</h2>${renderAllSecuritySchemes(ctx)}`);
+    if (options.servers !== false && model.servers.length) {
+        headings.push(heading(2, 'servers', '服务'));
+        sections.push(`<h2 id="servers" class="dg-openapi-heading">服务</h2>${renderServers(model.servers)}`);
+    }
+
+    const securityHtml = renderAllSecuritySchemes(ctx);
+    if (securityHtml) {
+        headings.push(heading(2, 'authentication', '认证方式'));
+        sections.push(`<h2 id="authentication" class="dg-openapi-heading">认证方式</h2>${securityHtml}`);
+    }
 
     if (model.groups.length) {
         headings.push(heading(2, 'groups', '接口分组'));
         const groupCards = model.groups
-            .map((group) =>
-                linkTo(
-                    ctx,
-                    group.routePath || '',
-                    `<div class="dg-openapi-group-card-title">${escapeHtml(
-                        group.name,
-                    )}</div><div class="dg-openapi-group-card-meta">${group.operations.length} 个接口</div>${
-                        group.description ? `<div class="dg-openapi-group-card-description">${renderMarkdown(group.description)}</div>` : ''
-                    }`,
-                    'dg-openapi-group-card',
-                ),
-            )
+            .map((group) => {
+                const targetPath = group.operations[0]?.routePath || '';
+                const card = `<div class="dg-openapi-group-card-title">${escapeHtml(
+                    group.name,
+                )}</div><div class="dg-openapi-group-card-meta">${group.operations.length} 个接口</div>${
+                    group.description ? `<div class="dg-openapi-group-card-description">${renderMarkdown(group.description)}</div>` : ''
+                }`;
+                return targetPath
+                    ? linkTo(ctx, targetPath, card, 'dg-openapi-group-card')
+                    : `<div class="dg-openapi-group-card">${card}</div>`;
+            })
             .join('');
         sections.push(`<h2 id="groups" class="dg-openapi-heading">接口分组</h2><div class="dg-openapi-group-list">${groupCards}</div>`);
     }
@@ -1711,123 +1859,65 @@ function renderOverviewPage(model: OpenApiDocumentModel, basePath: string, ctx: 
     return createPage('overview', basePath, info.title, html, headings, [info.title, info.version, info.description || '']);
 }
 
-function renderGroupPage(group: OpenApiGroupModel, model: OpenApiDocumentModel, basePath: string, ctx: RenderContext): RenderedOpenApiPage {
-    const headings: HeadingLink[] = [heading(2, 'operations', '接口列表')];
-    const operationsHtml = group.operations
-        .map((operation) => {
-            return linkTo(
-                ctx,
-                operation.routePath || '',
-                `<div class="dg-openapi-operation-card-head"><span class="dg-method dg-method-${operation.method}">${operation.method.toUpperCase()}</span><code class="dg-openapi-operation-path">${escapeHtml(
-                    operation.path,
-                )}</code></div><div class="dg-openapi-operation-card-title">${escapeHtml(operation.title)}</div>${
-                    operation.operationId
-                        ? `<div class="dg-openapi-operation-card-id"><code>${escapeHtml(operation.operationId)}</code></div>`
-                        : ''
-                }${operation.summary ? `<div class="dg-openapi-operation-card-summary">${escapeHtml(operation.summary)}</div>` : ''}`,
-                'dg-openapi-operation-card',
-            );
-        })
-        .join('');
-    const html = `<div class="dg-openapi dg-openapi-group">${renderBreadcrumb(ctx, [
-        { title: model.info.title, path: basePath },
-        { title: group.name },
-    ])}${
-        group.description ? `<div class="dg-openapi-description">${renderMarkdown(group.description)}</div>` : ''
-    }<h2 id="operations" class="dg-openapi-heading">接口列表<span class="dg-openapi-count">${group.operations.length}</span></h2><div class="dg-openapi-operation-list">${operationsHtml}</div></div>`;
-    const tags = group.operations.flatMap((operation) => operation.tags);
-    return createPage('group', group.routePath || '', group.name, html, headings, [group.name, group.description || '', ...tags]);
+function renderOperationDescription(operation: OpenApiOperationModel): string {
+    if (!operation.description) {
+        return '';
+    }
+    return `<div class="dg-openapi-operation-description">${renderMarkdown(operation.description)}</div>`;
 }
 
-function renderOperationHead(operation: OpenApiOperationModel, ctx: RenderContext, options: { showEndpointLine: boolean }): string {
-    const tagLinks = operation.tags
-        .map((tag) => {
-            const group = ctx.model.groups.find((item) => item.name === tag);
-            return group
-                ? linkTo(ctx, group.routePath || '', escapeHtml(tag), 'dg-openapi-tag')
-                : `<span class="dg-openapi-tag">${escapeHtml(tag)}</span>`;
-        })
-        .join('');
-    const endpointLine = options.showEndpointLine
-        ? `<div class="dg-openapi-operation-line"><span class="dg-method dg-method-${operation.method}">${operation.method.toUpperCase()}</span><code class="dg-openapi-path">${escapeHtml(
-              operation.path,
-          )}</code>${operation.deprecated ? '<span class="dg-openapi-badge dg-openapi-badge-deprecated">已废弃</span>' : ''}</div>`
-        : operation.deprecated
-          ? `<div class="dg-openapi-operation-line"><span class="dg-openapi-badge dg-openapi-badge-deprecated">已废弃</span></div>`
-          : '';
-    const descriptionHtml = operation.description
-        ? `<div class="dg-openapi-description">${renderMarkdown(operation.description)}</div>`
-        : operation.summary
-          ? `<div class="dg-openapi-description">${renderMarkdown(operation.summary)}</div>`
-          : '';
-    return `<div class="dg-openapi-operation-head">
-  ${endpointLine}
-  ${operation.operationId ? `<div class="dg-openapi-operation-id">operationId：<code>${escapeHtml(operation.operationId)}</code></div>` : ''}
-  ${tagLinks ? `<div class="dg-openapi-operation-tags">标签：${tagLinks}</div>` : ''}
-  ${descriptionHtml}
-  ${operation.externalDocs?.url ? `<div class="dg-openapi-operation-external">外部文档：<a href="${escapeAttr(operation.externalDocs.url)}" target="_blank" rel="noopener">${escapeHtml(operation.externalDocs.description || operation.externalDocs.url)}</a></div>` : ''}
-</div>`;
+function renderEndpointBlock(operation: OpenApiOperationModel): string {
+    return `<div class="dg-openapi-endpoint"><span class="dg-method dg-method-${operation.method}">${operation.method.toUpperCase()}</span><code class="dg-openapi-path">${escapeHtml(
+        operation.path,
+    )}</code>${operation.deprecated ? '<span class="dg-openapi-badge dg-openapi-badge-deprecated">已废弃</span>' : ''}</div>`;
 }
 
-function renderEndpointBlock(operation: OpenApiOperationModel, fullUrl: string): string {
-    return `<div class="dg-openapi-endpoint"><span class="dg-method dg-method-${operation.method}">${operation.method.toUpperCase()}</span><code class="dg-openapi-full-url">${escapeHtml(
-        fullUrl,
-    )}</code></div>`;
+function renderRequestBodyHeading(operation: OpenApiOperationModel): string {
+    const mediaTypes = operation.requestBody?.content?.length ? renderMediaTypeNames(operation.requestBody.content) : '';
+    return `<h2 id="request-body" class="dg-openapi-heading dg-openapi-heading-with-meta"><span>请求体</span>${
+        mediaTypes ? `<span class="dg-openapi-heading-meta">${mediaTypes}</span>` : ''
+    }</h2>`;
 }
 
 function renderOperationPage(
     operation: OpenApiOperationModel,
-    groupForBreadcrumb: OpenApiGroupModel | undefined,
     model: OpenApiDocumentModel,
-    basePath: string,
     ctx: RenderContext,
-    layout: DocgeniOpenApiLayout = 'default',
+    options: OpenApiRenderOptions,
 ): RenderedOpenApiPage {
+    const layout = options.toc ? 'default' : 'left-right';
+    const parametersHtml = renderParameters(operation.parameters, ctx);
+    const responsesHtml = renderResponses(operation.responses, ctx);
     const headings: HeadingLink[] = [
-        ...(layout === 'left-right' ? [heading(2, 'description', '说明')] : []),
         heading(2, 'endpoint', 'API 地址'),
-        heading(2, 'authentication', '认证'),
-        heading(2, 'parameters', '请求参数'),
-        heading(2, 'request-body', '请求体'),
-        heading(2, 'responses', '响应'),
+        ...(parametersHtml ? [heading(2, 'parameters', '请求参数')] : []),
+        ...(operation.requestBody ? [heading(2, 'request-body', '请求体')] : []),
+        ...(responsesHtml ? [heading(2, 'responses', '响应')] : []),
         heading(2, 'code-samples', '示例'),
     ];
-    const server = operation.servers[0] || model.servers[0];
-    const fullUrl = joinUrl(resolveServerUrl(server || { url: '/', filePath: model.filePath }), operation.path);
-    const breadcrumbs: Array<{ title: string; path?: string }> = [{ title: model.info.title, path: basePath }];
-    if (groupForBreadcrumb) {
-        breadcrumbs.push({ title: groupForBreadcrumb.name, path: groupForBreadcrumb.routePath });
-    }
-    breadcrumbs.push({ title: operation.title });
-
     const securitySchemes = Array.from(model.securitySchemes.keys());
     const parameterNames = operation.parameters.map((parameter) => parameter.name);
     const responseStatuses = operation.responses.map((response) => response.status);
     const tagNames = operation.tags || [];
+    const serversHtml =
+        options.servers !== false && operation.servers.length
+            ? `<h3 class="dg-openapi-subheading">服务</h3>${renderServers(operation.servers)}`
+            : '';
 
-    const endpointSection = `<h2 id="endpoint" class="dg-openapi-heading">API 地址</h2>${renderEndpointBlock(
-        operation,
-        fullUrl,
-    )}${operation.servers.length ? `<h3 class="dg-openapi-subheading">服务器</h3>${renderServers(operation.servers)}` : ''}`;
-    const authSection = `<h2 id="authentication" class="dg-openapi-heading">认证</h2>${renderSecurityRequirements(
-        operation.security,
-        ctx,
-    )}`;
-    const parametersSection = `<h2 id="parameters" class="dg-openapi-heading">请求参数</h2>${renderParameters(operation.parameters, ctx)}`;
-    const requestBodySection = `<h2 id="request-body" class="dg-openapi-heading">请求体</h2>${renderRequestBody(
-        operation.requestBody,
-        ctx,
-    )}`;
-    const responsesSection = `<h2 id="responses" class="dg-openapi-heading">响应</h2>${renderResponses(operation.responses, ctx)}`;
+    const descriptionHtml = renderOperationDescription(operation);
+    const endpointSection = `<h2 id="endpoint" class="dg-openapi-heading">API 地址</h2>${renderEndpointBlock(operation)}${serversHtml}`;
+    const parametersSection = parametersHtml ? `<h2 id="parameters" class="dg-openapi-heading">请求参数</h2>${parametersHtml}` : '';
+    const requestBodySection = operation.requestBody
+        ? `${renderRequestBodyHeading(operation)}${renderRequestBody(operation.requestBody, ctx)}`
+        : '';
+    const responsesSection = responsesHtml ? `<h2 id="responses" class="dg-openapi-heading">响应</h2>${responsesHtml}` : '';
     const samplesSection = `<h2 id="code-samples" class="dg-openapi-heading">示例</h2>${renderCodeSamples(operation, ctx)}`;
 
     let bodyHtml: string;
     if (layout === 'left-right') {
         bodyHtml = `<div class="dg-openapi-operation-layout">
 <div class="dg-openapi-operation-main">
-<h2 id="description" class="dg-openapi-heading">说明</h2>
-${renderOperationHead(operation, ctx, { showEndpointLine: false })}
-${authSection}
+${descriptionHtml}
 ${parametersSection}
 ${requestBodySection}
 ${responsesSection}
@@ -1838,19 +1928,15 @@ ${samplesSection}
 </aside>
 </div>`;
     } else {
-        bodyHtml = `${renderOperationHead(operation, ctx, { showEndpointLine: true })}
+        bodyHtml = `${descriptionHtml}
 ${endpointSection}
-${authSection}
 ${parametersSection}
 ${requestBodySection}
 ${responsesSection}
 ${samplesSection}`;
     }
 
-    const html = `<div class="dg-openapi dg-openapi-operation dg-openapi-layout-${layout}">${renderBreadcrumb(
-        ctx,
-        breadcrumbs,
-    )}${bodyHtml}</div>`;
+    const html = `<div class="dg-openapi dg-openapi-operation dg-openapi-layout-${layout}">${bodyHtml}</div>`;
 
     const searchFields = [
         operation.operationId || '',
@@ -1867,16 +1953,18 @@ ${samplesSection}`;
     return createPage('operation', operation.routePath || '', operation.title, html, headings, searchFields);
 }
 
-function renderModelPage(entry: OpenApiModelEntry, model: OpenApiDocumentModel, basePath: string, ctx: RenderContext): RenderedOpenApiPage {
+function renderModelPage(entry: OpenApiModelEntry, ctx: RenderContext): RenderedOpenApiPage {
     const headings: HeadingLink[] = [heading(2, 'schema', 'Schema')];
-    const html = `<div class="dg-openapi dg-openapi-model">${renderBreadcrumb(ctx, [
-        { title: model.info.title, path: basePath },
-        { title: entry.name },
-    ])}<h2 id="schema" class="dg-openapi-heading">Schema</h2>${renderSchema(entry.schema, entry.filePath, ctx, {
-        root: true,
-        showDescription: true,
-        stack: [`model:${entry.name}`],
-    })}</div>`;
+    const html = `<div class="dg-openapi dg-openapi-model"><h2 id="schema" class="dg-openapi-heading">Schema</h2>${renderSchema(
+        entry.schema,
+        entry.filePath,
+        ctx,
+        {
+            root: true,
+            showDescription: true,
+            stack: [`model:${entry.name}`],
+        },
+    )}</div>`;
     return createPage('model', entry.routePath || '', entry.name, html, headings, [entry.name], 'Schema');
 }
 
@@ -1884,19 +1972,15 @@ export function renderOpenApiPages(
     model: OpenApiDocumentModel,
     basePath: string,
     linkPrefix = '',
-    layout: DocgeniOpenApiLayout = 'default',
+    options: OpenApiRenderOptions = {},
 ): RenderedOpenApiPage[] {
     const ctx: RenderContext = { model, linkPrefix };
-    const pages: RenderedOpenApiPage[] = [renderOverviewPage(model, basePath, ctx)];
-    model.groups.forEach((group) => {
-        pages.push(renderGroupPage(group, model, basePath, ctx));
-    });
+    const pages: RenderedOpenApiPage[] = [renderOverviewPage(model, basePath, ctx, options)];
     model.operations.forEach((operation) => {
-        const groupForBreadcrumb = model.groups.find((group) => operation.groupKeys.includes(group.name));
-        pages.push(renderOperationPage(operation, groupForBreadcrumb, model, basePath, ctx, layout));
+        pages.push(renderOperationPage(operation, model, ctx, options));
     });
     model.models.forEach((entry) => {
-        pages.push(renderModelPage(entry, model, basePath, ctx));
+        pages.push(renderModelPage(entry, ctx));
     });
     return pages;
 }

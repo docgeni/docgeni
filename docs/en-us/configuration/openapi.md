@@ -14,7 +14,8 @@ module.exports = {
         path: 'api',
         title: 'REST API',
         groupBy: 'tag',
-        layout: 'default',
+        toc: false,
+        servers: true,
     },
 };
 ```
@@ -50,12 +51,21 @@ How operations are grouped in the left menu:
 - `tag`: group by operation `tags`; untagged operations are placed under "其他"
 - `path`: group by the first segment of the operation `path`
 
-## layout
+Each group lists operation summaries directly. Group overview pages are not generated.
 
-- Type: `'default' | 'left-right'`
-- Default: `default`
+## toc
 
-Layout of operation pages:
+- Type: `boolean`
+- Default: `false`
 
-- `default`: single column shown from top to bottom
-- `left-right`: two columns; the left column shows description, parameters and responses, and the right column shows the API URL and examples
+Whether operation pages show the table of contents.
+
+- `false`: hide the table of contents and use a left-right layout. The left column shows the description, parameters and responses, and the right column shows the API path and examples
+- `true`: show the table of contents and use the single-column layout
+
+## servers
+
+- Type: `boolean`
+- Default: `true`
+
+Whether overview and operation pages show the server list. Set to `false` to hide servers.

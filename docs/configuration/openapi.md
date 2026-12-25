@@ -14,7 +14,8 @@ module.exports = {
         path: 'api',
         title: 'REST API',
         groupBy: 'tag',
-        layout: 'default',
+        toc: false,
+        servers: true,
     },
 };
 ```
@@ -50,12 +51,21 @@ OpenAPI 3.x 规范文件路径（YAML 或 JSON），相对于项目根目录。
 - `tag`：按接口的 `tags` 分组，没有 `tag` 的接口归入「其他」
 - `path`：按接口 `path` 的首个路径段分组
 
-## layout
+分组下直接展示接口 summary，不再生成分组概览页。
 
-- 类型：`'default' | 'left-right'`
-- 默认：`default`
+## toc
 
-接口页的布局方式：
+- 类型：`boolean`
+- 默认：`false`
 
-- `default`：单栏自上而下展示
-- `left-right`：左右两栏，左侧展示说明、参数与响应，右侧展示 API 地址与示例
+是否展示接口页目录。
+
+- `false`：不展示目录，接口页使用左右布局，左侧展示描述、参数与响应，右侧展示 API 地址与示例
+- `true`：展示目录，接口页使用单栏自上而下布局
+
+## servers
+
+- 类型：`boolean`
+- 默认：`true`
+
+是否在概览页和接口页展示服务列表。设为 `false` 时隐藏服务。

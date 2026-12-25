@@ -40,9 +40,9 @@ Docgeni 可以读取 OpenAPI 3.x 规范（YAML 或 JSON），在文档站中生�
    } satisfies DocgeniConfig;
    ```
 
-   本仓库在 `docs/openapi.yaml` 中提供了一个完整示例：通过 `x-tagGroups` 将「用户管理」「订单管理」「商品管理」分为「业务模块」与「基础数据」两组，并为每个模块提供列表、详情、创建、更新和删除接口。
+   本仓库在 `docs/openapi.yaml` 中提供了一个完整示例：按 `tags` 将接口分为「用户管理」「订单管理」「商品管理」，并为每个模块提供列表、详情、创建、更新和删除接口。
 
-3. 执行 `docgeni serve` 或 `docgeni build`。顶部导航会生成 `REST API` 入口，点击后左侧展示分组与接口菜单，右侧展示规范概览、分组页、接口页和模型页。
+3. 执行 `docgeni serve` 或 `docgeni build`。顶部导航会生成 `REST API` 入口，点击后左侧展示分组与接口 summary，右侧展示规范概览、接口页和模型页。
 
 ## 规范与菜单
 
@@ -54,17 +54,16 @@ Docgeni 可以读取 OpenAPI 3.x 规范（YAML 或 JSON），在文档站中生�
 
 ## 生成的页面
 
-- 规范概览：`/<path>`，展示标题、版本、描述、服务器、认证方式、分组与模型入口
-- 分组页：`/<path>/groups/<分组>`，列出该分组下的接口
+- 规范概览：`/<path>`，展示标题、版本、描述、服务、认证方式、分组与模型入口
 - 接口页：`/<path>/operations/<operationId>`，优先使用 `operationId`，缺少时回退为 `方法-path`
 - 模型页：`/<path>/models/<模型名>`，展示 `components.schemas` 中的可复用模型
 
-接口页会展示请求方法、完整地址、servers、认证信息、按 `path` / `query` / `header` / `cookie` 分类的参数、Request Body、Responses、示例，以及构建期生成的 cURL 和 JavaScript 代码示例。嵌套模型可以展开查看，循环引用会渲染为指向模型页的链接。
+接口页会展示描述、请求方法与 path、服务、请求参数、Request Body、Responses、示例，以及构建期生成的 cURL 和 JavaScript 代码示例。Path 与 Query 参数合并展示在请求参数下，并在参数行右侧标明 Query 或 Path；Header 与 Cookie 参数仍单独分组。没有请求参数、请求体或响应内容时，对应区块不会展示。请求体和响应体可用 Schema、Example、JSON、Type 切换：Example 展示实际示例数据，JSON 按 Schema 展示字段类型。嵌套模型可以展开查看，循环引用会渲染为指向模型页的链接。
 
 ## 搜索与静态发布
 
 - 搜索索引收录 `operationId`、接口路径、摘要、参数名与 `tag`。
-- sitemap 会收录概览、分组、接口和模型页面。
+- sitemap 会收录概览、接口和模型页面。
 - 接口页正文在构建期按页生成独立 HTML 文件：默认（CSR）按需加载当前页正文，使用 `renderMode: 'ssg'` 时通过独立内容映射在预渲染阶段内联，页面 HTML 中包含完整接口正文。
 - `docgeni serve` 会监听规范及外部 `$ref` 文件的变化并自动重新生成页面、菜单、搜索索引与 sitemap。
 

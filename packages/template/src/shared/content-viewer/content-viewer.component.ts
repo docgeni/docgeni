@@ -19,6 +19,7 @@ import { ComponentPortal, DomPortalOutlet } from '../../services/dom-portal-outl
 import { getBuiltInComponents } from '../../built-in/built-in-components';
 import { ContentRenderer } from '../content-renderer';
 import { TocService } from '../../services/toc.service';
+import { bindOpenApiOperationAside } from '../openapi-operation-aside';
 
 @Component({
     selector: 'dg-content-viewer',
@@ -38,6 +39,7 @@ export class ContentViewerComponent extends ContentRenderer implements OnInit, O
     private cdr = inject(ChangeDetectorRef);
 
     private portalHosts: DomPortalOutlet[] = [];
+    private unbindOperationAside: () => void = () => undefined;
 
     ngOnInit(): void {
         const content = this.content();
@@ -47,11 +49,16 @@ export class ContentViewerComponent extends ContentRenderer implements OnInit, O
     }
 
     updateDocument(content: string) {
+        this.unbindOperationAside();
+        this.unbindOperationAside = () => undefined;
         this.clearLiveExamples();
         this.elementRef.nativeElement.innerHTML = content;
         this.loadComponents('example', ExampleViewerComponent);
         getBuiltInComponents().forEach((item) => {
             this.loadComponents(item.selector, item.component, true);
+        });
+        this.ngZone.runOutsideAngular(() => {
+            this.unbindOperationAside = bindOpenApiOperationAside(this.elementRef.nativeElement);
         });
 
         this.cdr.markForCheck();
@@ -119,6 +126,7 @@ export class ContentViewerComponent extends ContentRenderer implements OnInit, O
     }
 
     ngOnDestroy() {
+        this.unbindOperationAside();
         this.clearLiveExamples();
 
         this.tocService.reset();

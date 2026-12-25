@@ -12,7 +12,12 @@
     --dg-gray-800: #333;
 
     // background
-    --dg-bg-color: #fff;
+    --dg-bg-default: #fff;
+    --dg-bg-secondary: #fafbfc;
+    --dg-bg-tertiary: #f6f8fa;
+    --dg-bg-quaternary: #f3f5f7;
+    --dg-bg-quinary: #eef1f4;
+    --dg-bg-color: var(--dg-bg-default);
 
     // text
     --dg-text-color: #333;
@@ -38,7 +43,12 @@
     --dg-gray-800: #bcc4d1;
 
     // background
-    --dg-bg-color: #2a2e34;
+    --dg-bg-default: #2a2e34;
+    --dg-bg-secondary: #31363d;
+    --dg-bg-tertiary: #393e46;
+    --dg-bg-quaternary: #3c414a;
+    --dg-bg-quinary: #464c57;
+    --dg-bg-color: var(--dg-bg-default);
 
     // text
     --dg-text-color: #bcc4d1;
