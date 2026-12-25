@@ -49,11 +49,13 @@ describe('DocgeniNodeJsAsyncHost', () => {
         await host.write(normalize(file3Path), content).toPromise();
         await host.write(normalize(file2Path), content2).toPromise();
         await host.delete(normalize(file1Path)).toPromise();
+        const expectedPaths = [normalize(file1Path), normalize(file2Path), normalize(file3Path)];
         const deadline = Date.now() + 5000;
-        while (allEvents.length < 3 && Date.now() < deadline) {
+        while (!expectedPaths.every((path) => allEvents.some((event) => event.path === path)) && Date.now() < deadline) {
             await utils.wait(50);
         }
-        expect(allEvents.map((event) => event.path)).toEqual([normalize(file3Path), normalize(file2Path), normalize(file1Path)]);
+        // Watch notifications are not ordered by the writes that produced them.
+        expect(allEvents.map((event) => event.path).sort()).toEqual([...expectedPaths].sort());
         subscription.unsubscribe();
     });
 });
