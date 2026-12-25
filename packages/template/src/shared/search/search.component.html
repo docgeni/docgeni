@@ -1,42 +1,44 @@
-<div class="dg-search-container">
-  @if (searchService.hasAlgolia) {
-    <div id="docsearch" class="docsearch-container"></div>
-  } @else {
-    <dg-icon iconName="search" class="search-icon"></dg-icon>
-    <input
-      class="search"
-      id="inputSearch"
-      [(ngModel)]="searchText"
-      [placeholder]="'SEARCH' | dgTranslate"
-      (input)="focus()"
-      (blur)="blur()"
-      (focus)="focus()"
-      (compositionstart)="onCompositionStart()"
-      (compositionend)="onCompositionEnd($event)"
-      (keydown)="onKeydown($event)"
-    />
-    <div
-      class="search-results-container"
-      [class.is-searching]="hasSearchText() && isFocus()"
-      [class.result-empty]="searchService.result().length === 0"
-      (mousedown)="$event.preventDefault()"
-    >
-      @for (item of searchService.result(); track searchService.trackByFn($index, item)) {
-        <a class="search-result" [href]="item.path" (click)="toRoute($event, item)">
-          <span class="search-result-title">
-            @if (item.parent) {
-              {{ item.parent.title }} &gt;
+@if (!searchService.searchDisabled) {
+  <div class="dg-search-container">
+    @if (searchService.hasAlgolia) {
+      <div id="docsearch" class="docsearch-container"></div>
+    } @else {
+      <dg-icon iconName="search" class="search-icon"></dg-icon>
+      <input
+        class="search"
+        id="inputSearch"
+        [(ngModel)]="searchText"
+        [placeholder]="'SEARCH' | dgTranslate"
+        (input)="focus()"
+        (blur)="blur()"
+        (focus)="focus()"
+        (compositionstart)="onCompositionStart()"
+        (compositionend)="onCompositionEnd($event)"
+        (keydown)="onKeydown($event)"
+      />
+      <div
+        class="search-results-container"
+        [class.is-searching]="hasSearchText() && isFocus()"
+        [class.result-empty]="searchService.result().length === 0"
+        (mousedown)="$event.preventDefault()"
+      >
+        @for (item of searchService.result(); track searchService.trackByFn($index, item)) {
+          <a class="search-result" [href]="item.path" (click)="toRoute($event, item)">
+            <span class="search-result-title">
+              @if (item.parent) {
+                {{ item.parent.title }} &gt;
+              }
+              <span [innerHtml]="searchText() | highlight: item.title"></span>
+            </span>
+            @if (item.excerpt) {
+              <span class="search-result-excerpt" [innerHtml]="searchText() | highlight: item.excerpt"></span>
             }
-            <span [innerHtml]="searchText() | highlight: item.title"></span>
-          </span>
-          @if (item.excerpt) {
-            <span class="search-result-excerpt" [innerHtml]="searchText() | highlight: item.excerpt"></span>
-          }
-        </a>
-      }
-      @if (hasSearchText() && searchService.result().length === 0) {
-        <dg-icon class="empty-icon" iconName="empty"></dg-icon>
-      }
-    </div>
-  }
-</div>
+          </a>
+        }
+        @if (hasSearchText() && searchService.result().length === 0) {
+          <dg-icon class="empty-icon" iconName="empty"></dg-icon>
+        }
+      </div>
+    }
+  </div>
+}
