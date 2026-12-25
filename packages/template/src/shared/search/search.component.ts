@@ -43,6 +43,9 @@ export class SearchComponent implements AfterViewInit, OnDestroy {
     }
 
     ngAfterViewInit() {
+        if (this.searchService.searchDisabled) {
+            return;
+        }
         this.searchService.initSearch(this.searchService.hasAlgolia ? '#docsearch' : '#inputSearch');
     }
 

@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, PLATFORM_ID } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { GlobalContext } from './global-context';
-import { SearchIndex, SearchIndexEntry } from '../interfaces';
+import { DocgeniSearchFulltext, SearchIndex, SearchIndexEntry } from '../interfaces';
 
 /** IME "Process" key reported by some browsers while composing CJK text. */
 const IME_PROCESS_KEY_CODE = 229;
@@ -47,12 +47,31 @@ export class SearchService {
 
     readonly result = signal<SearchPageInfo[]>([]);
 
-    public get hasAlgolia() {
+    public get searchDisabled() {
+        return !!this.global.config.search?.disable;
+    }
+
+    private get hasAlgoliaConfig() {
         const algolia = this.global.config.algolia;
         return !!(algolia && algolia.apiKey && algolia.indexName);
     }
 
+    public get fulltext(): DocgeniSearchFulltext {
+        const fulltext = this.global.config.search?.fulltext;
+        if (fulltext === 'local' || fulltext === 'algolia') {
+            return fulltext;
+        }
+        return this.hasAlgoliaConfig ? 'algolia' : 'local';
+    }
+
+    public get hasAlgolia() {
+        return !this.searchDisabled && this.fulltext === 'algolia' && this.hasAlgoliaConfig;
+    }
+
     public initSearch(searchSelector: string) {
+        if (this.searchDisabled) {
+            return;
+        }
         if (this.hasAlgolia) {
             void this.initAlgolia(searchSelector);
         } else {
@@ -63,7 +82,7 @@ export class SearchService {
     public search(keywords: string) {
         this.lastKeywords = keywords || '';
         const searchText = keywords?.trim();
-        if (!searchText) {
+        if (this.searchDisabled || !searchText) {
             this.result.set([]);
             return;
         }

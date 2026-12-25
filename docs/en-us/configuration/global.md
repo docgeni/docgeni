@@ -271,6 +271,25 @@ module.exports = {
 
 When enabled, `sitemap.xml` is generated during the build. `host` specifies the domain prefix for generated URLs.
 
+## search <label>2.0+</label>
+
+- Type: `DocgeniSearchConfig`
+- Default: `{ disable: false, fulltext: 'local' }`
+
+Configures site search behavior:
+
+- `disable`: Whether to disable and hide the search box, default is `false`. When set to `true`, neither the navbar nor the sidebar renders the search box, and the search service is not initialized.
+- `fulltext`: Full-text search engine, `'local'` or `'algolia'`. The built-in local full-text search `'local'` is enabled by default; when `algolia` is configured and `fulltext` is omitted, Algolia is kept for backward compatibility. If `'algolia'` is selected but `apiKey` / `indexName` is missing, search falls back to the local full-text search.
+
+```js
+{
+  search: {
+    disable: false,
+    fulltext: 'local', // 'local' | 'algolia'
+  },
+}
+```
+
 ## Built-in local full-text search
 
 Docgeni includes local full-text search by default; no external search service is required. During the build it generates `assets/content/search-index-<locale>.json` for each locale. The index covers:

@@ -37,7 +37,9 @@
 <div class="spacer"></div>
 <div class="action-items">
   @if (global.config.mode | dgIsFull) {
-    <dg-search class="action-item search-container"></dg-search>
+    @if (!global.config.search?.disable) {
+      <dg-search class="action-item search-container"></dg-search>
+    }
   }
   @if (global.config.locales && global.config.locales.length > 1) {
     <dg-locales-selector class="action-icon-item"></dg-locales-selector>
