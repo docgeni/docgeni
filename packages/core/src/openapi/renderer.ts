@@ -114,7 +114,9 @@ function highlightCode(code: string, language: string): string {
 function renderCodeBlock(code: string, language: string, title?: string): string {
     return `<div class="dg-openapi-code"><div class="dg-openapi-code-header"><span class="dg-openapi-code-title">${escapeHtml(
         title || language,
-    )}</span><code-copy></code-copy></div><pre class="language-${escapeAttr(language)}"><code class="language-${escapeAttr(
+    )}</span></div><pre class="language-${escapeAttr(
+        language,
+    )}"><span class="code-block-actions"><code-copy></code-copy></span><code class="language-${escapeAttr(
         language,
     )}">${highlightCode(code, language)}</code></pre></div>`;
 }

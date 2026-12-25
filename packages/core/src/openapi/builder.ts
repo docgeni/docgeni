@@ -1,4 +1,6 @@
 import { toolkit } from '@docgeni/toolkit';
+import { dirname, normalize } from '@angular-devkit/core';
+import { Subscription } from 'rxjs';
 import { DocItem, NavigationItem } from '../interfaces';
 import { DocgeniContext } from '../docgeni.interface';
 import {
@@ -15,6 +17,13 @@ import { OpenApiError } from './utils';
 interface LocaleOpenApiArtifact {
     navs: NavigationItem[];
     docs: DocItem[];
+    /** Page HTML keyed by doc item id; only generated for SSG builds. */
+    contents?: Record<string, string>;
+}
+
+function createNavDocItem(docItem: DocItem, overrides?: Partial<NavigationItem>): NavigationItem {
+    const { content, searchText, ...rest } = docItem;
+    return { ...rest, ...(overrides || {}) } as unknown as NavigationItem;
 }
 
 function normalizeBasePath(value?: string): string {
@@ -81,6 +90,8 @@ function createCategory(id: string, title: string, items: NavigationItem[]): Nav
 export class OpenApiBuilder {
     private artifacts: Record<string, LocaleOpenApiArtifact> = {};
     private model?: OpenApiDocumentModel;
+    private watchSubscription?: Subscription;
+    private watchedDirsKey = '';
 
     constructor(private docgeni: DocgeniContext) {}
 
@@ -90,6 +101,10 @@ export class OpenApiBuilder {
 
     public getDocs(locale: string): DocItem[] {
         return this.artifacts[locale]?.docs || [];
+    }
+
+    public getContents(locale: string): Record<string, string> | undefined {
+        return this.artifacts[locale]?.contents;
     }
 
     public getModel(): OpenApiDocumentModel | undefined {
@@ -122,12 +137,14 @@ export class OpenApiBuilder {
             ? this.docgeni.config.locales
             : [{ key: this.docgeni.config.defaultLocale || 'en-us', name: this.docgeni.config.defaultLocale || 'en-us' }];
         const defaultLocale = this.docgeni.config.defaultLocale;
+        const inlineContent = this.docgeni.config.renderMode === 'ssg';
 
         for (const locale of locales) {
             const linkPrefix = locale.key === defaultLocale ? '' : `${locale.key}/`;
             const pages = renderOpenApiPages(model, basePath, linkPrefix);
             const docItemByRoute = new Map<string, DocItem>();
             const docs: DocItem[] = [];
+            const contents: Record<string, string> = {};
 
             for (const page of pages) {
                 const slug = page.kind === 'overview' ? 'overview' : page.assetName;
@@ -142,19 +159,50 @@ export class OpenApiBuilder {
                     subtitle: page.subtitle,
                     path: page.routePath,
                     channelPath: basePath,
-                    content: page.html,
                     contentPath: relativeAssetPath,
                     toc: this.docgeni.config.toc,
                     headings: page.headings,
                     searchText: page.searchText,
                 };
+                if (inlineContent) {
+                    contents[docItem.id] = page.html;
+                }
                 docItemByRoute.set(page.routePath, docItem);
                 docs.push(docItem);
             }
 
             const navs = [this.buildChannelNav(model, basePath, channelTitle, docItemByRoute)];
-            this.artifacts[locale.key] = { navs, docs };
+            this.artifacts[locale.key] = { navs, docs, contents: inlineContent ? contents : undefined };
         }
+        this.watchSpecFiles(model);
+    }
+
+    private watchSpecFiles(model: OpenApiDocumentModel): void {
+        if (!this.docgeni.watch) {
+            return;
+        }
+        const loadedFiles = model.resolver.getLoadedFilePaths().map((file) => normalize(file));
+        const specDir = dirname(normalize(model.filePath));
+        const dirs = Array.from(new Set(loadedFiles.map((file) => dirname(file))));
+        const key = dirs.slice().sort().join('|');
+        if (this.watchSubscription && key === this.watchedDirsKey) {
+            return;
+        }
+        this.watchSubscription?.unsubscribe();
+        this.watchedDirsKey = key;
+        const loadedSet = new Set(loadedFiles);
+        this.watchSubscription = this.docgeni.host.watchAggregated(dirs, { ignoreInitial: true }).subscribe((events) => {
+            const relevant = events.filter((event) => {
+                const filePath = normalize(String(event.path));
+                if (loadedSet.has(filePath)) {
+                    return true;
+                }
+                return dirname(filePath) === specDir && /\.(?:ya?ml|json)$/i.test(filePath);
+            });
+            if (relevant.length) {
+                this.docgeni.compile({ openapi: true, changes: relevant });
+            }
+        });
     }
 
     private buildChannelNav(
@@ -166,7 +214,7 @@ export class OpenApiBuilder {
         const overviewDoc = docItemByRoute.get(basePath);
         const items: NavigationItem[] = [];
         if (overviewDoc) {
-            items.push(overviewDoc as unknown as NavigationItem);
+            items.push(createNavDocItem(overviewDoc));
         }
 
         const groupMap = new Map(model.groups.map((group) => [group.name, group]));
@@ -174,12 +222,12 @@ export class OpenApiBuilder {
             const groupDoc = group.routePath ? docItemByRoute.get(group.routePath) : undefined;
             const children: NavigationItem[] = [];
             if (groupDoc) {
-                children.push({ ...groupDoc, title: '概览' } as unknown as NavigationItem);
+                children.push(createNavDocItem(groupDoc, { title: '概览' }));
             }
             group.operations.forEach((operation) => {
                 const operationDoc = operation.routePath ? docItemByRoute.get(operation.routePath) : undefined;
                 if (operationDoc) {
-                    children.push(operationDoc as unknown as NavigationItem);
+                    children.push(createNavDocItem(operationDoc));
                 }
             });
             return createCategory(`${basePath}-group-${group.routeSegment || group.key}`, group.name, children);
@@ -226,7 +274,7 @@ export class OpenApiBuilder {
             model.models.forEach((entry) => {
                 const modelDoc = entry.routePath ? docItemByRoute.get(entry.routePath) : undefined;
                 if (modelDoc) {
-                    modelItems.push(modelDoc as unknown as NavigationItem);
+                    modelItems.push(createNavDocItem(modelDoc));
                 }
             });
             if (modelItems.length) {

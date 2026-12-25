@@ -9,6 +9,11 @@ import { LocaleNavigationArtifact } from './navigation-types';
 import { SearchIndexBuilder } from '../search-index-builder';
 import * as path from 'path';
 
+function toNavigationDocItem(docItem: DocItem): DocItem {
+    const { content, searchText, ...rest } = docItem;
+    return rest as DocItem;
+}
+
 export class NavsBuilder {
     private configNavsPreparer?: ConfigNavsPreparer;
     private navigationArtifact: Record<string, LocaleNavigationArtifact> = {};
@@ -31,15 +36,27 @@ export class NavsBuilder {
         for (const localeKey of Object.keys(this.navigationArtifact)) {
             const artifact = this.navigationArtifact[localeKey];
             navsByLocale[localeKey] = artifact.navs;
-            docItemsByLocale[localeKey] = artifact.docs;
+            const publicDocs = artifact.docs.map((doc) => toNavigationDocItem(doc));
+            docItemsByLocale[localeKey] = publicDocs;
+
+            const contents = this.docgeni.openApiBuilder?.getContents(localeKey);
+            let contentsPath: string | undefined;
+            if (contents && Object.keys(contents).length) {
+                contentsPath = `openapi-contents-${localeKey}.json`;
+                await this.docgeni.host.writeFile(
+                    `${this.docgeni.paths.absSiteAssetsContentPath}/${contentsPath}`,
+                    JSON.stringify(contents),
+                );
+            }
 
             await this.docgeni.host.writeFile(
                 `${this.docgeni.paths.absSiteAssetsContentPath}/navigations-${localeKey}.json`,
                 JSON.stringify(
                     {
                         navs: artifact.navs,
-                        docs: artifact.docs,
+                        docs: publicDocs,
                         homeMeta: artifact.homeMeta,
+                        ...(contentsPath ? { contentsPath } : {}),
                     },
                     null,
                     2,

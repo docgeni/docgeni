@@ -123,6 +123,10 @@ export class RefResolver {
         return this.rootFilePath;
     }
 
+    public getLoadedFilePaths(): string[] {
+        return Array.from(this.documents.keys());
+    }
+
     public async loadAllReferences(): Promise<void> {
         const queue = [this.rootFilePath];
         const visited = new Set<string>();

@@ -56,6 +56,9 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
                     await this.docgeni.docsBuilder.emit();
                     this.emits.docs = this.increment.docs;
                 }
+                if (this.increment.openapi && this.docgeni.openApiBuilder) {
+                    await this.docgeni.openApiBuilder.run();
+                }
                 await this.docgeni.navsBuilder.build();
                 await this.docgeni.navsBuilder.emit();
             } else {
@@ -87,7 +90,11 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
             }
         } catch (error) {
             this.docgeni.logger.error(error);
-            throw error;
+            // Keep the dev server alive when a watch-mode incremental compilation fails.
+            // Initial builds and non-watch builds (CI) still fail fast.
+            if (!this.docgeni.watch || !this.increment) {
+                throw error;
+            }
         } finally {
             await this.seal();
             this.hooks.finish.call();

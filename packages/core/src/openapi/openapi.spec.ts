@@ -4,6 +4,8 @@ import { OpenApiBuilder } from './builder';
 import SitemapPlugin from '../plugins/sitemap';
 import { loadOpenApiDocument } from './model';
 import { resolveRefTarget } from './resolver';
+import { toolkit, fs } from '@docgeni/toolkit';
+import { Subject } from 'rxjs';
 
 const SPEC_PATH = `${DEFAULT_TEST_ROOT_PATH}/openapi.yaml`;
 
@@ -366,6 +368,7 @@ paths: {}
             });
             context.config.openapi = { spec: 'openapi.yaml', path: 'api' };
             context.config.defaultLocale = 'en-us';
+            context.config.renderMode = 'ssg';
             await context.openApiBuilder.run();
             const docs = context.openApiBuilder.getDocs('en-us');
             expect(docs.map((doc) => doc.path)).toEqual([
@@ -398,22 +401,30 @@ paths: {}
             ]);
 
             const listPets = docs.find((doc) => doc.title === 'List pets')!;
+            const contents = context.openApiBuilder.getContents('en-us')!;
+            const listPetsHtml = contents[listPets.id];
             expect(listPets.path).toBe('api/operations/listPets');
-            expect(listPets.content).toContain('dg-openapi');
-            expect(listPets.content).toContain('listPets');
-            expect(listPets.content).toContain('/pets');
-            expect(listPets.content).toContain('https://api.example.com/v1/pets?limit=20');
-            expect(listPets.content).toContain('limit');
-            expect(listPets.content).toContain('How many items to return');
-            expect(listPets.content).toContain('X-Trace-Id');
-            expect(listPets.content).toContain('cURL');
-            expect(listPets.content).toContain('JavaScript');
-            expect(listPets.content).toContain('fetch');
-            expect(listPets.content).toContain('application/json');
-            expect(listPets.content).toContain('dg-openapi-model-link');
-            expect(listPets.content).toContain('Pet');
-            expect(listPets.content).toContain('（循环引用）');
-            expect(listPets.content).toContain('dg-openapi-schema-details');
+            expect(listPets.content).toBeUndefined();
+            expect(listPets.contentPath).toBe('openapi/en-us/operation/listPets.html');
+            expect(listPetsHtml).toContain('dg-openapi');
+            expect(listPetsHtml).toContain('listPets');
+            expect(listPetsHtml).toContain('/pets');
+            expect(listPetsHtml).toContain('https://api.example.com/v1/pets?limit=20');
+            expect(listPetsHtml).toContain('limit');
+            expect(listPetsHtml).toContain('How many items to return');
+            expect(listPetsHtml).toContain('X-Trace-Id');
+            expect(listPetsHtml).toContain('cURL');
+            expect(listPetsHtml).toContain('JavaScript');
+            expect(listPetsHtml).toContain('fetch');
+            expect(listPetsHtml).toContain('application/json');
+            expect(listPetsHtml).toContain('dg-openapi-model-link');
+            expect(listPetsHtml).toContain('Pet');
+            expect(listPetsHtml).toContain('（循环引用）');
+            expect(listPetsHtml).toContain('dg-openapi-schema-details');
+            expect(listPetsHtml).toContain(
+                '<pre class="language-bash"><span class="code-block-actions"><code-copy></code-copy></span><code class="language-bash">',
+            );
+            expect(listPetsHtml).not.toContain('</span><code-copy></code-copy></div>');
             expect(listPets.searchText).toContain('listPets');
             expect(listPets.searchText).toContain('/pets');
             expect(listPets.searchText).toContain('List pets');
@@ -429,28 +440,31 @@ paths: {}
             ]);
 
             const createPet = docs.find((doc) => doc.title === 'Create a pet')!;
-            expect(createPet.content).toContain('Authorization');
-            expect(createPet.content).toContain('Bearer');
-            expect(createPet.content).toContain('curl -X POST');
-            expect(createPet.content).toContain('请求体');
-            expect(createPet.content).toContain('Pet');
+            const createPetHtml = contents[createPet.id];
+            expect(createPetHtml).toContain('Authorization');
+            expect(createPetHtml).toContain('Bearer');
+            expect(createPetHtml).toContain('curl -X POST');
+            expect(createPetHtml).toContain('请求体');
+            expect(createPetHtml).toContain('Pet');
 
             const overview = docs[0];
-            expect(overview.content).toContain('Pet API');
-            expect(overview.content).toContain('v1.2.0');
-            expect(overview.content).toContain('https://api.example.com/v1');
-            expect(overview.content).toContain('api/groups/pets');
-            expect(overview.content).toContain('api/models/Pet');
-            expect(overview.content).toContain('bearerAuth');
+            const overviewHtml = contents[overview.id];
+            expect(overviewHtml).toContain('Pet API');
+            expect(overviewHtml).toContain('v1.2.0');
+            expect(overviewHtml).toContain('https://api.example.com/v1');
+            expect(overviewHtml).toContain('api/groups/pets');
+            expect(overviewHtml).toContain('api/models/Pet');
+            expect(overviewHtml).toContain('bearerAuth');
 
             const modelPage = docs.find((doc) => doc.title === 'Pet')!;
-            expect(modelPage.content).toContain('Pet model');
-            expect(modelPage.content).toContain('（循环引用）');
-            expect(modelPage.content).toContain('Category');
+            const modelPageHtml = contents[modelPage.id];
+            expect(modelPageHtml).toContain('Pet model');
+            expect(modelPageHtml).toContain('（循环引用）');
+            expect(modelPageHtml).toContain('Category');
 
             const htmlRoot = `${context.paths.absSiteAssetsContentPath}/openapi/en-us`;
             const html = await context.host.readFile(`${htmlRoot}/operation/listPets.html`);
-            expect(html).toBe(listPets.content);
+            expect(html).toBe(listPetsHtml);
 
             expect((context.openApiBuilder.getModel()!.operations[0].routeSegment || '').length).toBeGreaterThan(0);
 
@@ -482,24 +496,133 @@ paths:
             await expectAsync(context.openApiBuilder!.run()).toBeRejectedWithError(/Duplicate operationId/);
         });
 
-        it('should emit navigation JSON and search index through NavsBuilder', async () => {
+        it('should emit navigation JSON with inline content only once for SSG', async () => {
             const context = createTestDocgeniContext({
                 initialFiles: { [SPEC_PATH]: COMPLETE_SPEC },
             });
             context.config.openapi = { spec: 'openapi.yaml', path: 'docs-api' };
+            context.config.renderMode = 'ssg';
             await context.openApiBuilder.run();
             const navsBuilder = new NavsBuilder(context);
             await navsBuilder.run();
 
-            const navJson = JSON.parse(await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/navigations-en-us.json`));
+            const assetsPath = context.paths.absSiteAssetsContentPath;
+            const navJsonString = await context.host.readFile(`${assetsPath}/navigations-en-us.json`);
+            const navJson = JSON.parse(navJsonString);
+            expect(navJson.contentsPath).toBe('openapi-contents-en-us.json');
             expect(navJson.navs.some((nav: any) => nav.path === 'docs-api')).toBe(true);
             expect(navJson.docs.some((doc: any) => doc.path === 'docs-api/operations/listPets')).toBe(true);
+            expect(navJsonString).not.toContain('dg-openapi');
+            expect(navJsonString).not.toContain('How many items to return');
 
-            const searchJson = JSON.parse(await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/search-index-en-us.json`));
+            const legacyNavJsonString = await context.host.readFile(`${context.paths.absSiteContentPath}/navigations.json`);
+            expect(legacyNavJsonString).not.toContain('dg-openapi');
+            expect(legacyNavJsonString).not.toContain('How many items to return');
+
+            const contentsJsonString = await context.host.readFile(`${assetsPath}/openapi-contents-en-us.json`);
+            expect(contentsJsonString.split('How many items to return').length - 1).toBe(1);
+            const contents = JSON.parse(contentsJsonString);
+            const listDoc = navJson.docs.find((doc: any) => doc.path === 'docs-api/operations/listPets');
+            expect(contents[listDoc.id]).toContain('dg-openapi');
+            expect(contents[listDoc.id]).toContain('How many items to return');
+
+            const searchJson = JSON.parse(await context.host.readFile(`${assetsPath}/search-index-en-us.json`));
             const listEntry = searchJson.entries.find((entry: any) => entry.path === 'docs-api/operations/listPets');
             expect(listEntry).toBeTruthy();
             expect(listEntry.content).toContain('limit');
             expect(listEntry.content).toContain('listPets');
+        });
+
+        it('should load page content on demand in CSR builds', async () => {
+            const context = createTestDocgeniContext({
+                initialFiles: { [SPEC_PATH]: COMPLETE_SPEC },
+            });
+            context.config.openapi = { spec: 'openapi.yaml', path: 'api' };
+            context.config.renderMode = 'csr';
+            await context.openApiBuilder.run();
+            const docs = context.openApiBuilder.getDocs('en-us');
+            expect(docs.every((doc) => doc.content === undefined)).toBe(true);
+            expect(context.openApiBuilder.getContents('en-us')).toBeUndefined();
+            const listPets = docs.find((doc) => doc.title === 'List pets')!;
+            expect(listPets.contentPath).toBe('openapi/en-us/operation/listPets.html');
+            const html = await context.host.readFile(
+                `${context.paths.absSiteAssetsContentPath}/openapi/en-us/operation/listPets.html`,
+            );
+            expect(html).toContain('dg-openapi');
+            expect(html).toContain('How many items to return');
+
+            const navsBuilder = new NavsBuilder(context);
+            await navsBuilder.run();
+            const navJsonString = await context.host.readFile(
+                `${context.paths.absSiteAssetsContentPath}/navigations-en-us.json`,
+            );
+            const navJson = JSON.parse(navJsonString);
+            expect(navJson.contentsPath).toBeUndefined();
+            expect(navJsonString).not.toContain('dg-openapi');
+            await expectAsync(
+                context.host.readFile(`${context.paths.absSiteAssetsContentPath}/openapi-contents-en-us.json`),
+            ).toBeRejected();
+        });
+
+        it('should watch spec and external ref changes and rebuild in watch mode', async () => {
+            const specWithExternalRef = `openapi: 3.0.3
+info: { title: Watch API, version: '1.0.0' }
+paths:
+  /pets:
+    get:
+      operationId: listPets
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: './schemas/pet.yaml#/Pet'
+`;
+            const context = createTestDocgeniContext({
+                watch: true,
+                initialFiles: {
+                    [SPEC_PATH]: specWithExternalRef,
+                    [`${DEFAULT_TEST_ROOT_PATH}/schemas/pet.yaml`]: `Pet:
+  type: object
+  properties:
+    id:
+      type: integer
+`,
+                },
+            });
+            context.config.openapi = { spec: 'openapi.yaml', path: 'api' };
+            const subject = new Subject<fs.HostWatchEvent[]>();
+            const watchSpy = spyOn(context.host, 'watchAggregated').and.callFake((paths, options) => {
+                expect(paths).toContain(`${DEFAULT_TEST_ROOT_PATH}`);
+                expect(paths).toContain(`${DEFAULT_TEST_ROOT_PATH}/schemas`);
+                expect(options).toEqual({ ignoreInitial: true });
+                return subject.asObservable();
+            });
+            const compileSpy = spyOn(context, 'compile');
+            await context.openApiBuilder!.run();
+            expect(watchSpy).toHaveBeenCalled();
+
+            const specEvent = {
+                type: fs.HostWatchEventType.Changed,
+                path: toolkit.path.normalize(SPEC_PATH),
+                time: new Date(),
+            };
+            const refEvent = {
+                type: fs.HostWatchEventType.Changed,
+                path: toolkit.path.normalize(`${DEFAULT_TEST_ROOT_PATH}/schemas/pet.yaml`),
+                time: new Date(),
+            };
+            const markdownEvent = {
+                type: fs.HostWatchEventType.Changed,
+                path: toolkit.path.normalize(`${DEFAULT_TEST_ROOT_PATH}/docs/guide.md`),
+                time: new Date(),
+            };
+            subject.next([markdownEvent]);
+            expect(compileSpy).not.toHaveBeenCalled();
+            subject.next([specEvent, refEvent]);
+            expect(compileSpy).toHaveBeenCalledWith({ openapi: true, changes: [specEvent, refEvent] });
+            (context.openApiBuilder as any).watchSubscription?.unsubscribe();
         });
 
         it('should not create artifacts when openapi config is absent', async () => {
