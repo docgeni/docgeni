@@ -10,7 +10,7 @@ import { IconComponent } from '../icon/icon.component';
 import { LabelComponent } from '../label/label.component';
 import { TableOfContentsComponent } from '../toc/toc.component';
 import { LocalesSelectorComponent } from '../locales-selector/locales-selector.component';
-import { IsModeLitePipe } from '../pipes/mode.pipe';
+import { ThemesSelectorComponent } from '../themes-selector/themes-selector.component';
 
 @Component({
     selector: 'dg-sidebar',
@@ -26,7 +26,7 @@ import { IsModeLitePipe } from '../pipes/mode.pipe';
         LabelComponent,
         TableOfContentsComponent,
         LocalesSelectorComponent,
-        IsModeLitePipe,
+        ThemesSelectorComponent,
     ],
 })
 export class SidebarComponent implements OnInit, OnChanges {

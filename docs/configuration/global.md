@@ -10,10 +10,12 @@ toc: menu
 - 类型：`lite`｜`full`
 - 默认：`lite`
 
-设定文档站点的展示模式。
+兼容旧配置的布局预设。未设置 `themeConfig` 时：
 
-- `lite`：简易模式，左侧菜单 + 右侧内容
-- `full`：站点模式，包含首页、顶部导航、左侧菜单与右侧内容
+- `lite`：`themeConfig.layout` 为 `sidebar`，`themeConfig.nav.channel` 为 `false`
+- `full`：`themeConfig.layout` 为 `site`，`themeConfig.nav.channel` 为 `true`
+
+首页是否展示取决于 `docs/index.md` 是否配置了 `hero` 或 `features`。
 
 ## theme
 
@@ -25,12 +27,71 @@ toc: menu
 - `default`：默认主题，导航背景为白色
 - `angular`：Angular 官网风格，默认导航背景色为 <code style="color: #3f51b5">#3f51b5</code>，可通过修改 SCSS 变量自定义
 
-## switchTheme
+## themeConfig
+
+主题布局与展示配置。写出的字段覆盖 `mode` 推导出的默认值。
+
+```ts
+export default {
+    themeConfig: {
+        layout: 'sidebar',
+        nav: {
+            channel: false,
+        },
+        toc: 'content',
+        footer: 'Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode',
+    },
+};
+```
+
+### themeConfig.layout
+
+- 类型：`sidebar`｜`site`
+- 默认：`lite` 为 `sidebar`，`full` 为 `site`
+
+- `sidebar`：左右结构。Logo、标题、搜索和语言切换在左侧
+- `site`：顶栏壳。Logo、标题、搜索和语言切换在顶部
+
+### themeConfig.nav.channel
+
+- 类型：`boolean`
+- 默认：`lite` 为 `false`，`full` 为 `true`
+
+- `true`：一级导航显示在顶部，左侧只展示当前频道的菜单
+- `false`：一级目录作为类别显示在左侧
+
+`layout: 'sidebar'` 且 `channel: true` 时，顶部只增加一级导航，品牌和搜索仍留在左侧。
+
+### themeConfig.toc <label>1.1.0+</label>
+
+- 类型：`content | menu | false | hidden`
+- 默认：`content`
+
+文档目录（TOC）的展示方式。页面 Front Matter 中的 `toc` 可以覆盖它。
+
+- `content`：显示在内容区域右侧
+- `menu`：显示在左侧菜单中
+- `false` / `hidden`：不显示目录
+
+顶层 `toc` 仍然可用。同时配置时以 `themeConfig.toc` 为准。
+
+### themeConfig.footer <label>1.1.0+</label>
+
+- 类型：`string`
+- 默认：`null`
+
+站点页脚内容，支持 HTML，例如：`Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode`。
+
+顶层 `footer` 仍然可用。同时配置时以 `themeConfig.footer` 为准。
+
+## appearance
 
 - 类型：`boolean`
 - 默认：`false`
 
 是否启用明暗主题切换。开启后支持亮色、暗色与跟随系统三种模式。
+
+`switchTheme` 仍然可用。同时配置时以 `appearance` 为准。
 
 ## title
 
@@ -169,24 +230,6 @@ module.exports = {
 - 默认：`null`
 
 Angular 自定义站点的项目名称。除默认的文档与示例展示外，若还需扩展站点功能，可在仓库中新建 site 项目并填写其名称，Docgeni 会将生成的文档与示例同步到该项目。更多信息见 [自定义站点](/guides/advance/customize)。
-
-## toc <label>1.1.0+</label>
-
-- 类型：`content | menu | false | hidden`
-- 默认：`content`
-
-文档目录（TOC）的展示方式。
-
-- `content`：显示在内容区域右侧
-- `menu`：显示在左侧菜单中
-- `false` / `hidden`：不显示目录
-
-## footer <label>1.1.0+</label>
-
-- 类型：`string`
-- 默认：`null`
-
-站点页脚内容，支持 HTML，例如：`Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode`。
 
 ## defaultLocale
 

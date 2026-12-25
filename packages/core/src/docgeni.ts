@@ -7,6 +7,7 @@ import { toolkit, fs, debug } from '@docgeni/toolkit';
 
 import { DocgeniContext, DocgeniHooks, DocgeniOptions } from './docgeni.interface';
 import { DEFAULT_CONFIG, normalizeBuildConfig } from './defaults';
+import { isDocgeniLayout, isDocItemToc, normalizeThemeConfig } from './theme-config';
 import { DocgeniPaths } from './docgeni-paths';
 import { ValidationError } from './errors';
 import { DocsBuilder, DocSourceFile, LibrariesBuilder, NavsBuilder } from './builders';
@@ -143,6 +144,18 @@ export class Docgeni implements DocgeniContext {
             throw new ValidationError(`mode must be full or lite, current is ${this.config.mode}`);
         }
 
+        if (this.config.themeConfig?.layout && !isDocgeniLayout(this.config.themeConfig.layout)) {
+            throw new ValidationError(`themeConfig.layout must be sidebar or site, current is ${this.config.themeConfig.layout}`);
+        }
+
+        if (this.config.themeConfig?.nav?.channel !== undefined && typeof this.config.themeConfig.nav.channel !== 'boolean') {
+            throw new ValidationError(`themeConfig.nav.channel must be a boolean, current is ${this.config.themeConfig.nav.channel}`);
+        }
+
+        if (this.config.themeConfig?.toc !== undefined && !isDocItemToc(this.config.themeConfig.toc)) {
+            throw new ValidationError(`themeConfig.toc must be content, menu, hidden or false, current is ${this.config.themeConfig.toc}`);
+        }
+
         if (!['csr', 'ssg', 'ssr'].includes(this.config.renderMode!)) {
             throw new ValidationError(`renderMode must be csr, ssg or ssr, current is ${this.config.renderMode}`);
         }
@@ -168,7 +181,29 @@ export class Docgeni implements DocgeniContext {
         config.defaultLocale = config.defaultLocale || DEFAULT_CONFIG.defaultLocale;
         config.mode = config.mode || DEFAULT_CONFIG.mode;
         config.theme = config.theme || DEFAULT_CONFIG.theme;
-        config.toc = config.toc || DEFAULT_CONFIG.toc;
+        if (inputConfig?.themeConfig?.layout && !isDocgeniLayout(inputConfig.themeConfig.layout)) {
+            throw new ValidationError(`themeConfig.layout must be sidebar or site, current is ${inputConfig.themeConfig.layout}`);
+        }
+        if (inputConfig?.themeConfig?.nav?.channel !== undefined && typeof inputConfig.themeConfig.nav.channel !== 'boolean') {
+            throw new ValidationError(`themeConfig.nav.channel must be a boolean, current is ${inputConfig.themeConfig.nav.channel}`);
+        }
+        if (inputConfig?.themeConfig?.toc !== undefined && !isDocItemToc(inputConfig.themeConfig.toc)) {
+            throw new ValidationError(`themeConfig.toc must be content, menu, hidden or false, current is ${inputConfig.themeConfig.toc}`);
+        }
+        const appearance = inputConfig?.appearance ?? inputConfig?.switchTheme ?? DEFAULT_CONFIG.appearance;
+        config.appearance = appearance;
+        config.switchTheme = appearance;
+        config.themeConfig = normalizeThemeConfig({
+            ...config,
+            toc: inputConfig?.themeConfig?.toc ?? inputConfig?.toc,
+            footer: inputConfig?.themeConfig?.footer ?? inputConfig?.footer,
+        });
+        config.toc = config.themeConfig.toc;
+        if (config.themeConfig.footer !== undefined) {
+            config.footer = config.themeConfig.footer;
+        } else {
+            delete config.footer;
+        }
         config.renderMode = config.renderMode || DEFAULT_CONFIG.renderMode;
         config.build = normalizeBuildConfig(inputConfig?.build);
         // set locales from defaultLocale

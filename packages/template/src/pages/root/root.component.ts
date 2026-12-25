@@ -7,18 +7,17 @@ import { GlobalContext } from '../../services/public-api';
 import { NavigationItem } from '../../interfaces';
 import { NavbarComponent } from '../../shared/navbar/navbar.component';
 import { SidebarComponent } from '../../shared/sidebar/sidebar.component';
-import { IsModeLitePipe, IsModeFullPipe } from '../../shared/pipes/mode.pipe';
 
 @Component({
     selector: 'dg-root-actual',
     templateUrl: './root.component.html',
     host: {
         class: 'dg-main dg-layout',
-        '[class.dg-scroll-container]': "global.config.mode === 'lite' || !!navigationService.channel()",
+        '[class.dg-scroll-container]': 'global.isSidebarLayout || !!navigationService.channel()',
         '[class.dg-sidebar-show]': 'navigationService.showSidebar()',
     },
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NavbarComponent, SidebarComponent, RouterOutlet, IsModeFullPipe],
+    imports: [NavbarComponent, SidebarComponent, RouterOutlet],
 })
 export class ActualRootComponent {
     public global = inject(GlobalContext);
@@ -36,7 +35,7 @@ export class ActualRootComponent {
     );
 
     sidebarMenus = computed(() => {
-        if (this.global.config.mode === 'lite') {
+        if (!this.global.channelNav) {
             return this.navigationService.navs();
         }
         const items = this.navigationService.channel()?.items;
@@ -45,7 +44,7 @@ export class ActualRootComponent {
 
     constructor() {
         effect(() => {
-            if (this.global.config.mode !== 'full') {
+            if (!this.global.channelNav) {
                 return;
             }
             this.navigationService.selectChannelByPath(this.url() ?? this.router.url);

@@ -38,7 +38,7 @@ export class TableOfContentsComponent implements OnInit, OnDestroy {
     private urlFragment = '';
 
     constructor() {
-        if (this.global.config.mode === 'lite') {
+        if (!this.global.hasTopBar) {
             OFFSET = 0;
         }
         this.router.events.pipe(takeUntil(this.destroyed)).subscribe((event) => {

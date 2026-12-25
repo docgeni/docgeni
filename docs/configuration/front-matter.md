@@ -60,7 +60,7 @@ Front Matter 是 Markdown 文件头部的 YAML 元数据，用于控制一级导
 - 类型：`content | menu | hidden | false`
 - 默认：`content`
 
-文档目录（TOC）的展示方式，可覆盖 [全局 toc 配置](/configuration/global#toc)。
+文档目录（TOC）的展示方式，可覆盖 [themeConfig.toc](/configuration/global#themeconfigtoc)。
 
 - `content`：显示在内容区域右侧
 - `menu`：显示在左侧菜单中

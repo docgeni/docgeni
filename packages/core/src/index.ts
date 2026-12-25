@@ -12,6 +12,7 @@ export {
     DocgeniOpenApiGroupBy,
 } from './interfaces';
 export * from './defaults';
+export * from './theme-config';
 export * from './builders';
 export * from './openapi';
 export * from './types';

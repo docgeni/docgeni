@@ -65,7 +65,7 @@ export class TocService {
     constructor() {
         const global = inject(GlobalContext);
 
-        if (global.config.mode === 'lite') {
+        if (!global.hasTopBar) {
             OFFSET = 0;
         }
         this.viewportScroller.setOffset([0, OFFSET]);

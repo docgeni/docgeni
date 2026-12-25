@@ -3,7 +3,7 @@ title: Customize Home
 order: 30
 ---
 
-In **`full` mode**, visiting `/` shows a dedicated home page instead of jumping straight into a doc. Use it to introduce your project and link to important pages. This page explains how to set it up.
+When `docs/index.md` configures `hero` or `features`, visiting `/` shows the home page. Both `sidebar` and `site` layouts follow this rule. Use the home page to introduce your project and link to important pages.
 
 ## What does the home page include?
 
@@ -27,7 +27,7 @@ Layout sketch:
 └─────────────────────────────────────┘
 ```
 
-<alert type="info">`lite` mode has no separate home page; the site opens on the doc list instead.</alert>
+<alert type="info">A plain `index.md` stays the doc page at `/`. When `index.md` is absent, channel navigation opens the first channel, and sidebar categories open the first doc.</alert>
 
 ## Which file do I edit?
 

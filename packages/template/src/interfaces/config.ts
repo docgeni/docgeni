@@ -28,6 +28,32 @@ export interface HomeDocMeta {
 
 export type DocgeniMode = 'full' | 'lite';
 
+export type DocgeniLayout = 'sidebar' | 'site';
+
+export interface DocgeniThemeNavConfig {
+    /** Show first-level items as top channels. `false` keeps them as sidebar categories. **/
+    channel?: boolean;
+}
+
+export interface DocgeniThemeConfig {
+    /** `sidebar` is the left-right layout. `site` uses the top navbar shell. **/
+    layout?: DocgeniLayout;
+    nav?: DocgeniThemeNavConfig;
+    /** Default toc placement. Page front matter can override it. **/
+    toc?: DocItemToc;
+    /** Footer HTML. **/
+    footer?: string;
+}
+
+export interface ResolvedDocgeniThemeConfig {
+    layout: DocgeniLayout;
+    nav: {
+        channel: boolean;
+    };
+    toc: DocItemToc;
+    footer?: string;
+}
+
 export type DocgeniRenderMode = 'csr' | 'ssg' | 'ssr';
 
 export enum DocgeniTheme {
@@ -114,10 +140,12 @@ export interface DocgeniConfig {
     title?: string;
     /** Description of documentation **/
     description?: string;
-    /** Mode of documentation, full mode contains nav, home page, lite mode only contains menu and doc viewers **/
+    /** Compatibility preset. `lite` maps to sidebar layout, `full` maps to site layout and channel navigation. **/
     mode?: DocgeniMode;
     /** Theme, angular navbar style and default style **/
     theme?: 'default' | 'angular';
+    /** Theme layout, navigation, toc and footer. Overrides the defaults derived from `mode`. **/
+    themeConfig?: DocgeniThemeConfig;
     /** Base href of documentation, default is / **/
     baseHref?: string;
     /** Logo url*/
@@ -146,15 +174,17 @@ export interface DocgeniConfig {
     locales?: Locale[];
     /** Default locale **/
     defaultLocale?: string;
-    /** Enable themes */
+    /** Enable light, dark and system appearance switching. **/
+    appearance?: boolean;
+    /** @deprecated Use appearance. **/
     switchTheme?: boolean;
-    /** footer content **/
+    /** @deprecated Use themeConfig.footer. **/
     footer?: string;
     /** algolia config */
     algolia?: DocgeniAlgoliaConfig;
     /** search config */
     search?: DocgeniSearchConfig;
-    /** default toc, default is content **/
+    /** @deprecated Use themeConfig.toc. **/
     toc?: DocItemToc;
     /** sitemap config */
     sitemap?: DocgeniSitemapConfig;
@@ -174,10 +204,12 @@ export interface DocgeniSiteConfig {
     heading?: string;
     /** Description of documentation **/
     description?: string;
-    /** Mode of documentation, full mode contains nav, home page, lite mode only contains menu and doc viewers **/
+    /** Compatibility preset. `lite` maps to sidebar layout, `full` maps to site layout and channel navigation. **/
     mode?: 'full' | 'lite';
     /** Theme, angular navbar style and default style **/
     theme?: 'default' | 'angular';
+    /** Resolved theme layout, navigation, toc and footer. **/
+    themeConfig?: ResolvedDocgeniThemeConfig;
     /** Base href of documentation, default is / **/
     baseHref?: string;
     /** Heads of documentation*/
@@ -192,10 +224,14 @@ export interface DocgeniSiteConfig {
     locales?: Locale[];
     /** Default locale **/
     defaultLocale?: string;
-    /** Enable themes */
+    /** Enable light, dark and system appearance switching. **/
+    appearance?: boolean;
+    /** @deprecated Use appearance. **/
     switchTheme?: boolean;
-    /** footer content **/
+    /** Footer HTML. Prefer themeConfig.footer. **/
     footer?: string;
+    /** Default toc placement. Prefer themeConfig.toc. **/
+    toc?: DocItemToc;
     /** algolia config */
     algolia?: DocgeniAlgoliaConfig;
     /** search config */

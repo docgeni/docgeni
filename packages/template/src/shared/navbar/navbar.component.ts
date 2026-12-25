@@ -8,7 +8,6 @@ import { DropdownMenuComponent } from '../dropdown/dropdown-menu.component';
 import { SearchComponent } from '../search/search.component';
 import { LocalesSelectorComponent } from '../locales-selector/locales-selector.component';
 import { ThemesSelectorComponent } from '../themes-selector/themes-selector.component';
-import { IsModeFullPipe } from '../pipes/mode.pipe';
 
 @Component({
     selector: 'dg-navbar',
@@ -23,7 +22,6 @@ import { IsModeFullPipe } from '../pipes/mode.pipe';
         SearchComponent,
         LocalesSelectorComponent,
         ThemesSelectorComponent,
-        IsModeFullPipe,
     ],
     changeDetection: ChangeDetectionStrategy.Eager,
     host: {

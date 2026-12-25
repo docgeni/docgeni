@@ -37,7 +37,7 @@ export class NavigationService {
             });
         } else {
             index = docItems.findIndex((docItem) => {
-                return docItem.path === path && (this.global.config.mode === 'lite' ? true : !docItem.channelPath);
+                return docItem.path === path && (this.global.channelNav ? !docItem.channelPath : true);
             });
         }
         if (index > -1) {

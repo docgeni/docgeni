@@ -44,10 +44,17 @@ describe('#config', () => {
                 publicDir: '.docgeni/public',
                 locales: [{ name: 'en-us', key: 'en-us' }],
                 defaultLocale: 'en-us',
+                appearance: false,
                 switchTheme: false,
                 libs: [],
                 navs: [],
                 toc: 'content',
+                themeConfig: {
+                    layout: 'sidebar',
+                    nav: { channel: false },
+                    toc: 'content',
+                    footer: undefined,
+                },
                 renderMode: 'csr',
                 build: DEFAULT_BUILD_CONFIG,
             });
@@ -126,8 +133,47 @@ describe('#config', () => {
 
             expect(docgeni.config).toEqual({
                 ...customConfig,
+                appearance: true,
+                switchTheme: true,
+                toc: 'menu',
+                footer: customConfig.footer,
+                themeConfig: {
+                    layout: 'site',
+                    nav: { channel: true },
+                    toc: 'menu',
+                    footer: customConfig.footer,
+                },
                 renderMode: 'csr',
                 build: DEFAULT_BUILD_CONFIG,
+            });
+        });
+
+        it('should let themeConfig override the layout defaults from mode', () => {
+            const docgeni = new Docgeni({
+                config: {
+                    mode: 'lite',
+                    appearance: false,
+                    switchTheme: true,
+                    toc: 'menu',
+                    footer: 'legacy footer',
+                    themeConfig: {
+                        layout: 'site',
+                        nav: { channel: true },
+                        toc: 'hidden',
+                        footer: 'theme footer',
+                    },
+                },
+            });
+
+            expect(docgeni.config.appearance).toBe(false);
+            expect(docgeni.config.switchTheme).toBe(false);
+            expect(docgeni.config.toc).toBe('hidden');
+            expect(docgeni.config.footer).toBe('theme footer');
+            expect(docgeni.config.themeConfig).toEqual({
+                layout: 'site',
+                nav: { channel: true },
+                toc: 'hidden',
+                footer: 'theme footer',
             });
         });
 
