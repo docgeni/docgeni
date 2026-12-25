@@ -40,7 +40,7 @@ Docgeni 可以读取 OpenAPI 3.x 规范（YAML 或 JSON），在文档站中生�
    } satisfies DocgeniConfig;
    ```
 
-   本仓库在 `docs/openapi.yaml` 中提供了一个完整示例：按 `tags` 将接口分为「用户管理」「订单管理」「商品管理」，并为每个模块提供列表、详情、创建、更新和删除接口。
+   本仓库在 `docs/openapi.yaml` 中提供了一个完整示例：按 `tags` 将接口分为「用户管理」「订单管理」「商品管理」，并为每个模块提供列表、详情、创建、更新和删除接口。示例还包含 `webhooks` 和接口上的 `callbacks`。英文描述放在 `docs/openapi.en-us.yaml`。
 
 3. 执行 `docgeni serve` 或 `docgeni build`。顶部导航会生成 `REST API` 入口，点击后左侧展示分组与接口 summary，右侧展示规范概览、接口页和模型页。
 
@@ -51,19 +51,28 @@ Docgeni 可以读取 OpenAPI 3.x 规范（YAML 或 JSON），在文档站中生�
 - 配置 `groupBy: 'path'` 时，按接口 path 的首个路径段分组。
 - 规范包含 `x-tagGroups` 时会生成两级分组菜单；`components.schemas` 中的模型统一收纳在「模型」分组下。
 - 左侧菜单的分组、接口与模型均可直接点击查看对应页面。
+- 规范中的 `webhooks` 和接口 `callbacks` 会分别收纳在「Webhook」和「Callback」分组下。
 
 ## 生成的页面
 
-- 规范概览：`/<path>`，展示标题、版本、描述、服务、认证方式、分组与模型入口
+- 规范概览：`/<path>`，展示标题、版本、描述、服务、认证方式、分组、Webhook、Callback 与模型入口
 - 接口页：`/<path>/operations/<operationId>`，优先使用 `operationId`，缺少时回退为 `方法-path`
+- Webhook 页：`/<path>/webhooks/<operationId>`，展示规范 `webhooks` 中的通知
+- Callback 页：`/<path>/callbacks/<operationId>`，展示接口 `callbacks` 中的回调，并链接回来源接口
 - 模型页：`/<path>/models/<模型名>`，展示 `components.schemas` 中的可复用模型
 
-接口页会展示描述、请求方法与 path、服务、请求参数、Request Body、Responses、示例，以及构建期生成的 cURL 和 JavaScript 代码示例。Path 与 Query 参数合并展示在请求参数下，并在参数行右侧标明 Query 或 Path；Header 与 Cookie 参数仍单独分组。没有请求参数、请求体或响应内容时，对应区块不会展示。请求体和响应体可用 Schema、Example、JSON、Type 切换：Example 展示实际示例数据，JSON 按 Schema 展示字段类型。嵌套模型可以展开查看，循环引用会渲染为指向模型页的链接。
+接口页会展示描述、请求方法与 path、服务、请求参数、Request Body、Responses、示例，以及构建期生成的 cURL 和 JavaScript 代码示例。接口定义了 `callbacks` 时，接口页会列出对应回调。Path 与 Query 参数合并展示在请求参数下，并在参数行右侧标明 Query 或 Path；Header 与 Cookie 参数仍单独分组。没有请求参数、请求体或响应内容时，对应区块不会展示。必填请求体在「请求体」后显示红色 *。请求体和响应体可用 Schema、Example、JSON、Type 切换：Example 展示实际示例数据，JSON 按 Schema 展示字段类型。嵌套模型可以展开查看，循环引用会渲染为指向模型页的链接。
+
+Webhook 和 Callback 的地址由接收方提供，页面展示通知名称或回调表达式、请求与响应，不生成客户端调用示例。
+
+## 规范描述多语言
+
+默认语言读取 `spec` 指向的规范。其他语言读取同一目录下、扩展名前带语言 key 的规范文件，例如默认规范 `docs/openapi.yaml` 对应英文规范 `docs/openapi.en-us.yaml`。某个语言没有对应文件时，回退到默认规范。请求体、示例、来源接口、响应、API 地址、服务等页面文案和「其他」「模型」菜单标题会随站点语言切换。
 
 ## 搜索与静态发布
 
-- 搜索索引收录 `operationId`、接口路径、摘要、参数名与 `tag`。配置了多份规范时，每一份规范的页面都会进入搜索索引。
-- sitemap 会收录每一份规范的概览、接口和模型页面。
+- 搜索索引收录 `operationId`、接口路径、摘要、参数名与 `tag`，Webhook 和 Callback 页面也会进入搜索。配置了多份规范时，每一份规范的页面都会进入搜索索引。
+- sitemap 会收录每一份规范的概览、接口、Webhook、Callback 和模型页面。
 - 接口页正文在构建期按页生成独立 HTML 文件：默认（CSR）按需加载当前页正文，使用 `renderMode: 'ssg'` 时通过独立内容映射在预渲染阶段内联，页面 HTML 中包含完整接口正文。多份规范的页面都会预渲染。
 - `docgeni serve` 会监听每一份规范及外部 `$ref` 文件的变化并自动重新生成页面、菜单、搜索索引与 sitemap。
 
@@ -79,6 +88,6 @@ Docgeni 可以读取 OpenAPI 3.x 规范（YAML 或 JSON），在文档站中生�
 
 ## 当前范围
 
-`openapi` 可以是一份规范，也可以是规范数组。每份规范生成独立的导航频道和页面。在线调试、Markdown 嵌入以及规范描述的多语言暂不包含在内；组件的 TypeScript API 页面保持不变。
+`openapi` 可以是一份规范，也可以是规范数组。每份规范生成独立的导航频道和页面。在线调试和 Markdown 嵌入暂不包含在内；组件的 TypeScript API 页面保持不变。
 
 完整配置字段与默认值见 [OpenAPI 配置](/configuration/openapi)。

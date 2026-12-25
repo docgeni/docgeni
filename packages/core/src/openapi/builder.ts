@@ -3,14 +3,8 @@ import { dirname, normalize } from '@angular-devkit/core';
 import { Subscription } from 'rxjs';
 import { DocItem, DocgeniConfig, DocgeniNavItem, DocgeniOpenApiConfig, DocItemToc, NavigationItem } from '../interfaces';
 import { DocgeniContext } from '../docgeni.interface';
-import {
-    loadOpenApiDocument,
-    OPENAPI_MODELS_GROUP_TITLE,
-    OPENAPI_OTHER_GROUP_NAME,
-    OpenApiDocumentModel,
-    OpenApiGroupModel,
-    OpenApiOperationModel,
-} from './model';
+import { loadOpenApiDocument, OPENAPI_OTHER_GROUP_NAME, OpenApiDocumentModel, OpenApiGroupModel, OpenApiOperationModel } from './model';
+import { openApiGroupTitle, openApiLabel } from './labels';
 import { renderOpenApiPages } from './renderer';
 import { OpenApiError } from './utils';
 
@@ -24,6 +18,30 @@ interface LocaleOpenApiArtifact {
 function createNavDocItem(docItem: DocItem, overrides?: Partial<NavigationItem>): NavigationItem {
     const { content, searchText, ...rest } = docItem;
     return { ...rest, ...(overrides || {}) } as unknown as NavigationItem;
+}
+
+function localeSpecPath(specPath: string, locale: string): string {
+    const match = specPath.match(/^(.*)(\.[^./\\]+)$/);
+    if (!match) {
+        return `${specPath}.${locale}`;
+    }
+    return `${match[1]}.${locale}${match[2]}`;
+}
+
+async function resolveLocaleSpecPath(
+    host: DocgeniContext['host'],
+    defaultSpecPath: string,
+    locale: string,
+    defaultLocale: string | undefined,
+): Promise<string> {
+    if (!locale || locale === defaultLocale) {
+        return defaultSpecPath;
+    }
+    const candidate = localeSpecPath(defaultSpecPath, locale);
+    if (await host.exists(candidate)) {
+        return candidate;
+    }
+    return defaultSpecPath;
 }
 
 function normalizeBasePath(value?: string): string {
@@ -141,16 +159,42 @@ function uniqueSegment(baseValue: string, usedSegments: Set<string>): string {
     return candidate;
 }
 
+function assignOperationRoute(
+    operation: OpenApiOperationModel,
+    basePath: string,
+    folder: string,
+    fallback: string,
+    usedSegments: Set<string>,
+): void {
+    const baseSegment = operation.operationId
+        ? sanitizeSegment(operation.operationId, fallback)
+        : sanitizeSegment(
+              operation.kind === 'callback'
+                  ? `${operation.parentOperationKey || 'callback'}-${operation.callbackName || 'callback'}-${operation.method}-${operation.path}`
+                  : `${operation.method}-${operation.path}`,
+              fallback,
+          );
+    const routeSegment = uniqueSegment(baseSegment, usedSegments);
+    operation.routeSegment = routeSegment;
+    operation.routePath = `${basePath}/${folder}/${routeSegment}`;
+}
+
 function assignRoutes(model: OpenApiDocumentModel, basePath: string): void {
     const usedOperationSegments = new Set<string>();
     model.operations.forEach((operation: OpenApiOperationModel, index: number) => {
-        const fallback = `operation-${index + 1}`;
-        const baseSegment = operation.operationId
-            ? sanitizeSegment(operation.operationId, fallback)
-            : sanitizeSegment(`${operation.method}-${operation.path}`, fallback);
-        const routeSegment = uniqueSegment(baseSegment, usedOperationSegments);
-        operation.routeSegment = routeSegment;
-        operation.routePath = `${basePath}/operations/${routeSegment}`;
+        assignOperationRoute(operation, basePath, 'operations', `operation-${index + 1}`, usedOperationSegments);
+    });
+    const usedWebhookSegments = new Set<string>();
+    model.webhooks.forEach((operation: OpenApiOperationModel, index: number) => {
+        assignOperationRoute(operation, basePath, 'webhooks', `webhook-${index + 1}`, usedWebhookSegments);
+    });
+    const usedCallbackSegments = new Set<string>();
+    model.callbackOperations.forEach((operation: OpenApiOperationModel, index: number) => {
+        assignOperationRoute(operation, basePath, 'callbacks', `callback-${index + 1}`, usedCallbackSegments);
+    });
+    const routeByKey = new Map(model.operations.map((operation) => [operation.key, operation.routePath]));
+    model.callbackOperations.forEach((operation) => {
+        operation.parentRoutePath = operation.parentOperationKey ? routeByKey.get(operation.parentOperationKey) : undefined;
     });
     const usedGroupSegments = new Set<string>();
     model.groups.forEach((group: OpenApiGroupModel, index: number) => {
@@ -217,12 +261,14 @@ export class OpenApiBuilder {
         const inlineContent = this.docgeni.config.renderMode === 'ssg';
         const usedChannelPaths = new Set<string>();
         const built: Array<{
-            model: OpenApiDocumentModel;
+            source: OpenApiSource;
             basePath: string;
-            channelTitle: string;
+            configuredTitle?: string;
             showToc: boolean;
             showServers: boolean;
             pageToc: DocItemToc;
+            groupBy: 'tag' | 'path';
+            defaultSpecPath: string;
         }> = [];
 
         for (const source of sources) {
@@ -236,17 +282,22 @@ export class OpenApiBuilder {
                     : 'content'
                 : false;
             const configuredChannel = boundNavs.get(source.bindingPath);
-            const specPath = this.docgeni.paths.getAbsPath(config.spec);
-            const model = await loadOpenApiDocument(this.docgeni.host, specPath, groupBy);
-            this.models.push(model);
+            const defaultSpecPath = this.docgeni.paths.getAbsPath(config.spec);
             const basePath = normalizeBasePath(configuredChannel?.path || config.path);
             if (usedChannelPaths.has(basePath)) {
                 throw new OpenApiError(`Duplicate OpenAPI channel path "${basePath}"`);
             }
             usedChannelPaths.add(basePath);
-            const channelTitle = config.title || configuredChannel?.title || model.info.title;
-            assignRoutes(model, basePath);
-            built.push({ model, basePath, channelTitle, showToc, showServers, pageToc });
+            built.push({
+                source,
+                basePath,
+                configuredTitle: config.title || configuredChannel?.title,
+                showToc,
+                showServers,
+                pageToc,
+                groupBy,
+                defaultSpecPath,
+            });
         }
 
         for (const locale of locales) {
@@ -256,9 +307,15 @@ export class OpenApiBuilder {
             const contents: Record<string, string> = {};
 
             for (const item of built) {
-                const pages = renderOpenApiPages(item.model, item.basePath, linkPrefix, {
+                const specPath = await resolveLocaleSpecPath(this.docgeni.host, item.defaultSpecPath, locale.key, defaultLocale);
+                const model = await loadOpenApiDocument(this.docgeni.host, specPath, item.groupBy);
+                this.models.push(model);
+                assignRoutes(model, item.basePath);
+                const channelTitle = item.configuredTitle || model.info.title;
+                const pages = renderOpenApiPages(model, item.basePath, linkPrefix, {
                     toc: item.showToc,
                     servers: item.showServers,
+                    locale: locale.key,
                 });
                 const docItemByRoute = new Map<string, DocItem>();
 
@@ -279,7 +336,7 @@ export class OpenApiBuilder {
                         toc: item.pageToc,
                         headings: page.headings,
                         searchText: page.searchText,
-                        ...(page.kind === 'overview' && item.model.info.version ? { version: `v${item.model.info.version}` } : {}),
+                        ...(page.kind === 'overview' && model.info.version ? { version: `v${model.info.version}` } : {}),
                     };
                     if (inlineContent) {
                         contents[docItem.id] = page.html;
@@ -288,7 +345,7 @@ export class OpenApiBuilder {
                     docs.push(docItem);
                 }
 
-                navs.push(this.buildChannelNav(item.model, item.basePath, item.channelTitle, docItemByRoute));
+                navs.push(this.buildChannelNav(model, item.basePath, channelTitle, docItemByRoute, locale.key));
             }
 
             this.artifacts[locale.key] = { navs, docs, contents: inlineContent ? contents : undefined };
@@ -329,6 +386,7 @@ export class OpenApiBuilder {
         basePath: string,
         channelTitle: string,
         docItemByRoute: Map<string, DocItem>,
+        locale: string,
     ): NavigationItem {
         const overviewDoc = docItemByRoute.get(basePath);
         const items: NavigationItem[] = [];
@@ -350,7 +408,7 @@ export class OpenApiBuilder {
                     );
                 }
             });
-            return createCategory(`${basePath}-group-${group.routeSegment || group.key}`, group.name, children);
+            return createCategory(`${basePath}-group-${group.routeSegment || group.key}`, openApiGroupTitle(locale, group.name), children);
         };
 
         if (model.groupBy === 'tag' && model.tagGroups.length) {
@@ -377,7 +435,7 @@ export class OpenApiBuilder {
                     items.push(
                         createCategory(
                             `${basePath}-ungrouped-groups`,
-                            OPENAPI_OTHER_GROUP_NAME,
+                            openApiLabel(locale, 'other'),
                             ungroupedGroups.map((group) => buildGroupItem(group)),
                         ),
                     );
@@ -389,6 +447,26 @@ export class OpenApiBuilder {
             });
         }
 
+        const appendOperationGroup = (id: string, title: string, operations: OpenApiOperationModel[]) => {
+            const groupItems: NavigationItem[] = [];
+            operations.forEach((operation) => {
+                const operationDoc = operation.routePath ? docItemByRoute.get(operation.routePath) : undefined;
+                if (operationDoc) {
+                    groupItems.push(
+                        createNavDocItem(operationDoc, {
+                            subtitle: undefined,
+                            method: operation.method.toUpperCase(),
+                        }),
+                    );
+                }
+            });
+            if (groupItems.length) {
+                items.push(createCategory(id, title, groupItems));
+            }
+        };
+        appendOperationGroup(`${basePath}-webhooks`, 'Webhook', model.webhooks);
+        appendOperationGroup(`${basePath}-callbacks`, 'Callback', model.callbackOperations);
+
         if (model.models.length) {
             const modelItems: NavigationItem[] = [];
             model.models.forEach((entry) => {
@@ -398,7 +476,7 @@ export class OpenApiBuilder {
                 }
             });
             if (modelItems.length) {
-                items.push(createCategory(`${basePath}-models`, OPENAPI_MODELS_GROUP_TITLE, modelItems));
+                items.push(createCategory(`${basePath}-models`, openApiLabel(locale, 'models'), modelItems));
             }
         }
 
