@@ -20,9 +20,14 @@ export interface HostWatchEvent {
 export class FileSystemWatcher {
     private watcher: FSWatcher;
     private events$ = new Subject<HostWatchEvent>();
+    readonly ready: Promise<void>;
 
     constructor(options: WatchOptions = { persistent: true, ignoreInitial: true }) {
         this.watcher = new FSWatcher(options);
+        this.ready = new Promise((resolve, reject) => {
+            this.watcher.once('ready', () => resolve());
+            this.watcher.once('error', (error) => reject(error instanceof Error ? error : new Error(String(error))));
+        });
         this.initialize();
     }
 

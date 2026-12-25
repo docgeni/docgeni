@@ -27,7 +27,9 @@ export class DocgeniNodeJsAsyncHost extends NodeJsAsyncHost {
     watch(path: string, options?: DocgeniHostWatchOptions): Observable<virtualFs.HostWatchEvent> {
         options = { persistent: true, recursive: true, ...options };
         const watcher = new FileSystemWatcher(options);
-        return watcher.watch(path) as Observable<virtualFs.HostWatchEvent>;
+        const events = watcher.watch(path) as Observable<virtualFs.HostWatchEvent> & { ready: Promise<void> };
+        events.ready = watcher.ready;
+        return events;
     }
 
     mkdir(path: Path) {

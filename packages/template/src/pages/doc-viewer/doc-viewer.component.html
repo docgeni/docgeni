@@ -4,7 +4,7 @@
   } @else {
     <div class="dg-doc-viewer-inner">
       <div class="dg-doc-viewer-inner-content">
-        <dg-doc-header [title]="docItem.title!" [subtitle]="docItem.subtitle!"></dg-doc-header>
+        <dg-doc-header [title]="docItem.title!" [subtitle]="docItem.subtitle!" [version]="docItem.version!"></dg-doc-header>
         @if (docItem.content) {
           <dg-content-viewer [content]="docItem.content"></dg-content-viewer>
         } @else {

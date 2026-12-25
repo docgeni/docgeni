@@ -20,7 +20,12 @@ $dg-gray-600: var(--dg-gray-600) !default;
 $dg-gray-700: var(--dg-gray-700) !default;
 $dg-gray-800: var(--dg-gray-800) !default;
 
-$dg-bg-color: var(--dg-bg-color) !default; // 主背景色
+$dg-bg-default: var(--dg-bg-default) !default;
+$dg-bg-secondary: var(--dg-bg-secondary) !default;
+$dg-bg-tertiary: var(--dg-bg-tertiary) !default;
+$dg-bg-quaternary: var(--dg-bg-quaternary) !default;
+$dg-bg-quinary: var(--dg-bg-quinary) !default;
+$dg-bg-color: var(--dg-bg-color) !default; // 主背景色，等同 default
 $dg-text-color: var(--dg-text-color) !default; // 主文字色
 
 $dg-yiq-contrasted-threshold: 180 !default;

@@ -92,7 +92,7 @@ export default {
     openapi: {
         spec: './docs/openapi.yaml',
         groupBy: 'tag',
-        layout: 'left-right',
+        toc: false,
     },
     locales: [
         {

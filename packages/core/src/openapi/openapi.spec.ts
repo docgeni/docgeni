@@ -372,7 +372,7 @@ paths: {}
     });
 
     describe('builder and rendering', () => {
-        it('should render overview, group, operation and model pages with menu, search and SSG content', async () => {
+        it('should render overview, operation and model pages with menu, search and SSG content', async () => {
             const context = createTestDocgeniContext({
                 initialFiles: { [SPEC_PATH]: COMPLETE_SPEC },
             });
@@ -383,9 +383,6 @@ paths: {}
             const docs = context.openApiBuilder.getDocs('en-us');
             expect(docs.map((doc) => doc.path)).toEqual([
                 'api',
-                'api/groups/pets',
-                'api/groups/store',
-                'api/groups/group-3',
                 'api/operations/get-health',
                 'api/operations/listPets',
                 'api/operations/createPet',
@@ -403,18 +400,14 @@ paths: {}
             expect(channel.items!.map((item) => item.title)).toEqual(['Pet API', '主分组', '管理', '其他', '模型']);
             const mainGroup = channel.items![1];
             expect(mainGroup.items!.map((item) => item.title)).toEqual(['pets']);
-            expect(mainGroup.items![0].items!.map((item) => item.title)).toEqual([
-                '概览',
-                'List pets',
-                'Create a pet',
-                'Info for a specific pet',
-            ]);
+            expect(mainGroup.items![0].items!.map((item) => item.title)).toEqual(['List pets', 'Create a pet', 'Info for a specific pet']);
             const operationMenuItems = mainGroup.items![0].items!;
-            expect(operationMenuItems[1].method).toBe('GET');
-            expect(operationMenuItems[2].method).toBe('POST');
-            expect(operationMenuItems[1].title).toBe('List pets');
-            expect(operationMenuItems[1].title).not.toContain('/pets');
-            expect(operationMenuItems[1].subtitle).toBeUndefined();
+            expect(operationMenuItems[0].method).toBe('GET');
+            expect(operationMenuItems[1].method).toBe('POST');
+            expect(operationMenuItems[0].title).toBe('List pets');
+            expect(operationMenuItems[0].subtitle).toBeUndefined();
+            expect(operationMenuItems.map((item) => item.title)).not.toContain('概览');
+            expect(operationMenuItems.map((item) => item.title)).not.toContain('/pets');
 
             const listPets = docs.find((doc) => doc.title === 'List pets')!;
             const contents = context.openApiBuilder.getContents('en-us')!;
@@ -423,9 +416,14 @@ paths: {}
             expect(listPets.content).toBeUndefined();
             expect(listPets.contentPath).toBe('openapi/en-us/operation/listPets.html');
             expect(listPetsHtml).toContain('dg-openapi');
-            expect(listPetsHtml).toContain('listPets');
             expect(listPetsHtml).toContain('/pets');
+            expect(listPetsHtml).not.toContain('https://api.example.com/v1/pets</code>');
             expect(listPetsHtml).toContain('https://api.example.com/v1/pets?limit=20');
+            expect(listPetsHtml).toContain('dg-openapi-operation-description');
+            expect(listPetsHtml).not.toContain('dg-openapi-breadcrumb');
+            expect(listPetsHtml).not.toContain('operationId：');
+            expect(listPetsHtml).not.toContain('id="authentication"');
+            expect(listPetsHtml).not.toContain('id="description"');
             expect(listPetsHtml).toContain('limit');
             expect(listPetsHtml).toContain('How many items to return');
             expect(listPetsHtml).toContain('X-Trace-Id');
@@ -441,18 +439,34 @@ paths: {}
                 '<pre class="language-bash"><span class="code-block-actions"><code-copy></code-copy></span><code class="language-bash">',
             );
             expect(listPetsHtml).not.toContain('</span><code-copy></code-copy></div>');
-            expect(listPetsHtml).toContain('dg-openapi-layout-default');
+            expect(listPetsHtml).toContain('dg-openapi-layout-left-right');
             expect(listPetsHtml).toContain('dg-openapi-parameter-list');
             expect(listPetsHtml).not.toContain('dg-openapi-parameters');
             expect(listPetsHtml).toContain('dg-openapi-parameter-name');
-            expect(listPetsHtml).toContain('dg-openapi-field-label">类型</span>');
-            expect(listPetsHtml).toContain('dg-openapi-field-label">默认值</span>');
-            expect(listPetsHtml).toContain('dg-openapi-field-label">示例</span>');
-            expect(listPetsHtml).toContain('<tab label="Schema">');
-            expect(listPetsHtml).toContain('<tab label="Example">');
-            expect(listPetsHtml).toContain('<tab label="Type">');
+            expect(listPetsHtml).not.toContain('dg-openapi-field-label">Type</span>');
+            expect(listPetsHtml).toContain('dg-openapi-field-label">Default</span>');
+            expect(listPetsHtml).toContain('dg-openapi-field-label">Example</span>');
+            expect(listPetsHtml).toContain('dg-openapi-value-tag');
+            expect(listPetsHtml).toContain('dg-openapi-parameter-location">Query</span>');
+            expect(listPetsHtml).not.toContain('Query 参数');
+            expect(listPetsHtml).not.toContain('无请求体');
+            expect(listPetsHtml).not.toContain('id="request-body"');
+            expect(listPetsHtml).toContain('<segment label="Schema">');
+            expect(listPetsHtml).toContain('<segment label="Example">');
+            expect(listPetsHtml).toContain('<segment label="JSON">');
+            expect(listPetsHtml).toContain('<segment label="Type">');
+            expect(listPetsHtml).not.toContain('示例（根据 Schema 生成）');
+            expect(listPetsHtml).not.toContain('暂无示例');
+            expect(listPetsHtml).not.toContain('无内容定义');
+            expect(listPetsHtml).not.toContain('无 Schema');
+            expect(listPetsHtml).toContain('Content-Type');
+            expect(listPetsHtml).not.toContain('<span class="dg-openapi-label">Content-Type</span>');
             expect(listPetsHtml).toContain('dg-openapi-body-groups');
             expect(listPetsHtml).toContain('dg-openapi-schema-property--nested');
+            expect(listPetsHtml).toContain('<span class="dg-openapi-required-star" title="必填">*</span>');
+            expect(listPetsHtml).not.toContain('dg-openapi-property-required');
+            expect(listPetsHtml).toContain('<span class="dg-openapi-property-name">');
+            expect(listPetsHtml).not.toContain('<code class="dg-openapi-property-name">');
             expect(listPetsHtml).toContain('dg-openapi-arrow');
             expect(listPetsHtml).toContain('<tab label="cURL">');
             expect(listPetsHtml).toContain('<tab label="JavaScript">');
@@ -469,43 +483,79 @@ paths: {}
             expect(listPets.searchText).toContain('List pets');
             expect(listPets.searchText).toContain('limit');
             expect(listPets.searchText).toContain('pets');
-            expect(listPets.headings!.map((heading) => heading.id)).toEqual([
-                'endpoint',
-                'authentication',
-                'parameters',
-                'request-body',
-                'responses',
-                'code-samples',
-            ]);
+            expect(listPets.toc).toBe(false);
+            expect(listPets.headings!.map((heading) => heading.id)).toEqual(['endpoint', 'parameters', 'responses', 'code-samples']);
+            const listPetsTextForTypes = extractPlainText(listPetsHtml);
+            expect(listPetsTextForTypes).toContain('"name": "string"');
+            expect(listPetsTextForTypes).toContain('"id": 1');
+            expect(listPetsTextForTypes).toContain('doggie');
 
             const createPet = docs.find((doc) => doc.title === 'Create a pet')!;
             const createPetHtml = contents[createPet.id];
+            expect(createPet.headings!.map((heading) => heading.id)).toEqual(['endpoint', 'request-body', 'responses', 'code-samples']);
             expect(createPetHtml).toContain('Authorization');
             expect(createPetHtml).toContain('Bearer');
             expect(createPetHtml).toContain('curl -X POST');
             expect(createPetHtml).toContain('请求体');
+            expect(createPetHtml).not.toContain('请求参数');
+            expect(createPetHtml).not.toContain('无请求参数');
+            expect(createPetHtml).not.toContain('无内容定义');
+            expect(createPetHtml).toContain('Created');
             expect(createPetHtml).toContain('Pet');
             expect(createPetHtml).toContain('dg-openapi-body-groups');
-            expect(createPetHtml).toContain('<tab label="Type">');
+            expect(createPetHtml).toContain('<segment label="Example">');
+            expect(createPetHtml).toContain('<segment label="JSON">');
+            expect(createPetHtml).toContain('<segment label="Type">');
+            expect(createPetHtml).toContain('dg-openapi-heading-with-meta');
+            expect(createPetHtml).toContain('application/json');
+            expect(createPetHtml).toContain(
+                '<span class="dg-openapi-property-name">name</span><span class="dg-openapi-type">string</span><span class="dg-openapi-required-star" title="必填">*</span>',
+            );
             const createPetText = extractPlainText(createPetHtml);
             expect(createPetText).toContain('interface Pet');
             expect(createPetText).toContain('id: number;');
             expect(createPetText).toContain('category?: Category;');
             expect(createPetText).toContain('parent?: Pet;');
+            expect(createPetText).toContain('"name": "string"');
+            expect(createPetText).toContain('"parent": "Pet"');
+            expect(createPetText).toContain('doggie');
+
+            const health = docs.find((doc) => doc.title === 'Health check' || doc.path.endsWith('get-health'))!;
+            expect(health.headings!.map((heading) => heading.id)).toEqual(['endpoint', 'responses', 'code-samples']);
+            const healthHtml = contents[health.id];
+            expect(healthHtml).not.toContain('请求参数');
+            expect(healthHtml).not.toContain('无请求参数');
+            expect(healthHtml).not.toContain('<segment label="Schema">');
+            expect(healthHtml).toContain('ok');
 
             const showPet = docs.find((doc) => doc.title === 'Info for a specific pet')!;
             const showPetHtml = contents[showPet.id];
             expect(showPetHtml).toContain(
-                '<code class="dg-openapi-parameter-name">petId</code><span class="dg-openapi-required-star" title="必填">*</span>',
+                '<span class="dg-openapi-parameter-name">petId</span><span class="dg-openapi-type">string</span><span class="dg-openapi-required-star" title="必填">*</span>',
             );
+            expect(showPetHtml).toContain('dg-openapi-parameter-location">Path</span>');
+            expect(showPetHtml).toContain('dg-openapi-parameter-location">Query</span>');
+            expect(showPetHtml).not.toContain('Path 参数');
+            expect(showPetHtml).not.toContain('Query 参数');
+            expect(showPetHtml).toContain('dg-openapi-parameter-name-row');
             expect(showPetHtml).not.toContain('<table class="dg-openapi-table dg-openapi-parameters">');
 
             const overview = docs[0];
             const overviewHtml = contents[overview.id];
-            expect(overviewHtml).toContain('Pet API');
-            expect(overviewHtml).toContain('v1.2.0');
+            expect(overview.title).toBe('Pet API');
+            expect(overview.version).toBe('v1.2.0');
+            expect(overviewHtml).not.toContain('dg-openapi-hero-title');
+            expect(overviewHtml).not.toContain('dg-openapi-version');
+            expect(overviewHtml).toContain('A sample');
+            expect(channel.items![0].title).toBe('Pet API');
+            expect(channel.items![0].version).toBe('v1.2.0');
+            expect(overviewHtml).not.toContain('License');
             expect(overviewHtml).toContain('https://api.example.com/v1');
-            expect(overviewHtml).toContain('api/groups/pets');
+            expect(overviewHtml).toContain('服务');
+            expect(overviewHtml).toContain('dg-openapi-server-list');
+            expect(overviewHtml).not.toContain('dg-openapi-table dg-openapi-servers');
+            expect(overviewHtml).toContain('api/operations/listPets');
+            expect(overviewHtml).not.toContain('api/groups/pets');
             expect(overviewHtml).toContain('api/models/Pet');
             expect(overviewHtml).toContain('bearerAuth');
 
@@ -523,7 +573,7 @@ paths: {}
 
             const urls = new SitemapPlugin().generateUrls(context, { 'en-us': docs });
             expect(urls).toContain('https://test.org/api');
-            expect(urls).toContain('https://test.org/api/groups/pets');
+            expect(urls).not.toContain('https://test.org/api/groups/pets');
             expect(urls).toContain('https://test.org/api/operations/listPets');
             expect(urls).toContain('https://test.org/api/models/Pet');
         });
@@ -747,23 +797,16 @@ paths:
             expect(generated).toContain('dg-openapi');
         });
 
-        it('should render left-right layout with description, params and responses on the left and API URL plus examples on the right', async () => {
+        it('should use the left-right layout when toc is hidden and show only the API path', async () => {
             const context = createTestDocgeniContext({
                 initialFiles: { [SPEC_PATH]: COMPLETE_SPEC },
             });
-            context.config.openapi = { spec: 'openapi.yaml', path: 'api', layout: 'left-right' };
+            context.config.openapi = { spec: 'openapi.yaml', path: 'api', toc: false };
             await context.openApiBuilder.run();
             const docs = context.openApiBuilder.getDocs('en-us');
             const listPets = docs.find((doc) => doc.title === 'List pets')!;
-            expect(listPets.headings!.map((heading) => heading.id)).toEqual([
-                'description',
-                'endpoint',
-                'authentication',
-                'parameters',
-                'request-body',
-                'responses',
-                'code-samples',
-            ]);
+            expect(listPets.toc).toBe(false);
+            expect(listPets.headings!.map((heading) => heading.id)).toEqual(['endpoint', 'parameters', 'responses', 'code-samples']);
             const html = await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/openapi/en-us/operation/listPets.html`);
             expect(html).toContain('dg-openapi-layout-left-right');
             expect(html).toContain('dg-openapi-operation-layout');
@@ -773,29 +816,68 @@ paths:
             expect(asideIndex).toBeGreaterThan(mainIndex);
             const mainHtml = html.slice(mainIndex, asideIndex);
             const asideHtml = html.slice(asideIndex);
-            expect(mainHtml).toContain('id="description"');
             expect(mainHtml).toContain('List all pets in the store.');
             expect(mainHtml).toContain('请求参数');
-            expect(mainHtml).toContain('请求体');
+            expect(mainHtml).not.toContain('请求体');
             expect(mainHtml).toContain('响应');
             expect(mainHtml).not.toContain('API 地址');
+            expect(mainHtml).not.toContain('说明');
             expect(asideHtml).toContain('API 地址');
-            expect(asideHtml).toContain('https://api.example.com/v1/pets');
+            expect(asideHtml).toContain('class="dg-openapi-path">/pets</code>');
+            expect(asideHtml).not.toContain('https://api.example.com/v1/pets</code>');
             expect(asideHtml).toContain('示例');
             expect(asideHtml).toContain('<tab label="cURL">');
             expect(asideHtml).toContain('<tab label="Python">');
             expect(asideHtml).not.toContain('请求参数');
         });
 
-        it('should reject unsupported openapi layout', async () => {
+        it('should use the default layout and show toc when openapi.toc is true', async () => {
             const context = createTestDocgeniContext({
                 initialFiles: { [SPEC_PATH]: COMPLETE_SPEC },
             });
-            context.config.openapi = { spec: 'openapi.yaml', layout: 'unknown' as any };
-            await expectAsync(context.openApiBuilder!.run()).toBeRejectedWithError(/Unsupported openapi.layout/);
+            context.config.openapi = { spec: 'openapi.yaml', path: 'api', toc: true };
+            context.config.toc = 'content';
+            await context.openApiBuilder.run();
+            const docs = context.openApiBuilder.getDocs('en-us');
+            const listPets = docs.find((doc) => doc.title === 'List pets')!;
+            expect(listPets.toc).toBe('content');
+            const html = await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/openapi/en-us/operation/listPets.html`);
+            expect(html).toContain('dg-openapi-layout-default');
+            expect(html).not.toContain('dg-openapi-operation-layout');
+            expect(html).toContain('List all pets in the store.');
+            expect(html).toContain('API 地址');
+            expect(html).toContain('请求参数');
         });
 
-        it('should render request body and response body groups with Schema, Example and Type tabs', async () => {
+        it('should reject unsupported openapi toc and servers values', async () => {
+            const context = createTestDocgeniContext({
+                initialFiles: { [SPEC_PATH]: COMPLETE_SPEC },
+            });
+            context.config.openapi = { spec: 'openapi.yaml', toc: 'yes' as any };
+            await expectAsync(context.openApiBuilder!.run()).toBeRejectedWithError(/Unsupported openapi.toc/);
+            context.config.openapi = { spec: 'openapi.yaml', servers: 'no' as any };
+            await expectAsync(context.openApiBuilder!.run()).toBeRejectedWithError(/Unsupported openapi.servers/);
+        });
+
+        it('should hide servers when openapi.servers is false', async () => {
+            const context = createTestDocgeniContext({
+                initialFiles: { [SPEC_PATH]: COMPLETE_SPEC },
+            });
+            context.config.openapi = { spec: 'openapi.yaml', path: 'api', servers: false };
+            await context.openApiBuilder.run();
+            const overviewHtml = await context.host.readFile(
+                `${context.paths.absSiteAssetsContentPath}/openapi/en-us/overview/overview.html`,
+            );
+            const listPetsHtml = await context.host.readFile(
+                `${context.paths.absSiteAssetsContentPath}/openapi/en-us/operation/listPets.html`,
+            );
+            expect(overviewHtml).not.toContain('id="servers"');
+            expect(overviewHtml).not.toContain('dg-openapi-server-list');
+            expect(listPetsHtml).not.toContain('dg-openapi-server-list');
+            expect(listPetsHtml).not.toContain('>服务</h3>');
+        });
+
+        it('should render request body and response body groups with Schema, Example, JSON and Type segments', async () => {
             const context = createTestDocgeniContext({
                 initialFiles: { [SPEC_PATH]: COMPLETE_SPEC },
             });
@@ -804,9 +886,16 @@ paths:
             const docs = context.openApiBuilder.getDocs('en-us');
             const createPet = docs.find((doc) => doc.title === 'Create a pet')!;
             const html = await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/openapi/en-us/operation/createPet.html`);
-            expect(html).toContain('<tab label="Schema">');
-            expect(html).toContain('<tab label="Example">');
-            expect(html).toContain('<tab label="Type">');
+            expect(html).toContain('<segment label="Schema">');
+            expect(html).toContain('<segment label="Example">');
+            expect(html).toContain('<segment label="JSON">');
+            expect(html).toContain('<segment label="Type">');
+            expect(html).not.toContain('示例（根据 Schema 生成）');
+            expect(html).not.toContain('无请求参数');
+            expect(html).not.toContain('无内容定义');
+            expect(html).toContain('dg-openapi-heading-with-meta');
+            expect(html).toContain('application/json');
+            expect(html).not.toContain('dg-openapi-content-type');
             expect(html).toContain('dg-openapi-schema-property--nested');
             expect(html).toContain('dg-openapi-property-description');
             expect(html).toContain('dg-openapi-example');
@@ -815,8 +904,27 @@ paths:
             expect(text).toContain('interface Pet');
             expect(text).toContain('category?: Category;');
             expect(text).toContain('parent?: Pet;');
-            const response = docs.find((doc) => doc.title === 'List pets')!;
-            expect(response).toBeTruthy();
+            expect(text).toContain('"id": "integer (int64)"');
+            expect(text).toContain('"name": "string"');
+            expect(text).toContain('"parent": "Pet"');
+            expect(text).toContain('doggie');
+            const exampleSegment = html.slice(html.indexOf('<segment label="Example">'), html.indexOf('<segment label="JSON">'));
+            const jsonSegment = html.slice(html.indexOf('<segment label="JSON">'), html.indexOf('<segment label="Type">'));
+            expect(extractPlainText(exampleSegment)).toContain('doggie');
+            expect(extractPlainText(exampleSegment)).toContain('"id": 0');
+            expect(extractPlainText(exampleSegment)).not.toContain('"id": "integer (int64)"');
+            expect(extractPlainText(jsonSegment)).toContain('"id": "integer (int64)"');
+            expect(extractPlainText(jsonSegment)).toContain('"name": "string"');
+            expect(extractPlainText(jsonSegment)).not.toContain('doggie');
+            const listPetsHtml = await context.host.readFile(
+                `${context.paths.absSiteAssetsContentPath}/openapi/en-us/operation/listPets.html`,
+            );
+            expect(listPetsHtml).toContain('dg-openapi-response-description');
+            expect(listPetsHtml).toContain('dg-openapi-content-type');
+            expect(listPetsHtml).toContain('Content-Type');
+            expect(listPetsHtml).toContain('<segment label="Schema">');
+            expect(listPetsHtml).toContain('<segment label="JSON">');
+            expect(listPetsHtml).not.toContain('示例（根据 Schema 生成）');
         });
     });
 });

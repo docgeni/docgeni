@@ -71,8 +71,6 @@ export interface DocgeniSitemapConfig {
 
 export type DocgeniOpenApiGroupBy = 'tag' | 'path';
 
-export type DocgeniOpenApiLayout = 'default' | 'left-right';
-
 export interface DocgeniOpenApiConfig {
     /** Path to the OpenAPI 3.x spec file (YAML or JSON), relative to the project root **/
     spec: string;
@@ -82,8 +80,10 @@ export interface DocgeniOpenApiConfig {
     groupBy?: DocgeniOpenApiGroupBy;
     /** Title of the generated navigation channel, default is info.title of the spec **/
     title?: string;
-    /** Operation page layout, default is 'default' **/
-    layout?: DocgeniOpenApiLayout;
+    /** Whether operation pages show the table of contents, default is false **/
+    toc?: boolean;
+    /** Whether generated pages show servers, default is true **/
+    servers?: boolean;
 }
 
 export interface DocgeniBuildAsset {

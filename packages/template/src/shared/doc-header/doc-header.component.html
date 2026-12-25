@@ -3,6 +3,9 @@
     <a class="sidebar-toggler" href="javascript:;" (click)="toggleSidebar($event)"><dg-icon iconName="list"></dg-icon></a>
   }
 
+  @if (version) {
+    <span class="dg-openapi-version">{{ version }}</span>
+  }
   <span class="title">{{ title }}</span>
   @if (subtitle) {
     <span class="subtitle">{{ subtitle }}</span>

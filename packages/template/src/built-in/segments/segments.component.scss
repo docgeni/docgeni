@@ -1,0 +1,50 @@
+@use '../../styles/variables';
+
+.dg-segments-host {
+    display: block;
+    margin: 8px 0 0;
+}
+
+.dg-segments {
+    .dg-segment-links {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        background: variables.$dg-bg-quaternary;
+    }
+
+    .dg-segment-link {
+        appearance: none;
+        border: 0;
+        margin: 0;
+        padding: 4px 12px;
+        border-radius: 6px;
+        background: transparent;
+        color: variables.$dg-gray-600;
+        font-size: 13px;
+        line-height: 20px;
+        cursor: pointer;
+
+        &:hover {
+            color: variables.$dg-text-color;
+        }
+
+        &.active {
+            background: variables.$dg-bg-default;
+            color: variables.$dg-text-color;
+            font-weight: 600;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        }
+    }
+
+    .dg-segment-panel {
+        display: none;
+
+        &.active {
+            display: block;
+        }
+    }
+}
