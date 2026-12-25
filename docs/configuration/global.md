@@ -230,6 +230,8 @@ module.exports = {
 ```
 
 > `docs` 目录下自动生成的一级导航默认追加到 `navs` 数组末尾。如需调整顺序，可在数组中插入 `null` 占位。如上例所示，自动生成的导航会出现在 GitHub 链接之前。
+>
+> 导航项还可通过 `lib: '<类库名称>'` 关联组件库频道，或通过 `openapi: true` 指定 OpenAPI 文档频道；未配置 `openapi: true` 的频道时，OpenAPI 文档频道默认生成在 `null` 占位的文档导航之后。
 
 ## libs
 
