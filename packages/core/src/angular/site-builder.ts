@@ -206,7 +206,7 @@ export class SiteBuilder {
 
     private async syncTsconfig() {
         const tsPaths: { key: string; value: Handlebars.SafeString }[] = [];
-        for (const lib of this.docgeni.config.libs || []) {
+        for (const lib of toolkit.utils.coerceArray(this.docgeni.config.libs || this.docgeni.config.lib || [])) {
             const packageJsonPath = this.docgeni.paths.getAbsPath(`${lib.rootDir}/package.json`);
             if (!(await this.docgeni.host.exists(packageJsonPath))) {
                 throw new ValidationError(

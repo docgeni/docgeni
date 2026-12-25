@@ -231,19 +231,19 @@ module.exports = {
 
 > `docs` 目录下自动生成的一级导航默认追加到 `navs` 数组末尾。如需调整顺序，可在数组中插入 `null` 占位。如上例所示，自动生成的导航会出现在 GitHub 链接之前。
 >
-> 导航项还可通过 `lib: '<类库名称>'` 关联组件库频道，或通过 `openapi: true` 指定 OpenAPI 文档频道；未配置 `openapi: true` 的频道时，OpenAPI 文档频道默认生成在 `null` 占位的文档导航之后。
+> 导航项还可通过 `lib: '<类库名称>'` 关联组件库频道。OpenAPI 频道在 `openapi` 为单个对象时可以用 `openapi: true` 绑定，也可以用 `openapi: '<path>'` 绑定对应 `path` 的规范。未绑定导航的规范频道默认生成在 `null` 占位的文档导航之后。
 
-## libs
+## lib
 
-- 类型：`Array<DocgeniLibrary>`
+- 类型：`DocgeniLibrary | Array<DocgeniLibrary>`
 - 默认：`[]`
 
-组件库配置，各字段说明见 [configuration/lib](configuration/lib)。
+组件库配置，可以是一个类库对象，也可以是类库数组。各字段说明见 [configuration/lib](configuration/lib)。旧配置 `libs` 仍然可用，不要和 `lib` 同时配置。
 
 ```ts
 module.exports = {
     ...
-    libs: [
+    lib: [
         {
             name: 'alib',
             rootDir: './packages/a-lib',

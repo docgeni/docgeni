@@ -203,11 +203,11 @@ External link inside a dropdown:
 
 ## Library navigation & menu
 
-Angular component libraries use a different layout (overview, examples, API tabs). Declare the library top-level nav in `navs` and register the library in `libs`.
+Angular component libraries use a different layout (overview, examples, API tabs). Declare the library top-level nav in `navs` and register the library in `lib`.
 
 ![Lib Component](assets/images/lib-component.png)
 
-### Link navs and libs
+### Link navs and lib
 
 ```ts
 export default {
@@ -216,10 +216,10 @@ export default {
         {
             title: 'Components',
             path: 'components',
-            lib: 'alib', // matches name in libs
+            lib: 'alib', // matches name in lib
         },
     ],
-    libs: [
+    lib: [
         {
             name: 'alib',
             rootDir: './packages/a-lib',
@@ -229,14 +229,14 @@ export default {
 };
 ```
 
-The `lib` field binds the top-level nav to a library in `libs`. In `full` mode it appears in the navbar; the sidebar lists components when you enter it.
+The nav `lib` field matches a library `name` in the library configuration. In `full` mode it appears in the navbar; the sidebar lists components when you enter it.
 
 ### Multiple libraries
 
-You can configure several libraries (e.g. CDK and Components in Angular Material), each with its own `navs` top-level nav and `libs` entry. Docgeni scans each `rootDir` and generates component docs. See [Library configuration](configuration/lib).
+You can configure several libraries (e.g. CDK and Components in Angular Material), each with its own `navs` top-level nav and `lib` entry. Docgeni scans each `rootDir` and generates component docs. See [Library configuration](configuration/lib).
 
 ```ts
-libs: [
+lib: [
     {
         name: 'alib',
         rootDir: './packages/a-lib',

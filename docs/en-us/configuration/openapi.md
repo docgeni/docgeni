@@ -5,20 +5,30 @@ order: 30
 toc: menu
 ---
 
-The `openapi` option configures API documentation generated from an OpenAPI 3.x spec.
+The `openapi` option configures API documentation generated from an OpenAPI 3.x spec. It accepts one spec object or an array of specs.
 
 ```ts
 module.exports = {
-    openapi: {
-        spec: './docs/openapi.yaml',
-        path: 'api',
-        title: 'REST API',
-        groupBy: 'tag',
-        toc: false,
-        servers: true,
-    },
+    openapi: [
+        {
+            spec: './docs/openapi.yaml',
+            path: 'api',
+            title: 'REST API',
+            groupBy: 'tag',
+            toc: false,
+            servers: true,
+        },
+        {
+            spec: './docs/partner.yaml',
+            path: 'partner',
+            title: 'Partner API',
+            groupBy: 'path',
+        },
+    ],
 };
 ```
+
+A single spec can be written as an object. An array is generated in order. Every spec `path` must be unique.
 
 ## spec
 
@@ -32,14 +42,19 @@ Path to the OpenAPI 3.x spec file (YAML or JSON), relative to the project root.
 - Type: `string`
 - Default: `openapi`
 
-Route prefix for generated pages. When a channel with `openapi: true` is configured in [navs](/en-us/configuration/global#navs), the channel's `path` takes precedence.
+Route prefix for generated pages. When a nav channel is bound to this spec in [navs](/en-us/configuration/global#navs), the channel's `path` takes precedence.
+
+- `openapi: true` binds the spec only when `openapi` is a single object
+- `openapi: '<path>'` binds the spec whose `path` matches that value
+
+A spec that is not bound to a nav channel is inserted as its own channel after the docs navigation at the `null` placeholder.
 
 ## title
 
 - Type: `string`
 - Default: `info.title` from the spec
 
-Title of the generated channel. When a channel with `openapi: true` is configured in [navs](/en-us/configuration/global#navs), the channel's `title` takes precedence.
+Title of the generated channel. When this spec is bound to a nav channel, the channel's `title` takes precedence.
 
 ## groupBy
 

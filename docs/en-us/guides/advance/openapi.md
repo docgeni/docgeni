@@ -62,10 +62,10 @@ Operation pages show the description, HTTP method and path, servers, request par
 
 ## Search and Static Publishing
 
-- The search index includes `operationId`, operation paths, summaries, parameter names and `tag`.
-- The sitemap includes overview, operation and model pages.
-- Operation page content is generated as separate HTML files at build time: CSR loads only the current page on demand, and with `renderMode: 'ssg'` a separate content map is inlined during prerendering so the rendered HTML contains the full operation page body.
-- `docgeni serve` watches the spec and external `$ref` files and regenerates pages, menus, the search index and the sitemap automatically.
+- The search index includes `operationId`, operation paths, summaries, parameter names and `tag`. When several specs are configured, pages from every spec are indexed.
+- The sitemap includes overview, operation and model pages from every spec.
+- Operation page content is generated as separate HTML files at build time: CSR loads only the current page on demand, and with `renderMode: 'ssg'` a separate content map is inlined during prerendering so the rendered HTML contains the full operation page body. Pages from every spec are prerendered.
+- `docgeni serve` watches every spec and its external `$ref` files and regenerates pages, menus, the search index and the sitemap automatically.
 
 ## Validation Failures
 
@@ -75,9 +75,10 @@ The build fails with a clear error when:
 - The `openapi` version is missing or is not 3.x
 - Duplicate `operationId` values exist
 - Any `$ref` cannot be resolved (including external file references)
+- Two specs use the same `path`, or a nav `openapi` value does not match any spec
 
 ## Current Scope
 
-Phase 1 supports a single spec. Online try-it, Markdown embedding, multiple specs and localized spec descriptions are not included; component TypeScript API pages are unchanged.
+`openapi` accepts one spec or an array of specs, and each spec gets its own navigation channel and pages. Online try-it, Markdown embedding and localized spec descriptions are not included; component TypeScript API pages are unchanged.
 
 See [OpenAPI Configuration](/en-us/configuration/openapi) for all configuration fields and defaults.
