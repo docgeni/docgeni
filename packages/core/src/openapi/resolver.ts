@@ -1,5 +1,5 @@
+import { dirname, normalize, resolve } from '@angular-devkit/core';
 import { fs } from '@docgeni/toolkit';
-import * as path from 'path';
 import { parse } from 'yaml';
 import { isPlainObject, OpenApiError } from './utils';
 
@@ -22,16 +22,17 @@ export function parseYamlDocument(text: string, filePath: string): Record<string
 }
 
 function splitRef(ref: string, baseFilePath: string): ResolvedRefTarget {
+    const normalizedBaseFilePath = normalize(baseFilePath);
     if (!ref || typeof ref !== 'string') {
-        throw new OpenApiError(`Invalid $ref "${ref}" in "${baseFilePath}"`);
+        throw new OpenApiError(`Invalid $ref "${ref}" in "${normalizedBaseFilePath}"`);
     }
     const hashIndex = ref.indexOf('#');
     const filePart = hashIndex >= 0 ? ref.slice(0, hashIndex) : ref;
     const pointer = hashIndex >= 0 ? ref.slice(hashIndex) : '';
     if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(filePart) && !filePart.startsWith('file:')) {
-        throw new OpenApiError(`Unable to resolve $ref "${ref}" in "${baseFilePath}": remote references are not supported`);
+        throw new OpenApiError(`Unable to resolve $ref "${ref}" in "${normalizedBaseFilePath}": remote references are not supported`);
     }
-    let filePath = baseFilePath;
+    let filePath = normalizedBaseFilePath;
     if (filePart) {
         let decodedFilePart = filePart;
         if (filePart.startsWith('file:')) {
@@ -42,7 +43,7 @@ function splitRef(ref: string, baseFilePath: string): ResolvedRefTarget {
         } catch {
             // keep the raw file part when it is not URI encoded
         }
-        filePath = path.normalize(path.resolve(path.dirname(baseFilePath), decodedFilePart));
+        filePath = resolve(dirname(normalizedBaseFilePath), normalize(decodedFilePart));
     }
     return { filePath, pointer };
 }
@@ -114,7 +115,7 @@ export class RefResolver {
         private rootFilePath: string,
         rootDocument: Record<string, any>,
     ) {
-        this.rootFilePath = path.normalize(rootFilePath);
+        this.rootFilePath = normalize(rootFilePath);
         this.documents.set(this.rootFilePath, rootDocument);
     }
 

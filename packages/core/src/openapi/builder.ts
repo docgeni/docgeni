@@ -1,4 +1,4 @@
-import * as path from 'path';
+import { toolkit } from '@docgeni/toolkit';
 import { DocItem, NavigationItem } from '../interfaces';
 import { DocgeniContext } from '../docgeni.interface';
 import {
@@ -133,7 +133,7 @@ export class OpenApiBuilder {
                 const slug = page.kind === 'overview' ? 'overview' : page.assetName;
                 const relativeAssetPath = `openapi/${locale.key}/${page.kind}/${slug}.html`;
                 if (assetsContentPath) {
-                    const outputPath = path.resolve(assetsContentPath, relativeAssetPath);
+                    const outputPath = toolkit.path.resolve(assetsContentPath, relativeAssetPath);
                     await this.docgeni.host.writeFile(outputPath, page.html);
                 }
                 const docItem: DocItem = {

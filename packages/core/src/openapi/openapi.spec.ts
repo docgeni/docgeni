@@ -3,6 +3,7 @@ import { NavsBuilder } from '../builders/navs/navs-builder';
 import { OpenApiBuilder } from './builder';
 import SitemapPlugin from '../plugins/sitemap';
 import { loadOpenApiDocument } from './model';
+import { resolveRefTarget } from './resolver';
 
 const SPEC_PATH = `${DEFAULT_TEST_ROOT_PATH}/openapi.yaml`;
 
@@ -277,6 +278,22 @@ paths:
             });
             const model = await loadOpenApiDocument(context.host, `${DEFAULT_TEST_ROOT_PATH}/openapi.yaml`);
             expect(model.operations[0].responses[0].content[0].schema).toEqual({ $ref: './schemas.yaml#/Pet' });
+        });
+
+        it('should normalize Windows-style file paths when resolving external refs', () => {
+            const baseFilePath = 'C:\\project\\docs\\openapi.yaml';
+            expect(resolveRefTarget('./schemas.yaml#/Pet', baseFilePath)).toEqual({
+                filePath: '/C/project/docs/schemas.yaml',
+                pointer: '#/Pet',
+            });
+            expect(resolveRefTarget('..\\shared\\schemas.yaml#/Pet', baseFilePath)).toEqual({
+                filePath: '/C/project/shared/schemas.yaml',
+                pointer: '#/Pet',
+            });
+            expect(resolveRefTarget('#/components/schemas/Pet', baseFilePath)).toEqual({
+                filePath: '/C/project/docs/openapi.yaml',
+                pointer: '#/components/schemas/Pet',
+            });
         });
 
         it('should fail when the spec cannot be parsed', async () => {
