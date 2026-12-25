@@ -8,7 +8,9 @@
   </div>
 }
 @if (global.config.mode | dgIsLite) {
-  <dg-search></dg-search>
+  @if (!global.config.search?.disable) {
+    <dg-search></dg-search>
+  }
 }
 <div class="dg-menu">
   @for (menu of menus; track menu) {

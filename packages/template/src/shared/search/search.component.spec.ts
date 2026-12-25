@@ -64,6 +64,28 @@ describe('#search', () => {
         }
     });
 
+    it('should not render search box when search is disabled', () => {
+        const globalContext = spectator.inject(GlobalContext);
+        const searchService = spectator.inject(SearchService);
+        const initSearchSpy = vi.spyOn(searchService, 'initSearch').mockImplementation(() => undefined);
+        try {
+            (globalContext as any).config = {
+                search: {
+                    disable: true,
+                },
+            };
+            spectator.detectChanges();
+            expect(spectator.query('.dg-search-container')).toBeNull();
+            expect(spectator.query('#inputSearch')).toBeNull();
+
+            spectator.component.ngAfterViewInit();
+            expect(initSearchSpy).not.toHaveBeenCalled();
+        } finally {
+            (globalContext as any).config = {};
+            initSearchSpy.mockRestore();
+        }
+    });
+
     function getInput() {
         return spectator.query('.search') as HTMLInputElement;
     }

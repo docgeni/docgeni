@@ -65,6 +65,15 @@ export interface DocgeniAlgoliaConfig {
     indexName: string;
 }
 
+export type DocgeniSearchFulltext = 'local' | 'algolia';
+
+export interface DocgeniSearchConfig {
+    /** Hide the search box when set to true, default is false */
+    disable?: boolean;
+    /** Full-text search engine, default is local (falls back to algolia when algolia is configured without explicit fulltext) */
+    fulltext?: DocgeniSearchFulltext;
+}
+
 export interface DocgeniSitemapConfig {
     host?: string;
 }
@@ -161,6 +170,8 @@ export interface DocgeniConfig {
     footer?: string;
     /** algolia config */
     algolia?: DocgeniAlgoliaConfig;
+    /** search config */
+    search?: DocgeniSearchConfig;
     /** default toc, default is content **/
     toc?: DocItemToc;
     /** sitemap config */
@@ -212,6 +223,8 @@ export interface DocgeniSiteConfig {
     footer?: string;
     /** algolia config */
     algolia?: DocgeniAlgoliaConfig;
+    /** search config */
+    search?: DocgeniSearchConfig;
     /** Site render mode, default is csr */
     renderMode?: DocgeniRenderMode;
 }

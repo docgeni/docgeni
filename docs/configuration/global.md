@@ -271,15 +271,24 @@ module.exports = {
 
 启用后，构建时会自动生成 `sitemap.xml`。`host` 用于指定生成链接的域名前缀。
 
-## 本地全文搜索
+## search <label>2.0+</label>
 
-Docgeni 默认内置本地全文搜索，不需要任何外部搜索服务。构建时为每种语言生成 `assets/content/search-index-<locale>.json`，索引范围包括：
+- 类型：`DocgeniSearchConfig`
+- 默认：`{ disable: false, fulltext: 'local' }`
 
-- 指南与配置等 Markdown 文档正文、页面标题和标题锚点
-- 组件概览正文
-- 组件 API 声明，包括属性名、类型、默认值、描述以及方法/参数/返回值
+配置站点搜索行为：
 
-运行时按当前语言加载本地索引，在搜索框中展示匹配的页面、标题、组件概览与 API 条目，并附带正文摘录，摘录中的匹配关键词会与标题一样高亮展示。未加载完成或索引不可用时自动退回按页面标题和标题锚点匹配。
+- `disable`：是否禁用并隐藏搜索框，默认 `false`。设为 `true` 时导航栏和侧边栏都不显示搜索框，也不会初始化搜索服务。
+- `fulltext`：全文搜索引擎，可选 `'local'` 或 `'algolia'`。默认启用内置本地全文搜索 `'local'`；若配置了 `algolia` 且未显式指定 `fulltext`，则沿用 Algolia 以兼容旧配置。指定 `'algolia'` 但缺少 `apiKey` / `indexName` 时自动回退到本地全文搜索。
+
+```js
+{
+  search: {
+    disable: false,
+    fulltext: 'local', // 'local' | 'algolia'
+  },
+}
+```
 
 ## algolia <label>2.0+</label>
 
