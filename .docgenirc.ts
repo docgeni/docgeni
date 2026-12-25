@@ -84,6 +84,12 @@ export default {
             ],
         },
     ],
+    openapi: {
+        spec: './docs/openapi.yaml',
+        path: 'api',
+        title: 'REST API',
+        groupBy: 'tag',
+    },
     locales: [
         {
             key: 'zh-cn',

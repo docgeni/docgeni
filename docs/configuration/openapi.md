@@ -1,7 +1,8 @@
 ---
-title: OpenAPI 文档
+title: OpenAPI 配置
 path: 'openapi'
-order: 60
+order: 30
+toc: menu
 ---
 
 Docgeni 可以读取 OpenAPI 3.x 规范（YAML 或 JSON），在文档站中生成接口文档，并与指南、组件文档共用导航、主题、搜索、sitemap 和静态发布。

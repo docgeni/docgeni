@@ -1,7 +1,8 @@
 ---
-title: OpenAPI Docs
+title: OpenAPI Configuration
 path: 'openapi'
-order: 60
+order: 30
+toc: menu
 ---
 
 Docgeni can read an OpenAPI 3.x spec (YAML or JSON), generate API documentation pages, and share the site navigation, theme, search, sitemap and static publishing with guides and component docs.
