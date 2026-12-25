@@ -17,6 +17,8 @@ export class DocHeaderComponent implements OnInit, OnDestroy {
 
     @Input() subtitle!: string;
 
+    @Input() version?: string;
+
     ngOnInit(): void {}
 
     toggleSidebar(event: Event) {

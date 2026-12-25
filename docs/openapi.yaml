@@ -5,7 +5,7 @@ info:
     description: |
         用于演示 Docgeni OpenAPI 文档能力的示例规范。
 
-        - 按 `x-tagGroups` 与 `tags` 生成两级左侧菜单
+        - 按 `tags` 生成左侧菜单，接口项展示请求方法与 summary
         - 包含用户、订单、商品多个模块的增删改查接口
         - 展示参数、请求体、响应、示例与可复用模型
     contact:
@@ -15,16 +15,8 @@ info:
         name: MIT
         url: https://github.com/docgeni/docgeni/blob/master/LICENSE
 servers:
-    - url: https://{env}.api.docgeni.example.com/v1
+    - url: https://api.example.com/v1
       description: 示例服务
-      variables:
-          env:
-              default: dev
-              enum:
-                  - dev
-                  - staging
-                  - prod
-              description: 部署环境
     - url: http://127.0.0.1:3000/v1
       description: 本地开发服务
 security:
@@ -36,14 +28,6 @@ tags:
       description: 订单的查询、创建、更新与删除
     - name: 商品管理
       description: 商品资料的查询、创建、更新与删除
-x-tagGroups:
-    - name: 业务模块
-      tags:
-          - 用户管理
-          - 订单管理
-    - name: 基础数据
-      tags:
-          - 商品管理
 paths:
     /users:
         get:

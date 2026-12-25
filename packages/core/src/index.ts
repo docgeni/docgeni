@@ -10,7 +10,6 @@ export {
     DocgeniRenderMode,
     DocgeniOpenApiConfig,
     DocgeniOpenApiGroupBy,
-    DocgeniOpenApiLayout,
 } from './interfaces';
 export * from './defaults';
 export * from './builders';

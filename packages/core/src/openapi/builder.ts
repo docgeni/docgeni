@@ -1,7 +1,7 @@
 import { toolkit } from '@docgeni/toolkit';
 import { dirname, normalize } from '@angular-devkit/core';
 import { Subscription } from 'rxjs';
-import { DocItem, DocgeniNavItem, DocgeniOpenApiLayout, NavigationItem } from '../interfaces';
+import { DocItem, DocgeniNavItem, DocItemToc, NavigationItem } from '../interfaces';
 import { DocgeniContext } from '../docgeni.interface';
 import {
     loadOpenApiDocument,
@@ -125,10 +125,19 @@ export class OpenApiBuilder {
         if (!['tag', 'path'].includes(groupBy)) {
             throw new OpenApiError(`Unsupported openapi.groupBy "${groupBy}": expected "tag" or "path"`);
         }
-        const layout: DocgeniOpenApiLayout = config.layout || 'default';
-        if (!['default', 'left-right'].includes(layout)) {
-            throw new OpenApiError(`Unsupported openapi.layout "${layout}": expected "default" or "left-right"`);
+        if (config.toc !== undefined && typeof config.toc !== 'boolean') {
+            throw new OpenApiError(`Unsupported openapi.toc "${String(config.toc)}": expected a boolean`);
         }
+        if (config.servers !== undefined && typeof config.servers !== 'boolean') {
+            throw new OpenApiError(`Unsupported openapi.servers "${String(config.servers)}": expected a boolean`);
+        }
+        const showToc = config.toc === true;
+        const showServers = config.servers !== false;
+        const pageToc: DocItemToc = showToc
+            ? this.docgeni.config.toc === 'menu' || this.docgeni.config.toc === 'content'
+                ? this.docgeni.config.toc
+                : 'content'
+            : false;
         const configuredChannel = (this.docgeni.config.navs || []).find(
             (nav): nav is DocgeniNavItem => !!nav && !nav.isExternal && nav.openapi === true,
         );
@@ -148,7 +157,7 @@ export class OpenApiBuilder {
 
         for (const locale of locales) {
             const linkPrefix = locale.key === defaultLocale ? '' : `${locale.key}/`;
-            const pages = renderOpenApiPages(model, basePath, linkPrefix, layout);
+            const pages = renderOpenApiPages(model, basePath, linkPrefix, { toc: showToc, servers: showServers });
             const docItemByRoute = new Map<string, DocItem>();
             const docs: DocItem[] = [];
             const contents: Record<string, string> = {};
@@ -167,9 +176,10 @@ export class OpenApiBuilder {
                     path: page.routePath,
                     channelPath: basePath,
                     contentPath: relativeAssetPath,
-                    toc: this.docgeni.config.toc,
+                    toc: pageToc,
                     headings: page.headings,
                     searchText: page.searchText,
+                    ...(page.kind === 'overview' && model.info.version ? { version: `v${model.info.version}` } : {}),
                 };
                 if (inlineContent) {
                     contents[docItem.id] = page.html;
@@ -226,18 +236,12 @@ export class OpenApiBuilder {
 
         const groupMap = new Map(model.groups.map((group) => [group.name, group]));
         const buildGroupItem = (group: OpenApiGroupModel): NavigationItem => {
-            const groupDoc = group.routePath ? docItemByRoute.get(group.routePath) : undefined;
             const children: NavigationItem[] = [];
-            if (groupDoc) {
-                children.push(createNavDocItem(groupDoc, { title: '概览' }));
-            }
             group.operations.forEach((operation) => {
                 const operationDoc = operation.routePath ? docItemByRoute.get(operation.routePath) : undefined;
                 if (operationDoc) {
-                    const menuTitle = operation.summary || operation.operationId || '接口详情';
                     children.push(
                         createNavDocItem(operationDoc, {
-                            title: menuTitle,
                             subtitle: undefined,
                             method: operation.method.toUpperCase(),
                         }),

@@ -34,13 +34,14 @@ describe('#fs-watcher', () => {
         fsWatcher.watch([file1Path, file2Path]).subscribe((change) => {
             allEvents.push(change);
         });
-        await toolkit.utils.wait(10);
+        await fsWatcher.ready;
         await host.write(normalize(file1Path), content).toPromise();
-        await toolkit.utils.wait(10);
         await host.write(normalize(file3Path), content).toPromise();
-        await toolkit.utils.wait(10);
         await host.delete(normalize(file2Path)).toPromise();
-        await toolkit.utils.wait(2000);
+        const filesDeadline = Date.now() + 5000;
+        while (allEvents.length < 2 && Date.now() < filesDeadline) {
+            await toolkit.utils.wait(50);
+        }
         expect(allEvents.length).toEqual(2);
         await fsWatcher.close();
     });
@@ -58,13 +59,14 @@ describe('#fs-watcher', () => {
         fsWatcher.watch(root + '/sub1').subscribe((change) => {
             allEvents.push(change);
         });
-        await toolkit.utils.wait(10);
+        await fsWatcher.ready;
         await host.write(normalize(file2Path), content).toPromise();
-        await toolkit.utils.wait(10);
         await host.write(normalize(file3Path), content).toPromise();
-        await toolkit.utils.wait(10);
         await host.delete(normalize(file1Path)).toPromise();
-        await toolkit.utils.wait(2000);
+        const dirDeadline = Date.now() + 5000;
+        while (allEvents.length < 3 && Date.now() < dirDeadline) {
+            await toolkit.utils.wait(50);
+        }
         expect(allEvents.length).toEqual(3);
         await fsWatcher.close();
     });
@@ -84,11 +86,9 @@ describe('#fs-watcher', () => {
         fsWatcher.aggregated(3000).subscribe((value) => {
             allEvents = value;
         });
-        await toolkit.utils.wait(10);
+        await fsWatcher.ready;
         await host.write(normalize(file1Path), content).toPromise();
-        await toolkit.utils.wait(10);
         await host.write(normalize(file3Path), content).toPromise();
-        await toolkit.utils.wait(10);
         await host.delete(normalize(file2Path)).toPromise();
         await toolkit.utils.wait(4000);
         expect(allEvents.length).toEqual(3);

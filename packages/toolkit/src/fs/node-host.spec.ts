@@ -38,19 +38,24 @@ describe('DocgeniNodeJsAsyncHost', () => {
 
         fs.mkdirSync(root + '/sub1');
         fs.writeFileSync(file1Path, 'hello world');
-        const obs = host.watch(root + '/sub1', { recursive: true, ignoreInitial: true })!;
+        const obs = host.watch(root + '/sub1', { recursive: true, ignoreInitial: true })! as ReturnType<DocgeniNodeJsAsyncHost['watch']> & {
+            ready: Promise<void>;
+        };
         expect(obs).not.toBeNull();
         const subscription = obs.subscribe((event) => {
             allEvents.push(event);
         });
-        await utils.wait(10);
+        await obs.ready;
         await host.write(normalize(file3Path), content).toPromise();
-        await utils.wait(10);
         await host.write(normalize(file2Path), content2).toPromise();
-        await utils.wait(10);
         await host.delete(normalize(file1Path)).toPromise();
-        await utils.wait(3000);
-        expect(allEvents.length).toBe(3);
+        const expectedPaths = [normalize(file1Path), normalize(file2Path), normalize(file3Path)];
+        const deadline = Date.now() + 5000;
+        while (!expectedPaths.every((path) => allEvents.some((event) => event.path === path)) && Date.now() < deadline) {
+            await utils.wait(50);
+        }
+        // Watch notifications are not ordered by the writes that produced them.
+        expect(allEvents.map((event) => event.path).sort()).toEqual([...expectedPaths].sort());
         subscription.unsubscribe();
     });
 });

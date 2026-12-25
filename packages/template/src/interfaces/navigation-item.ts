@@ -28,6 +28,8 @@ export interface DocItem {
     searchText?: string;
     /** HTTP method rendered as a tag before the menu title (OpenAPI operation items) */
     method?: string;
+    /** OpenAPI spec version rendered before the overview page title */
+    version?: string;
     ancestors?: CategoryItem[];
 }
 

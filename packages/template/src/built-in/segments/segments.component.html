@@ -1,0 +1,29 @@
+@if (segments().length) {
+  <div class="dg-segment-links" role="tablist">
+    @for (segment of segments(); track segment.label; let i = $index) {
+      <button
+        type="button"
+        class="dg-segment-link"
+        role="tab"
+        [class.active]="activeIndex() === i"
+        [attr.aria-selected]="activeIndex() === i"
+        (click)="selectSegment(i)"
+      >
+        {{ segment.label }}
+      </button>
+    }
+  </div>
+  <div class="dg-segment-panels">
+    @for (segment of segments(); track segment.label; let i = $index) {
+      <div
+        class="dg-segment-panel"
+        [appendChildrenDom]="segment.contentElement"
+        role="tabpanel"
+        [class.active]="activeIndex() === i"
+        [hidden]="activeIndex() !== i"
+      ></div>
+    }
+  </div>
+}
+
+<ng-content></ng-content>

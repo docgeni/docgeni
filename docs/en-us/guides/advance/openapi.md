@@ -40,9 +40,9 @@ Docgeni can read an OpenAPI 3.x spec (YAML or JSON) and generate API documentati
    } satisfies DocgeniConfig;
    ```
 
-   The example spec at `docs/openapi.yaml` uses `x-tagGroups` to group "用户管理", "订单管理" and "商品管理" under "业务模块" and "基础数据", with list, detail, create, update and delete operations for each module.
+   The example spec at `docs/openapi.yaml` groups operations by `tags` into "用户管理", "订单管理" and "商品管理", with list, detail, create, update and delete operations for each module.
 
-3. Run `docgeni serve` or `docgeni build`. A `REST API` top navigation entry is generated; clicking it shows the grouped navigation and API pages on the left, with the spec overview, group, operation and model pages on the right.
+3. Run `docgeni serve` or `docgeni build`. A `REST API` top navigation entry is generated; clicking it shows grouped operation summaries on the left, with the spec overview, operation and model pages on the right.
 
 ## Spec and Menu
 
@@ -55,16 +55,15 @@ Docgeni can read an OpenAPI 3.x spec (YAML or JSON) and generate API documentati
 ## Generated Pages
 
 - Overview: `/<path>`, showing title, version, description, servers, authentication, groups and model links
-- Group page: `/<path>/groups/<group>`, listing the operations in that group
 - Operation page: `/<path>/operations/<operationId>`, preferring `operationId` and falling back to `method-path`
 - Model page: `/<path>/models/<model>`, documenting reusable schemas from `components.schemas`
 
-Operation pages show the HTTP method, full URL, servers, authentication, parameters grouped by `path` / `query` / `header` / `cookie`, request body, responses, examples, and build-time generated cURL and JavaScript code samples. Nested models can be expanded, and circular references render as links to model pages.
+Operation pages show the description, HTTP method and path, servers, request parameters, request body, responses, examples, and build-time generated cURL and JavaScript code samples. Path and query parameters are listed together under request parameters, with Query or Path marked on the right of each row. Header and cookie parameters stay in their own groups. Sections without data, including request parameters, request body, and response content, are omitted. Request and response bodies switch among Schema, Example, JSON, and Type: Example shows the actual example data, and JSON shows field types from the schema. Nested models can be expanded, and circular references render as links to model pages.
 
 ## Search and Static Publishing
 
 - The search index includes `operationId`, operation paths, summaries, parameter names and `tag`.
-- The sitemap includes overview, group, operation and model pages.
+- The sitemap includes overview, operation and model pages.
 - Operation page content is generated as separate HTML files at build time: CSR loads only the current page on demand, and with `renderMode: 'ssg'` a separate content map is inlined during prerendering so the rendered HTML contains the full operation page body.
 - `docgeni serve` watches the spec and external `$ref` files and regenerates pages, menus, the search index and the sitemap automatically.
 
