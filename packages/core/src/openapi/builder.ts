@@ -1,7 +1,7 @@
 import { toolkit } from '@docgeni/toolkit';
 import { dirname, normalize } from '@angular-devkit/core';
 import { Subscription } from 'rxjs';
-import { DocItem, NavigationItem } from '../interfaces';
+import { DocItem, DocgeniNavItem, DocgeniOpenApiLayout, NavigationItem } from '../interfaces';
 import { DocgeniContext } from '../docgeni.interface';
 import {
     loadOpenApiDocument,
@@ -125,11 +125,18 @@ export class OpenApiBuilder {
         if (!['tag', 'path'].includes(groupBy)) {
             throw new OpenApiError(`Unsupported openapi.groupBy "${groupBy}": expected "tag" or "path"`);
         }
+        const layout: DocgeniOpenApiLayout = config.layout || 'default';
+        if (!['default', 'left-right'].includes(layout)) {
+            throw new OpenApiError(`Unsupported openapi.layout "${layout}": expected "default" or "left-right"`);
+        }
+        const configuredChannel = (this.docgeni.config.navs || []).find(
+            (nav): nav is DocgeniNavItem => !!nav && !nav.isExternal && nav.openapi === true,
+        );
         const specPath = this.docgeni.paths.getAbsPath(config.spec);
         const model = await loadOpenApiDocument(this.docgeni.host, specPath, groupBy);
         this.model = model;
-        const basePath = normalizeBasePath(config.path);
-        const channelTitle = config.title || model.info.title;
+        const basePath = normalizeBasePath(configuredChannel?.path || config.path);
+        const channelTitle = config.title || configuredChannel?.title || model.info.title;
         assignRoutes(model, basePath);
 
         const assetsContentPath = this.docgeni.paths.absSiteAssetsContentPath;
@@ -141,7 +148,7 @@ export class OpenApiBuilder {
 
         for (const locale of locales) {
             const linkPrefix = locale.key === defaultLocale ? '' : `${locale.key}/`;
-            const pages = renderOpenApiPages(model, basePath, linkPrefix);
+            const pages = renderOpenApiPages(model, basePath, linkPrefix, layout);
             const docItemByRoute = new Map<string, DocItem>();
             const docs: DocItem[] = [];
             const contents: Record<string, string> = {};
@@ -227,7 +234,14 @@ export class OpenApiBuilder {
             group.operations.forEach((operation) => {
                 const operationDoc = operation.routePath ? docItemByRoute.get(operation.routePath) : undefined;
                 if (operationDoc) {
-                    children.push(createNavDocItem(operationDoc));
+                    const menuTitle = operation.summary || operation.operationId || '接口详情';
+                    children.push(
+                        createNavDocItem(operationDoc, {
+                            title: menuTitle,
+                            subtitle: undefined,
+                            method: operation.method.toUpperCase(),
+                        }),
+                    );
                 }
             });
             return createCategory(`${basePath}-group-${group.routeSegment || group.key}`, group.name, children);

@@ -39,6 +39,11 @@ export default {
             },
         },
         {
+            title: 'REST API',
+            path: 'api',
+            openapi: true,
+        },
+        {
             title: 'GitHub',
             path: 'https://github.com/docgeni/docgeni',
             isExternal: true,
@@ -86,9 +91,8 @@ export default {
     ],
     openapi: {
         spec: './docs/openapi.yaml',
-        path: 'api',
-        title: 'REST API',
         groupBy: 'tag',
+        layout: 'left-right',
     },
     locales: [
         {

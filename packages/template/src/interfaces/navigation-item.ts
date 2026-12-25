@@ -26,6 +26,8 @@ export interface DocItem {
     headings?: HeadingLink[];
     /** Optional plain text or HTML text used by the local search index instead of originPath content */
     searchText?: string;
+    /** HTTP method rendered as a tag before the menu title (OpenAPI operation items) */
+    method?: string;
     ancestors?: CategoryItem[];
 }
 
