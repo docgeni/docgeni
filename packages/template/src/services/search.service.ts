@@ -9,6 +9,9 @@ const IME_PROCESS_KEY_CODE = 229;
 /** Keep the local search dropdown usable even when a common term matches many entries. */
 const MAX_SEARCH_RESULTS = 30;
 
+/** Default Algolia application id kept for backward compatibility with legacy configs. */
+const DEFAULT_ALGOLIA_APP_ID = 'BH4D9OD16A';
+
 function isImeEnterKey(event: KeyboardEvent, composing: boolean, suppressEnter: boolean): boolean {
     return event.key === 'Enter' && (composing || suppressEnter || event.isComposing || event.keyCode === IME_PROCESS_KEY_CODE);
 }
@@ -38,13 +41,15 @@ export class SearchService {
 
     private lastKeywords = '';
 
-    private docsearchInstance: { destroy?: () => void } | null = null;
+    private docsearchInstances: Array<{ destroy?: () => void }> = [];
+
+    private docsearchInitialization = 0;
 
     readonly result = signal<SearchPageInfo[]>([]);
 
     public get hasAlgolia() {
         const algolia = this.global.config.algolia;
-        return !!(algolia && algolia.appId && algolia.apiKey && algolia.indexName);
+        return !!(algolia && algolia.apiKey && algolia.indexName);
     }
 
     public initSearch(searchSelector: string) {
@@ -78,6 +83,7 @@ export class SearchService {
             return;
         }
         const algoliaConfig = this.global.config.algolia!;
+        const initialization = ++this.docsearchInitialization;
 
         (window as any).global = window;
 
@@ -87,15 +93,18 @@ export class SearchService {
 
         // Current DocSearch (@docsearch/js) is keyword-only when imported from the /docsearch subpath.
         const { default: docsearch } = await import('@docsearch/js/docsearch');
-        const container = this.document.querySelector(searchSelector);
-        if (!container) {
+        if (initialization !== this.docsearchInitialization) {
             return;
         }
 
-        this.docsearchInstance?.destroy?.();
+        const containers = Array.from(this.document.querySelectorAll(searchSelector));
+        if (!containers.length) {
+            return;
+        }
+
+        this.destroyAlgoliaInstances();
         const options: any = {
-            container,
-            appId: algoliaConfig.appId!,
+            appId: algoliaConfig.appId || DEFAULT_ALGOLIA_APP_ID,
             apiKey: algoliaConfig.apiKey,
             indices: [
                 {
@@ -117,17 +126,21 @@ export class SearchService {
                 return hits;
             },
         };
-        this.docsearchInstance = (docsearch as any)(options) as { destroy?: () => void };
+        this.docsearchInstances = containers.map((container) => (docsearch as any)({ ...options, container }) as { destroy?: () => void });
+    }
+
+    private destroyAlgoliaInstances() {
+        this.docsearchInstances.forEach((instance) => instance?.destroy?.());
+        this.docsearchInstances = [];
     }
 
     private initInnerSearch(searchSelector: string) {
         this.generatePages();
-        const searchContainer = this.document.querySelector(searchSelector) as HTMLInputElement | null;
-        if (searchContainer) {
-            this.bindImeEnterProtection(searchContainer);
-        } else {
+        const searchInputs = Array.from(this.document.querySelectorAll(searchSelector)) as HTMLInputElement[];
+        if (!searchInputs.length) {
             throw new Error('not find search container');
         }
+        searchInputs.forEach((input) => this.bindImeEnterProtection(input));
         this.loadSearchIndex();
     }
 

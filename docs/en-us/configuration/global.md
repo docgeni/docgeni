@@ -284,7 +284,7 @@ At runtime the current locale's local index is loaded and the search box shows m
 - Type: `DocgeniAlgoliaConfig`
 - Default: `null`
 
-Configures Algolia [DocSearch](https://docsearch.algolia.com/docs/what-is-docsearch) as an optional enhancement. Docgeni uses the current `@docsearch/js` (v5) to render the DocSearch modal and requires `appId`, `apiKey`, and `indexName`.
+Configures Algolia [DocSearch](https://docsearch.algolia.com/docs/what-is-docsearch) as an optional enhancement. Docgeni uses the current `@docsearch/js` (v5) to render the DocSearch modal and requires `apiKey` and `indexName`. `appId` is optional and defaults to DocSearch's legacy application id `BH4D9OD16A` when omitted, keeping existing configurations working; set it to your Algolia application id when available.
 
 ```js
 {
@@ -296,4 +296,4 @@ Configures Algolia [DocSearch](https://docsearch.algolia.com/docs/what-is-docsea
 }
 ```
 
-When all three fields are configured, DocSearch provides the Algolia search experience. Otherwise Docgeni uses its built-in local full-text search. If your site does not meet DocSearch's [free eligibility criteria](https://docsearch.algolia.com/docs/who-can-apply/), you can [run your own crawler](https://docsearch.algolia.com/docs/legacy/run-your-own/) to index the site and upload the data to Algolia.
+When configured, DocSearch provides the Algolia search experience. Otherwise Docgeni uses its built-in local full-text search. If your site does not meet DocSearch's [free eligibility criteria](https://docsearch.algolia.com/docs/who-can-apply/), you can [run your own crawler](https://docsearch.algolia.com/docs/legacy/run-your-own/) to index the site and upload the data to Algolia.

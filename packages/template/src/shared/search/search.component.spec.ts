@@ -41,6 +41,29 @@ describe('#search', () => {
         spectator = createComponent();
     });
 
+    it('should initialize DocSearch on the #docsearch container when Algolia is configured', () => {
+        const globalContext = spectator.inject(GlobalContext);
+        const searchService = spectator.inject(SearchService);
+        const initSearchSpy = vi.spyOn(searchService, 'initSearch').mockImplementation(() => undefined);
+        try {
+            (globalContext as any).config = {
+                algolia: {
+                    appId: 'test-app-id',
+                    apiKey: 'test-api-key',
+                    indexName: 'test-index',
+                },
+            };
+            spectator.detectChanges();
+            expect(spectator.query('#docsearch')).toBeTruthy();
+
+            spectator.component.ngAfterViewInit();
+            expect(initSearchSpy).toHaveBeenCalledWith('#docsearch');
+        } finally {
+            (globalContext as any).config = {};
+            initSearchSpy.mockRestore();
+        }
+    });
+
     function getInput() {
         return spectator.query('.search') as HTMLInputElement;
     }

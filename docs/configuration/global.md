@@ -284,7 +284,7 @@ Docgeni 默认内置本地全文搜索，不需要任何外部搜索服务。构
 - 类型：`DocgeniAlgoliaConfig`
 - 默认：`null`
 
-配置 Algolia [DocSearch](https://docsearch.algolia.com) 作为可选增强。Docgeni 使用当前 `@docsearch/js`（v5）渲染 DocSearch 弹窗，需要填写 `appId`、`apiKey` 与 `indexName`。
+配置 Algolia [DocSearch](https://docsearch.algolia.com) 作为可选增强。Docgeni 使用当前 `@docsearch/js`（v5）渲染 DocSearch 弹窗，需要填写 `apiKey` 与 `indexName`。`appId` 可选，未填写时沿用 DocSearch 旧版默认应用 ID `BH4D9OD16A`，以兼容旧配置；建议按 Algolia 控制台补全实际 `appId`。
 
 ```js
 {
@@ -296,4 +296,4 @@ Docgeni 默认内置本地全文搜索，不需要任何外部搜索服务。构
 }
 ```
 
-配置完整后使用 DocSearch 提供的 Algolia 搜索体验；未配置或缺少任一字段时，自动使用内置本地全文搜索。若网站不符合 DocSearch [免费申请条件](https://docsearch.algolia.com/docs/who-can-apply/)，可自行 [部署爬虫](https://docsearch.algolia.com/docs/legacy/run-your-own/) 抓取站点内容并上传至 Algolia。
+配置后使用 DocSearch 提供的 Algolia 搜索体验；未配置或缺少 `apiKey`/`indexName` 时，自动使用内置本地全文搜索。若网站不符合 DocSearch [免费申请条件](https://docsearch.algolia.com/docs/who-can-apply/)，可自行 [部署爬虫](https://docsearch.algolia.com/docs/legacy/run-your-own/) 抓取站点内容并上传至 Algolia。
