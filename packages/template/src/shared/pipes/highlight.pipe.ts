@@ -6,7 +6,8 @@ export class HighlightPipe implements PipeTransform {
     private domSanitizer = inject(DomSanitizer);
 
     highlightTitle(keywords: string, title: string) {
-        const reg = new RegExp(`(${keywords})`, 'gi');
+        const escapedKeywords = keywords.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const reg = new RegExp(`(${escapedKeywords})`, 'gi');
         const chunks = title.split(reg);
 
         let formatTitle = '';

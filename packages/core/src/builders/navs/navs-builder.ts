@@ -6,6 +6,7 @@ import { DocSourceFile } from '../doc-file';
 import { ConfigNavsPreparer } from './config-navs-preparer';
 import { mergeDocsNavs } from './docs-nav-merger';
 import { LocaleNavigationArtifact } from './navigation-types';
+import { SearchIndexBuilder } from '../search-index-builder';
 import * as path from 'path';
 
 export class NavsBuilder {
@@ -50,6 +51,8 @@ export class NavsBuilder {
             `${this.docgeni.paths.absSiteContentPath}/navigations.json`,
             JSON.stringify(navsByLocale, null, 2),
         );
+
+        await new SearchIndexBuilder(this.docgeni).emit(this.navigationArtifact);
 
         this.docgeni.hooks.navsEmitSucceed.call(this, docItemsByLocale);
     }

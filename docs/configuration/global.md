@@ -121,7 +121,7 @@ Sass 额外查找路径，按仓库根目录填写。Docgeni 写入站点 `angul
 - 类型：`string[]`
 - 默认：`[]`
 
-追加到内置 CommonJS 白名单。Docgeni 已内置文档搜索依赖：`docsearch.js`、`to-factory`、`hogan.js`、`algoliasearch/lite`、`autocomplete.js`、`autocomplete.js/zepto`。用户配置只会追加，不会替换这份内置列表。
+追加到生成站点的 CommonJS 白名单。Docgeni 会把这组依赖与内置值合并后写入站点 `angular.json`，不会替换内置值。
 
 ### build.budgets
 
@@ -269,30 +269,31 @@ module.exports = {
 
 启用后，构建时会自动生成 `sitemap.xml`。`host` 用于指定生成链接的域名前缀。
 
+## 本地全文搜索
+
+Docgeni 默认内置本地全文搜索，不需要任何外部搜索服务。构建时为每种语言生成 `assets/content/search-index-<locale>.json`，索引范围包括：
+
+- 指南与配置等 Markdown 文档正文、页面标题和标题锚点
+- 组件概览正文
+- 组件 API 声明，包括属性名、类型、默认值、描述以及方法/参数/返回值
+
+运行时按当前语言加载本地索引，在搜索框中展示匹配的页面、标题、组件概览与 API 条目，并附带正文摘录。未加载完成或索引不可用时自动退回按页面标题和标题锚点匹配。
+
 ## algolia <label>2.0+</label>
 
 - 类型：`DocgeniAlgoliaConfig`
 - 默认：`null`
 
-配置 Algolia [DocSearch](https://docsearch.algolia.com) 搜索服务，需填写 `apiKey` 与 `indexName`。
+配置 Algolia [DocSearch](https://docsearch.algolia.com) 作为可选增强。Docgeni 使用当前 `@docsearch/js`（v5）渲染 DocSearch 弹窗，需要填写 `appId`、`apiKey` 与 `indexName`。
 
 ```js
 {
   algolia: {
-    apiKey: 'Your api key',  // 申请 DocSearch 通过后，邮件中会提供站点专属 Key
-    indexName: 'docgeni',    // 索引名称
+    appId: 'Your app id',   // Algolia Application ID
+    apiKey: 'Your api key', // 申请 DocSearch 通过后，邮件中会提供站点专属 Key
+    indexName: 'docgeni',   // 索引名称
   }
 }
 ```
 
-若网站不符合 DocSearch [免费申请条件](https://docsearch.algolia.com/docs/who-can-apply/)，可自行 [部署爬虫](https://docsearch.algolia.com/docs/legacy/run-your-own/) 抓取站点内容并上传至 Algolia，此时还需提供 `appId`。
-
-```js
-{
-  algolia: {
-    appId: 'Your app id',
-    apiKey: 'Your api key',
-    indexName: 'docgeni',
-  }
-}
-```
+配置完整后使用 DocSearch 提供的 Algolia 搜索体验；未配置或缺少任一字段时，自动使用内置本地全文搜索。若网站不符合 DocSearch [免费申请条件](https://docsearch.algolia.com/docs/who-can-apply/)，可自行 [部署爬虫](https://docsearch.algolia.com/docs/legacy/run-your-own/) 抓取站点内容并上传至 Algolia。

@@ -2,3 +2,4 @@
 *.json
 *.hbs
 **/fixtures/**/**
+pnpm-lock.yaml

@@ -1,4 +1,4 @@
-import { ComponentDocItem, LiveExample } from '../interfaces';
+import { ApiDeclaration, ComponentDocItem, LiveExample } from '../interfaces';
 import { EmitFiles } from './file';
 import { Library } from './library-builder';
 
@@ -13,5 +13,7 @@ export interface LibraryComponent {
     build(): Promise<void>;
     emit(): Promise<EmitFiles>;
     getDocItem(locale: string): ComponentDocItem;
+    getApiDocs(locale: string): ApiDeclaration[];
+    getOverviewContent(locale: string): string;
     getModuleKey(): string;
 }

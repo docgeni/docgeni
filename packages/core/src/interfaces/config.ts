@@ -55,7 +55,8 @@ export interface DocgeniNavItem {
 }
 
 export interface DocgeniAlgoliaConfig {
-    appId?: string;
+    /** Algolia application id, required by current DocSearch (@docsearch/js) */
+    appId: string;
 
     apiKey: string;
 

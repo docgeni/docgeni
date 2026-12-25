@@ -1,18 +1,20 @@
 <div class="dg-search-container">
-  <dg-icon iconName="search" class="search-icon"></dg-icon>
-  <input
-    class="search"
-    id="inputSearch"
-    [(ngModel)]="searchText"
-    [placeholder]="'SEARCH' | dgTranslate"
-    (input)="focus()"
-    (blur)="blur()"
-    (focus)="focus()"
-    (compositionstart)="onCompositionStart()"
-    (compositionend)="onCompositionEnd($event)"
-    (keydown)="onKeydown($event)"
-  />
-  @if (!searchService.hasAlgolia) {
+  @if (searchService.hasAlgolia) {
+    <div id="docsearch" class="docsearch-container"></div>
+  } @else {
+    <dg-icon iconName="search" class="search-icon"></dg-icon>
+    <input
+      class="search"
+      id="inputSearch"
+      [(ngModel)]="searchText"
+      [placeholder]="'SEARCH' | dgTranslate"
+      (input)="focus()"
+      (blur)="blur()"
+      (focus)="focus()"
+      (compositionstart)="onCompositionStart()"
+      (compositionend)="onCompositionEnd($event)"
+      (keydown)="onKeydown($event)"
+    />
     <div
       class="search-results-container"
       [class.is-searching]="hasSearchText() && isFocus()"
@@ -21,10 +23,15 @@
     >
       @for (item of searchService.result(); track searchService.trackByFn($index, item)) {
         <a class="search-result" [href]="item.path" (click)="toRoute($event, item)">
-          @if (item.parent) {
-            {{ item.parent.title }} &gt;
+          <span class="search-result-title">
+            @if (item.parent) {
+              {{ item.parent.title }} &gt;
+            }
+            <span [innerHtml]="searchText() | highlight: item.title"></span>
+          </span>
+          @if (item.excerpt) {
+            <span class="search-result-excerpt">{{ item.excerpt }}</span>
           }
-          <span [innerHtml]="searchText() | highlight: item.title"></span>
         </a>
       }
       @if (hasSearchText() && searchService.result().length === 0) {

@@ -27,5 +27,5 @@
 @use '../pages/home/home.component.scss';
 @use '../pages/component-viewer/component-viewer.component.scss';
 @import 'prismjs/themes/prism.css';
-@import 'docsearch.js/dist/cdn/docsearch.css';
+@import '@docsearch/css/dist/style.css';
 @include meta.load-css('docsearch.scss');

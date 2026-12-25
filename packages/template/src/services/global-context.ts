@@ -1,6 +1,14 @@
 import { Injectable, InjectionToken, Signal, computed, WritableSignal, signal, DOCUMENT, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { DocgeniSiteConfig, NavigationItem, DocgeniMode, HomeDocMeta, CategoryItem, DocgeniTheme } from '../interfaces/public-api';
+import {
+    DocgeniSiteConfig,
+    NavigationItem,
+    DocgeniMode,
+    HomeDocMeta,
+    CategoryItem,
+    DocgeniTheme,
+    SearchIndex,
+} from '../interfaces/public-api';
 import { HttpClient } from '@angular/common/http';
 import { languageCompare } from '../utils/language-compare';
 import { Location } from '@angular/common';
@@ -165,6 +173,10 @@ export class GlobalContext {
                     },
                 });
         });
+    }
+
+    loadSearchIndex(locale: string = this.locale) {
+        return this.http.get<SearchIndex>(`${this.getAssetsContentPath(`search-index-${locale}.json`)}?t=${this.getNowTimestamp()}`);
     }
 
     getAssetsContentPath(path: string) {

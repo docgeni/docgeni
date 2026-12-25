@@ -1,38 +1,70 @@
 @use 'variables';
 
-.algolia-autocomplete {
-    .ds-dropdown-menu {
-        border: none;
-        box-shadow: 0 0 24px rgba(variables.$dg-black, 0.18);
+// Modern DocSearch (@docsearch/js) renders its own trigger button into the container.
+.dg-search-container {
+    .docsearch-container {
+        width: 100%;
+    }
 
-        [class^='ds-dataset-'] {
-            background: variables.$dg-bg-color;
-            border: none;
-            .algolia-docsearch-suggestion {
-                background: variables.$dg-bg-color;
-            }
+    .DocSearch-Button {
+        width: 100%;
+        height: 34px;
+        box-sizing: border-box;
+        border-color: variables.$dg-gray-200;
+        border-radius: 18px;
+        background-color: variables.$dg-bg-color;
+        color: variables.$dg-gray-600;
+
+        &:hover,
+        &:focus-visible {
+            box-shadow: none;
+            border-color: variables.$dg-primary;
+            background-color: variables.$dg-bg-color;
         }
-
-        &::before {
-            display: none;
-        }
     }
 
-    .algolia-docsearch-suggestion--title {
-        color: variables.$dg-text-color;
+    .DocSearch-Button-Container {
+        min-width: 0;
     }
 
-    .algolia-docsearch-suggestion--highlight {
-        color: variables.$dg-primary;
-    }
-    .page-wrapper-rtl & {
-        direction: rtl !important;
+    .DocSearch-Button-Placeholder {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
-    .ds-dropdown-menu
-        .ds-suggestion.ds-cursor
-        .algolia-docsearch-suggestion:not(.suggestion-layout-simple)
-        .algolia-docsearch-suggestion--content {
-        background-color: rgba(variables.$dg-primary, 0.05);
+    .DocSearch-Search-Icon {
+        color: variables.$dg-gray-500;
     }
+}
+
+// Align DocSearch CSS variables with Docgeni light/dark themes.
+:root {
+    --docsearch-primary-color: #{variables.$dg-primary};
+    --docsearch-text-color: #{variables.$dg-text-color};
+    --docsearch-secondary-text-color: #{variables.$dg-gray-600};
+    --docsearch-muted-color: #{variables.$dg-gray-500};
+    --docsearch-hit-color: #{variables.$dg-text-color};
+    --docsearch-hit-background: #{variables.$dg-bg-color};
+    --docsearch-hit-highlight-color: rgba(variables.$dg-primary, 0.12);
+    --docsearch-hit-focus-background: #{variables.$dg-gray-80};
+    --docsearch-hit-shadow: none;
+    --docsearch-modal-background: #{variables.$dg-bg-color};
+    --docsearch-searchbox-background: #{variables.$dg-gray-100};
+    --docsearch-searchbox-focus-background: #{variables.$dg-gray-100};
+    --docsearch-footer-background: #{variables.$dg-bg-color};
+    --docsearch-key-background: #{variables.$dg-gray-100};
+    --docsearch-key-color: #{variables.$dg-gray-600};
+    --docsearch-background-color: #{variables.$dg-gray-100};
+}
+
+:root[theme='dark'] {
+    --docsearch-hit-background: #{variables.$dg-bg-color};
+    --docsearch-modal-background: #{variables.$dg-bg-color};
+    --docsearch-searchbox-background: #{variables.$dg-gray-80};
+    --docsearch-searchbox-focus-background: #{variables.$dg-gray-80};
+    --docsearch-footer-background: #{variables.$dg-bg-color};
+    --docsearch-key-background: #{variables.$dg-gray-80};
+    --docsearch-hit-focus-background: #{variables.$dg-gray-80};
+    --docsearch-hit-highlight-color: rgba(variables.$dg-primary, 0.2);
 }

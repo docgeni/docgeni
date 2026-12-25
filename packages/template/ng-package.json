@@ -11,6 +11,7 @@
     ]
   },
   "allowedNonPeerDependencies": [
-    "docsearch.js"
+    "@docsearch/js",
+    "@docsearch/css"
   ]
 }
