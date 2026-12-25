@@ -65,7 +65,8 @@ Docgeni 可以读取 OpenAPI 3.x 规范（YAML 或 JSON），在文档站中生�
 
 - 搜索索引收录 `operationId`、接口路径、摘要、参数名与 `tag`。
 - sitemap 会收录概览、分组、接口和模型页面。
-- 接口页正文在构建期生成并内联到导航数据，使用 `renderMode: 'ssg'` 时页面 HTML 中会包含完整接口正文。
+- 接口页正文在构建期按页生成独立 HTML 文件：默认（CSR）按需加载当前页正文，使用 `renderMode: 'ssg'` 时通过独立内容映射在预渲染阶段内联，页面 HTML 中包含完整接口正文。
+- `docgeni serve` 会监听规范及外部 `$ref` 文件的变化并自动重新生成页面、菜单、搜索索引与 sitemap。
 
 ## 校验与失败
 

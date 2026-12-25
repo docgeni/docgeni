@@ -65,7 +65,8 @@ Operation pages show the HTTP method, full URL, servers, authentication, paramet
 
 - The search index includes `operationId`, operation paths, summaries, parameter names and `tag`.
 - The sitemap includes overview, group, operation and model pages.
-- Operation page content is generated at build time and inlined into navigation data, so with `renderMode: 'ssg'` the rendered HTML contains the full operation page body.
+- Operation page content is generated as separate HTML files at build time: CSR loads only the current page on demand, and with `renderMode: 'ssg'` a separate content map is inlined during prerendering so the rendered HTML contains the full operation page body.
+- `docgeni serve` watches the spec and external `$ref` files and regenerates pages, menus, the search index and the sitemap automatically.
 
 ## Validation Failures
 

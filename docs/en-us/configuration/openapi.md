@@ -63,7 +63,11 @@ Both local `#/...` references and relative external file references are supporte
 
 - The search index includes `operationId`, operation paths, summaries, parameter names and `tag`
 - The sitemap includes overview, group, operation and model pages
-- Operation page HTML is generated at build time and inlined into navigation data, so SSG output contains the full operation page body
+- Operation page HTML is generated as separate files at build time: CSR loads only the current page on demand and navigation data keeps metadata only; with `renderMode: 'ssg'`, a separate `openapi-contents-<locale>.json` map is generated and inlined during prerendering so the rendered HTML contains the full operation page body without duplicating content in navigation JSON
+
+## Development Watch
+
+`docgeni serve` watches the spec file and external files referenced through `$ref`, then regenerates pages, menus, the search index and the sitemap when they change.
 
 ## Scope
 

@@ -63,7 +63,11 @@ export default {
 
 - 搜索索引收录 `operationId`、接口路径、摘要、参数名与 `tag`
 - sitemap 收录概览、分组、接口和模型页面
-- 接口页正文在构建期生成并内联到导航数据，SSG 渲染后页面 HTML 中包含完整接口正文
+- 接口页正文在构建期按页生成独立 HTML 文件：默认（CSR）在访问页面时按需加载当前页正文，导航数据只保留元数据；使用 `renderMode: 'ssg'` 时会生成独立的 `openapi-contents-<locale>.json` 内容映射，在预渲染时内联正文，使页面 HTML 包含完整接口正文，同时避免导航 JSON 重复序列化正文
+
+## 开发监听
+
+`docgeni serve` 会监听规范文件及通过 `$ref` 引入的外部文件变化，修改后自动重新生成页面、菜单、搜索索引与 sitemap。
 
 ## 本期范围
 
