@@ -1,11 +1,21 @@
-import { Renderer, Tokens, MarkedOptions } from 'marked';
+import { Renderer, Token, Tokens, MarkedOptions } from 'marked';
 import { HeadingLink } from '../interfaces';
 import { highlight as defaultHighlight } from '../utils';
 
-/** Regular expression that matches whitespace. */
-const whitespaceRegex = /( |\.|\?)/g;
-
 const exampleRegex = /<example\W*name=['"]([^"']+)\W*(inline)?\W*\/>/g;
+const customAnchorRegex = /\s*\{#([^\s{}]+)\}\s*$/;
+const customAnchorIdRegex = /^[\p{L}\p{N}_-]+$/u;
+const combiningMarksRegex = /[\u0300-\u036f]/g;
+const slugSeparatorRegex = /[^\p{L}\p{N}]+/gu;
+
+const HTML_ENTITIES: Record<string, string> = {
+    amp: '&',
+    apos: "'",
+    gt: '>',
+    lt: '<',
+    nbsp: ' ',
+    quot: '"',
+};
 
 export type MarkdownRendererOptions = MarkedOptions & {
     absFilePath?: string;
@@ -19,12 +29,63 @@ function escapeHtml(code: string): string {
     return code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+function decodeHtmlEntities(text: string): string {
+    return text.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (match, entity: string) => {
+        if (entity.startsWith('#x') || entity.startsWith('#X')) {
+            const codePoint = Number.parseInt(entity.slice(2), 16);
+            return codePoint < 0 || codePoint > 0x10ffff ? match : String.fromCodePoint(codePoint);
+        }
+        if (entity.startsWith('#')) {
+            const codePoint = Number.parseInt(entity.slice(1), 10);
+            return codePoint < 0 || codePoint > 0x10ffff ? match : String.fromCodePoint(codePoint);
+        }
+        return HTML_ENTITIES[entity] ?? match;
+    });
+}
+
+function tokensToPlainText(tokens: Token[]): string {
+    return tokens
+        .map((token) => {
+            if (token.type === 'br') {
+                return ' ';
+            }
+            if (token.type === 'html' || token.type === 'tag') {
+                return /^<br\b/i.test(token.raw) ? ' ' : '';
+            }
+            if (token.type === 'image') {
+                return token.text || '';
+            }
+            if ('tokens' in token && Array.isArray(token.tokens)) {
+                return tokensToPlainText(token.tokens);
+            }
+            if ('text' in token && typeof token.text === 'string') {
+                return token.text;
+            }
+            return '';
+        })
+        .join('');
+}
+
+function getHeadingPlainText(tokens: Token[]): string {
+    return decodeHtmlEntities(tokensToPlainText(tokens)).replace(/\s+/g, ' ').trim();
+}
+
+export function slugifyHeading(text: string): string {
+    return text
+        .normalize('NFKD')
+        .replace(combiningMarksRegex, '')
+        .toLowerCase()
+        .replace(slugSeparatorRegex, '-')
+        .replace(/^-+|-+$/g, '');
+}
+
 /**
  * Custom renderer for marked that will be used to transform markdown files to HTML.
  */
 export class DocsMarkdownRenderer extends Renderer {
     headingLinks: HeadingLink[] = [];
     private readonly highlightFn: (code: string, lang: string) => string | null | undefined;
+    private readonly usedHeadingIds = new Set<string>();
 
     constructor(options?: DocsMarkdownRendererOptions) {
         super(options);
@@ -32,24 +93,45 @@ export class DocsMarkdownRenderer extends Renderer {
     }
 
     heading({ tokens, depth }: Tokens.Heading) {
-        const label = this.parser.parseInline(tokens);
+        let label = this.parser.parseInline(tokens);
         if (depth === 1 || depth === 2 || depth === 3 || depth === 4) {
-            const headingId = label.toLowerCase().replace(whitespaceRegex, '-');
-            const encodedHeadingId = encodeURI(headingId);
+            let headingText = getHeadingPlainText(tokens);
+            let customHeadingId: string;
+            const customAnchorMatch = customAnchorRegex.exec(headingText);
+            if (customAnchorMatch && customAnchorIdRegex.test(customAnchorMatch[1])) {
+                customHeadingId = customAnchorMatch[1];
+                headingText = headingText.slice(0, customAnchorMatch.index).trim();
+                const labelAnchorMatch = customAnchorRegex.exec(label);
+                if (labelAnchorMatch && labelAnchorMatch[1] === customHeadingId) {
+                    label = label.slice(0, labelAnchorMatch.index).trim();
+                }
+            }
+            const headingId = this.createUniqueHeadingId(customHeadingId || slugifyHeading(headingText) || 'section');
+            const escapedHeadingId = escapeHtml(headingId);
             this.headingLinks.push({
-                id: encodedHeadingId,
-                name: label,
+                id: headingId,
+                name: headingText,
                 level: depth,
                 type: `h${depth}`,
             });
             return `
-        <h${depth} id="${encodedHeadingId}" class="docs-header-link">
-          <span header-link="${encodedHeadingId}"></span>
+        <h${depth} id="${escapedHeadingId}" class="docs-header-link">
+          <a class="header-anchor" href="#${escapedHeadingId}" aria-label="Permalink to &quot;${escapeHtml(headingText)}&quot;">#</a>
           ${label}
         </h${depth}>
       `;
         }
         return `<h${depth}>${label}</h${depth}>`;
+    }
+
+    private createUniqueHeadingId(baseId: string): string {
+        let headingId = baseId;
+        let suffix = 1;
+        while (this.usedHeadingIds.has(headingId)) {
+            headingId = `${baseId}-${suffix++}`;
+        }
+        this.usedHeadingIds.add(headingId);
+        return headingId;
     }
 
     link(token: Tokens.Link) {
