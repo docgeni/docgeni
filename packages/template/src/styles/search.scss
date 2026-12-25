@@ -63,17 +63,34 @@
         }
 
         .search-result {
-            display: block;
+            display: flex;
+            flex-direction: column;
             padding: 6px 20px;
             color: variables.$dg-gray-700;
             font-size: variables.$dg-font-size-base;
             text-decoration: none;
             line-height: variables.$dg-line-height;
             transition: background-color 0.2s;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
             cursor: pointer;
+
+            .search-result-title {
+                display: block;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .search-result-excerpt {
+                display: -webkit-box;
+                margin-top: 2px;
+                overflow: hidden;
+                color: variables.$dg-gray-600;
+                font-size: variables.$dg-font-size-sm;
+                line-height: 1.4;
+                white-space: normal;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 2;
+            }
 
             &:hover {
                 background-color: variables.$dg-gray-80;
@@ -85,7 +102,7 @@
         }
     }
 
-    .algolia-autocomplete {
+    .docsearch-container {
         width: 100%;
     }
 }

@@ -121,7 +121,7 @@ Additional Sass include paths, written relative to the repository root. Docgeni 
 - Type: `string[]`
 - Default: `[]`
 
-Appends packages to the built-in CommonJS allowlist. Docgeni already allows the documentation search dependencies: `docsearch.js`, `to-factory`, `hogan.js`, `algoliasearch/lite`, `autocomplete.js`, and `autocomplete.js/zepto`. User entries are appended and do not replace the built-in list.
+Appends packages to the generated site's CommonJS allowlist. Docgeni merges these entries with its built-in values before writing the site `angular.json`; user entries do not replace the built-in values.
 
 ### build.budgets
 
@@ -269,30 +269,31 @@ module.exports = {
 
 When enabled, `sitemap.xml` is generated during the build. `host` specifies the domain prefix for generated URLs.
 
+## Built-in local full-text search
+
+Docgeni includes local full-text search by default; no external search service is required. During the build it generates `assets/content/search-index-<locale>.json` for each locale. The index covers:
+
+- Markdown documentation body content, page titles, and heading anchors from guides and configuration pages
+- Component overview body content
+- Component API declarations, including property names, types, defaults, descriptions, and methods/parameters/return values
+
+At runtime the current locale's local index is loaded and the search box shows matching pages, headings, component overviews, and API entries with body excerpts. Matched keywords in the excerpts are highlighted just like in titles. If the index has not loaded yet or is unavailable, search falls back to matching page titles and heading anchors.
+
 ## algolia <label>2.0+</label>
 
 - Type: `DocgeniAlgoliaConfig`
 - Default: `null`
 
-Configures Algolia [DocSearch](https://docsearch.algolia.com). You need to provide `apiKey` and `indexName`.
+Configures Algolia [DocSearch](https://docsearch.algolia.com/docs/what-is-docsearch) as an optional enhancement. Docgeni uses the current `@docsearch/js` (v5) to render the DocSearch modal and requires `apiKey` and `indexName`. `appId` is optional and defaults to DocSearch's legacy application id `BH4D9OD16A` when omitted, keeping existing configurations working; set it to your Algolia application id when available.
 
 ```js
 {
   algolia: {
-    apiKey: 'Your api key',  // Provided in the approval email after applying for DocSearch
-    indexName: 'docgeni',    // Index name
+    appId: 'Your app id',   // Algolia Application ID
+    apiKey: 'Your api key', // Provided in the approval email after applying for DocSearch
+    indexName: 'docgeni',   // Index name
   }
 }
 ```
 
-If your site does not meet DocSearch's [free eligibility criteria](https://docsearch.algolia.com/docs/who-can-apply/), you can [run your own crawler](https://docsearch.algolia.com/docs/legacy/run-your-own/) to index the site and upload the data to Algolia. In that case, you also need to provide `appId`.
-
-```js
-{
-  algolia: {
-    appId: 'Your app id',
-    apiKey: 'Your api key',
-    indexName: 'docgeni',
-  }
-}
-```
+When configured, DocSearch provides the Algolia search experience. Otherwise Docgeni uses its built-in local full-text search. If your site does not meet DocSearch's [free eligibility criteria](https://docsearch.algolia.com/docs/who-can-apply/), you can [run your own crawler](https://docsearch.algolia.com/docs/legacy/run-your-own/) to index the site and upload the data to Algolia.

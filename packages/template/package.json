@@ -4,10 +4,12 @@
   "private": "true",
   "description": "Docgeni - Angular Template Components",
   "peerDependencies": {
-    "docsearch.js": "*"
+    "@docsearch/js": "*",
+    "@docsearch/css": "*"
   },
   "dependencies": {
-    "docsearch.js": "2.6.3"
+    "@docsearch/js": "^5.3.0",
+    "@docsearch/css": "^5.3.0"
   },
   "exports": {
     ".": {

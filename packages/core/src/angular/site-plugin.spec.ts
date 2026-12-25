@@ -150,7 +150,7 @@ describe('#site-plugin', () => {
                     },
                 ],
                 styleIncludePaths: ['src/styles'],
-                allowedCommonJsDependencies: ['some-cjs-lib', 'docsearch.js'],
+                allowedCommonJsDependencies: ['some-cjs-lib'],
                 budgets: {
                     initial: {
                         maximumWarning: '6mb',
@@ -162,15 +162,7 @@ describe('#site-plugin', () => {
         await context.hooks.beforeRun.promise();
         const angularJson = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/angular.json`));
         const build = angularJson.projects.site.architect.build;
-        expect(build.options.allowedCommonJsDependencies).toEqual([
-            'docsearch.js',
-            'to-factory',
-            'hogan.js',
-            'algoliasearch/lite',
-            'autocomplete.js',
-            'autocomplete.js/zepto',
-            'some-cjs-lib',
-        ]);
+        expect(build.options.allowedCommonJsDependencies).toEqual(['some-cjs-lib']);
         expect(build.options.stylePreprocessorOptions.includePaths).toEqual(['../public', '../public/styles', '../../src/styles']);
         expect(build.options.assets.find((asset: { output: string }) => asset.output === '/assets/icons/')).toEqual({
             glob: '**/*',

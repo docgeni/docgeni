@@ -54,6 +54,7 @@ export interface DocgeniNavItem {
 }
 
 export interface DocgeniAlgoliaConfig {
+    /** Algolia application id; defaults to DocSearch's legacy default when omitted */
     appId?: string;
 
     apiKey: string;

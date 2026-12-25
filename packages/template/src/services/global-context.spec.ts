@@ -199,6 +199,18 @@ describe('GlobalContext', () => {
         expect(spectator.service.docItems).toEqual(data.docs);
     });
 
+    it('should load local search index for locale', () => {
+        spectator = createService();
+        const mockNowTimestamp = new Date().getTime();
+        vi.spyOn(spectator.service, 'getNowTimestamp').mockReturnValue(mockNowTimestamp);
+        let result: unknown;
+        spectator.service.loadSearchIndex().subscribe((value) => (result = value));
+        const req = spectator.expectOne(`assets/content/search-index-zh-cn.json?t=${mockNowTimestamp}`, HttpMethod.GET);
+        const data = { version: 1, locale: 'zh-cn', entries: [] };
+        req.flush(data);
+        expect(result).toEqual(data);
+    });
+
     it('should sort doc items success', () => {
         const list: NavigationItem[] = [
             {

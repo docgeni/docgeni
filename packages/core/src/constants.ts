@@ -18,12 +18,4 @@ export const DEFAULT_LABEL_CONFIG = {
 
 export const EXAMPLE_META_FILE_NAME = 'index.md';
 
-/** CommonJS modules pulled in by @docgeni/template search (docsearch.js). */
-export const BUILTIN_ALLOWED_COMMONJS_DEPENDENCIES = [
-    'docsearch.js',
-    'to-factory',
-    'hogan.js',
-    'algoliasearch/lite',
-    'autocomplete.js',
-    'autocomplete.js/zepto',
-];
+export const BUILTIN_ALLOWED_COMMONJS_DEPENDENCIES: string[] = [];

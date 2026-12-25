@@ -41,6 +41,29 @@ describe('#search', () => {
         spectator = createComponent();
     });
 
+    it('should initialize DocSearch on the #docsearch container when Algolia is configured', () => {
+        const globalContext = spectator.inject(GlobalContext);
+        const searchService = spectator.inject(SearchService);
+        const initSearchSpy = vi.spyOn(searchService, 'initSearch').mockImplementation(() => undefined);
+        try {
+            (globalContext as any).config = {
+                algolia: {
+                    appId: 'test-app-id',
+                    apiKey: 'test-api-key',
+                    indexName: 'test-index',
+                },
+            };
+            spectator.detectChanges();
+            expect(spectator.query('#docsearch')).toBeTruthy();
+
+            spectator.component.ngAfterViewInit();
+            expect(initSearchSpy).toHaveBeenCalledWith('#docsearch');
+        } finally {
+            (globalContext as any).config = {};
+            initSearchSpy.mockRestore();
+        }
+    });
+
     function getInput() {
         return spectator.query('.search') as HTMLInputElement;
     }
@@ -55,6 +78,32 @@ describe('#search', () => {
             .result()
             .map((item) => item.id);
     }
+
+    it('should highlight matched keywords in result excerpts', () => {
+        const searchService = spectator.inject(SearchService);
+        const searchSpy = vi.spyOn(searchService, 'search').mockImplementation(() => undefined);
+        try {
+            spectator.focus('.search');
+            spectator.typeInElement('全文索引 高亮', '.search');
+            searchService.result.set([
+                {
+                    id: 'search-guide',
+                    title: '搜索指南',
+                    path: 'guides/search',
+                    excerpt: '…内置本地全文索引与 <script>alert(1)</script> 高亮展示…',
+                },
+            ]);
+            spectator.detectChanges();
+
+            const excerpt = spectator.query('.search-result-excerpt') as HTMLElement;
+            const highlights = Array.from(excerpt.querySelectorAll('.dg-word-highlight')).map((item) => item.textContent);
+            expect(highlights).toEqual(['全文索引', '高亮']);
+            expect(excerpt.querySelector('script')).toBeNull();
+            expect(excerpt.textContent).toContain('<script>alert(1)</script>');
+        } finally {
+            searchSpy.mockRestore();
+        }
+    });
 
     it('should open results after typing', () => {
         spectator.focus('.search');
