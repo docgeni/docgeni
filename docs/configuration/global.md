@@ -74,6 +74,62 @@ Markdown 文档所在目录。Docgeni 会扫描其中的文件夹与 Markdown �
 
 站点构建产物输出目录。若已配置 `siteProjectName`，则以自定义站点的输出目录为准，此项不生效。
 
+## build <label>3.1.0+</label>
+
+- 类型：`DocgeniBuildConfig`
+- 默认：见下方
+
+生成站点的构建配置。这些选项只写入 Docgeni 自动生成的站点；若已配置 `siteProjectName`，自定义站点继续使用自己的 `angular.json`。
+
+```js
+module.exports = {
+    build: {
+        assets: [
+            {
+                input: 'node_modules/@tethys/icons',
+                output: 'assets/icons'
+            }
+        ],
+        styleIncludePaths: ['src/styles'],
+        allowedCommonJsDependencies: ['some-cjs-lib'],
+        budgets: {
+            initial: {
+                maximumWarning: '5mb',
+                maximumError: '10mb'
+            }
+        }
+    }
+};
+```
+
+### build.assets
+
+- 类型：`Array<{ input: string; output: string; glob?: string; ignore?: string[] }>`
+- 默认：`[]`
+
+把仓库中的静态目录发布到生成站点。`input` 相对仓库根目录，`output` 是站点 URL 路径，例如 `assets/icons`。`glob` 默认为 `**/*`。适合发布 `node_modules` 中需要固定文件名的资源，不必先拷贝到 `publicDir`。
+
+### build.styleIncludePaths
+
+- 类型：`string[]`
+- 默认：`[]`
+
+Sass 额外查找路径，按仓库根目录填写。Docgeni 写入站点 `angular.json` 时会换算成相对站点目录的路径。若 `publicDir` 或 `publicDir/styles` 存在，会自动加入查找路径，便于示例使用 `@use 'variables.scss'`。
+
+### build.allowedCommonJsDependencies
+
+- 类型：`string[]`
+- 默认：`[]`
+
+追加到内置 CommonJS 白名单。Docgeni 已内置文档搜索依赖：`docsearch.js`、`to-factory`、`hogan.js`、`algoliasearch/lite`、`autocomplete.js`、`autocomplete.js/zepto`。用户配置只会追加，不会替换这份内置列表。
+
+### build.budgets
+
+- 类型：`{ initial?: { maximumWarning?: string; maximumError?: string }; anyComponentStyle?: { maximumWarning?: string; maximumError?: string } }`
+- 默认：`initial` 为 warning `5mb`、error `10mb`；`anyComponentStyle` 为 warning `6kb`、error `10kb`
+
+生成站点生产构建的体积预算。只需填写要覆盖的字段。
+
 ## renderMode <label>3.0.0+</label>
 
 - 类型：`csr` | `ssg` | `ssr`

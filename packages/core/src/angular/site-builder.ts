@@ -10,6 +10,7 @@ import { spawn } from 'child_process';
 import { SITE_ASSETS_RELATIVE_PATH } from '../constants';
 import { getNgModuleMetadataFromDefaultExport } from '../ast-utils';
 import { NgSourceUpdater } from '../ng-source-updater';
+import { resolveGeneratedSiteBuildOptions } from './site-build-config';
 
 interface CopyFile {
     from: string;
@@ -180,7 +181,27 @@ export class SiteBuilder {
             outputPath: toolkit.path.normalize(path.relative(this.docgeni.config.siteDir, this.docgeni.config.outputDir)),
             ...renderModeOptions,
         });
-        await this.docgeni.host.writeFile(angularJSONPath, angularJSONContent);
+        const angularJson = JSON.parse(angularJSONContent);
+        const build = angularJson.projects.site.architect.build;
+        const buildOptions = await resolveGeneratedSiteBuildOptions(this.docgeni, this.siteProject.root);
+        build.options.assets.push(...buildOptions.assets);
+        build.options.allowedCommonJsDependencies = buildOptions.allowedCommonJsDependencies;
+        build.options.stylePreprocessorOptions = {
+            includePaths: buildOptions.styleIncludePaths,
+        };
+        build.configurations.production.budgets = [
+            {
+                type: 'initial',
+                maximumWarning: buildOptions.budgets.initial.maximumWarning,
+                maximumError: buildOptions.budgets.initial.maximumError,
+            },
+            {
+                type: 'anyComponentStyle',
+                maximumWarning: buildOptions.budgets.anyComponentStyle.maximumWarning,
+                maximumError: buildOptions.budgets.anyComponentStyle.maximumError,
+            },
+        ];
+        await this.docgeni.host.writeFile(angularJSONPath, `${JSON.stringify(angularJson, null, 2)}\n`);
     }
 
     private async syncTsconfig() {

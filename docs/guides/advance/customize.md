@@ -52,6 +52,8 @@ Docgeni 会在构建时自动生成文档站点（默认输出到 `.docgeni/site
 | `.browserslistrc` | 浏览器兼容范围，见 [browserslist](https://github.com/browserslist/browserslist) |
 | `tsconfig.json` | 覆盖站点的 `tsconfig.app.json`，常用于配置 `compilerOptions.paths`，便于示例中 `import 'mylib'` |
 
+`publicDir/styles` 中的共享 SCSS 可供示例通过 `@use` 引用。Docgeni 会在该目录存在时，自动把它加入生成站点的 Sass 查找路径。来自 `node_modules`、且需要固定访问路径的静态资源，使用 [`build.assets`](/configuration/global#buildassets) 发布，不必先拷贝到 `publicDir`。
+
 `publicDir` 示例结构：
 
 ```

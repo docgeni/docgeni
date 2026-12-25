@@ -52,6 +52,8 @@ Customize the generated site by **overwriting files with the same path**. Files 
 | `.browserslistrc` | Browser targets; see [browserslist](https://github.com/browserslist/browserslist) |
 | `tsconfig.json` | Overwrites `tsconfig.app.json`; often used for `compilerOptions.paths` |
 
+Shared SCSS under `publicDir/styles` can be referenced from examples with `@use`. When that directory exists, Docgeni adds it to the generated site's Sass include paths. Static assets from `node_modules` that need a stable URL should be published with [`build.assets`](/configuration/global#buildassets) instead of being copied into `publicDir`.
+
 Example layout:
 
 ```
