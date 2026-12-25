@@ -24,6 +24,8 @@ export interface DocItem {
     };
     toc?: DocItemToc;
     headings?: HeadingLink[];
+    /** Optional plain text or HTML text used by the local search index instead of originPath content */
+    searchText?: string;
     ancestors?: CategoryItem[];
 }
 
