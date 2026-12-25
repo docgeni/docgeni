@@ -59,11 +59,11 @@ export function decodeHtmlEntities(text: string): string {
     return text.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (match, entity: string) => {
         if (entity.startsWith('#x') || entity.startsWith('#X')) {
             const codePoint = Number.parseInt(entity.slice(2), 16);
-            return Number.isNaN(codePoint) ? match : String.fromCodePoint(codePoint);
+            return codePoint < 0 || codePoint > 0x10ffff ? match : String.fromCodePoint(codePoint);
         }
         if (entity.startsWith('#')) {
             const codePoint = Number.parseInt(entity.slice(1), 10);
-            return Number.isNaN(codePoint) ? match : String.fromCodePoint(codePoint);
+            return codePoint < 0 || codePoint > 0x10ffff ? match : String.fromCodePoint(codePoint);
         }
         return HTML_ENTITIES[entity] ?? match;
     });

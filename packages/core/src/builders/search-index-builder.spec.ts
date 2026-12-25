@@ -20,6 +20,14 @@ describe('#search-index-builder', () => {
             expect(decodeHtmlEntities('&#x4E2D;&#25991;&copy;')).toEqual('中文&copy;');
             expect(htmlToPlainText(undefined)).toEqual('');
         });
+
+        it('should keep out-of-range numeric entities unchanged', () => {
+            expect(decodeHtmlEntities('&#x110000;&#1114112;&#xFFFFFFFF;&#999999999999999999999;')).toEqual(
+                '&#x110000;&#1114112;&#xFFFFFFFF;&#999999999999999999999;',
+            );
+            expect(decodeHtmlEntities('&#x10FFFF;')).toEqual(String.fromCodePoint(0x10ffff));
+            expect(htmlToPlainText('<p>越界实体 &#x110000; 保留原文</p>')).toEqual('越界实体 &#x110000; 保留原文');
+        });
     });
 
     describe('search index generation', () => {
