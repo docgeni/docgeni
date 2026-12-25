@@ -57,7 +57,14 @@
         >
           <a class="item-content" [routerLink]="['./' + menu.path]">
             <div class="item-content-title">
-              {{ menu.title }}
+              @if (menu.method) {
+                <span class="dg-method dg-openapi-menu-method dg-method-{{ menu.method.toLowerCase() }}">{{
+                  menu.method.toUpperCase()
+                }}</span
+                ><span class="menu-title-text">{{ menu.title }}</span>
+              } @else {
+                {{ menu.title }}
+              }
               @if (menu.subtitle) {
                 <span class="subtitle">{{ menu.subtitle }}</span>
               }

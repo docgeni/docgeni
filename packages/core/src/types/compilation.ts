@@ -9,6 +9,7 @@ export interface CompilationIncrement {
     docs?: DocSourceFile[];
     libraryBuilder?: LibraryBuilder;
     libraryComponents?: LibraryComponent[];
+    openapi?: boolean;
     changes?: fs.HostWatchEvent[];
 }
 

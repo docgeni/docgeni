@@ -199,6 +199,42 @@ describe('GlobalContext', () => {
         expect(spectator.service.docItems).toEqual(data.docs);
     });
 
+    it('should load inline contents when navigations provide contentsPath', async () => {
+        spectator = createService();
+        const mockNowTimestamp = new Date().getTime();
+        vi.spyOn(spectator.service, 'getNowTimestamp').mockReturnValue(mockNowTimestamp);
+        const promise = spectator.service.initialize();
+        const req = spectator.expectOne(`assets/content/navigations-zh-cn.json?t=${mockNowTimestamp}`, HttpMethod.GET);
+        const data = {
+            navs: [
+                {
+                    id: 'api',
+                    path: 'api',
+                    title: 'REST API',
+                    items: [
+                        {
+                            id: 'api-operation-listPets',
+                            path: 'api/operations/listPets',
+                            channelPath: 'api',
+                            title: 'List pets',
+                            contentPath: 'openapi/zh-cn/operation/listPets.html',
+                        },
+                    ],
+                },
+            ],
+            docs: [],
+            contentsPath: 'openapi-contents-zh-cn.json',
+        };
+        req.flush(data);
+        const contentsReq = spectator.expectOne(
+            `assets/content/openapi-contents-zh-cn.json?t=${mockNowTimestamp}`,
+            HttpMethod.GET,
+        );
+        contentsReq.flush({ 'api-operation-listPets': '<div class="dg-openapi">inline</div>' });
+        await promise;
+        expect(spectator.service.docItems[0].content).toBe('<div class="dg-openapi">inline</div>');
+    });
+
     it('should load local search index for locale', () => {
         spectator = createService();
         const mockNowTimestamp = new Date().getTime();

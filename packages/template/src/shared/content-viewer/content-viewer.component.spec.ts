@@ -99,4 +99,11 @@ describe('#content-viewer', () => {
         httpTestingController.verify();
         expect(spectator.element.innerHTML).toEqual('<div><my-label type="primary">my-label label1</my-label></div>');
     });
+
+    it('should render inline content without fetching', () => {
+        const httpTestingController = spectator.inject(HttpTestingController);
+        spectator.setInput('content', '<div>inline content</div>');
+        httpTestingController.verify();
+        expect(spectator.element.innerHTML).toEqual('<div>inline content</div>');
+    });
 });

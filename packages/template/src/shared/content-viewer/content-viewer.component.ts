@@ -39,7 +39,12 @@ export class ContentViewerComponent extends ContentRenderer implements OnInit, O
 
     private portalHosts: DomPortalOutlet[] = [];
 
-    ngOnInit(): void {}
+    ngOnInit(): void {
+        const content = this.content();
+        if (content) {
+            this.updateDocument(content);
+        }
+    }
 
     updateDocument(content: string) {
         this.clearLiveExamples();

@@ -175,7 +175,7 @@ function buildDocEntries(docgeni: DocgeniContext, docItem: NavigationItem, entri
     const pagePath = docItem.path || '';
     const pageId = docItem.id || pagePath || docItem.title || '';
     const docFile = getDocSourceFile(docgeni, docItem.originPath);
-    const content = htmlToPlainText(docFile?.output);
+    const content = typeof docItem.searchText === 'string' ? docItem.searchText : htmlToPlainText(docFile?.output);
 
     entries.push({
         id: pageId,

@@ -14,6 +14,7 @@ import { DocgeniProgress } from './progress';
 import { DocgeniCompilationImpl } from './compilation';
 import { CompilationIncrement, DocgeniCompilation, LibraryBuilder, LibraryComponent } from './types';
 import { Markdown } from './markdown';
+import { OpenApiBuilder } from './openapi/builder';
 
 export class Docgeni implements DocgeniContext {
     watch: boolean;
@@ -23,6 +24,7 @@ export class Docgeni implements DocgeniContext {
     public docsBuilder: DocsBuilder = new DocsBuilder(this);
     public librariesBuilder: LibrariesBuilder = new LibrariesBuilder(this);
     public navsBuilder: NavsBuilder = new NavsBuilder(this);
+    public openApiBuilder: OpenApiBuilder = new OpenApiBuilder(this);
     public fs: virtualFs.Host;
     public host: fs.DocgeniFsHost;
     public version: string;
