@@ -274,18 +274,18 @@ When enabled, `sitemap.xml` is generated during the build. `host` specifies the 
 ## search <label>2.0+</label>
 
 - Type: `DocgeniSearchConfig`
-- Default: `{ disable: false, fulltext: 'local' }`
+- Default: `{ disable: false }`
 
 Configures site search behavior:
 
 - `disable`: Whether to disable and hide the search box, default is `false`. When set to `true`, neither the navbar nor the sidebar renders the search box, and the search service is not initialized.
-- `fulltext`: Full-text search engine, `'local'` or `'algolia'`. The built-in local full-text search `'local'` is enabled by default; when `algolia` is configured and `fulltext` is omitted, Algolia is kept for backward compatibility. If `'algolia'` is selected but `apiKey` / `indexName` is missing, search falls back to the local full-text search.
+
+When a valid `algolia` configuration (`apiKey` and `indexName`) is present, Algolia search is used; otherwise Docgeni falls back to the built-in local full-text search.
 
 ```js
 {
   search: {
     disable: false,
-    fulltext: 'local', // 'local' | 'algolia'
   },
 }
 ```

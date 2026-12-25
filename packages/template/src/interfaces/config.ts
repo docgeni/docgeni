@@ -64,13 +64,9 @@ export interface DocgeniAlgoliaConfig {
     indexName: string;
 }
 
-export type DocgeniSearchFulltext = 'local' | 'algolia';
-
 export interface DocgeniSearchConfig {
     /** Hide the search box when set to true, default is false */
     disable?: boolean;
-    /** Full-text search engine, default is local (falls back to algolia when algolia is configured without explicit fulltext) */
-    fulltext?: DocgeniSearchFulltext;
 }
 
 export interface DocgeniSitemapConfig {

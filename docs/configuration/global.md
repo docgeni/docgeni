@@ -274,18 +274,18 @@ module.exports = {
 ## search <label>2.0+</label>
 
 - 类型：`DocgeniSearchConfig`
-- 默认：`{ disable: false, fulltext: 'local' }`
+- 默认：`{ disable: false }`
 
 配置站点搜索行为：
 
 - `disable`：是否禁用并隐藏搜索框，默认 `false`。设为 `true` 时导航栏和侧边栏都不显示搜索框，也不会初始化搜索服务。
-- `fulltext`：全文搜索引擎，可选 `'local'` 或 `'algolia'`。默认启用内置本地全文搜索 `'local'`；若配置了 `algolia` 且未显式指定 `fulltext`，则沿用 Algolia 以兼容旧配置。指定 `'algolia'` 但缺少 `apiKey` / `indexName` 时自动回退到本地全文搜索。
+
+配置了有效的 `algolia`（`apiKey` 与 `indexName`）时使用 Algolia 搜索，否则自动使用内置本地全文搜索。
 
 ```js
 {
   search: {
     disable: false,
-    fulltext: 'local', // 'local' | 'algolia'
   },
 }
 ```

@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, PLATFORM_ID } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { GlobalContext } from './global-context';
-import { DocgeniSearchFulltext, SearchIndex, SearchIndexEntry } from '../interfaces';
+import { SearchIndex, SearchIndexEntry } from '../interfaces';
 
 /** IME "Process" key reported by some browsers while composing CJK text. */
 const IME_PROCESS_KEY_CODE = 229;
@@ -56,16 +56,8 @@ export class SearchService {
         return !!(algolia && algolia.apiKey && algolia.indexName);
     }
 
-    public get fulltext(): DocgeniSearchFulltext {
-        const fulltext = this.global.config.search?.fulltext;
-        if (fulltext === 'local' || fulltext === 'algolia') {
-            return fulltext;
-        }
-        return this.hasAlgoliaConfig ? 'algolia' : 'local';
-    }
-
     public get hasAlgolia() {
-        return !this.searchDisabled && this.fulltext === 'algolia' && this.hasAlgoliaConfig;
+        return !this.searchDisabled && this.hasAlgoliaConfig;
     }
 
     public initSearch(searchSelector: string) {
