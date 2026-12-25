@@ -340,22 +340,26 @@ $dg-pipe-color: #546e7a;
         color: variables.$dg-gray-700;
         background: variables.$dg-gray-100;
         border-radius: variables.$dg-border-radius;
-        overflow: auto;
+        overflow: hidden;
 
         > .code-block-actions {
             position: absolute;
-            top: 1em;
-            right: 1.1em;
+            top: 0.65em;
+            right: 0.65em;
             z-index: 1;
             display: inline-flex;
             align-items: center;
             justify-content: flex-end;
-            min-height: 1.5em;
+            min-width: 28px;
+            min-height: 28px;
             pointer-events: none;
 
             .lang {
                 display: inline-flex;
                 align-items: center;
+                padding: 4px 6px;
+                border-radius: variables.$dg-border-radius;
+                background: variables.$dg-gray-100;
                 font-size: 12px;
                 line-height: 1;
                 color: variables.$dg-gray-500;
@@ -369,31 +373,87 @@ $dg-pipe-color: #546e7a;
             code-copy,
             .dg-code-copy {
                 position: absolute;
-                // right: 0;
-                // top: 50%;
-                // transform: translateY(-50%);
-                // display: inline-flex;
+                top: 50%;
+                right: 0;
+                transform: translateY(-50%);
+                display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                box-sizing: content-box;
+                width: 28px;
+                height: 28px;
+                border-radius: variables.$dg-border-radius;
+                background: variables.$dg-gray-100;
                 color: variables.$dg-gray-500;
                 cursor: pointer;
                 opacity: 0;
                 pointer-events: none;
-                padding: 6px;
-                margin: -6px;
                 transition:
                     opacity 0.15s ease,
-                    color 0.15s ease;
+                    color 0.18s ease;
 
                 &:hover {
                     color: variables.$dg-primary;
                 }
 
+                &.dg-copied,
+                &.dg-copied:hover {
+                    color: variables.$dg-success;
+                }
+
+                .dg-code-copy-icon {
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 1em;
+                    height: 1em;
+                    transform: translate(-50%, -50%);
+                    transition:
+                        opacity 0.2s ease,
+                        transform 0.2s ease;
+                }
+
+                .dg-code-copy-icon-copy {
+                    opacity: 1;
+                    transform: translate(-50%, -50%) scale(1);
+                }
+
+                .dg-code-copy-icon-check {
+                    opacity: 0;
+                    transform: translate(-50%, -50%) scale(0.55);
+                }
+
+                &.dg-copied {
+                    .dg-code-copy-icon-copy {
+                        opacity: 0;
+                        transform: translate(-50%, -50%) scale(0.55);
+                    }
+
+                    .dg-code-copy-icon-check {
+                        opacity: 1;
+                        transform: translate(-50%, -50%) scale(1);
+                    }
+                }
+
                 svg {
+                    display: block;
                     width: 1em;
                     height: 1em;
                     fill: currentColor;
+                    vertical-align: 0;
+                }
+
+                @media (prefers-reduced-motion: reduce) {
+                    .dg-code-copy-icon,
+                    .dg-code-copy-icon-copy,
+                    .dg-code-copy-icon-check,
+                    &.dg-copied .dg-code-copy-icon-copy,
+                    &.dg-copied .dg-code-copy-icon-check {
+                        transition: none;
+                        transform: translate(-50%, -50%);
+                    }
                 }
             }
         }
@@ -413,7 +473,10 @@ $dg-pipe-color: #546e7a;
 
         > code {
             display: block;
-            padding: 0;
+            box-sizing: border-box;
+            max-width: 100%;
+            padding: 0 4.5em 0 0;
+            overflow: auto;
             background: transparent;
             font-size: variables.$dg-font-size-base;
         }
