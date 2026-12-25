@@ -57,9 +57,7 @@ export class ContentViewerComponent extends ContentRenderer implements OnInit, O
         getBuiltInComponents().forEach((item) => {
             this.loadComponents(item.selector, item.component, true);
         });
-        this.ngZone.runOutsideAngular(() => {
-            this.unbindOperationAside = bindOpenApiOperationAside(this.elementRef.nativeElement);
-        });
+        this.unbindOperationAside = bindOpenApiOperationAside(this.elementRef.nativeElement);
 
         this.cdr.markForCheck();
 
