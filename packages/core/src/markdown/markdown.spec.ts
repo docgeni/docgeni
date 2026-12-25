@@ -95,6 +95,7 @@ describe('markdown', () => {
 `);
             expect(result.html).toContain(`<h1 id="heading1" class="docs-header-link">`);
             expect(result.html).toContain(`<h1 id="heading2" class="docs-header-link">`);
+            expect(result.html).toContain(`<a class="header-anchor" href="#heading1" aria-label="Permalink to &quot;heading1&quot;">#</a>`);
             expect(result.headings?.length).toEqual(2);
             expect(result.headings).toEqual([
                 { id: 'heading1', name: 'heading1', level: 1, type: 'h1' },
@@ -104,16 +105,71 @@ describe('markdown', () => {
 
         it('should get correct headings when contains link', async () => {
             const result = await Markdown.compile(`# heading1 <a href="https://example.com">Link</a>`);
-            expect(result.html).toContain(`<h1 id="heading1-%3Ca-href=%22https://example-com%22%3Elink%3C/a%3E" class="docs-header-link">`);
+            expect(result.html).toContain(`<h1 id="heading1-link" class="docs-header-link">`);
+            expect(result.html).toContain(
+                `<a class="header-anchor" href="#heading1-link" aria-label="Permalink to &quot;heading1 Link&quot;">#</a>`,
+            );
+            expect(result.html).toContain(`heading1 <a href="https://example.com">Link</a>`);
             expect(result.headings?.length).toEqual(1);
             expect(result.headings).toEqual([
                 {
-                    id: 'heading1-%3Ca-href=%22https://example-com%22%3Elink%3C/a%3E',
-                    name: 'heading1 <a href="https://example.com">Link</a>',
+                    id: 'heading1-link',
+                    name: 'heading1 Link',
                     level: 1,
                     type: 'h1',
                 },
             ]);
+        });
+
+        it('should keep chinese heading ids readable and generate visible anchor links', async () => {
+            const result = await Markdown.compile(`## 中文标题：快速开始！`);
+            expect(result.html).toContain(`<h2 id="中文标题-快速开始" class="docs-header-link">`);
+            expect(result.html).toContain(
+                `<a class="header-anchor" href="#中文标题-快速开始" aria-label="Permalink to &quot;中文标题：快速开始！&quot;">#</a>`,
+            );
+            expect(result.headings).toEqual([{ id: '中文标题-快速开始', name: '中文标题：快速开始！', level: 2, type: 'h2' }]);
+        });
+
+        it('should strip inline formatting and html entities from heading slug', async () => {
+            const result = await Markdown.compile(`## Café &amp; **Déjà** \`Vu\` <span>!</span>`);
+            expect(result.headings).toEqual([{ id: 'cafe-deja-vu', name: 'Café & Déjà Vu !', level: 2, type: 'h2' }]);
+            expect(result.html).toContain(`<h2 id="cafe-deja-vu" class="docs-header-link">`);
+        });
+
+        it('should append suffixes for duplicate headings', async () => {
+            const result = await Markdown.compile(`
+## 安装
+## 安装
+## 安装
+`);
+            expect(result.headings?.map((heading) => heading.id)).toEqual(['安装', '安装-1', '安装-2']);
+            expect(result.html).toContain(`<h2 id="安装" class="docs-header-link">`);
+            expect(result.html).toContain(`<h2 id="安装-1" class="docs-header-link">`);
+            expect(result.html).toContain(`<h2 id="安装-2" class="docs-header-link">`);
+        });
+
+        it('should support custom heading anchors and hide the marker in heading and toc name', async () => {
+            const result = await Markdown.compile(`
+## 安装指南 {#install}
+## 覆盖安装 {#install}
+`);
+            expect(result.headings).toEqual([
+                { id: 'install', name: '安装指南', level: 2, type: 'h2' },
+                { id: 'install-1', name: '覆盖安装', level: 2, type: 'h2' },
+            ]);
+            expect(result.html).toContain(`<h2 id="install" class="docs-header-link">`);
+            expect(result.html).toContain(`<a class="header-anchor" href="#install" aria-label="Permalink to &quot;安装指南&quot;">#</a>`);
+            expect(result.html).not.toContain('{#install}');
+            expect(result.html).toContain('安装指南');
+            expect(result.html).toContain('覆盖安装');
+        });
+
+        it('should fallback to section id for headings without letters or numbers', async () => {
+            const result = await Markdown.compile(`
+## ！？
+## ！！！
+`);
+            expect(result.headings?.map((heading) => heading.id)).toEqual(['section', 'section-1']);
         });
 
         it('should get one header when content + code snippet,', async () => {

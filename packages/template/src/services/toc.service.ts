@@ -29,6 +29,12 @@ export interface TocLink {
 
 let OFFSET = 0;
 
+export function getHeadingText(header: HTMLElement): string {
+    const headingClone = header.cloneNode(true) as HTMLElement;
+    headingClone.querySelectorAll('.header-anchor').forEach((anchor) => anchor.remove());
+    return (headingClone.textContent || '').trim().replace(/^TocLink/, '');
+}
+
 @Injectable({
     providedIn: 'root',
 })
@@ -96,8 +102,8 @@ export class TocService {
                 });
                 return;
             }
-            // remove the 'TocLink' icon name from the inner text
-            const name = header.innerText.trim().replace(/^TocLink/, '');
+            // remove the 'TocLink' icon name and heading anchor link from the inner text
+            const name = getHeadingText(header);
             const top = this.getElementTop(header);
             const headerLevel = parseInt(header.tagName[1], 10);
             links.push({
