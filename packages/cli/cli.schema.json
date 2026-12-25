@@ -47,6 +47,17 @@
         }
       }
     },
+    "DocgeniBuildBudget": {
+      "type": "object",
+      "properties": {
+        "maximumWarning": {
+          "type": "string"
+        },
+        "maximumError": {
+          "type": "string"
+        }
+      }
+    },
     "Locale": {
       "type": "object",
       "properties": {
@@ -201,6 +212,67 @@
     "siteProjectName": {
       "type": "string",
       "description": "Angular demo site name in angular.json"
+    },
+    "build": {
+      "type": "object",
+      "description": "Build options of the generated site",
+      "properties": {
+        "assets": {
+          "type": "array",
+          "description": "Extra static assets published by the generated site",
+          "items": {
+            "type": "object",
+            "required": ["input", "output"],
+            "properties": {
+              "input": {
+                "type": "string",
+                "description": "Source path relative to the repository root"
+              },
+              "output": {
+                "type": "string",
+                "description": "Site URL path, for example assets/icons"
+              },
+              "glob": {
+                "type": "string",
+                "description": "File glob, default is **/*"
+              },
+              "ignore": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Files to exclude"
+              }
+            }
+          }
+        },
+        "styleIncludePaths": {
+          "type": "array",
+          "description": "Sass include paths relative to the repository root",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allowedCommonJsDependencies": {
+          "type": "array",
+          "description": "Additional CommonJS dependencies appended to the built-in allowlist",
+          "items": {
+            "type": "string"
+          }
+        },
+        "budgets": {
+          "type": "object",
+          "description": "Production bundle budgets of the generated site",
+          "properties": {
+            "initial": {
+              "$ref": "#/definitions/DocgeniBuildBudget"
+            },
+            "anyComponentStyle": {
+              "$ref": "#/definitions/DocgeniBuildBudget"
+            }
+          }
+        }
+      }
     },
     "libs": {
       "type": "array",

@@ -6,7 +6,7 @@ import path from 'path';
 import { toolkit, fs, debug } from '@docgeni/toolkit';
 
 import { DocgeniContext, DocgeniHooks, DocgeniOptions } from './docgeni.interface';
-import { DEFAULT_CONFIG } from './defaults';
+import { DEFAULT_CONFIG, normalizeBuildConfig } from './defaults';
 import { DocgeniPaths } from './docgeni-paths';
 import { ValidationError } from './errors';
 import { DocsBuilder, DocSourceFile, LibrariesBuilder, NavsBuilder } from './builders';
@@ -168,6 +168,7 @@ export class Docgeni implements DocgeniContext {
         config.theme = config.theme || DEFAULT_CONFIG.theme;
         config.toc = config.toc || DEFAULT_CONFIG.toc;
         config.renderMode = config.renderMode || DEFAULT_CONFIG.renderMode;
+        config.build = normalizeBuildConfig(inputConfig?.build);
         // set locales from defaultLocale
         if (!config.locales || toolkit.utils.isEmpty(config.locales)) {
             config.locales = [

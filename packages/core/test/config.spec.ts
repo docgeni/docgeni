@@ -1,4 +1,4 @@
-import { Docgeni, DEFAULT_CONFIG, DocgeniConfig } from '../src';
+import { Docgeni, DEFAULT_BUILD_CONFIG, DEFAULT_CONFIG, DocgeniConfig } from '../src';
 import { toolkit, fs } from '@docgeni/toolkit';
 import { createTestDocgeniFsHost } from '../../toolkit/src/testing';
 import { expectThrowAsync } from '../src/testing';
@@ -49,6 +49,7 @@ describe('#config', () => {
                 navs: [],
                 toc: 'content',
                 renderMode: 'csr',
+                build: DEFAULT_BUILD_CONFIG,
             });
         });
 
@@ -126,6 +127,7 @@ describe('#config', () => {
             expect(docgeni.config).toEqual({
                 ...customConfig,
                 renderMode: 'csr',
+                build: DEFAULT_BUILD_CONFIG,
             });
         });
 

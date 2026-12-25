@@ -65,6 +65,38 @@ export interface DocgeniSitemapConfig {
     host?: string;
 }
 
+export interface DocgeniBuildAsset {
+    /** Source path relative to the repository root **/
+    input: string;
+    /** Site URL path, for example assets/icons **/
+    output: string;
+    /** File glob, default is all files **/
+    glob?: string;
+    /** Files to exclude **/
+    ignore?: string[];
+}
+
+export interface DocgeniBuildBudget {
+    maximumWarning?: string;
+    maximumError?: string;
+}
+
+export interface DocgeniBuildBudgets {
+    initial?: DocgeniBuildBudget;
+    anyComponentStyle?: DocgeniBuildBudget;
+}
+
+export interface DocgeniBuildConfig {
+    /** Extra static assets published by the generated site **/
+    assets?: DocgeniBuildAsset[];
+    /** Sass include paths relative to the repository root **/
+    styleIncludePaths?: string[];
+    /** Additional CommonJS dependencies appended to the built-in allowlist **/
+    allowedCommonJsDependencies?: string[];
+    /** Production bundle budgets of the generated site **/
+    budgets?: DocgeniBuildBudgets;
+}
+
 export interface DocgeniConfig {
     /** Title of documentation, e.g: Docgeni **/
     title?: string;
@@ -114,6 +146,8 @@ export interface DocgeniConfig {
     progress?: boolean;
     /** Site render mode, default is csr */
     renderMode?: DocgeniRenderMode;
+    /** Build options of the generated site **/
+    build?: DocgeniBuildConfig;
 }
 
 // For Angular Template

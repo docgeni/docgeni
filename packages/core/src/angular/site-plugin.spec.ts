@@ -134,6 +134,82 @@ describe('#site-plugin', () => {
         expect(await context.host.exists(`${DEFAULT_SITE_PATH}/src/app/app.config.server.ts`)).toBeTruthy();
     });
 
+    it('should write generated site build options', async () => {
+        await writeFilesToHost(context.host, {
+            [`${PUBLIC_PATH}/styles/variables.scss`]: '$color: red;',
+            [`${DEFAULT_TEST_ROOT_PATH}/src/styles/theme.scss`]: '$theme: blue;',
+            [`${DEFAULT_TEST_ROOT_PATH}/node_modules/@tethys/icons/glyphs.json`]: '{}',
+        });
+        updateContextConfig(context, {
+            build: {
+                assets: [
+                    {
+                        input: 'node_modules/@tethys/icons',
+                        output: 'assets/icons',
+                        ignore: ['**/*.map'],
+                    },
+                ],
+                styleIncludePaths: ['src/styles'],
+                allowedCommonJsDependencies: ['some-cjs-lib', 'docsearch.js'],
+                budgets: {
+                    initial: {
+                        maximumWarning: '6mb',
+                    },
+                },
+            },
+        });
+
+        await context.hooks.beforeRun.promise();
+        const angularJson = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/angular.json`));
+        const build = angularJson.projects.site.architect.build;
+        expect(build.options.allowedCommonJsDependencies).toEqual([
+            'docsearch.js',
+            'to-factory',
+            'hogan.js',
+            'algoliasearch/lite',
+            'autocomplete.js',
+            'autocomplete.js/zepto',
+            'some-cjs-lib',
+        ]);
+        expect(build.options.stylePreprocessorOptions.includePaths).toEqual(['../public', '../public/styles', '../../src/styles']);
+        expect(build.options.assets.find((asset: { output: string }) => asset.output === '/assets/icons/')).toEqual({
+            glob: '**/*',
+            input: '../../node_modules/@tethys/icons',
+            output: '/assets/icons/',
+            ignore: ['**/*.map'],
+        });
+        expect(build.configurations.production.budgets).toEqual([
+            {
+                type: 'initial',
+                maximumWarning: '6mb',
+                maximumError: '10mb',
+            },
+            {
+                type: 'anyComponentStyle',
+                maximumWarning: '6kb',
+                maximumError: '10kb',
+            },
+        ]);
+    });
+
+    it('should throw when generated site build input does not exist', async () => {
+        updateContextConfig(context, {
+            build: {
+                styleIncludePaths: ['missing-styles'],
+            },
+        });
+        await expectAsync(context.hooks.beforeRun.promise()).toBeRejectedWithError('style include path(missing-styles) does not exist');
+
+        updateContextConfig(context, {
+            build: {
+                assets: [{ input: 'node_modules/missing-icons', output: 'assets/icons' }],
+            },
+        });
+        await expectAsync(context.hooks.beforeRun.promise()).toBeRejectedWithError(
+            'build asset input(node_modules/missing-icons) does not exist',
+        );
+    });
+
     it('should use custom site', async () => {
         context.config.siteProjectName = 'customSite';
         await context.hooks.beforeRun.promise();
