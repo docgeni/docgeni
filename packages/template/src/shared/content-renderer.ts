@@ -48,6 +48,8 @@ export abstract class ContentRenderer {
     }
 
     protected destroy() {
-        this.documentFetchSubscription.unsubscribe();
+        if (this.documentFetchSubscription) {
+            this.documentFetchSubscription.unsubscribe();
+        }
     }
 }
