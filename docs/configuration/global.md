@@ -274,31 +274,21 @@ module.exports = {
 ## search <label>2.0+</label>
 
 - 类型：`DocgeniSearchConfig`
-- 默认：`{ disable: false }`
+- 默认：`{ disable: false, fulltext: 'local' }`
 
 配置站点搜索行为：
 
 - `disable`：是否禁用并隐藏搜索框，默认 `false`。设为 `true` 时导航栏和侧边栏都不显示搜索框，也不会初始化搜索服务。
-
-配置了有效的 `algolia`（`apiKey` 与 `indexName`）时使用 Algolia 搜索，否则自动使用内置本地全文搜索。
+- `fulltext`：全文搜索引擎，可选 `'local'` 或 `'algolia'`。默认启用内置本地全文搜索 `'local'`；若配置了 `algolia` 且未显式指定 `fulltext`，则沿用 Algolia 以兼容旧配置。指定 `'algolia'` 但缺少 `apiKey` / `indexName` 时自动回退到本地全文搜索。
 
 ```js
 {
   search: {
     disable: false,
+    fulltext: 'local', // 'local' | 'algolia'
   },
 }
 ```
-
-## 本地全文搜索
-
-Docgeni 默认内置本地全文搜索，不需要任何外部搜索服务。构建时为每种语言生成 `assets/content/search-index-<locale>.json`，索引范围包括：
-
-- 指南与配置等 Markdown 文档正文、页面标题和标题锚点
-- 组件概览正文
-- 组件 API 声明，包括属性名、类型、默认值、描述以及方法/参数/返回值
-
-运行时按当前语言加载本地索引，在搜索框中展示匹配的页面、标题、组件概览与 API 条目，并附带正文摘录，摘录中的匹配关键词会与标题一样高亮展示。未加载完成或索引不可用时自动退回按页面标题和标题锚点匹配。
 
 ## algolia <label>2.0+</label>
 

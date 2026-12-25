@@ -331,6 +331,11 @@
         "disable": {
           "type": "boolean",
           "description": "Hide the search box when set to true"
+        },
+        "fulltext": {
+          "type": "string",
+          "enum": ["local", "algolia"],
+          "description": "Full-text search engine, default is local"
         }
       }
     }
