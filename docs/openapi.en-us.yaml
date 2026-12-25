@@ -1,0 +1,753 @@
+openapi: 3.0.3
+info:
+    title: Docgeni Sample REST API
+    version: 1.0.0
+    description: |
+        Sample spec that demonstrates Docgeni OpenAPI documentation.
+
+        - The left menu is generated from `tags`, and operation items show the HTTP method and summary
+        - Includes list, detail, create, update and delete operations for users, orders and products
+        - Shows parameters, request bodies, responses, examples and reusable models
+        - Includes webhook and callback examples
+    contact:
+        name: Docgeni
+        url: https://github.com/docgeni/docgeni
+    license:
+        name: MIT
+        url: https://github.com/docgeni/docgeni/blob/master/LICENSE
+servers:
+    - url: https://api.example.com/v1
+      description: Sample server
+    - url: http://127.0.0.1:3000/v1
+      description: Local development server
+security:
+    - bearerAuth: []
+tags:
+    - name: Users
+      description: Query, create, update and delete users
+    - name: Orders
+      description: Query, create, update and delete orders
+    - name: Products
+      description: Query, create, update and delete products
+paths:
+    /users:
+        get:
+            operationId: listUsers
+            tags:
+                - Users
+            summary: List users
+            description: List users with pagination, and filter by keyword or status.
+            parameters:
+                - $ref: '#/components/parameters/Page'
+                - $ref: '#/components/parameters/PageSize'
+                - name: keyword
+                  in: query
+                  required: false
+                  description: Search by username or email
+                  schema:
+                      type: string
+                  example: admin
+                - name: status
+                  in: query
+                  required: false
+                  description: User status
+                  schema:
+                      type: string
+                      enum:
+                          - active
+                          - disabled
+                  example: active
+            responses:
+                '200':
+                    description: User list
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required:
+                                    - total
+                                    - items
+                                properties:
+                                    total:
+                                        type: integer
+                                        description: Total number of users
+                                    items:
+                                        type: array
+                                        items:
+                                            $ref: '#/components/schemas/User'
+                            example:
+                                total: 1
+                                items:
+                                    - id: usr_10001
+                                      username: zhangsan
+                                      email: zhangsan@example.com
+                                      status: active
+                                      createdAt: '2026-01-01T08:00:00Z'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+        post:
+            operationId: createUser
+            tags:
+                - Users
+            summary: Create a user
+            description: Create a user. Username and email must be unique.
+            requestBody:
+                required: true
+                description: User creation payload
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UserInput'
+                        example:
+                            username: lisi
+                            email: lisi@example.com
+                            password: '12345678'
+            responses:
+                '201':
+                    description: Created
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/User'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+            callbacks:
+                userCreated:
+                    '{$request.body#/callbackUrl}':
+                        post:
+                            operationId: onUserCreated
+                            summary: User created callback
+                            description: After a user is created, the service posts the user to the callback URL from the request.
+                            requestBody:
+                                required: true
+                                content:
+                                    application/json:
+                                        schema:
+                                            $ref: '#/components/schemas/User'
+                            responses:
+                                '200':
+                                    description: Callback received
+    /users/{userId}:
+        parameters:
+            - $ref: '#/components/parameters/UserId'
+        get:
+            operationId: getUser
+            tags:
+                - Users
+            summary: Get a user
+            description: Return a user by user ID.
+            responses:
+                '200':
+                    description: User details
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/User'
+                '404':
+                    $ref: '#/components/responses/NotFound'
+        put:
+            operationId: updateUser
+            tags:
+                - Users
+            summary: Update a user
+            description: Update the profile and status of a user.
+            requestBody:
+                required: true
+                description: Fields to update
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UserUpdate'
+            responses:
+                '200':
+                    description: Updated user
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/User'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+                '404':
+                    $ref: '#/components/responses/NotFound'
+        delete:
+            operationId: deleteUser
+            tags:
+                - Users
+            summary: Delete a user
+            description: Permanently delete a user.
+            responses:
+                '204':
+                    description: Deleted
+                '404':
+                    $ref: '#/components/responses/NotFound'
+    /orders:
+        get:
+            operationId: listOrders
+            tags:
+                - Orders
+            summary: List orders
+            description: List orders with pagination, and filter by user or order status.
+            parameters:
+                - $ref: '#/components/parameters/Page'
+                - $ref: '#/components/parameters/PageSize'
+                - name: userId
+                  in: query
+                  required: false
+                  description: ID of the user who placed the order
+                  schema:
+                      type: string
+                  example: usr_10001
+                - name: status
+                  in: query
+                  required: false
+                  description: Order status
+                  schema:
+                      type: string
+                      enum:
+                          - pending
+                          - paid
+                          - cancelled
+            responses:
+                '200':
+                    description: Order list
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required:
+                                    - total
+                                    - items
+                                properties:
+                                    total:
+                                        type: integer
+                                        description: Total number of orders
+                                    items:
+                                        type: array
+                                        items:
+                                            $ref: '#/components/schemas/Order'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+        post:
+            operationId: createOrder
+            tags:
+                - Orders
+            summary: Create an order
+            description: Create an order for a user.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/OrderInput'
+            responses:
+                '201':
+                    description: Created
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+    /orders/{orderId}:
+        parameters:
+            - $ref: '#/components/parameters/OrderId'
+        get:
+            operationId: getOrder
+            tags:
+                - Orders
+            summary: Get an order
+            description: Return an order and its line items by order ID.
+            responses:
+                '200':
+                    description: Order details
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
+                '404':
+                    $ref: '#/components/responses/NotFound'
+        put:
+            operationId: updateOrder
+            tags:
+                - Orders
+            summary: Update an order
+            description: Update the order status or line items.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/OrderUpdate'
+            responses:
+                '200':
+                    description: Updated order
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Order'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+                '404':
+                    $ref: '#/components/responses/NotFound'
+        delete:
+            operationId: deleteOrder
+            tags:
+                - Orders
+            summary: Delete an order
+            description: Delete an order.
+            responses:
+                '204':
+                    description: Deleted
+                '404':
+                    $ref: '#/components/responses/NotFound'
+    /products:
+        get:
+            operationId: listProducts
+            tags:
+                - Products
+            summary: List products
+            description: List products with pagination, and filter by category.
+            parameters:
+                - $ref: '#/components/parameters/Page'
+                - $ref: '#/components/parameters/PageSize'
+                - name: category
+                  in: query
+                  required: false
+                  description: Product category
+                  schema:
+                      type: string
+                  example: Electronics
+            responses:
+                '200':
+                    description: Product list
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                required:
+                                    - total
+                                    - items
+                                properties:
+                                    total:
+                                        type: integer
+                                        description: Total number of products
+                                    items:
+                                        type: array
+                                        items:
+                                            $ref: '#/components/schemas/Product'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+        post:
+            operationId: createProduct
+            tags:
+                - Products
+            summary: Create a product
+            description: Create a product.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ProductInput'
+            responses:
+                '201':
+                    description: Created
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Product'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+    /products/{productId}:
+        parameters:
+            - $ref: '#/components/parameters/ProductId'
+        get:
+            operationId: getProduct
+            tags:
+                - Products
+            summary: Get a product
+            description: Return a product by product ID.
+            responses:
+                '200':
+                    description: Product details
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Product'
+                '404':
+                    $ref: '#/components/responses/NotFound'
+        put:
+            operationId: updateProduct
+            tags:
+                - Products
+            summary: Update a product
+            description: Update the price, stock or description of a product.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ProductUpdate'
+            responses:
+                '200':
+                    description: Updated product
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Product'
+                '400':
+                    $ref: '#/components/responses/BadRequest'
+                '404':
+                    $ref: '#/components/responses/NotFound'
+        delete:
+            operationId: deleteProduct
+            tags:
+                - Products
+            summary: Delete a product
+            description: Delete a product.
+            responses:
+                '204':
+                    description: Deleted
+                '404':
+                    $ref: '#/components/responses/NotFound'
+webhooks:
+    orderPaid:
+        post:
+            operationId: orderPaid
+            summary: Order paid notification
+            description: After an order is paid, the service pushes the order to subscribers.
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/Order'
+            responses:
+                '200':
+                    description: Notification received
+components:
+    securitySchemes:
+        bearerAuth:
+            type: http
+            scheme: bearer
+            bearerFormat: JWT
+            description: 'Send the access token as `Authorization: Bearer <token>`'
+    parameters:
+        Page:
+            name: page
+            in: query
+            required: false
+            description: Page number, starting from 1
+            schema:
+                type: integer
+                minimum: 1
+                default: 1
+        PageSize:
+            name: pageSize
+            in: query
+            required: false
+            description: Page size
+            schema:
+                type: integer
+                minimum: 1
+                maximum: 100
+                default: 20
+        UserId:
+            name: userId
+            in: path
+            required: true
+            description: User ID
+            schema:
+                type: string
+            example: usr_10001
+        OrderId:
+            name: orderId
+            in: path
+            required: true
+            description: Order ID
+            schema:
+                type: string
+            example: ord_20001
+        ProductId:
+            name: productId
+            in: path
+            required: true
+            description: Product ID
+            schema:
+                type: string
+            example: prd_30001
+    responses:
+        BadRequest:
+            description: Invalid request parameters
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/ErrorResponse'
+                    example:
+                        code: INVALID_ARGUMENT
+                        message: Invalid request parameters
+        NotFound:
+            description: Resource not found
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/ErrorResponse'
+                    example:
+                        code: NOT_FOUND
+                        message: Resource not found
+    schemas:
+        User:
+            type: object
+            description: User
+            required:
+                - id
+                - username
+                - email
+                - status
+            properties:
+                id:
+                    type: string
+                    description: User ID
+                    example: usr_10001
+                username:
+                    type: string
+                    description: Username
+                    example: zhangsan
+                email:
+                    type: string
+                    format: email
+                    description: Email
+                    example: zhangsan@example.com
+                status:
+                    type: string
+                    enum:
+                        - active
+                        - disabled
+                    description: User status
+                createdAt:
+                    type: string
+                    format: date-time
+                    description: Creation time
+                profile:
+                    $ref: '#/components/schemas/UserProfile'
+        UserProfile:
+            type: object
+            description: Extended user profile
+            nullable: true
+            properties:
+                nickname:
+                    type: string
+                    description: Nickname
+                avatarUrl:
+                    type: string
+                    format: uri
+                    description: Avatar URL
+        UserInput:
+            type: object
+            description: Payload for creating a user
+            required:
+                - username
+                - email
+                - password
+            properties:
+                username:
+                    type: string
+                    description: Username
+                email:
+                    type: string
+                    format: email
+                    description: Email
+                password:
+                    type: string
+                    format: password
+                    description: Password
+        UserUpdate:
+            type: object
+            description: Payload for updating a user
+            properties:
+                email:
+                    type: string
+                    format: email
+                    description: Email
+                status:
+                    type: string
+                    enum:
+                        - active
+                        - disabled
+                    description: User status
+                profile:
+                    $ref: '#/components/schemas/UserProfile'
+        Order:
+            type: object
+            description: Order
+            required:
+                - id
+                - userId
+                - status
+                - items
+                - totalAmount
+            properties:
+                id:
+                    type: string
+                    description: Order ID
+                userId:
+                    type: string
+                    description: ID of the user who placed the order
+                status:
+                    type: string
+                    enum:
+                        - pending
+                        - paid
+                        - cancelled
+                    description: Order status
+                items:
+                    type: array
+                    description: Order line items
+                    items:
+                        $ref: '#/components/schemas/OrderItem'
+                totalAmount:
+                    type: number
+                    format: double
+                    description: Order total in yuan
+                createdAt:
+                    type: string
+                    format: date-time
+                    description: Order time
+        OrderItem:
+            type: object
+            description: Order line item
+            required:
+                - productId
+                - quantity
+            properties:
+                productId:
+                    type: string
+                    description: Product ID
+                quantity:
+                    type: integer
+                    minimum: 1
+                    description: Quantity
+                price:
+                    type: number
+                    format: double
+                    description: Unit price in yuan
+        OrderInput:
+            type: object
+            description: Payload for creating an order
+            required:
+                - userId
+                - items
+            properties:
+                userId:
+                    type: string
+                    description: ID of the user who placed the order
+                items:
+                    type: array
+                    description: Products to purchase
+                    items:
+                        $ref: '#/components/schemas/OrderItem'
+        OrderUpdate:
+            type: object
+            description: Payload for updating an order
+            properties:
+                status:
+                    type: string
+                    enum:
+                        - pending
+                        - paid
+                        - cancelled
+                    description: Order status
+                items:
+                    type: array
+                    description: Order line items
+                    items:
+                        $ref: '#/components/schemas/OrderItem'
+        Product:
+            type: object
+            description: Product
+            required:
+                - id
+                - name
+                - price
+                - stock
+            properties:
+                id:
+                    type: string
+                    description: Product ID
+                name:
+                    type: string
+                    description: Product name
+                category:
+                    type: string
+                    description: Product category
+                price:
+                    type: number
+                    format: double
+                    description: Product price in yuan
+                stock:
+                    type: integer
+                    description: Stock quantity
+                description:
+                    type: string
+                    description: Product description
+                createdAt:
+                    type: string
+                    format: date-time
+                    description: Creation time
+        ProductInput:
+            type: object
+            description: Payload for creating a product
+            required:
+                - name
+                - price
+                - stock
+            properties:
+                name:
+                    type: string
+                    description: Product name
+                category:
+                    type: string
+                    description: Product category
+                price:
+                    type: number
+                    format: double
+                    description: Product price in yuan
+                stock:
+                    type: integer
+                    description: Stock quantity
+                description:
+                    type: string
+                    description: Product description
+        ProductUpdate:
+            type: object
+            description: Payload for updating a product
+            properties:
+                name:
+                    type: string
+                    description: Product name
+                category:
+                    type: string
+                    description: Product category
+                price:
+                    type: number
+                    format: double
+                    description: Product price in yuan
+                stock:
+                    type: integer
+                    description: Stock quantity
+                description:
+                    type: string
+                    description: Product description
+        ErrorResponse:
+            type: object
+            description: Common error response
+            required:
+                - code
+                - message
+            properties:
+                code:
+                    type: string
+                    description: Error code
+                message:
+                    type: string
+                    description: Error message
