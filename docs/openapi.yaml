@@ -8,6 +8,7 @@ info:
         - 按 `tags` 生成左侧菜单，接口项展示请求方法与 summary
         - 包含用户、订单、商品多个模块的增删改查接口
         - 展示参数、请求体、响应、示例与可复用模型
+        - 包含 webhook 与 callback 示例
     contact:
         name: Docgeni
         url: https://github.com/docgeni/docgeni
@@ -110,6 +111,22 @@ paths:
                                 $ref: '#/components/schemas/User'
                 '400':
                     $ref: '#/components/responses/BadRequest'
+            callbacks:
+                userCreated:
+                    '{$request.body#/callbackUrl}':
+                        post:
+                            operationId: onUserCreated
+                            summary: 用户创建回调
+                            description: 用户创建成功后，服务会向请求里的回调地址发送用户信息。
+                            requestBody:
+                                required: true
+                                content:
+                                    application/json:
+                                        schema:
+                                            $ref: '#/components/schemas/User'
+                            responses:
+                                '200':
+                                    description: 回调已接收
     /users/{userId}:
         parameters:
             - $ref: '#/components/parameters/UserId'
@@ -393,6 +410,21 @@ paths:
                     description: 删除成功
                 '404':
                     $ref: '#/components/responses/NotFound'
+webhooks:
+    orderPaid:
+        post:
+            operationId: orderPaid
+            summary: 订单支付通知
+            description: 订单支付成功后，服务会向订阅方推送订单信息。
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/Order'
+            responses:
+                '200':
+                    description: 通知已接收
 components:
     securitySchemes:
         bearerAuth:

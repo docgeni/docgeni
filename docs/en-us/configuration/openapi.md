@@ -37,6 +37,8 @@ A single spec can be written as an object. An array is generated in order. Every
 
 Path to the OpenAPI 3.x spec file (YAML or JSON), relative to the project root.
 
+The default locale reads this spec. Other locales look beside it for the same basename with the locale key inserted before the extension, so `./docs/openapi.yaml` uses `./docs/openapi.en-us.yaml` for English. When that locale file is missing, the default spec is used.
+
 ## path
 
 - Type: `string`
@@ -63,7 +65,7 @@ Title of the generated channel. When this spec is bound to a nav channel, the ch
 
 How operations are grouped in the left menu:
 
-- `tag`: group by operation `tags`; untagged operations are placed under "其他"
+- `tag`: group by operation `tags`; untagged operations are placed under "Other"
 - `path`: group by the first segment of the operation `path`
 
 Each group lists operation summaries directly. Group overview pages are not generated.

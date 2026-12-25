@@ -37,6 +37,8 @@ module.exports = {
 
 OpenAPI 3.x 规范文件路径（YAML 或 JSON），相对于项目根目录。
 
+默认语言读取这份规范。其他语言会在同一目录查找同名规范，并在扩展名前插入语言 key，例如 `./docs/openapi.yaml` 的英文规范是 `./docs/openapi.en-us.yaml`。对应语言的规范文件不存在时，回退到默认规范。
+
 ## path
 
 - 类型：`string`

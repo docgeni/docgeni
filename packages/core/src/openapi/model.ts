@@ -90,11 +90,27 @@ export interface OpenApiSecuritySchemeModel {
     filePath: string;
 }
 
+export type OpenApiOperationKind = 'operation' | 'webhook' | 'callback';
+
+export interface OpenApiCallbackBinding {
+    name: string;
+    expression: string;
+    operations: OpenApiOperationModel[];
+}
+
 export interface OpenApiOperationModel {
     key: string;
     index: number;
+    kind: OpenApiOperationKind;
     method: string;
     path: string;
+    webhookName?: string;
+    callbackName?: string;
+    callbackExpression?: string;
+    parentOperationKey?: string;
+    parentOperationTitle?: string;
+    parentRoutePath?: string;
+    callbacks?: OpenApiCallbackBinding[];
     operationId?: string;
     title: string;
     summary?: string;
@@ -144,6 +160,8 @@ export interface OpenApiDocumentModel {
     securitySchemes: Map<string, OpenApiSecuritySchemeModel>;
     security: Array<Record<string, string[]>>;
     operations: OpenApiOperationModel[];
+    webhooks: OpenApiOperationModel[];
+    callbackOperations: OpenApiOperationModel[];
     groups: OpenApiGroupModel[];
     models: OpenApiModelEntry[];
     modelMap: Map<string, OpenApiModelEntry>;
@@ -386,6 +404,145 @@ function sortGroupNames(names: string[], preferredOrder: string[]): string[] {
     });
 }
 
+interface OperationParseContext {
+    specFilePath: string;
+    resolver: RefResolver;
+    servers: OpenApiServerModel[];
+    globalSecurity: Array<Record<string, string[]>>;
+    operationIdMap: Map<string, { method: string; path: string }>;
+    operationIndex: { value: number };
+}
+
+function parsePathItemOperations(
+    rawPathItem: unknown,
+    operationPath: string,
+    rootFilePath: string,
+    kind: OpenApiOperationKind,
+    context: OperationParseContext,
+): OpenApiOperationModel[] {
+    const resolvedPathItem = context.resolver.deref<Record<string, any>>(rawPathItem, rootFilePath);
+    const pathItem = resolvedPathItem.value;
+    if (!isPlainObject(pathItem)) {
+        return [];
+    }
+    const pathItemFilePath = resolvedPathItem.filePath;
+    const pathParameters = parseParameters(pathItem.parameters, pathItemFilePath, context.resolver);
+    const operations: OpenApiOperationModel[] = [];
+    for (const method of OPENAPI_HTTP_METHODS) {
+        const rawOperation = pathItem[method];
+        if (!isPlainObject(rawOperation)) {
+            continue;
+        }
+        const operationFilePath = pathItemFilePath;
+        let operationId: string | undefined;
+        if (rawOperation.operationId !== undefined && rawOperation.operationId !== null) {
+            const candidate = String(rawOperation.operationId).trim();
+            if (candidate) {
+                operationId = candidate;
+                const duplicated = context.operationIdMap.get(operationId);
+                if (duplicated) {
+                    throw new OpenApiError(
+                        `Duplicate operationId "${operationId}" in "${context.specFilePath}": ${duplicated.method.toUpperCase()} ${duplicated.path} and ${method.toUpperCase()} ${operationPath}`,
+                    );
+                }
+                context.operationIdMap.set(operationId, { method, path: operationPath });
+            }
+        }
+        const operationParameters = parseParameters(rawOperation.parameters, operationFilePath, context.resolver);
+        const mergedParameters = new Map<string, OpenApiParameterModel>();
+        pathParameters.forEach((parameter) => mergedParameters.set(`${parameter.in}:${parameter.name}`, parameter));
+        operationParameters.forEach((parameter) => mergedParameters.set(`${parameter.in}:${parameter.name}`, parameter));
+        const parameters = Array.from(mergedParameters.values());
+        const requestBody = parseRequestBody(rawOperation.requestBody, operationFilePath, context.resolver);
+        const responses = parseResponses(rawOperation.responses, operationFilePath, context.resolver);
+        const operationSecurity = parseSecurityRequirementOrUndefined(rawOperation.security);
+        const operationServersRaw = rawOperation.servers !== undefined ? rawOperation.servers : pathItem.servers;
+        const operationServers = operationServersRaw !== undefined ? parseServers(operationServersRaw, operationFilePath) : context.servers;
+        const rawTags = Array.isArray(rawOperation.tags)
+            ? rawOperation.tags.filter((tag): tag is string => typeof tag === 'string' && !!tag.trim()).map((tag) => tag.trim())
+            : [];
+        const operationTags = rawTags.length ? Array.from(new Set(rawTags)) : [];
+        const summary = typeof rawOperation.summary === 'string' && rawOperation.summary.trim() ? rawOperation.summary.trim() : undefined;
+        const description =
+            typeof rawOperation.description === 'string' && rawOperation.description.trim() ? rawOperation.description : undefined;
+        const operationTitle = summary || operationId || `${method.toUpperCase()} ${operationPath}`;
+        operations.push({
+            key: `${kind}:${method.toUpperCase()} ${operationPath}`,
+            index: context.operationIndex.value++,
+            kind,
+            method,
+            path: operationPath,
+            operationId,
+            title: operationTitle,
+            summary,
+            description,
+            tags: operationTags,
+            deprecated: !!rawOperation.deprecated,
+            parameters,
+            requestBody,
+            responses,
+            security: operationSecurity !== undefined ? operationSecurity : context.globalSecurity,
+            servers: operationServers,
+            externalDocs: isPlainObject(rawOperation.externalDocs)
+                ? {
+                      url: typeof rawOperation.externalDocs.url === 'string' ? rawOperation.externalDocs.url : undefined,
+                      description:
+                          typeof rawOperation.externalDocs.description === 'string' ? rawOperation.externalDocs.description : undefined,
+                  }
+                : undefined,
+            filePath: operationFilePath,
+            raw: rawOperation,
+            pathItem,
+            groupKeys: [],
+        });
+    }
+    return operations;
+}
+
+function parseOperationCallbacks(operation: OpenApiOperationModel, context: OperationParseContext): OpenApiCallbackBinding[] {
+    const rawCallbacks = operation.raw.callbacks;
+    if (rawCallbacks === undefined || rawCallbacks === null) {
+        return [];
+    }
+    const resolvedCallbacks = context.resolver.deref<Record<string, any>>(rawCallbacks, operation.filePath);
+    if (!isPlainObject(resolvedCallbacks.value)) {
+        throw new OpenApiError(`Invalid callbacks on "${operation.key}" in "${context.specFilePath}": expected an object`);
+    }
+    const bindings: OpenApiCallbackBinding[] = [];
+    Object.keys(resolvedCallbacks.value)
+        .sort()
+        .forEach((callbackName) => {
+            const resolvedCallback = context.resolver.deref<Record<string, any>>(
+                resolvedCallbacks.value[callbackName],
+                resolvedCallbacks.filePath,
+            );
+            if (!isPlainObject(resolvedCallback.value)) {
+                throw new OpenApiError(
+                    `Invalid callback "${callbackName}" on "${operation.key}" in "${context.specFilePath}": expected an object`,
+                );
+            }
+            Object.keys(resolvedCallback.value).forEach((expression) => {
+                const operations = parsePathItemOperations(
+                    resolvedCallback.value[expression],
+                    expression,
+                    resolvedCallback.filePath,
+                    'callback',
+                    context,
+                );
+                operations.forEach((callbackOperation) => {
+                    callbackOperation.callbackName = callbackName;
+                    callbackOperation.callbackExpression = expression;
+                    callbackOperation.parentOperationKey = operation.key;
+                    callbackOperation.parentOperationTitle = operation.title;
+                });
+                if (operations.length) {
+                    bindings.push({ name: callbackName, expression, operations });
+                }
+            });
+        });
+    return bindings;
+}
+
 export async function loadOpenApiDocument(
     host: fs.DocgeniFsHost,
     specFilePath: string,
@@ -406,6 +563,9 @@ export async function loadOpenApiDocument(
     }
     if (document.paths !== undefined && !isPlainObject(document.paths)) {
         throw new OpenApiError(`Invalid OpenAPI spec "${specFilePath}": "paths" must be an object`);
+    }
+    if (document.webhooks !== undefined && !isPlainObject(document.webhooks)) {
+        throw new OpenApiError(`Invalid OpenAPI spec "${specFilePath}": "webhooks" must be an object`);
     }
 
     const resolver = new RefResolver(host, specFilePath, document);
@@ -447,87 +607,53 @@ export async function loadOpenApiDocument(
     }
 
     const operations: OpenApiOperationModel[] = [];
+    const webhooks: OpenApiOperationModel[] = [];
+    const callbackOperations: OpenApiOperationModel[] = [];
     const operationIdMap = new Map<string, { method: string; path: string }>();
     const paths = isPlainObject(document.paths) ? document.paths : {};
-    let operationIndex = 0;
+    const parseContext: OperationParseContext = {
+        specFilePath,
+        resolver,
+        servers,
+        globalSecurity,
+        operationIdMap,
+        operationIndex: { value: 0 },
+    };
     for (const operationPath of Object.keys(paths).sort()) {
-        const rawPathItem = paths[operationPath];
-        const resolvedPathItem = resolver.deref<Record<string, any>>(rawPathItem, rootFilePath);
-        const pathItem = resolvedPathItem.value;
-        if (!isPlainObject(pathItem)) {
-            continue;
-        }
-        const pathItemFilePath = resolvedPathItem.filePath;
-        const pathParameters = parseParameters(pathItem.parameters, pathItemFilePath, resolver);
-        for (const method of OPENAPI_HTTP_METHODS) {
-            const rawOperation = pathItem[method];
-            if (!isPlainObject(rawOperation)) {
-                continue;
+        const pathOperations = parsePathItemOperations(paths[operationPath], operationPath, rootFilePath, 'operation', parseContext);
+        pathOperations.forEach((operation) => {
+            operation.key = `${operation.method.toUpperCase()} ${operation.path}`;
+            const callbacks = parseOperationCallbacks(operation, parseContext);
+            if (callbacks.length) {
+                operation.callbacks = callbacks;
+                callbacks.forEach((binding) => callbackOperations.push(...binding.operations));
             }
-            // Operation objects are always defined in the path item's document in phase 1 specs.
-            const operationFilePath = pathItemFilePath;
-            let operationId: string | undefined;
-            if (rawOperation.operationId !== undefined && rawOperation.operationId !== null) {
-                const candidate = String(rawOperation.operationId).trim();
-                if (candidate) {
-                    operationId = candidate;
-                    const duplicated = operationIdMap.get(operationId);
-                    if (duplicated) {
-                        throw new OpenApiError(
-                            `Duplicate operationId "${operationId}" in "${specFilePath}": ${duplicated.method.toUpperCase()} ${duplicated.path} and ${method.toUpperCase()} ${operationPath}`,
-                        );
-                    }
-                    operationIdMap.set(operationId, { method, path: operationPath });
-                }
-            }
-            const operationParameters = parseParameters(rawOperation.parameters, operationFilePath, resolver);
-            const mergedParameters = new Map<string, OpenApiParameterModel>();
-            pathParameters.forEach((parameter) => mergedParameters.set(`${parameter.in}:${parameter.name}`, parameter));
-            operationParameters.forEach((parameter) => mergedParameters.set(`${parameter.in}:${parameter.name}`, parameter));
-            const parameters = Array.from(mergedParameters.values());
-            const requestBody = parseRequestBody(rawOperation.requestBody, operationFilePath, resolver);
-            const responses = parseResponses(rawOperation.responses, operationFilePath, resolver);
-            const operationSecurity = parseSecurityRequirementOrUndefined(rawOperation.security);
-            const operationServersRaw = rawOperation.servers !== undefined ? rawOperation.servers : pathItem.servers;
-            const operationServers = operationServersRaw !== undefined ? parseServers(operationServersRaw, operationFilePath) : servers;
-            const rawTags = Array.isArray(rawOperation.tags)
-                ? rawOperation.tags.filter((tag): tag is string => typeof tag === 'string' && !!tag.trim()).map((tag) => tag.trim())
-                : [];
-            const operationTags = rawTags.length ? Array.from(new Set(rawTags)) : [];
-            const summary =
-                typeof rawOperation.summary === 'string' && rawOperation.summary.trim() ? rawOperation.summary.trim() : undefined;
-            const description =
-                typeof rawOperation.description === 'string' && rawOperation.description.trim() ? rawOperation.description : undefined;
-            const operationTitle = summary || operationId || `${method.toUpperCase()} ${operationPath}`;
-            operations.push({
-                key: `${method.toUpperCase()} ${operationPath}`,
-                index: operationIndex++,
-                method,
-                path: operationPath,
-                operationId,
-                title: operationTitle,
-                summary,
-                description,
-                tags: operationTags,
-                deprecated: !!rawOperation.deprecated,
-                parameters,
-                requestBody,
-                responses,
-                security: operationSecurity !== undefined ? operationSecurity : globalSecurity,
-                servers: operationServers,
-                externalDocs: isPlainObject(rawOperation.externalDocs)
-                    ? {
-                          url: typeof rawOperation.externalDocs.url === 'string' ? rawOperation.externalDocs.url : undefined,
-                          description:
-                              typeof rawOperation.externalDocs.description === 'string' ? rawOperation.externalDocs.description : undefined,
-                      }
-                    : undefined,
-                filePath: operationFilePath,
-                raw: rawOperation,
-                pathItem,
-                groupKeys: [],
-            });
+            operations.push(operation);
+        });
+    }
+
+    const webhookItems = isPlainObject(document.webhooks) ? document.webhooks : {};
+    for (const webhookName of Object.keys(webhookItems).sort()) {
+        const resolvedWebhook = resolver.deref<Record<string, any>>(webhookItems[webhookName], rootFilePath);
+        if (!isPlainObject(resolvedWebhook.value)) {
+            throw new OpenApiError(`Invalid webhook "${webhookName}" in "${specFilePath}": expected a path item object`);
         }
+        const webhookOperations = parsePathItemOperations(
+            resolvedWebhook.value,
+            webhookName,
+            resolvedWebhook.filePath,
+            'webhook',
+            parseContext,
+        );
+        webhookOperations.forEach((operation) => {
+            operation.webhookName = webhookName;
+            const callbacks = parseOperationCallbacks(operation, parseContext);
+            if (callbacks.length) {
+                operation.callbacks = callbacks;
+                callbacks.forEach((binding) => callbackOperations.push(...binding.operations));
+            }
+            webhooks.push(operation);
+        });
     }
 
     const groupMap = new Map<string, OpenApiGroupModel>();
@@ -596,6 +722,8 @@ export async function loadOpenApiDocument(
         securitySchemes,
         security: globalSecurity,
         operations,
+        webhooks,
+        callbackOperations,
         groups,
         models,
         modelMap,
