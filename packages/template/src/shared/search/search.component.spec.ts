@@ -79,6 +79,32 @@ describe('#search', () => {
             .map((item) => item.id);
     }
 
+    it('should highlight matched keywords in result excerpts', () => {
+        const searchService = spectator.inject(SearchService);
+        const searchSpy = vi.spyOn(searchService, 'search').mockImplementation(() => undefined);
+        try {
+            spectator.focus('.search');
+            spectator.typeInElement('全文索引 高亮', '.search');
+            searchService.result.set([
+                {
+                    id: 'search-guide',
+                    title: '搜索指南',
+                    path: 'guides/search',
+                    excerpt: '…内置本地全文索引与 <script>alert(1)</script> 高亮展示…',
+                },
+            ]);
+            spectator.detectChanges();
+
+            const excerpt = spectator.query('.search-result-excerpt') as HTMLElement;
+            const highlights = Array.from(excerpt.querySelectorAll('.dg-word-highlight')).map((item) => item.textContent);
+            expect(highlights).toEqual(['全文索引', '高亮']);
+            expect(excerpt.querySelector('script')).toBeNull();
+            expect(excerpt.textContent).toContain('<script>alert(1)</script>');
+        } finally {
+            searchSpy.mockRestore();
+        }
+    });
+
     it('should open results after typing', () => {
         spectator.focus('.search');
         spectator.typeInElement('intro', '.search');

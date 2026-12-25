@@ -277,7 +277,7 @@ Docgeni includes local full-text search by default; no external search service i
 - Component overview body content
 - Component API declarations, including property names, types, defaults, descriptions, and methods/parameters/return values
 
-At runtime the current locale's local index is loaded and the search box shows matching pages, headings, component overviews, and API entries with body excerpts. If the index has not loaded yet or is unavailable, search falls back to matching page titles and heading anchors.
+At runtime the current locale's local index is loaded and the search box shows matching pages, headings, component overviews, and API entries with body excerpts. Matched keywords in the excerpts are highlighted just like in titles. If the index has not loaded yet or is unavailable, search falls back to matching page titles and heading anchors.
 
 ## algolia <label>2.0+</label>
 

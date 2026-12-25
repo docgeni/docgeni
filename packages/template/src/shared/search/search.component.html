@@ -30,7 +30,7 @@
             <span [innerHtml]="searchText() | highlight: item.title"></span>
           </span>
           @if (item.excerpt) {
-            <span class="search-result-excerpt">{{ item.excerpt }}</span>
+            <span class="search-result-excerpt" [innerHtml]="searchText() | highlight: item.excerpt"></span>
           }
         </a>
       }
