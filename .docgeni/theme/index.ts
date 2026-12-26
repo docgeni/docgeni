@@ -7,4 +7,5 @@ export default defineTheme({
     outlets: {
         navbar: DocgeniCustomNavbarComponent,
     },
+    styles: ['./styles.scss'],
 });
