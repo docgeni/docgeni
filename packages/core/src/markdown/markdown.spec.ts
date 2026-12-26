@@ -93,9 +93,9 @@ describe('markdown', () => {
 # heading1
 # heading2
 `);
-            expect(result.html).toContain(`<h1 id="heading1" class="docs-header-link">`);
-            expect(result.html).toContain(`<h1 id="heading2" class="docs-header-link">`);
-            expect(result.html).toContain(`<a class="header-anchor" href="#heading1" aria-label="Permalink to &quot;heading1&quot;">#</a>`);
+            expect(result.html).toContain(`<h1 id="heading1" class="docs-header-link">heading1</h1>`);
+            expect(result.html).toContain(`<h1 id="heading2" class="docs-header-link">heading2</h1>`);
+            expect(result.html).not.toContain('header-anchor');
             expect(result.headings?.length).toEqual(2);
             expect(result.headings).toEqual([
                 { id: 'heading1', name: 'heading1', level: 1, type: 'h1' },
@@ -105,11 +105,10 @@ describe('markdown', () => {
 
         it('should get correct headings when contains link', async () => {
             const result = await Markdown.compile(`# heading1 <a href="https://example.com">Link</a>`);
-            expect(result.html).toContain(`<h1 id="heading1-link" class="docs-header-link">`);
             expect(result.html).toContain(
-                `<a class="header-anchor" href="#heading1-link" aria-label="Permalink to &quot;heading1 Link&quot;">#</a>`,
+                `<h1 id="heading1-link" class="docs-header-link">heading1 <a href="https://example.com">Link</a></h1>`,
             );
-            expect(result.html).toContain(`heading1 <a href="https://example.com">Link</a>`);
+            expect(result.html).not.toContain('header-anchor');
             expect(result.headings?.length).toEqual(1);
             expect(result.headings).toEqual([
                 {
@@ -121,12 +120,10 @@ describe('markdown', () => {
             ]);
         });
 
-        it('should keep chinese heading ids readable and generate visible anchor links', async () => {
+        it('should keep chinese heading ids readable without visible anchor links', async () => {
             const result = await Markdown.compile(`## 中文标题：快速开始！`);
-            expect(result.html).toContain(`<h2 id="中文标题-快速开始" class="docs-header-link">`);
-            expect(result.html).toContain(
-                `<a class="header-anchor" href="#中文标题-快速开始" aria-label="Permalink to &quot;中文标题：快速开始！&quot;">#</a>`,
-            );
+            expect(result.html).toContain(`<h2 id="中文标题-快速开始" class="docs-header-link">中文标题：快速开始！</h2>`);
+            expect(result.html).not.toContain('header-anchor');
             expect(result.headings).toEqual([{ id: '中文标题-快速开始', name: '中文标题：快速开始！', level: 2, type: 'h2' }]);
         });
 
@@ -157,8 +154,8 @@ describe('markdown', () => {
                 { id: 'install', name: '安装指南', level: 2, type: 'h2' },
                 { id: 'install-1', name: '覆盖安装', level: 2, type: 'h2' },
             ]);
-            expect(result.html).toContain(`<h2 id="install" class="docs-header-link">`);
-            expect(result.html).toContain(`<a class="header-anchor" href="#install" aria-label="Permalink to &quot;安装指南&quot;">#</a>`);
+            expect(result.html).toContain(`<h2 id="install" class="docs-header-link">安装指南</h2>`);
+            expect(result.html).not.toContain('header-anchor');
             expect(result.html).not.toContain('{#install}');
             expect(result.html).toContain('安装指南');
             expect(result.html).toContain('覆盖安装');

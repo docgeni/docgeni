@@ -115,10 +115,7 @@ export class DocsMarkdownRenderer extends Renderer {
                 type: `h${depth}`,
             });
             return `
-        <h${depth} id="${escapedHeadingId}" class="docs-header-link">
-          <a class="header-anchor" href="#${escapedHeadingId}" aria-label="Permalink to &quot;${escapeHtml(headingText)}&quot;">#</a>
-          ${label}
-        </h${depth}>
+        <h${depth} id="${escapedHeadingId}" class="docs-header-link">${label}</h${depth}>
       `;
         }
         return `<h${depth}>${label}</h${depth}>`;
