@@ -7,7 +7,7 @@
     <div class="themes-menu">
       @for (item of themes; track item) {
         <div class="theme" [ngClass]="{ active: item.key === theme }" (click)="selectTheme(item.key)">
-          {{ item.name }}
+          {{ item.name | dgTranslate }}
         </div>
       }
     </div>
