@@ -180,15 +180,15 @@ body.dg-theme-angular {
         }
 
         .group-body .menu-item > .item-content {
-            padding-left: 28px;
+            padding-left: 32px;
         }
 
         .group-body .group-body .menu-item > .item-content {
-            padding-left: 44px;
+            padding-left: 48px;
         }
 
         .group-body .group-body .group-body .menu-item > .item-content {
-            padding-left: 60px;
+            padding-left: 64px;
         }
 
         .group-body .menu-group > .group-header .group-title {
@@ -205,7 +205,7 @@ body.dg-theme-angular {
 
             .item-content {
                 margin: 0;
-                padding: variables.$dg-sidebar-menu-item-space-y 12px;
+                padding: variables.$dg-sidebar-menu-item-space-y 16px;
                 color: var(--quaternary-contrast);
                 font-size: 14px;
             }
