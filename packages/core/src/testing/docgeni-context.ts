@@ -2,7 +2,7 @@ import { toolkit } from '@docgeni/toolkit';
 import { normalize } from '@angular-devkit/core';
 import { DocgeniPaths } from '../docgeni-paths';
 import { DocgeniContext } from '../docgeni.interface';
-import { DocgeniConfig, DocgeniLibrary, DocgeniTheme } from '../interfaces';
+import { DocgeniConfig, DocgeniLibrary } from '../interfaces';
 import { createTestDocgeniFsHost } from '../../../toolkit/src/testing';
 import { DocsBuilder, LibrariesBuilder } from '../builders';
 import { OpenApiBuilder } from '../openapi/builder';

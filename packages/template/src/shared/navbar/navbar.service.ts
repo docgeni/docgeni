@@ -50,8 +50,8 @@ export class NavbarService {
         return this.global.appearanceEnabled;
     }
 
-    get themeName(): string {
-        return this.global.themeName;
+    get theme(): string {
+        return this.global.theme;
     }
 
     toggleNavbar(): void {

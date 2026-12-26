@@ -1,9 +1,10 @@
-import { ChangeDetectorRef, Component, DestroyRef, OnInit, HostBinding, Input, OnChanges, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, HostBinding, OnInit, computed, effect, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { CategoryItem, NavigationItem } from '../../interfaces/public-api';
 import { GlobalContext } from '../../services/global-context';
+import { NavigationService } from '../../services/navigation.service';
 import { Logo } from '../logo/logo.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { Icon } from '../icon/icon.component';
@@ -18,8 +19,9 @@ import { ThemesSelector } from '../themes-selector/themes-selector.component';
     templateUrl: './sidebar.component.html',
     imports: [Logo, RouterLink, NgTemplateOutlet, Icon, RouterLinkActive, Label, TableOfContents, Search, LocalesSelector, ThemesSelector],
 })
-export class Sidebar implements OnInit, OnChanges {
+export class Sidebar implements OnInit {
     global = inject(GlobalContext);
+    private navigationService = inject(NavigationService);
     private router = inject(Router);
     private activatedRoute = inject(ActivatedRoute);
     private cdr = inject(ChangeDetectorRef);
@@ -27,11 +29,23 @@ export class Sidebar implements OnInit, OnChanges {
 
     @HostBinding(`class.dg-sidebar`) isSidebar = true;
 
-    @Input() menus!: NavigationItem[];
+    readonly menus = input<NavigationItem[] | undefined>(undefined);
+
+    readonly resolvedMenus = computed(() => this.menus() ?? this.navigationService.sidebarMenus());
 
     menuDisplayMap = new Map<CategoryItem, boolean>();
 
     readonly initDisplay = true;
+
+    constructor() {
+        effect(() => {
+            const menus = this.resolvedMenus();
+            if (this.initDisplay) {
+                this.setMenuDisplay(menus);
+            }
+            this.updateGroupsCollapseStates();
+        });
+    }
 
     ngOnInit(): void {
         this.router.events
@@ -57,16 +71,9 @@ export class Sidebar implements OnInit, OnChanges {
         this.menuDisplayMap.set(menu, open);
     }
 
-    ngOnChanges(): void {
-        if (this.initDisplay) {
-            this.setMenuDisplay(this.menus);
-        }
-        this.updateGroupsCollapseStates();
-    }
-
     private updateGroupsCollapseStates() {
         let ancestors: CategoryItem[] = [];
-        for (const menu of this.global.docItems) {
+        for (const menu of this.global.docItems ?? []) {
             const urlTree = this.router.createUrlTree(['./' + menu.path], { relativeTo: this.activatedRoute });
             const result = this.router.isActive(urlTree, !menu.examples);
             if (result) {

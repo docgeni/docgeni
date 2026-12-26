@@ -8,6 +8,8 @@ import { DocgeniBuiltInComponent } from '../../built-in/built-in-component';
 import { Component, input } from '@angular/core';
 import { setBuiltInComponents } from '../../built-in/built-in-components';
 import { CONFIG_TOKEN } from '../../services/global-context';
+import { NavigationService } from '../../services/navigation.service';
+import { NavigationItem } from '../../interfaces/public-api';
 
 @Component({
     selector: 'my-label',
@@ -258,5 +260,53 @@ describe('#content-viewer', () => {
         expect(pre.classList.contains('dg-shell')).toBe(false);
         expect(spectator.element.querySelector('.dg-code-line')).toBeNull();
         expect(spectator.element.querySelector('.dg-shell-command')).toBeNull();
+    });
+
+    it('should render inline content or fetch assets contentPath when passed docItem input', () => {
+        const httpTestingController = spectator.inject(HttpTestingController);
+
+        spectator.setInput('docItem', {
+            content: '<p>inline docItem html</p>',
+            contentPath: 'docs/ignored.html',
+        });
+        spectator.detectChanges();
+        httpTestingController.verify();
+        expect(spectator.element.innerHTML).toEqual('<p>inline docItem html</p>');
+
+        spectator.setInput('docItem', {
+            contentPath: 'docs/guides/intro.html',
+        });
+        spectator.detectChanges();
+        const req = httpTestingController.expectOne('assets/content/docs/guides/intro.html');
+        req.flush('<p>fetched docItem html</p>');
+        httpTestingController.verify();
+        expect(spectator.element.innerHTML).toEqual('<p>fetched docItem html</p>');
+    });
+
+    it('should render active NavigationService docItem automatically when no inputs are provided', () => {
+        const httpTestingController = spectator.inject(HttpTestingController);
+        const navigationService = spectator.inject(NavigationService);
+
+        navigationService.docItem.set({
+            id: 'intro',
+            path: 'guides/intro',
+            title: 'Intro',
+            content: '<p>active route content</p>',
+        } as NavigationItem);
+        spectator.detectChanges();
+        httpTestingController.verify();
+        expect(spectator.element.innerHTML).toEqual('<p>active route content</p>');
+
+        navigationService.docItem.set({
+            id: 'guide-2',
+            path: 'guides/next',
+            title: 'Next',
+            contentPath: 'docs/guides/next.html',
+        } as NavigationItem);
+        spectator.detectChanges();
+        const req = httpTestingController.expectOne('assets/content/docs/guides/next.html');
+        req.flush('<p>active route fetched</p>');
+        httpTestingController.verify();
+        expect(spectator.element.innerHTML).toEqual('<p>active route fetched</p>');
     });
 });

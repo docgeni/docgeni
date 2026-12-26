@@ -69,7 +69,7 @@ export interface ResolvedDocgeniThemeConfig {
 
 export type DocgeniRenderMode = 'csr' | 'ssg' | 'ssr';
 
-export enum DocgeniTheme {
+export enum DocgeniAppearance {
     light = 'light',
     dark = 'dark',
     system = 'system',

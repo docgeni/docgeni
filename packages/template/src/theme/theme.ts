@@ -1,6 +1,17 @@
 import { EnvironmentProviders, InjectionToken, Provider, Type } from '@angular/core';
 import { DocgeniBuiltinTheme, DocgeniThemeConfig } from '../interfaces/config';
-import { DocgeniThemeOutlets, THEME_OUTLETS } from './theme-outlets';
+
+export type DocgeniThemeOutletName = 'navbar' | 'sidebar' | 'home' | 'docPage' | 'componentPage';
+
+export interface DocgeniThemeOutlets {
+    navbar: Type<unknown>;
+    sidebar: Type<unknown>;
+    home: Type<unknown>;
+    docPage: Type<unknown>;
+    componentPage: Type<unknown>;
+}
+
+export const THEME_OUTLETS = new InjectionToken<Partial<DocgeniThemeOutlets>>('DOCGENI_THEME_OUTLETS');
 
 export interface DocgeniThemeDefinition {
     /** Optional theme identifier (used for `dg-theme-<name>` body class). */

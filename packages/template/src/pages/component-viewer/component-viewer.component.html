@@ -1,16 +1,21 @@
-@if (docItem()) {
-  <dg-doc-header [title]="docItem().title!" [subtitle]="docItem().subtitle!"></dg-doc-header>
+@if (resolvedDocItem(); as item) {
+  <ng-content select="[dgComponentHeaderBefore]"></ng-content>
+  <dg-doc-header [title]="item.title!" [subtitle]="item.subtitle!"></dg-doc-header>
+  <ng-content select="[dgComponentHeaderAfter]"></ng-content>
   <div class="dg-tab-links">
-    @if (docItem().overview) {
+    @if (item.overview) {
       <a class="dg-tab-link" [routerLink]="['./overview']" routerLinkActive="active">{{ 'OVERVIEW' | dgTranslate }}</a>
     }
-    @if (docItem().examples!.length > 0) {
+    @if (item.examples && item.examples.length > 0) {
       <a class="dg-tab-link" [routerLink]="['./examples']" routerLinkActive="active">{{ 'EXAMPLES' | dgTranslate }}</a>
     }
-    @if (docItem().api) {
+    @if (item.api) {
       <a class="dg-tab-link" [routerLink]="['./api']" routerLinkActive="active">API</a>
     }
   </div>
 }
 <router-outlet></router-outlet>
-<dg-doc-meta [docItem]="docItem()"></dg-doc-meta>
+@if (resolvedDocItem(); as item) {
+  <dg-doc-meta [docItem]="item"></dg-doc-meta>
+}
+<ng-content select="[dgComponentBottom]"></ng-content>

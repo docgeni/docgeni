@@ -31,8 +31,8 @@ export class Navbar implements OnInit {
     readonly showActions = this.navbar.showActions;
 
     ngOnInit(): void {
-        if (this.navbar.themeName) {
-            this.elementRef.nativeElement.classList.add(this.navbar.themeName);
+        if (this.navbar.theme) {
+            this.elementRef.nativeElement.classList.add(this.navbar.theme);
         }
     }
 

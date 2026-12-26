@@ -1,3 +1,4 @@
+<ng-content select="[dgHomeHeroBefore]"></ng-content>
 @if (global.homeMeta?.hero) {
   <div class="dg-hero">
     <div class="dg-hero-launch">
@@ -9,6 +10,7 @@
             {{ item.text }}
           </a>
         }
+        <ng-content select="[dgHomeHeroActionsAfter]"></ng-content>
       </div>
     </div>
     <div class="dg-hero-banner" [style.backgroundColor]="global.homeMeta.hero.backgroundColor">
@@ -18,7 +20,9 @@
     </div>
   </div>
 }
+<ng-content select="[dgHomeHeroAfter]"></ng-content>
 
+<ng-content select="[dgHomeFeaturesBefore]"></ng-content>
 @if (global.homeMeta?.features && global.homeMeta.features.length > 0) {
   <div class="dg-features">
     @for (item of global.homeMeta.features; track item.title) {
@@ -32,6 +36,7 @@
     }
   </div>
 }
+<ng-content select="[dgHomeFeaturesAfter]"></ng-content>
 @if (global.homeMeta?.contentPath) {
   <div class="dg-extra-content">
     <dg-content-viewer [url]="global.homeMeta.contentPath | dgAssetsContentPath"></dg-content-viewer>

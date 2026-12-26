@@ -1,0 +1,22 @@
+@if (docItem(); as docItem) {
+  <div class="dg-doc-viewer-inner">
+    <div class="dg-doc-viewer-inner-content">
+      <ng-content select="[dgDocTop]"></ng-content>
+      <dg-doc-header [title]="docItem.title!" [subtitle]="docItem.subtitle!" [version]="docItem.version!"></dg-doc-header>
+      <ng-content select="[dgDocBefore]"></ng-content>
+      <dg-content-viewer [docItem]="docItem"></dg-content-viewer>
+      <ng-content select="[dgDocAfter]"></ng-content>
+      @if (docPages(); as docPages) {
+        <dg-doc-pages-links [docPages]="docPages"></dg-doc-pages-links>
+      }
+      <dg-doc-meta class="dg-mt-4" [docItem]="docItem"></dg-doc-meta>
+      <ng-content select="[dgDocBottom]"></ng-content>
+    </div>
+    @if (hasContentToc()) {
+      <dg-toc>
+        <ng-content select="[dgTocBefore]" ngProjectAs="[dgTocBefore]"></ng-content>
+        <ng-content select="[dgTocAfter]" ngProjectAs="[dgTocAfter]"></ng-content>
+      </dg-toc>
+    }
+  </div>
+}

@@ -1,6 +1,6 @@
-import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
-import { GlobalContext } from '@docgeni/template';
+import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { injectViewContext } from '@docgeni/template';
 
 export type DocgeniSiteThemeName = 'default' | 'angular';
 
@@ -23,7 +23,6 @@ function isSiteThemeName(value: string | null | undefined): value is DocgeniSite
 @Component({
     selector: 'docgeni-site-theme-switcher',
     standalone: true,
-    imports: [CommonModule],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'dg-site-theme-switcher',
@@ -91,20 +90,26 @@ function isSiteThemeName(value: string | null | undefined): value is DocgeniSite
     `,
 })
 export class SiteThemeSwitcherComponent implements OnInit {
-    private readonly global = inject(GlobalContext);
-    private readonly document = inject(DOCUMENT);
+    private readonly view = injectViewContext();
     private readonly platformId = inject(PLATFORM_ID);
     private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
     readonly options = SITE_THEME_OPTIONS;
     readonly isOpen = signal(false);
-    readonly activeTheme = signal<DocgeniSiteThemeName>('default');
+    readonly activeTheme = computed<DocgeniSiteThemeName>(() => {
+        const current = this.view.theme();
+        return isSiteThemeName(current) ? current : 'default';
+    });
 
     private readonly isBrowser = isPlatformBrowser(this.platformId);
 
     ngOnInit(): void {
-        const initialTheme = this.resolveInitialTheme();
-        this.applyTheme(initialTheme, false);
+        if (this.isBrowser) {
+            const cached = window.localStorage.getItem(SITE_THEME_STORAGE_KEY);
+            if (isSiteThemeName(cached) && cached !== this.view.theme()) {
+                this.view.setTheme(cached);
+            }
+        }
     }
 
     toggleDropdown(event: MouseEvent): void {
@@ -114,7 +119,10 @@ export class SiteThemeSwitcherComponent implements OnInit {
 
     selectTheme(theme: DocgeniSiteThemeName, event: MouseEvent): void {
         event.stopPropagation();
-        this.applyTheme(theme, true);
+        this.view.setTheme(theme);
+        if (this.isBrowser) {
+            window.localStorage.setItem(SITE_THEME_STORAGE_KEY, theme);
+        }
         this.isOpen.set(false);
     }
 
@@ -133,36 +141,6 @@ export class SiteThemeSwitcherComponent implements OnInit {
     onEscape(): void {
         if (this.isOpen()) {
             this.isOpen.set(false);
-        }
-    }
-
-    private resolveInitialTheme(): DocgeniSiteThemeName {
-        if (this.isBrowser) {
-            const cached = window.localStorage.getItem(SITE_THEME_STORAGE_KEY);
-            if (isSiteThemeName(cached)) {
-                return cached;
-            }
-        }
-        const configured = this.global.themeName;
-        return isSiteThemeName(configured) ? configured : 'default';
-    }
-
-    private applyTheme(theme: DocgeniSiteThemeName, persist: boolean): void {
-        this.activeTheme.set(theme);
-        this.global.config.theme = theme;
-
-        const body = this.document.body;
-        if (body) {
-            for (const cls of Array.from(body.classList)) {
-                if (cls.startsWith('dg-theme-')) {
-                    body.classList.remove(cls);
-                }
-            }
-            body.classList.add(`dg-theme-${theme}`);
-        }
-
-        if (persist && this.isBrowser) {
-            window.localStorage.setItem(SITE_THEME_STORAGE_KEY, theme);
         }
     }
 }

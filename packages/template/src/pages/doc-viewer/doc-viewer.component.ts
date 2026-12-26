@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, effect, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageTitleService } from '../../services/page-title.service';
 import { NavigationService } from '../../services/public-api';
@@ -30,11 +30,6 @@ export class DocViewer implements OnInit {
     readonly hasContentToc = signal(false);
 
     readonly docItem = this.navigationService.docItem;
-
-    readonly componentPageInputs = computed(() => {
-        const docItem = this.docItem();
-        return docItem ? { docItem } : {};
-    });
 
     constructor() {
         effect(() => {
