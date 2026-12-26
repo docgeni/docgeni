@@ -1,8 +1,8 @@
-import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { NavigationItem } from '../../interfaces';
 import { GlobalContext } from '../../services/global-context';
 import { RouterLink } from '@angular/router';
-import { IconComponent } from '../icon/icon.component';
+import { Icon } from '../icon/icon.component';
 import { TranslatePipe } from '../pipes/translate.pipe';
 
 @Component({
@@ -11,10 +11,9 @@ import { TranslatePipe } from '../pipes/translate.pipe';
     host: {
         class: 'dg-pages-link',
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterLink, IconComponent, TranslatePipe],
+    imports: [RouterLink, Icon, TranslatePipe],
 })
-export class DocPagesLinksComponent implements OnInit {
+export class DocPagesLinks implements OnInit {
     private globalContext = inject(GlobalContext);
 
     @Input() docPages!: {

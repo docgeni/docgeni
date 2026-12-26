@@ -1,31 +1,47 @@
-import { Component, HostListener, input, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, OnDestroy, input, inject, signal } from '@angular/core';
 import { CopierService } from '../copier/copier.service';
-import { IconComponent } from '../icon/icon.component';
+import { Icon } from '../icon/icon.component';
+
 @Component({
     selector: 'dg-copy,[dgCopy]',
     templateUrl: './copy.component.html',
     host: {
         class: 'dg-copy',
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [IconComponent],
+    imports: [Icon],
 })
-export class CopyComponent implements OnInit {
+export class Copy implements OnDestroy {
     private copier = inject(CopierService);
 
-    public icon = 'copy';
+    private resetTimer: number | null = null;
+
+    public icon = signal('copy');
 
     public readonly dgCopy = input<string>('');
 
-    ngOnInit(): void {}
+    ngOnDestroy(): void {
+        this.clearResetTimer();
+    }
 
     @HostListener('click', ['$event'])
     copy($event: Event) {
-        this.copier.copyText(this.dgCopy());
-        this.icon = 'check';
-        /* eslint-disable no-restricted-globals */
-        setTimeout(() => {
-            this.icon = 'copy';
+        $event.preventDefault();
+        const text = this.dgCopy();
+        if (!text || !this.copier.copyText(text)) {
+            return;
+        }
+        this.icon.set('check');
+        this.clearResetTimer();
+        this.resetTimer = window.setTimeout(() => {
+            this.icon.set('copy');
+            this.resetTimer = null;
         }, 2000);
+    }
+
+    private clearResetTimer(): void {
+        if (this.resetTimer !== null) {
+            window.clearTimeout(this.resetTimer);
+            this.resetTimer = null;
+        }
     }
 }

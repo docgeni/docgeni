@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, HostListener, inject, Optional, signal } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
 import { DropdownDirective } from './dropdown.directive';
 
 @Component({
@@ -8,9 +8,8 @@ import { DropdownDirective } from './dropdown.directive';
         class: 'dg-dropdown-menu',
         '[class.dg-dropdown-menu-open]': 'isOpen()',
     },
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DropdownMenuComponent {
+export class DropdownMenu {
     readonly isOpen = signal(false);
 
     private dropdown = inject(DropdownDirective, { optional: true });

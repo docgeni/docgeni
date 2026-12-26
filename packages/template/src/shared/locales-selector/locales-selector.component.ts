@@ -1,7 +1,7 @@
 import { Location, NgClass } from '@angular/common';
-import { Component, OnInit, HostBinding, HostListener, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, HostListener, inject } from '@angular/core';
 import { NavigationService, GlobalContext } from '../../services/public-api';
-import { IconComponent } from '../icon/icon.component';
+import { Icon } from '../icon/icon.component';
 
 @Component({
     selector: 'dg-locales-selector',
@@ -9,10 +9,9 @@ import { IconComponent } from '../icon/icon.component';
     host: {
         class: 'dg-locales-selector',
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass, IconComponent],
+    imports: [NgClass, Icon],
 })
-export class LocalesSelectorComponent implements OnInit {
+export class LocalesSelector implements OnInit {
     global = inject(GlobalContext);
     navigationService = inject(NavigationService);
     private location = inject(Location);

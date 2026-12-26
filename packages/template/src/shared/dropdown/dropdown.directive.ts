@@ -1,5 +1,5 @@
 import { contentChild, Directive, ElementRef, HostListener, inject, signal } from '@angular/core';
-import { DropdownMenuComponent } from './dropdown-menu.component';
+import { DropdownMenu } from './dropdown-menu.component';
 
 @Directive({
     selector: '[dgDropdown]',
@@ -11,7 +11,7 @@ import { DropdownMenuComponent } from './dropdown-menu.component';
 export class DropdownDirective {
     readonly isOpen = signal(false);
 
-    readonly menu = contentChild(DropdownMenuComponent);
+    readonly menu = contentChild(DropdownMenu);
 
     private elementRef = inject(ElementRef<HTMLElement>);
 

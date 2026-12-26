@@ -7,11 +7,9 @@ import {
     NgModuleFactory,
     OnInit,
     Output,
-    signal,
     Type,
     ɵNgModuleFactory,
     inject,
-    ChangeDetectionStrategy,
 } from '@angular/core';
 import { LiveExample } from '../../interfaces/example';
 import { ExampleLoader } from '../../services/example-loader';
@@ -20,10 +18,9 @@ import { NgComponentOutlet } from '@angular/common';
 @Component({
     selector: 'dg-example-renderer, [dgExampleRenderer]',
     templateUrl: './example-renderer.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgComponentOutlet],
 })
-export class ExampleRendererComponent implements OnInit {
+export class ExampleRenderer implements OnInit {
     private exampleLoader = inject(ExampleLoader);
 
     /** Component type for the current example. */

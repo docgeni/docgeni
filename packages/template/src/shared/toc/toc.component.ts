@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, HostBinding, input, signal, inject, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, input, signal, inject } from '@angular/core';
 import { LocationStrategy, AsyncPipe } from '@angular/common';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -12,17 +12,17 @@ let OFFSET = 60;
     selector: 'dg-toc',
     templateUrl: './toc.component.html',
     imports: [AsyncPipe],
-    changeDetection: ChangeDetectionStrategy.Eager,
     host: {
         class: 'dg-toc',
         '[class.dg-d-none]': 'hideToc()',
     },
 })
-export class TableOfContentsComponent implements OnInit, OnDestroy {
+export class TableOfContents implements OnInit, OnDestroy {
     private router = inject(Router);
     private route = inject(ActivatedRoute);
     global = inject(GlobalContext);
     private locationStrategy = inject(LocationStrategy);
+    private cdr = inject(ChangeDetectorRef);
     public tocService = inject(TocService);
 
     readonly container = input<string>('.dg-scroll-container');
@@ -46,6 +46,7 @@ export class TableOfContentsComponent implements OnInit, OnDestroy {
                 const rootUrl = this.locationStrategy.path(false);
                 if (rootUrl !== this.rootUrl) {
                     this.rootUrl = rootUrl;
+                    this.cdr.markForCheck();
                 }
             }
         });

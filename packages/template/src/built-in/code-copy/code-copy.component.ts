@@ -1,4 +1,4 @@
-import { effect, ChangeDetectionStrategy, Component, HostBinding, HostListener, OnDestroy, signal, inject } from '@angular/core';
+import { effect, Component, HostBinding, HostListener, OnDestroy, signal, inject } from '@angular/core';
 import { BUILTIN_SVGS } from '../../shared/icon/svgs';
 import { CopierService } from '../../shared/copier/copier.service';
 import { DocgeniBuiltInComponent } from '../built-in-component';
@@ -13,10 +13,9 @@ const COPIED_RESET_MS = 2000;
         role: 'button',
         tabindex: '0',
     },
-    changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
 })
-export class DocgeniCodeCopyComponent extends DocgeniBuiltInComponent implements OnDestroy {
+export class DocgeniCodeCopy extends DocgeniBuiltInComponent implements OnDestroy {
     private copier = inject(CopierService);
 
     readonly copied = signal(false);
@@ -90,5 +89,5 @@ export class DocgeniCodeCopyComponent extends DocgeniBuiltInComponent implements
 
 export default {
     selector: 'code-copy',
-    component: DocgeniCodeCopyComponent,
+    component: DocgeniCodeCopy,
 };

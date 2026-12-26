@@ -1,9 +1,9 @@
 import { InjectionToken, Type, inject, Injectable } from '@angular/core';
-import { NavbarComponent } from '../shared/navbar/navbar.component';
-import { SidebarComponent } from '../shared/sidebar/sidebar.component';
-import { DefaultHomeComponent } from '../pages/home/default-home.component';
-import { DefaultDocPageComponent } from '../pages/doc-viewer/default-doc-page.component';
-import { ComponentViewerComponent } from '../pages/component-viewer/component-viewer.component';
+import { Navbar } from '../shared/navbar/navbar.component';
+import { Sidebar } from '../shared/sidebar/sidebar.component';
+import { DefaultHome } from '../pages/home/default-home.component';
+import { DefaultDocPage } from '../pages/doc-viewer/default-doc-page.component';
+import { ComponentViewer } from '../pages/component-viewer/component-viewer.component';
 
 export type DocgeniThemeOutletName = 'navbar' | 'sidebar' | 'home' | 'docPage' | 'componentPage';
 
@@ -16,11 +16,11 @@ export interface DocgeniThemeOutlets {
 }
 
 export const DEFAULT_THEME_OUTLETS: DocgeniThemeOutlets = {
-    navbar: NavbarComponent,
-    sidebar: SidebarComponent,
-    home: DefaultHomeComponent,
-    docPage: DefaultDocPageComponent,
-    componentPage: ComponentViewerComponent,
+    navbar: Navbar,
+    sidebar: Sidebar,
+    home: DefaultHome,
+    docPage: DefaultDocPage,
+    componentPage: ComponentViewer,
 };
 
 export const THEME_OUTLETS = new InjectionToken<Partial<DocgeniThemeOutlets>>('DOCGENI_THEME_OUTLETS');

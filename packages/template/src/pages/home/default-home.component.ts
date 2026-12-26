@@ -1,21 +1,20 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { GlobalContext, NavigationService } from '../../services/public-api';
 import { Router } from '@angular/router';
 import { PageTitleService } from '../../services/page-title.service';
 import { translateByLocale } from '../../shared/pipes/translate.pipe';
 import { NgClass } from '@angular/common';
-import { ContentViewerComponent } from '../../shared/content-viewer/content-viewer.component';
-import { FooterComponent } from '../../shared/footer/footer.component';
+import { ContentViewer } from '../../shared/content-viewer/content-viewer.component';
+import { Footer } from '../../shared/footer/footer.component';
 import { AssetsContentPathPipe } from '../../shared/pipes/assets-content-path.pipe';
 import { HeroActionClassPipe } from '../../shared/pipes/hero.pipe';
 
 @Component({
     selector: 'dg-default-home',
     templateUrl: './home.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [NgClass, ContentViewerComponent, FooterComponent, AssetsContentPathPipe, HeroActionClassPipe],
+    imports: [NgClass, ContentViewer, Footer, AssetsContentPathPipe, HeroActionClassPipe],
 })
-export class DefaultHomeComponent implements OnInit {
+export class DefaultHome implements OnInit {
     public global = inject(GlobalContext);
     router = inject(Router);
     navigationService = inject(NavigationService);

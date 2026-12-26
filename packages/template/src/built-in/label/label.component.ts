@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, input } from '@angular/core';
+import { Component, effect, input } from '@angular/core';
 import { DocgeniBuiltInComponent } from '../built-in-component';
 
 export type DocgeniLabelType = 'primary' | 'danger' | 'warning' | 'info' | '';
@@ -9,10 +9,9 @@ export type DocgeniLabelType = 'primary' | 'danger' | 'warning' | 'info' | '';
     host: {
         class: 'dg-label',
     },
-    changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
 })
-export class DocgeniLabelComponent extends DocgeniBuiltInComponent {
+export class DocgeniLabel extends DocgeniBuiltInComponent {
     readonly type = input<DocgeniLabelType>('primary');
 
     private readonly typeClassEffect = effect(() => {
@@ -24,5 +23,5 @@ export class DocgeniLabelComponent extends DocgeniBuiltInComponent {
 
 export default {
     selector: 'label',
-    component: DocgeniLabelComponent,
+    component: DocgeniLabel,
 };

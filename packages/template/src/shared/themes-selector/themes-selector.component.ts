@@ -1,19 +1,18 @@
-import { Component, OnInit, HostBinding, HostListener, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, HostListener, inject } from '@angular/core';
 import { NavigationService, GlobalContext } from '../../services/public-api';
 import { DocgeniTheme } from '../../interfaces';
 import { NgClass } from '@angular/common';
-import { IconComponent } from '../icon/icon.component';
+import { Icon } from '../icon/icon.component';
 
 @Component({
     selector: 'dg-themes-selector',
     templateUrl: './themes-selector.component.html',
-    imports: [NgClass, IconComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [NgClass, Icon],
     host: {
         class: 'dg-themes-selector',
     },
 })
-export class ThemesSelectorComponent implements OnInit {
+export class ThemesSelector implements OnInit {
     global = inject(GlobalContext);
 
     navigationService = inject(NavigationService);

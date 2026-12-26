@@ -1,7 +1,6 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, ElementRef, OnInit, ViewChild, computed, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, OnDestroy, effect, signal, viewChild } from '@angular/core';
 import { ContentRenderer } from '../content-renderer';
-import { CopyComponent } from '../copy/copy.component';
+import { Copy } from '../copy/copy.component';
 
 @Component({
     selector: 'dg-source-code, [dgSourceCode]',
@@ -9,28 +8,55 @@ import { CopyComponent } from '../copy/copy.component';
     host: {
         class: 'dg-source-code',
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CopyComponent],
+    imports: [Copy],
 })
-export class SourceCodeComponent extends ContentRenderer implements OnInit {
-    codeContent = viewChild('codeContent', { read: ElementRef });
+export class SourceCode extends ContentRenderer implements OnDestroy {
+    codeContent = viewChild<ElementRef<HTMLElement>>('codeContent');
 
-    textContent = computed(() => {
-        return this.codeContent()?.nativeElement?.textContent;
-    });
+    private readonly _textContent = signal('');
 
-    ngOnInit(): void {}
+    readonly textContent = this._textContent.asReadonly();
+
+    private pendingContent?: string;
+
+    constructor() {
+        super();
+        effect(() => {
+            const element = this.codeContent()?.nativeElement;
+            if (element && this.pendingContent !== undefined) {
+                const content = this.pendingContent;
+                this.pendingContent = undefined;
+                this.applyContent(element, content);
+            }
+        });
+    }
+
+    ngOnDestroy(): void {
+        this.destroy();
+    }
 
     updateDocument(content: string): void {
-        if (this.codeContent() && this.codeContent()?.nativeElement) {
-            this.codeContent()!.nativeElement.innerHTML = content;
+        const element = this.codeContent()?.nativeElement;
+        if (element) {
+            this.pendingContent = undefined;
+            this.applyContent(element, content);
+        } else {
+            this.pendingContent = content;
         }
     }
 
     showError(url: string, error: any): void {
         console.log(error);
-        if (this.textContent() && this.textContent().nativeElement) {
-            this.codeContent()!.nativeElement.innerText = `Failed to load document: ${url}. Error: ${error.statusText}`;
+        this.pendingContent = undefined;
+        this._textContent.set('');
+        const element = this.codeContent()?.nativeElement;
+        if (element) {
+            element.textContent = `Failed to load document: ${url}. Error: ${error.statusText}`;
         }
+    }
+
+    private applyContent(element: HTMLElement, content: string): void {
+        element.innerHTML = content;
+        this._textContent.set(element.textContent ?? '');
     }
 }

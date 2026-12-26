@@ -1,12 +1,12 @@
 import { createComponentFactory, createHostFactory, Spectator } from '@ngneat/spectator';
-import { DocgeniLabelComponent, DocgeniLabelType } from './label.component';
+import { DocgeniLabel, DocgeniLabelType } from './label.component';
 
 describe('#built-in-label', () => {
     describe('basic', () => {
-        let spectator: Spectator<DocgeniLabelComponent>;
+        let spectator: Spectator<DocgeniLabel>;
         const createComponent = createComponentFactory({
-            component: DocgeniLabelComponent,
-            imports: [DocgeniLabelComponent],
+            component: DocgeniLabel,
+            imports: [DocgeniLabel],
             declarations: [],
         });
 
@@ -31,7 +31,7 @@ describe('#built-in-label', () => {
 
     describe('advance', () => {
         const createHost = createHostFactory({
-            component: DocgeniLabelComponent,
+            component: DocgeniLabel,
         });
 
         it('should set content success', () => {

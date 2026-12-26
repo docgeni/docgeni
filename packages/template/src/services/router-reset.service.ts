@@ -3,38 +3,38 @@ import { NavigationService } from './navigation.service';
 import { Injectable, inject } from '@angular/core';
 import { Route, Router, Routes } from '@angular/router';
 import { NavigationItem } from '../interfaces';
-import { DocViewerComponent, DocViewerHomeComponent } from '../pages/doc-viewer/doc-viewer.component';
-import { ComponentOverviewComponent } from '../pages/component-viewer/overview/component-overview.component';
-import { ComponentApiComponent, ComponentEmptyComponent, ComponentExamplesComponent } from '../pages/component-viewer';
-import { HomeComponent } from '../pages/home/home.component';
-import { ExampleIsolatedViewerComponent } from '../pages/example/example.component';
-import { ActualRootComponent } from '../pages/root/root.component';
+import { DocViewer, DocViewerHome } from '../pages/doc-viewer/doc-viewer.component';
+import { ComponentOverview } from '../pages/component-viewer/overview/component-overview.component';
+import { ComponentApi, ComponentEmpty, ComponentExamples } from '../pages/component-viewer';
+import { Home } from '../pages/home/home.component';
+import { ExampleIsolatedViewer } from '../pages/example/example.component';
+import { ActualRoot } from '../pages/root/root.component';
 import { THEME_LAYOUT } from '../theme/theme';
 
 const componentChildrenRoutes: Routes = [
     {
         path: '',
-        component: DocViewerHomeComponent,
+        component: DocViewerHome,
     },
     {
         path: 'overview',
-        component: ComponentOverviewComponent,
+        component: ComponentOverview,
     },
     {
         path: 'api',
-        component: ComponentApiComponent,
+        component: ComponentApi,
     },
     {
         path: 'examples',
-        component: ComponentExamplesComponent,
+        component: ComponentExamples,
     },
     {
         path: 'empty',
-        component: ComponentEmptyComponent,
+        component: ComponentEmpty,
     },
     {
         path: '**',
-        component: ComponentExamplesComponent,
+        component: ComponentExamples,
     },
 ];
 
@@ -49,11 +49,11 @@ export class RouterResetService {
 
     resetRoutes() {
         const config = this.router.config;
-        const rootLayout = this.themeLayout ?? ActualRootComponent;
+        const rootLayout = this.themeLayout ?? ActualRoot;
         const routes: Routes = [
             {
                 path: '',
-                component: HomeComponent,
+                component: Home,
                 data: {
                     standalone: true,
                 },
@@ -74,7 +74,7 @@ export class RouterResetService {
             },
             {
                 path: '~examples/:name',
-                component: ExampleIsolatedViewerComponent,
+                component: ExampleIsolatedViewer,
             },
         ];
 
@@ -102,12 +102,12 @@ export class RouterResetService {
                 const route: Route = docItem.importSpecifier
                     ? {
                           path: docItem.path,
-                          component: DocViewerComponent,
+                          component: DocViewer,
                           children: componentChildrenRoutes,
                       }
                     : {
                           path: docItem.path,
-                          component: DocViewerComponent,
+                          component: DocViewer,
                       };
 
                 if (docItem.channelPath) {
@@ -132,12 +132,12 @@ export class RouterResetService {
                 const route = docItem.importSpecifier
                     ? {
                           path: docItem.path,
-                          component: DocViewerComponent,
+                          component: DocViewer,
                           children: componentChildrenRoutes,
                       }
                     : {
                           path: docItem.path,
-                          component: DocViewerComponent,
+                          component: DocViewer,
                       };
                 // remove home when route path is ''
                 if (route.path === '') {

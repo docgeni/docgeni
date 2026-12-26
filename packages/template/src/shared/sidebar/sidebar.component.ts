@@ -1,38 +1,29 @@
-import { Component, OnInit, HostBinding, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, HostBinding, Input, OnChanges, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { CategoryItem, NavigationItem } from '../../interfaces/public-api';
 import { GlobalContext } from '../../services/global-context';
-import { LogoComponent } from '../logo/logo.component';
+import { Logo } from '../logo/logo.component';
 import { NgTemplateOutlet } from '@angular/common';
-import { IconComponent } from '../icon/icon.component';
-import { LabelComponent } from '../label/label.component';
-import { TableOfContentsComponent } from '../toc/toc.component';
-import { SearchComponent } from '../search/search.component';
-import { LocalesSelectorComponent } from '../locales-selector/locales-selector.component';
-import { ThemesSelectorComponent } from '../themes-selector/themes-selector.component';
+import { Icon } from '../icon/icon.component';
+import { Label } from '../label/label.component';
+import { TableOfContents } from '../toc/toc.component';
+import { Search } from '../search/search.component';
+import { LocalesSelector } from '../locales-selector/locales-selector.component';
+import { ThemesSelector } from '../themes-selector/themes-selector.component';
 
 @Component({
     selector: 'dg-sidebar',
     templateUrl: './sidebar.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [
-        LogoComponent,
-        RouterLink,
-        NgTemplateOutlet,
-        IconComponent,
-        RouterLinkActive,
-        LabelComponent,
-        TableOfContentsComponent,
-        SearchComponent,
-        LocalesSelectorComponent,
-        ThemesSelectorComponent,
-    ],
+    imports: [Logo, RouterLink, NgTemplateOutlet, Icon, RouterLinkActive, Label, TableOfContents, Search, LocalesSelector, ThemesSelector],
 })
-export class SidebarComponent implements OnInit, OnChanges {
+export class Sidebar implements OnInit, OnChanges {
     global = inject(GlobalContext);
     private router = inject(Router);
     private activatedRoute = inject(ActivatedRoute);
+    private cdr = inject(ChangeDetectorRef);
+    private destroyRef = inject(DestroyRef);
 
     @HostBinding(`class.dg-sidebar`) isSidebar = true;
 
@@ -43,9 +34,15 @@ export class SidebarComponent implements OnInit, OnChanges {
     readonly initDisplay = true;
 
     ngOnInit(): void {
-        this.router.events.pipe(filter((item) => item instanceof NavigationEnd)).subscribe(() => {
-            this.updateGroupsCollapseStates();
-        });
+        this.router.events
+            .pipe(
+                filter((item) => item instanceof NavigationEnd),
+                takeUntilDestroyed(this.destroyRef),
+            )
+            .subscribe(() => {
+                this.updateGroupsCollapseStates();
+                this.cdr.markForCheck();
+            });
     }
 
     toggle(menu: CategoryItem) {

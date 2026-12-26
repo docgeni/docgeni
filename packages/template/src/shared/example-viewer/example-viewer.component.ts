@@ -1,4 +1,4 @@
-import { Component, OnInit, HostBinding, Input, Type, input, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, Type, input, inject, signal } from '@angular/core';
 import { LiveExample } from '../../interfaces/public-api';
 import { ExampleLoader } from '../../services/example-loader';
 import { GlobalContext } from '../../services/public-api';
@@ -6,11 +6,11 @@ import { HttpClient } from '@angular/common/http';
 import { StackblitzExampleService } from '../../services/stackblitz-example.service';
 import { forkJoin } from 'rxjs';
 import { coerceBooleanProperty } from '../../utils';
-import { ExampleRendererComponent } from '../example-renderer/example-renderer.component';
-import { CopyComponent } from '../copy/copy.component';
-import { IconComponent } from '../icon/icon.component';
+import { ExampleRenderer } from '../example-renderer/example-renderer.component';
+import { Copy } from '../copy/copy.component';
+import { Icon } from '../icon/icon.component';
 import { NgClass } from '@angular/common';
-import { SourceCodeComponent } from '../source-code/source-code.component';
+import { SourceCode } from '../source-code/source-code.component';
 
 const EXAMPLES_HIGHLIGHTED_PATH = `examples-highlighted`;
 
@@ -34,14 +34,14 @@ const nameOrdersMap: Record<string, number> = {
         class: 'dg-example-viewer',
         '[class.dg-example-viewer-inline]': 'inline()',
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ExampleRendererComponent, CopyComponent, IconComponent, NgClass, SourceCodeComponent],
+    imports: [ExampleRenderer, Copy, Icon, NgClass, SourceCode],
 })
-export class ExampleViewerComponent implements OnInit {
+export class ExampleViewer implements OnInit {
     private exampleLoader = inject(ExampleLoader);
     private globalContext = inject(GlobalContext);
     private http = inject(HttpClient);
     private stackblitzExampleService = inject(StackblitzExampleService);
+    private cdr = inject(ChangeDetectorRef);
 
     readonly name = input.required<string>();
 
@@ -100,6 +100,7 @@ export class ExampleViewerComponent implements OnInit {
                     return aOrder > bOrder ? 1 : aOrder === bOrder ? 0 : -1;
                 });
             this.selectedTab = this.exampleTabs[0];
+            this.cdr.markForCheck();
         });
     }
 

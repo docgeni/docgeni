@@ -1,11 +1,11 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, NgZone, ElementRef, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { ComponentViewerComponent } from '../component-viewer.component';
+import { Component, OnInit, NgZone, ElementRef, inject, signal } from '@angular/core';
+import { ComponentViewer } from '../component-viewer.component';
 import { GlobalContext } from '../../../services/public-api';
 import { ApiDeclaration } from '../../../interfaces';
 import { take } from 'rxjs/operators';
 import { TocService } from '../../../services/toc.service';
-import { TableOfContentsComponent } from '../../../shared/toc/toc.component';
+import { TableOfContents } from '../../../shared/toc/toc.component';
 import { PropertyNamePipe } from '../../../shared/pipes/property-name.pipe';
 
 @Component({
@@ -15,12 +15,11 @@ import { PropertyNamePipe } from '../../../shared/pipes/property-name.pipe';
     host: {
         class: 'dg-component-api',
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [TableOfContentsComponent, PropertyNamePipe],
+    imports: [TableOfContents, PropertyNamePipe],
 })
-export class ComponentApiComponent implements OnInit {
+export class ComponentApi implements OnInit {
     apiDeclarations = signal<ApiDeclaration[] | undefined>(undefined);
-    componentViewer = inject(ComponentViewerComponent);
+    componentViewer = inject(ComponentViewer);
     private global: GlobalContext = inject(GlobalContext);
     private http: HttpClient = inject(HttpClient);
     private ngZone: NgZone = inject(NgZone);

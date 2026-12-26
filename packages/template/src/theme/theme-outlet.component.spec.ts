@@ -1,6 +1,6 @@
-import { Component, ChangeDetectionStrategy, InjectionToken } from '@angular/core';
+import { Component, InjectionToken } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator';
-import { ThemeOutletComponent } from './theme-outlet.component';
+import { ThemeOutlet } from './theme-outlet.component';
 import { DEFAULT_THEME_OUTLETS, THEME_OUTLETS, ThemeOutletRegistry } from './theme-outlets';
 import { BUILTIN_THEMES, defineTheme, DOCGENI_THEME, provideDocgeniTheme, THEME_LAYOUT } from './theme';
 import { TestBed } from '@angular/core/testing';
@@ -8,16 +8,14 @@ import { TestBed } from '@angular/core/testing';
 @Component({
     selector: 'stub-navbar',
     template: 'stub-navbar',
-    changeDetection: ChangeDetectionStrategy.Eager,
 })
-class StubNavbarComponent {}
+class StubNavbar {}
 
 @Component({
     selector: 'stub-layout',
     template: 'stub-layout',
-    changeDetection: ChangeDetectionStrategy.Eager,
 })
-class StubLayoutComponent {}
+class StubLayout {}
 
 const EXTRA_TOKEN = new InjectionToken<string>('EXTRA_TOKEN');
 
@@ -39,28 +37,28 @@ describe('ThemeOutletRegistry', () => {
                 {
                     provide: THEME_OUTLETS,
                     useValue: {
-                        navbar: StubNavbarComponent,
+                        navbar: StubNavbar,
                     },
                 },
             ],
         });
 
         const registry = TestBed.inject(ThemeOutletRegistry);
-        expect(registry.resolve('navbar')).toBe(StubNavbarComponent);
+        expect(registry.resolve('navbar')).toBe(StubNavbar);
         expect(registry.resolve('sidebar')).toBe(DEFAULT_THEME_OUTLETS.sidebar);
     });
 });
 
-describe('ThemeOutletComponent', () => {
-    let spectator: Spectator<ThemeOutletComponent>;
+describe('ThemeOutlet', () => {
+    let spectator: Spectator<ThemeOutlet>;
 
     const createComponent = createComponentFactory({
-        component: ThemeOutletComponent,
+        component: ThemeOutlet,
         providers: [
             {
                 provide: THEME_OUTLETS,
                 useValue: {
-                    navbar: StubNavbarComponent,
+                    navbar: StubNavbar,
                 },
             },
         ],
@@ -83,9 +81,9 @@ describe('provideDocgeniTheme', () => {
         const customTheme = defineTheme({
             name: 'custom',
             extends: 'vue',
-            layout: StubLayoutComponent,
+            layout: StubLayout,
             outlets: {
-                navbar: StubNavbarComponent,
+                navbar: StubNavbar,
             },
             providers: [{ provide: EXTRA_TOKEN, useValue: 'hello' }],
         });
@@ -98,9 +96,9 @@ describe('provideDocgeniTheme', () => {
         const resolvedTheme = TestBed.inject(DOCGENI_THEME);
         const registry = TestBed.inject(ThemeOutletRegistry);
         expect(resolvedTheme.name).toBe('custom');
-        expect(registry.resolve('navbar')).toBe(StubNavbarComponent);
+        expect(registry.resolve('navbar')).toBe(StubNavbar);
         expect(registry.resolve('sidebar')).toBe(DEFAULT_THEME_OUTLETS.sidebar);
-        expect(TestBed.inject(THEME_LAYOUT)).toBe(StubLayoutComponent);
+        expect(TestBed.inject(THEME_LAYOUT)).toBe(StubLayout);
         expect(TestBed.inject(EXTRA_TOKEN)).toBe('hello');
     });
 });
