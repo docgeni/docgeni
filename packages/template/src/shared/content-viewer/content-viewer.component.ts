@@ -23,6 +23,7 @@ import { getBuiltInComponents } from '../../built-in/built-in-components';
 import { ContentRenderer } from '../content-renderer';
 import { TocService } from '../../services/toc.service';
 import { bindOpenApiOperationAside } from '../openapi-operation-aside';
+import { decorateAngularShellCode } from './angular-shell-code';
 
 @Component({
     selector: 'dg-content-viewer',
@@ -59,6 +60,9 @@ export class ContentViewerComponent extends ContentRenderer implements OnInit, O
         this.clearLiveExamples();
         this.elementRef.nativeElement.innerHTML = content;
         this.bindHeadingAnchors(this.elementRef.nativeElement);
+        if (this.elementRef.nativeElement.ownerDocument.body.classList.contains('dg-theme-angular')) {
+            decorateAngularShellCode(this.elementRef.nativeElement);
+        }
         this.loadComponents('example', ExampleViewerComponent);
         getBuiltInComponents().forEach((item) => {
             this.loadComponents(item.selector, item.component, true);
@@ -112,13 +116,18 @@ export class ContentViewerComponent extends ContentRenderer implements OnInit, O
                 heading.classList.add('docs-header-clickable');
                 return;
             }
+            const headingMeta = heading.querySelector<HTMLElement>(':scope > .dg-openapi-heading-meta');
             const anchor = heading.ownerDocument.createElement('a');
             anchor.className = 'header-link';
             anchor.setAttribute('href', `${pagePath}#${heading.id}`);
-            while (heading.firstChild) {
+            while (heading.firstChild && heading.firstChild !== headingMeta) {
                 anchor.appendChild(heading.firstChild);
             }
-            heading.appendChild(anchor);
+            if (headingMeta) {
+                heading.insertBefore(anchor, headingMeta);
+            } else {
+                heading.appendChild(anchor);
+            }
         });
     }
 

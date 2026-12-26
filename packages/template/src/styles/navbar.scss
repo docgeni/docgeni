@@ -193,47 +193,6 @@
     }
 }
 
-.dg-navbar-theme-angular {
-    .dg-navbar {
-        @include dg-navbar-theme(
-            variables.$dg-navbar-background-angular,
-            variables.$dg-navbar-box-shadow-angular,
-            variables.$dg-navbar-color-angular
-        );
-
-        .nav {
-            > a,
-            .nav-dropdown-trigger {
-                &:hover {
-                    color: rgba($color: variables.$dg-white, $alpha: 0.8); // $gray-200;
-                }
-
-                &.active {
-                    background: hsla(0, 0%, 100%, 0.15);
-                }
-            }
-
-            .nav-dropdown.active .nav-dropdown-trigger {
-                background: hsla(0, 0%, 100%, 0.15);
-            }
-
-            .dg-dropdown-menu {
-                background: variables.$dg-white;
-            }
-        }
-
-        .action-items {
-            .action-icon {
-                color: variables.$dg-white;
-                &:hover,
-                &.active {
-                    background-color: hsla(0, 0%, 100%, 0.15);
-                }
-            }
-        }
-    }
-}
-
 @mixin dg-navbar-theme-default() {
     .dg-navbar {
         @include dg-navbar-theme(
@@ -274,12 +233,6 @@
     }
 }
 
-.dg-navbar-theme-default {
+.dg-theme-default {
     @include dg-navbar-theme-default();
-}
-
-:root[theme='dark'] {
-    .dg-navbar-theme-angular {
-        @include dg-navbar-theme-default();
-    }
 }

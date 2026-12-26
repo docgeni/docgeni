@@ -417,7 +417,11 @@ paths: {}
             expect(listPets.contentPath).toBe('openapi/en-us/api/operation/listPets.html');
             expect(listPetsHtml).toContain('dg-openapi');
             expect(listPetsHtml).toContain('/pets');
-            expect(listPetsHtml).not.toContain('https://api.example.com/v1/pets</code>');
+            expect(listPetsHtml).toContain('<span class="dg-openapi-path">/pets</span>');
+            expect(listPetsHtml).not.toContain('<code class="dg-openapi-path">');
+            expect(listPetsHtml).toContain('<span class="dg-openapi-server-url">https://api.example.com/v1</span>');
+            expect(listPetsHtml).not.toContain('<code class="dg-openapi-server-url">');
+            expect(listPetsHtml).not.toContain('https://api.example.com/v1/pets</span>');
             expect(listPetsHtml).toContain('https://api.example.com/v1/pets?limit=20');
             expect(listPetsHtml).toContain('dg-openapi-operation-description');
             expect(listPetsHtml).not.toContain('dg-openapi-breadcrumb');
@@ -825,8 +829,9 @@ paths:
             expect(mainHtml).not.toContain('API path');
             expect(mainHtml).not.toContain('说明');
             expect(asideHtml).toContain('API path');
-            expect(asideHtml).toContain('class="dg-openapi-path">/pets</code>');
-            expect(asideHtml).not.toContain('https://api.example.com/v1/pets</code>');
+            expect(asideHtml).toContain('class="dg-openapi-path">/pets</span>');
+            expect(asideHtml).not.toContain('<code class="dg-openapi-path">');
+            expect(asideHtml).not.toContain('https://api.example.com/v1/pets</span>');
             expect(asideHtml).toContain('Examples');
             expect(asideHtml).toContain('<tab label="cURL">');
             expect(asideHtml).toContain('<tab label="Python">');

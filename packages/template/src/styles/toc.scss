@@ -89,6 +89,12 @@
     }
 
     &-menu {
+        display: block;
+        position: static;
+        top: auto;
+        flex: none;
+        margin: 0 0 8px;
+
         .dg-toc-container {
             padding-left: 20px;
         }
