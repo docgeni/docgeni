@@ -21,8 +21,8 @@
         flex-direction: column;
         padding: 6px;
         border-radius: 8px;
-        background-color: var(--page-background, var(--dg-bg-color, #ffffff));
-        border: 1px solid var(--senary-contrast, var(--dg-gray-200, #e5e7eb));
+        background-color: var(--vp-c-bg-elv, var(--page-background, var(--dg-bg-color, #ffffff)));
+        border: 1px solid var(--vp-c-divider, var(--senary-contrast, var(--dg-gray-200, #e5e7eb)));
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
         box-sizing: border-box;
     }
@@ -36,7 +36,7 @@
         border: none;
         border-radius: 6px;
         background: transparent;
-        color: var(--primary-contrast, var(--dg-text-color, #333333));
+        color: var(--vp-c-text-1, var(--primary-contrast, var(--dg-text-color, #333333)));
         font-size: 14px;
         line-height: 1.4;
         text-align: left;
@@ -47,12 +47,12 @@
             color 0.15s ease;
 
         &:hover {
-            background-color: var(--septenary-contrast, var(--dg-gray-80, rgba(0, 0, 0, 0.05)));
+            background-color: var(--vp-c-bg-soft, var(--septenary-contrast, var(--dg-gray-80, rgba(0, 0, 0, 0.05))));
         }
 
         &.active {
-            color: var(--bright-blue, #6698ff);
-            background-color: rgba(102, 152, 255, 0.12);
+            color: var(--vp-c-brand-1, var(--bright-blue, #6698ff));
+            background-color: var(--vp-c-brand-soft, rgba(102, 152, 255, 0.12));
             font-weight: 500;
         }
     }

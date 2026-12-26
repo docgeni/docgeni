@@ -131,12 +131,22 @@ export class ContentViewer extends ContentRenderer implements OnInit, OnDestroy 
         if (!(target instanceof Element)) {
             return;
         }
+        if (target.closest('.dg-openapi-heading-meta')) {
+            return;
+        }
+        if (typeof window !== 'undefined' && window.getSelection()?.toString()) {
+            return;
+        }
         const nestedLink = target.closest('a');
         if (nestedLink && !nestedLink.classList.contains('header-link')) {
             return;
         }
         const heading = target.closest('h1[id], h2[id], h3[id], h4[id]');
         if (!heading || !this.elementRef.nativeElement.contains(heading)) {
+            return;
+        }
+        const headerLink = heading.querySelector<HTMLAnchorElement>(':scope > a.header-link');
+        if (headerLink && !target.closest('a.header-link')) {
             return;
         }
         event.preventDefault();

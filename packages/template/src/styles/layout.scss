@@ -199,6 +199,20 @@
             flex: 1 1 auto;
         }
 
+        .dg-navbar .navbar-search {
+            display: flex;
+            flex: 0 1 96px;
+            width: 96px;
+            max-width: 96px;
+            margin-bottom: 0;
+        }
+
+        .dg-navbar:has(.navbar-brand) .navbar-search {
+            flex-basis: 52px;
+            width: 52px;
+            max-width: 52px;
+        }
+
         .dg-navbar .action-items {
             display: flex;
             flex-direction: row;

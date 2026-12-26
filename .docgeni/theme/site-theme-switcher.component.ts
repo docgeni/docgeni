@@ -1,23 +1,40 @@
 import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
-import { injectViewContext } from '@docgeni/template';
+import { DocgeniThemeConfig, injectViewContext } from '@docgeni/template';
 
-export type DocgeniSiteThemeName = 'default' | 'angular';
+export type DocgeniSiteThemeName = 'default' | 'angular' | 'vue';
 
 interface SiteThemeOption {
     key: DocgeniSiteThemeName;
     label: string;
     swatch: string;
+    themeConfig: DocgeniThemeConfig;
 }
 
 const SITE_THEME_STORAGE_KEY = 'docgeni-site-theme';
 const SITE_THEME_OPTIONS: SiteThemeOption[] = [
-    { key: 'default', label: 'Default', swatch: '#6698ff' },
-    { key: 'angular', label: 'Angular', swatch: '#dd0031' },
+    {
+        key: 'default',
+        label: 'Default',
+        swatch: '#6698ff',
+        themeConfig: { layout: 'site', nav: { channel: true, action: true } },
+    },
+    {
+        key: 'angular',
+        label: 'Angular',
+        swatch: '#dd0031',
+        themeConfig: { layout: 'site', nav: { channel: true, action: true } },
+    },
+    {
+        key: 'vue',
+        label: 'Vue',
+        swatch: '#42b883',
+        themeConfig: { layout: 'sidebar', nav: { channel: true, action: true } },
+    },
 ];
 
 function isSiteThemeName(value: string | null | undefined): value is DocgeniSiteThemeName {
-    return value === 'default' || value === 'angular';
+    return value === 'default' || value === 'angular' || value === 'vue';
 }
 
 @Component({
@@ -107,7 +124,7 @@ export class SiteThemeSwitcherComponent implements OnInit {
         if (this.isBrowser) {
             const cached = window.localStorage.getItem(SITE_THEME_STORAGE_KEY);
             if (isSiteThemeName(cached) && cached !== this.view.theme()) {
-                this.view.setTheme(cached);
+                this.applyTheme(cached);
             }
         }
     }
@@ -119,11 +136,19 @@ export class SiteThemeSwitcherComponent implements OnInit {
 
     selectTheme(theme: DocgeniSiteThemeName, event: MouseEvent): void {
         event.stopPropagation();
-        this.view.setTheme(theme);
+        this.applyTheme(theme);
         if (this.isBrowser) {
             window.localStorage.setItem(SITE_THEME_STORAGE_KEY, theme);
         }
         this.isOpen.set(false);
+    }
+
+    private applyTheme(theme: DocgeniSiteThemeName): void {
+        const option = this.options.find((item) => item.key === theme);
+        this.view.setTheme(theme);
+        if (option) {
+            this.view.setThemeConfig(option.themeConfig);
+        }
     }
 
     @HostListener('document:click', ['$event'])

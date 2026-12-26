@@ -188,6 +188,16 @@ describe('#content-viewer', () => {
         (directChildren[0] as HTMLAnchorElement).click();
         await Promise.resolve();
         expect(navigateSpy).toHaveBeenCalledWith('/api/operations/createUser#request-body');
+
+        navigateSpy.mockClear();
+        const mediaTypeCode = heading.querySelector('.dg-openapi-media-type-name') as HTMLElement;
+        mediaTypeCode.click();
+        await Promise.resolve();
+        expect(navigateSpy).not.toHaveBeenCalled();
+
+        heading.click();
+        await Promise.resolve();
+        expect(navigateSpy).not.toHaveBeenCalled();
     });
 
     it('should mark angular shell commands and flags without changing the copied text', () => {

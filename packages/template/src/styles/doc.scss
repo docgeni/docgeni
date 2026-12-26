@@ -305,11 +305,14 @@ $dg-pipe-color: #546e7a;
         margin: 10px 0px 10px 0px;
     }
 
-    .docs-header-link,
     .docs-header-clickable {
         cursor: pointer;
+    }
 
+    .docs-header-link,
+    .docs-header-clickable {
         .header-link {
+            cursor: pointer;
             color: inherit;
             font-weight: inherit;
             text-decoration: none;

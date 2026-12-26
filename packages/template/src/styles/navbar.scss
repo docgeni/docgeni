@@ -101,10 +101,22 @@
         flex: 1;
     }
 
+    .navbar-search {
+        flex: 0 1 300px;
+        width: 300px;
+        max-width: 300px;
+        min-width: 0;
+
+        .search-container {
+            display: block;
+            width: 100%;
+        }
+    }
+
     .action-items {
         display: flex;
         align-items: center;
-        flex: auto;
+        flex: 0 0 auto;
         justify-content: flex-end;
 
         .search-container {
@@ -149,6 +161,7 @@
 
         .spacer,
         .nav,
+        .navbar-search,
         .action-items {
             display: none;
         }
@@ -158,6 +171,13 @@
             flex-basis: 100%;
             margin-top: 8px;
             margin-bottom: 6px;
+        }
+
+        .navbar-search {
+            flex-basis: 100%;
+            width: 100%;
+            max-width: none;
+            margin-bottom: 10px;
         }
 
         .action-items {
@@ -171,6 +191,7 @@
         &.show {
             .spacer,
             .nav,
+            .navbar-search,
             .action-items {
                 display: flex;
             }
