@@ -1,27 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { NavigationService } from '../../services/public-api';
 import { TocService } from '../../services/toc.service';
-import { TableOfContentsComponent } from '../../shared/toc/toc.component';
-import { DocHeaderComponent } from '../../shared/doc-header/doc-header.component';
-import { ContentViewerComponent } from '../../shared/content-viewer/content-viewer.component';
-import { DocPagesLinksComponent } from '../../shared/doc-pages-links/doc-pages-links.component';
-import { DocMetaComponent } from '../../shared/doc-meta/doc-meta.component';
+import { TableOfContents } from '../../shared/toc/toc.component';
+import { DocHeader } from '../../shared/doc-header/doc-header.component';
+import { ContentViewer } from '../../shared/content-viewer/content-viewer.component';
+import { DocPagesLinks } from '../../shared/doc-pages-links/doc-pages-links.component';
+import { DocMeta } from '../../shared/doc-meta/doc-meta.component';
 import { AssetsContentPathPipe } from '../../shared/pipes/assets-content-path.pipe';
 
 @Component({
     selector: 'dg-default-doc-page',
     templateUrl: './default-doc-page.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [
-        DocHeaderComponent,
-        ContentViewerComponent,
-        DocPagesLinksComponent,
-        DocMetaComponent,
-        TableOfContentsComponent,
-        AssetsContentPathPipe,
-    ],
+    imports: [DocHeader, ContentViewer, DocPagesLinks, DocMeta, TableOfContents, AssetsContentPathPipe],
 })
-export class DefaultDocPageComponent {
+export class DefaultDocPage {
     private navigationService = inject(NavigationService);
     private tocService = inject(TocService);
 

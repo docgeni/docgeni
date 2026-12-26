@@ -1,7 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
     afterNextRender,
-    ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
     Directive,
@@ -44,11 +43,10 @@ export class AppendChildrenDom {
     host: {
         class: 'dg-tabs-host dg-tabs',
     },
-    changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
     imports: [AppendChildrenDom],
 })
-export class DocgeniTabsComponent extends DocgeniBuiltInComponent {
+export class DocgeniTabs extends DocgeniBuiltInComponent {
     private cdr = inject(ChangeDetectorRef);
     private platformId = inject(PLATFORM_ID);
     private isBrowser = isPlatformBrowser(this.platformId);
@@ -93,5 +91,5 @@ export class DocgeniTabsComponent extends DocgeniBuiltInComponent {
 
 export default {
     selector: 'tabs',
-    component: DocgeniTabsComponent,
+    component: DocgeniTabs,
 };

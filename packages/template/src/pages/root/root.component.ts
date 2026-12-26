@@ -1,11 +1,11 @@
 import { NavigationService } from './../../services/navigation.service';
-import { Component, computed, effect, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, merge, of } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { GlobalContext } from '../../services/public-api';
 import { NavigationItem } from '../../interfaces';
-import { ThemeOutletComponent } from '../../theme/theme-outlet.component';
+import { ThemeOutlet } from '../../theme/theme-outlet.component';
 
 @Component({
     selector: 'dg-root-actual',
@@ -16,10 +16,9 @@ import { ThemeOutletComponent } from '../../theme/theme-outlet.component';
         '[class.dg-sidebar-show]': 'navigationService.showSidebar()',
         '[class.dg-navbar-hidden]': '!showNavbar()',
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ThemeOutletComponent, RouterOutlet],
+    imports: [ThemeOutlet, RouterOutlet],
 })
-export class ActualRootComponent {
+export class ActualRoot {
     public global = inject(GlobalContext);
     public navigationService = inject(NavigationService);
     private router = inject(Router);
@@ -74,12 +73,14 @@ export class ActualRootComponent {
     selector: 'dg-root',
     template: '<router-outlet></router-outlet>',
     standalone: true,
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterOutlet],
 })
-export class RootComponent {
+export class Root {
     public global = inject(GlobalContext);
     public navigationService = inject(NavigationService);
 
     constructor() {}
 }
+
+/** @deprecated Use `Root` instead. */
+export { Root as RootComponent };

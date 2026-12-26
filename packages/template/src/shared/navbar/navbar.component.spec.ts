@@ -5,12 +5,12 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { DocgeniSiteConfig } from '../../interfaces/config';
 import { CONFIG_TOKEN, GlobalContext, NavigationService } from '../../services/public-api';
-import { NavbarComponent } from './navbar.component';
+import { Navbar } from './navbar.component';
 import { NavbarService } from './navbar.service';
 
 @Component({
     selector: 'dg-test-custom-navbar',
-    imports: [NavbarComponent],
+    imports: [Navbar],
     template: `
         <dg-navbar>
             <button dgNavbarActions type="button" class="custom-action-btn">Theme</button>
@@ -18,13 +18,13 @@ import { NavbarService } from './navbar.service';
         </dg-navbar>
     `,
 })
-class TestCustomNavbarHostComponent {}
+class TestCustomNavbarHost {}
 
-describe('NavbarComponent & NavbarService', () => {
+describe('Navbar & NavbarService', () => {
     function setup(config: Partial<DocgeniSiteConfig> = {}) {
         TestBed.resetTestingModule();
         TestBed.configureTestingModule({
-            imports: [TestCustomNavbarHostComponent],
+            imports: [TestCustomNavbarHost],
             providers: [
                 GlobalContext,
                 NavigationService,
@@ -73,7 +73,7 @@ describe('NavbarComponent & NavbarService', () => {
         expect(navbarService.showNav()).toBe(true);
     });
 
-    it('should render NavbarNavComponent and project custom navbar actions in order', () => {
+    it('should render NavbarNav and project custom navbar actions in order', () => {
         setup();
         const global = TestBed.inject(GlobalContext);
         global.navs = [
@@ -86,7 +86,7 @@ describe('NavbarComponent & NavbarService', () => {
             },
         ];
 
-        const fixture = TestBed.createComponent(TestCustomNavbarHostComponent);
+        const fixture = TestBed.createComponent(TestCustomNavbarHost);
         fixture.detectChanges();
 
         const root: HTMLElement = fixture.nativeElement;

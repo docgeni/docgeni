@@ -1,11 +1,11 @@
 import { createComponentFactory } from '@ngneat/spectator';
-import { DocgeniCodeCopyComponent } from './code-copy.component';
+import { DocgeniCodeCopy } from './code-copy.component';
 import { CopierService } from '../../shared/copier/copier.service';
 
 describe('#built-in-code-copy', () => {
     const createComponent = createComponentFactory({
-        component: DocgeniCodeCopyComponent,
-        imports: [DocgeniCodeCopyComponent],
+        component: DocgeniCodeCopy,
+        imports: [DocgeniCodeCopy],
     });
 
     it('should copy code from the parent pre element', () => {

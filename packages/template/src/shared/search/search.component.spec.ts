@@ -2,7 +2,7 @@ import { Router } from '@angular/router';
 import { createComponentFactory, Spectator } from '@ngneat/spectator';
 import { GlobalContext } from '../../services/global-context';
 import { SearchService } from '../../services/search.service';
-import { SearchComponent } from './search.component';
+import { Search } from './search.component';
 
 const docItems = [
     { id: 'intro', title: '介绍', path: 'guides/intro' },
@@ -16,9 +16,9 @@ describe('#search', () => {
     afterEach(() => {
         vi.useRealTimers();
     });
-    let spectator: Spectator<SearchComponent>;
+    let spectator: Spectator<Search>;
     const createComponent = createComponentFactory({
-        component: SearchComponent,
+        component: Search,
         providers: [
             {
                 provide: GlobalContext,

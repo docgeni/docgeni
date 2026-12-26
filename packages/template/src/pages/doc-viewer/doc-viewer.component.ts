@@ -1,11 +1,11 @@
-import { Component, computed, effect, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageTitleService } from '../../services/page-title.service';
 import { NavigationService } from '../../services/public-api';
 import { TocService } from '../../services/toc.service';
-import { FooterComponent } from '../../shared/footer/footer.component';
+import { Footer } from '../../shared/footer/footer.component';
 import { IsComponentDocPipe } from '../../shared/pipes/nav.pipe';
-import { ThemeOutletComponent } from '../../theme/theme-outlet.component';
+import { ThemeOutlet } from '../../theme/theme-outlet.component';
 
 @Component({
     selector: 'dg-doc-viewer',
@@ -15,10 +15,9 @@ import { ThemeOutletComponent } from '../../theme/theme-outlet.component';
         '[class.dg-doc-viewer--single]': 'isSingle()',
         '[class.dg-doc-viewer--toc]': 'hasContentToc()',
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FooterComponent, IsComponentDocPipe, ThemeOutletComponent],
+    imports: [Footer, IsComponentDocPipe, ThemeOutlet],
 })
-export class DocViewerComponent implements OnInit {
+export class DocViewer implements OnInit {
     private route = inject(ActivatedRoute);
     private router = inject(Router);
     protected navigationService = inject(NavigationService);
@@ -79,10 +78,9 @@ export class DocViewerComponent implements OnInit {
 
 @Component({
     selector: 'doc-viewer-home',
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: '',
 })
-export class DocViewerHomeComponent {
+export class DocViewerHome {
     private navigationService = inject(NavigationService);
     private route = inject(ActivatedRoute);
     private router = inject(Router);

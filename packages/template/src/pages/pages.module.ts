@@ -1,45 +1,46 @@
 import { NgModule, ApplicationRef, inject } from '@angular/core';
 
-import { ComponentViewerComponent, ComponentEmptyComponent } from './component-viewer/component-viewer.component';
-import { DocViewerComponent, DocViewerHomeComponent } from './doc-viewer/doc-viewer.component';
+import { ComponentViewer, ComponentEmpty } from './component-viewer/component-viewer.component';
+import { DocViewer, DocViewerHome } from './doc-viewer/doc-viewer.component';
 import { DocgeniSharedModule } from '../shared/shared.module';
-import { HomeComponent } from './home/home.component';
-import { ActualRootComponent, RootComponent } from './root/root.component';
-import { ComponentOverviewComponent } from './component-viewer/overview/component-overview.component';
-import { ComponentApiComponent } from './component-viewer/api/component-api.component';
-import { ComponentExamplesComponent } from './component-viewer/examples/component-examples.component';
-import { ExampleIsolatedViewerComponent } from './example/example.component';
+import { Home } from './home/home.component';
+import { ActualRoot, Root, RootComponent } from './root/root.component';
+import { ComponentOverview } from './component-viewer/overview/component-overview.component';
+import { ComponentApi } from './component-viewer/api/component-api.component';
+import { ComponentExamples } from './component-viewer/examples/component-examples.component';
+import { ExampleIsolatedViewer } from './example/example.component';
 
 const COMPONENTS = [
-    ActualRootComponent,
-    HomeComponent,
-    DocViewerComponent,
-    DocViewerHomeComponent,
-    ComponentViewerComponent,
-    ComponentOverviewComponent,
-    ComponentApiComponent,
-    ComponentExamplesComponent,
-    ComponentEmptyComponent,
-    ExampleIsolatedViewerComponent,
+    ActualRoot,
+    Home,
+    DocViewer,
+    DocViewerHome,
+    ComponentViewer,
+    ComponentOverview,
+    ComponentApi,
+    ComponentExamples,
+    ComponentEmpty,
+    ExampleIsolatedViewer,
 ];
 @NgModule({
-    imports: [DocgeniSharedModule, RootComponent, ...COMPONENTS],
+    imports: [DocgeniSharedModule, Root, ...COMPONENTS],
     providers: [],
-    exports: [...COMPONENTS, RootComponent],
+    exports: [...COMPONENTS, Root],
 })
 export class DocgeniPagesModule {
     appRef = inject(ApplicationRef);
 }
 
 export {
-    ActualRootComponent,
+    ActualRoot,
+    Root,
     RootComponent,
-    HomeComponent,
-    DocViewerComponent,
-    DocViewerHomeComponent,
-    ComponentViewerComponent,
-    ComponentOverviewComponent,
-    ComponentApiComponent,
-    ComponentExamplesComponent,
-    ComponentEmptyComponent,
+    Home,
+    DocViewer,
+    DocViewerHome,
+    ComponentViewer,
+    ComponentOverview,
+    ComponentApi,
+    ComponentExamples,
+    ComponentEmpty,
 };

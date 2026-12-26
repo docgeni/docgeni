@@ -1,12 +1,12 @@
 import { createComponentFactory, createHostFactory, Spectator } from '@ngneat/spectator';
-import { DocgeniAlertComponent, DocgeniAlertType } from './alert.component';
+import { DocgeniAlert, DocgeniAlertType } from './alert.component';
 
 describe('#built-in-alert', () => {
     describe('basic', () => {
-        let spectator: Spectator<DocgeniAlertComponent>;
+        let spectator: Spectator<DocgeniAlert>;
         const createComponent = createComponentFactory({
-            component: DocgeniAlertComponent,
-            imports: [DocgeniAlertComponent],
+            component: DocgeniAlert,
+            imports: [DocgeniAlert],
             declarations: [],
         });
 
@@ -31,7 +31,7 @@ describe('#built-in-alert', () => {
 
     describe('advance', () => {
         const createHost = createHostFactory({
-            component: DocgeniAlertComponent,
+            component: DocgeniAlert,
         });
 
         it('should set content success', () => {

@@ -1,11 +1,11 @@
 import { createComponentFactory, Spectator } from '@ngneat/spectator';
 import { GlobalContext } from '../../services/global-context';
-import { FooterComponent } from './footer.component';
+import { Footer } from './footer.component';
 
 describe('#footer', () => {
-    let spectator: Spectator<FooterComponent>;
+    let spectator: Spectator<Footer>;
     const createComponent = createComponentFactory({
-        component: FooterComponent,
+        component: Footer,
         providers: [
             {
                 provide: GlobalContext,

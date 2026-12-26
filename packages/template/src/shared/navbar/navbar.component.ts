@@ -1,33 +1,24 @@
-import { Component, OnInit, ElementRef, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ElementRef, inject } from '@angular/core';
 import { NavigationService, GlobalContext } from '../../services/public-api';
-import { LogoComponent } from '../logo/logo.component';
+import { Logo } from '../logo/logo.component';
 import { RouterLink } from '@angular/router';
-import { IconComponent } from '../icon/icon.component';
-import { SearchComponent } from '../search/search.component';
-import { LocalesSelectorComponent } from '../locales-selector/locales-selector.component';
-import { ThemesSelectorComponent } from '../themes-selector/themes-selector.component';
-import { NavbarNavComponent } from './navbar-nav.component';
+import { Icon } from '../icon/icon.component';
+import { Search } from '../search/search.component';
+import { LocalesSelector } from '../locales-selector/locales-selector.component';
+import { ThemesSelector } from '../themes-selector/themes-selector.component';
+import { NavbarNav } from './navbar-nav.component';
 import { NavbarService } from './navbar.service';
 
 @Component({
     selector: 'dg-navbar',
     templateUrl: './navbar.component.html',
-    imports: [
-        LogoComponent,
-        RouterLink,
-        IconComponent,
-        NavbarNavComponent,
-        SearchComponent,
-        LocalesSelectorComponent,
-        ThemesSelectorComponent,
-    ],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [Logo, RouterLink, Icon, NavbarNav, Search, LocalesSelector, ThemesSelector],
     host: {
         class: 'dg-navbar',
         '[class.show]': 'showNav()',
     },
 })
-export class NavbarComponent implements OnInit {
+export class Navbar implements OnInit {
     navbar = inject(NavbarService);
     global = inject(GlobalContext);
     navigationService = inject(NavigationService);

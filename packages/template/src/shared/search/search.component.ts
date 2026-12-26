@@ -1,7 +1,7 @@
-import { Component, AfterViewInit, OnDestroy, inject, ChangeDetectionStrategy, signal, computed, effect } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy, inject, signal, computed, effect } from '@angular/core';
 import { Router } from '@angular/router';
 import { SearchPageInfo, SearchService } from '../../services/search.service';
-import { IconComponent } from '../icon/icon.component';
+import { Icon } from '../icon/icon.component';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../pipes/translate.pipe';
 import { HighlightPipe } from '../pipes/highlight.pipe';
@@ -12,10 +12,9 @@ const IME_PROCESS_KEY_CODE = 229;
 @Component({
     selector: 'dg-search',
     templateUrl: './search.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [IconComponent, FormsModule, TranslatePipe, HighlightPipe],
+    imports: [Icon, FormsModule, TranslatePipe, HighlightPipe],
 })
-export class SearchComponent implements AfterViewInit, OnDestroy {
+export class Search implements AfterViewInit, OnDestroy {
     searchService = inject(SearchService);
     private router = inject(Router);
 

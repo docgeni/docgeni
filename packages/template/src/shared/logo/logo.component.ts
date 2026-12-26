@@ -1,12 +1,11 @@
 import { GlobalContext } from './../../services/global-context';
-import { Component, OnInit, ElementRef, ViewContainerRef, ViewChild, TemplateRef, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewContainerRef, ViewChild, TemplateRef, inject } from '@angular/core';
 
 @Component({
     selector: 'dg-logo',
-    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './logo.component.html',
 })
-export class LogoComponent implements OnInit {
+export class Logo implements OnInit {
     global = inject(GlobalContext);
     private elementRef = inject(ElementRef);
     private viewContainerRef = inject(ViewContainerRef);

@@ -9,7 +9,6 @@ import {
     OnDestroy,
     Type,
     ChangeDetectorRef,
-    ChangeDetectionStrategy,
     reflectComponentType,
     inject,
     HostListener,
@@ -17,7 +16,7 @@ import {
 import { LocationStrategy } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { ExampleViewerComponent } from '../example-viewer/example-viewer.component';
+import { ExampleViewer } from '../example-viewer/example-viewer.component';
 import { ComponentPortal, DomPortalOutlet } from '../../services/dom-portal-outlet';
 import { getBuiltInComponents } from '../../built-in/built-in-components';
 import { ContentRenderer } from '../content-renderer';
@@ -28,12 +27,11 @@ import { decorateAngularShellCode } from './angular-shell-code';
 @Component({
     selector: 'dg-content-viewer',
     template: 'Loading...',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'dg-doc-content',
     },
 })
-export class ContentViewerComponent extends ContentRenderer implements OnInit, OnDestroy {
+export class ContentViewer extends ContentRenderer implements OnInit, OnDestroy {
     elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
     private appRef = inject(ApplicationRef);
     private injector = inject(Injector);
@@ -63,7 +61,7 @@ export class ContentViewerComponent extends ContentRenderer implements OnInit, O
         if (this.elementRef.nativeElement.ownerDocument.body.classList.contains('dg-theme-angular')) {
             decorateAngularShellCode(this.elementRef.nativeElement);
         }
-        this.loadComponents('example', ExampleViewerComponent);
+        this.loadComponents('example', ExampleViewer);
         getBuiltInComponents().forEach((item) => {
             this.loadComponents(item.selector, item.component, true);
         });

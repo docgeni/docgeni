@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { afterNextRender, ChangeDetectionStrategy, Component, PLATFORM_ID, inject, signal } from '@angular/core';
+import { afterNextRender, Component, PLATFORM_ID, inject, signal } from '@angular/core';
 import { DocgeniBuiltInComponent } from '../built-in-component';
 import { AppendChildrenDom } from '../tabs/tabs.component';
 
@@ -14,11 +14,10 @@ export interface DocgeniSegmentItem {
     host: {
         class: 'dg-segments-host dg-segments',
     },
-    changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
     imports: [AppendChildrenDom],
 })
-export class DocgeniSegmentsComponent extends DocgeniBuiltInComponent {
+export class DocgeniSegments extends DocgeniBuiltInComponent {
     private platformId = inject(PLATFORM_ID);
     private isBrowser = isPlatformBrowser(this.platformId);
 
@@ -55,5 +54,5 @@ export class DocgeniSegmentsComponent extends DocgeniBuiltInComponent {
 
 export default {
     selector: 'segments',
-    component: DocgeniSegmentsComponent,
+    component: DocgeniSegments,
 };

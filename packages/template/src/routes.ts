@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
-import { HomeComponent } from './pages/home/home.component';
+import { Home } from './pages/home/home.component';
 
 const actualRoutes: Routes = [
     {
         path: '',
-        component: HomeComponent,
+        component: Home,
     },
 ];
 

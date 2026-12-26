@@ -1,15 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NavigationItem } from '../../interfaces/public-api';
 import { DropdownDirective } from '../dropdown/dropdown.directive';
-import { DropdownMenuComponent } from '../dropdown/dropdown-menu.component';
-import { IconComponent } from '../icon/icon.component';
+import { DropdownMenu } from '../dropdown/dropdown-menu.component';
+import { Icon } from '../icon/icon.component';
 import { NavbarService } from './navbar.service';
 
 @Component({
     selector: 'dg-navbar-nav',
-    imports: [RouterLink, RouterLinkActive, IconComponent, DropdownDirective, DropdownMenuComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [RouterLink, RouterLinkActive, Icon, DropdownDirective, DropdownMenu],
     host: {
         class: 'nav',
     },
@@ -41,7 +40,7 @@ import { NavbarService } from './navbar.service';
         }
     `,
 })
-export class NavbarNavComponent {
+export class NavbarNav {
     readonly navbar = inject(NavbarService);
     readonly navs = input<NavigationItem[]>();
     readonly items = computed(() => this.navs() ?? this.navbar.navs());

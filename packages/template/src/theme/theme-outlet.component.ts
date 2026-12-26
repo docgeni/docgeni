@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { DocgeniThemeOutletName, ThemeOutletRegistry } from './theme-outlets';
 
@@ -8,10 +8,9 @@ import { DocgeniThemeOutletName, ThemeOutletRegistry } from './theme-outlets';
     host: {
         class: 'dg-theme-outlet',
     },
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgComponentOutlet],
 })
-export class ThemeOutletComponent {
+export class ThemeOutlet {
     readonly name = input.required<DocgeniThemeOutletName>();
     readonly inputs = input<Record<string, unknown>>({});
     private readonly registry = inject(ThemeOutletRegistry);

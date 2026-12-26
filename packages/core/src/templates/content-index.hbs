@@ -19,4 +19,4 @@ export const DOCGENI_SITE_PROVIDERS = [
 
 export const IMPORT_MODULES = [ CustomComponentsModule ];
 
-export { RootComponent, DocgeniTemplateModule } from '@docgeni/template';
+export { Root, RootComponent, DocgeniTemplateModule } from '@docgeni/template';
