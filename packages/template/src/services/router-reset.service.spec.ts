@@ -76,6 +76,7 @@ describe('router-reset.service', () => {
         spectator.service.resetRoutes();
         assertRoutes(spectator.inject(Router).config, ['zh-cn', 'en-us', '', '~examples/:name', '**']);
         assertRoutes(spectator.inject(Router).config[0].children!, ['', 'guides', 'guides/getting-started']);
+        expect(spectator.inject(Router).config[0].children!.find((route) => route.path === '')!.data).toEqual({ standalone: true });
     });
 
     it('should register lib component doc routes with children', () => {

@@ -60,7 +60,7 @@ The component category. It must match a `categories` `id` in the library configu
 - Type: `content | menu | hidden | false`
 - Default: `content`
 
-Controls how the table of contents (TOC) is displayed. This overrides the [global toc configuration](/configuration/global#toc).
+Controls how the table of contents (TOC) is displayed. This overrides [themeConfig.toc](/configuration/global#themeconfigtoc).
 
 - `content`: shown on the right side of the content area
 - `menu`: shown in the left menu

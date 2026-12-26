@@ -10,10 +10,12 @@ toc: menu
 - Type: `lite`｜`full`
 - Default: `lite`
 
-Sets the display mode of the documentation site.
+Compatibility preset for older configs. When `themeConfig` is omitted:
 
-- `lite`: Lite mode with a left menu and right content area
-- `full`: Full site mode with a homepage, top navigation, left menu, and right content area
+- `lite`: `themeConfig.layout` is `sidebar` and `themeConfig.nav.channel` is `false`
+- `full`: `themeConfig.layout` is `site` and `themeConfig.nav.channel` is `true`
+
+The home page is shown when `docs/index.md` configures `hero` or `features`.
 
 ## theme
 
@@ -25,12 +27,81 @@ Sets the navbar theme style.
 - `default`: Default theme with a white navbar background
 - `angular`: Angular official site style with a default navbar background of <code style="color: #3f51b5">#3f51b5</code>. You can customize it via SCSS variables
 
-## switchTheme
+## themeConfig
+
+Theme layout and presentation. Fields set here override the defaults derived from `mode`.
+
+```ts
+export default {
+    themeConfig: {
+        layout: 'sidebar',
+        nav: {
+            channel: false,
+        },
+        toc: 'content',
+        footer: 'Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode',
+    },
+};
+```
+
+### themeConfig.layout
+
+- Type: `sidebar`｜`site`
+- Default: `sidebar` for `lite`, `site` for `full`
+
+- `sidebar`: left-right layout. On document pages, logo and title stay in the sidebar. The right column shows a navbar, with search, locale switch, and appearance switch on the right of that navbar by default. Document pages hide the navbar when both `channel` and `action` are `false`. Standalone pages such as the homepage hide the sidebar and show logo and title in the navbar
+- `site`: top navbar shell. Logo, title, search, and locale switch stay in the navbar
+
+### themeConfig.nav.channel
+
+- Type: `boolean`
+- Default: `false` for `lite`, `true` for `full`
+
+- `true`: first-level navigation is shown at the top, and the sidebar shows only the current channel
+- `false`: first-level folders are shown as categories in the sidebar
+
+### themeConfig.nav.action
+
+- Type: `boolean`
+- Default: `true`
+
+- `true`: search, locale switch, appearance switch, and repo link stay on the right of the navbar
+- `false`: document pages hide those actions in the navbar. The sidebar shows search, and the locale, appearance, and repo icons sit in one row after the menu, visible when the menu is scrolled to the end
+
+When both `channel` and `action` are `false`, document pages hide the whole navbar. The homepage ignores both settings and always shows first-level navigation and the action buttons.
+
+When `layout` is `sidebar`, document pages keep a full-height sidebar and the right column shows a navbar. Standalone pages without a submenu, such as the homepage, hide the sidebar and show logo and title in the navbar. Later pages such as About and Download use the same layout. When `channel` is `true`, first-level navigation is shown in that navbar. Document pages hide that navbar when both `channel` and `action` are `false`.
+
+### themeConfig.toc <label>1.1.0+</label>
+
+- Type: `content | menu | false | hidden`
+- Default: `content`
+
+Controls how the table of contents (TOC) is displayed. Page front matter `toc` can override it.
+
+- `content`: shown on the right side of the content area
+- `menu`: shown in the left menu
+- `false` / `hidden`: TOC is hidden
+
+The top-level `toc` option is still accepted. When both are set, `themeConfig.toc` wins.
+
+### themeConfig.footer <label>1.1.0+</label>
+
+- Type: `string`
+- Default: `null`
+
+Site footer content. HTML is supported, for example: `Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode`.
+
+The top-level `footer` option is still accepted. When both are set, `themeConfig.footer` wins.
+
+## appearance
 
 - Type: `boolean`
 - Default: `false`
 
 Enables light/dark theme switching. When enabled, users can choose light, dark, or system theme.
+
+`switchTheme` is still accepted. When both are set, `appearance` wins.
 
 ## title
 
@@ -169,24 +240,6 @@ The directory for custom built-in components. See [Custom Built-in Components](/
 - Default: `null`
 
 The project name of a custom Angular site. In addition to the default documentation and examples, you can create a site project in the repository and set its name here. Docgeni will sync the generated documentation and examples into that project. See [Customize Site](/guides/advance/customize) for details.
-
-## toc <label>1.1.0+</label>
-
-- Type: `content | menu | false | hidden`
-- Default: `content`
-
-Controls how the table of contents (TOC) is displayed.
-
-- `content`: shown on the right side of the content area
-- `menu`: shown in the left menu
-- `false` / `hidden`: TOC is hidden
-
-## footer <label>1.1.0+</label>
-
-- Type: `string`
-- Default: `null`
-
-Site footer content. HTML is supported, for example: `Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode`.
 
 ## defaultLocale
 

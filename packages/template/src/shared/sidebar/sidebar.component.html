@@ -1,4 +1,4 @@
-@if (global.config.mode | dgIsLite) {
+@if (global.isSidebarLayout) {
   <div class="dg-sidebar-header">
     <dg-logo></dg-logo>
     <a [routerLink]="['/']" class="title">{{ global.config.title }}</a>
@@ -7,19 +7,14 @@
     }
   </div>
 }
-@if (global.config.mode | dgIsLite) {
-  @if (!global.config.search?.disable) {
-    <dg-search></dg-search>
-  }
+@if (!global.actionNav && !global.config.search?.disable) {
+  <dg-search></dg-search>
 }
 <div class="dg-menu">
   @for (menu of menus; track menu) {
     <ng-container class="menu-item">
       <ng-container *ngTemplateOutlet="navTemplate; context: { $implicit: menu }"></ng-container>
     </ng-container>
-  }
-  @if (global.config.mode | dgIsLite) {
-    <ng-container *ngTemplateOutlet="changeLanguageTemplate"></ng-container>
   }
 
   <ng-template let-menu #navTemplate>
@@ -84,14 +79,27 @@
       }
     }
   </ng-template>
-</div>
-
-<ng-template #changeLanguageTemplate>
-  @if (global.config.locales && global.config.locales.length > 1) {
+  @if (
+    !global.actionNav && ((global.config.locales && global.config.locales.length > 1) || global.appearanceEnabled || global.config.repoUrl)
+  ) {
     <div class="action-items">
-      <div class="action-item">
-        <dg-locales-selector></dg-locales-selector>
-      </div>
+      @if (global.config.locales && global.config.locales.length > 1) {
+        <div class="action-item">
+          <dg-locales-selector></dg-locales-selector>
+        </div>
+      }
+      @if (global.appearanceEnabled) {
+        <div class="action-item">
+          <dg-themes-selector></dg-themes-selector>
+        </div>
+      }
+      @if (global.config.repoUrl) {
+        <div class="action-item">
+          <a class="action-icon" href="{{ global.config.repoUrl }}" target="_blank">
+            <dg-icon iconName="github"></dg-icon>
+          </a>
+        </div>
+      }
     </div>
   }
-</ng-template>
+</div>

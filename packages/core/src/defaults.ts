@@ -44,6 +44,7 @@ export const DEFAULT_CONFIG: Partial<DocgeniConfig> = {
     publicDir: '.docgeni/public',
     locales: [],
     defaultLocale: 'en-us',
+    appearance: false,
     switchTheme: false,
     toc: 'content',
     renderMode: 'csr',

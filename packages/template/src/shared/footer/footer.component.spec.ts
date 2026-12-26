@@ -10,6 +10,7 @@ describe('#footer', () => {
             {
                 provide: GlobalContext,
                 useValue: {
+                    footerHtml: 'My Footer Content',
                     config: {
                         footer: 'My Footer Content',
                     },
@@ -31,6 +32,7 @@ describe('#footer', () => {
                 {
                     provide: GlobalContext,
                     useValue: {
+                        footerHtml: undefined,
                         config: {
                             footer: undefined,
                         },

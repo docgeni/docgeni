@@ -7,18 +7,18 @@ import { GlobalContext } from '../../services/public-api';
 import { NavigationItem } from '../../interfaces';
 import { NavbarComponent } from '../../shared/navbar/navbar.component';
 import { SidebarComponent } from '../../shared/sidebar/sidebar.component';
-import { IsModeLitePipe, IsModeFullPipe } from '../../shared/pipes/mode.pipe';
 
 @Component({
     selector: 'dg-root-actual',
     templateUrl: './root.component.html',
     host: {
         class: 'dg-main dg-layout',
-        '[class.dg-scroll-container]': "global.config.mode === 'lite' || !!navigationService.channel()",
+        '[class.dg-scroll-container]': 'global.isSiteLayout && !!navigationService.channel()',
         '[class.dg-sidebar-show]': 'navigationService.showSidebar()',
+        '[class.dg-navbar-hidden]': '!showNavbar()',
     },
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NavbarComponent, SidebarComponent, RouterOutlet, IsModeFullPipe],
+    imports: [NavbarComponent, SidebarComponent, RouterOutlet],
 })
 export class ActualRootComponent {
     public global = inject(GlobalContext);
@@ -36,19 +36,35 @@ export class ActualRootComponent {
     );
 
     sidebarMenus = computed(() => {
-        if (this.global.config.mode === 'lite') {
+        if (!this.global.channelNav) {
             return this.navigationService.navs();
         }
         const items = this.navigationService.channel()?.items;
-        return items?.length ? (items as NavigationItem[]) : null;
+        return items?.length ? (items as NavigationItem[]) : [];
+    });
+
+    showSidebar = computed(() => {
+        if (this.navigationService.standalonePage()) {
+            return false;
+        }
+        return this.global.isSidebarLayout || this.sidebarMenus().length > 0;
+    });
+
+    showNavbar = computed(() => {
+        if (this.navigationService.standalonePage()) {
+            return true;
+        }
+        return this.global.channelNav || this.global.actionNav;
     });
 
     constructor() {
         effect(() => {
-            if (this.global.config.mode !== 'full') {
+            const path = this.url() ?? this.router.url;
+            this.navigationService.syncStandalonePage(path);
+            if (!this.global.channelNav) {
                 return;
             }
-            this.navigationService.selectChannelByPath(this.url() ?? this.router.url);
+            this.navigationService.selectChannelByPath(path);
         });
     }
 }

@@ -1,7 +1,21 @@
-@if (global.config.mode | dgIsFull) {
-  <dg-navbar></dg-navbar>
+@if (global.isSidebarLayout) {
+  @if (showSidebar()) {
+    <dg-sidebar [menus]="sidebarMenus()"></dg-sidebar>
+  }
+  <div class="dg-body">
+    @if (showNavbar()) {
+      <dg-navbar></dg-navbar>
+    }
+    <div class="dg-body-scroll dg-scroll-container">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+} @else {
+  @if (showNavbar()) {
+    <dg-navbar></dg-navbar>
+  }
+  @if (showSidebar()) {
+    <dg-sidebar [menus]="sidebarMenus()"></dg-sidebar>
+  }
+  <router-outlet></router-outlet>
 }
-@if (sidebarMenus()) {
-  <dg-sidebar [menus]="sidebarMenus()!"></dg-sidebar>
-}
-<router-outlet></router-outlet>

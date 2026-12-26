@@ -8,6 +8,8 @@ import {
     CategoryItem,
     DocgeniTheme,
     SearchIndex,
+    DocgeniLayout,
+    ResolvedDocgeniThemeConfig,
 } from '../interfaces/public-api';
 import { HttpClient } from '@angular/common/http';
 import { languageCompare } from '../utils/language-compare';
@@ -58,6 +60,8 @@ export class GlobalContext {
 
     private isBrowser: boolean;
 
+    private document = inject(DOCUMENT);
+
     get isDefaultLocale() {
         return this.locale === this.config.defaultLocale;
     }
@@ -93,10 +97,22 @@ export class GlobalContext {
         const cacheMode = this.isBrowser ? window.localStorage.getItem(DOCGENI_MODE_KEY) : null;
         if (cacheMode && ['lite', 'full'].includes(cacheMode)) {
             this.config.mode = cacheMode as DocgeniMode;
+            this.config.themeConfig = {
+                ...this.resolveThemeConfig(),
+                layout: cacheMode === 'full' ? 'site' : 'sidebar',
+                nav: { channel: cacheMode === 'full', action: this.resolveThemeConfig().nav.action },
+            };
         }
 
-        if (this.isBrowser) {
-            document.body.classList.add(`dg-mode-${this.config.mode}`, `dg-navbar-theme-${this.config.theme}`);
+        if (this.document.body) {
+            this.document.body.classList.add(
+                `dg-mode-${this.config.mode}`,
+                `dg-layout-${this.layout}`,
+                `dg-navbar-theme-${this.config.theme}`,
+            );
+            if (this.hasTopBar) {
+                this.document.body.classList.add('dg-has-topbar');
+            }
         }
         if (this.config.repoUrl) {
             const pattern = /https:\/\/github.com\/([^\/]*)\/([^\/]*)/.exec(this.config.repoUrl);
@@ -105,6 +121,51 @@ export class GlobalContext {
                 this.repo = pattern[2];
             }
         }
+    }
+
+    get layout(): DocgeniLayout {
+        return this.resolveThemeConfig().layout;
+    }
+
+    get channelNav(): boolean {
+        return this.resolveThemeConfig().nav.channel;
+    }
+
+    get actionNav(): boolean {
+        return this.resolveThemeConfig().nav.action;
+    }
+
+    get isSidebarLayout(): boolean {
+        return this.layout === 'sidebar';
+    }
+
+    get isSiteLayout(): boolean {
+        return this.layout === 'site';
+    }
+
+    get hasTopBar(): boolean {
+        return this.isSiteLayout || this.channelNav || this.actionNav;
+    }
+
+    get appearanceEnabled(): boolean {
+        return this.config.appearance ?? this.config.switchTheme ?? false;
+    }
+
+    get footerHtml(): string | undefined {
+        return this.resolveThemeConfig().footer ?? this.config.footer;
+    }
+
+    resolveThemeConfig(): ResolvedDocgeniThemeConfig {
+        const mode = this.config.mode;
+        return {
+            layout: this.config.themeConfig?.layout ?? (mode === 'full' ? 'site' : 'sidebar'),
+            nav: {
+                channel: this.config.themeConfig?.nav?.channel ?? mode === 'full',
+                action: this.config.themeConfig?.nav?.action ?? true,
+            },
+            toc: this.config.themeConfig?.toc ?? this.config.toc ?? 'content',
+            footer: this.config.themeConfig?.footer ?? this.config.footer,
+        };
     }
 
     public getLocalKeyFromUrl() {
@@ -141,11 +202,11 @@ export class GlobalContext {
         }
 
         if (this.isDarkTheme()) {
-            document.documentElement.setAttribute('theme', DocgeniTheme.dark);
-            document.documentElement.style.setProperty('color-scheme', 'dark');
+            this.document.documentElement.setAttribute('theme', DocgeniTheme.dark);
+            this.document.documentElement.style.setProperty('color-scheme', 'dark');
         } else {
-            document.documentElement.removeAttribute('theme');
-            document.documentElement.style.removeProperty('color-scheme');
+            this.document.documentElement.removeAttribute('theme');
+            this.document.documentElement.style.removeProperty('color-scheme');
         }
     }
 
@@ -163,12 +224,7 @@ export class GlobalContext {
                     contentsPath?: string;
                 }>(`assets/content/navigations-${this.locale}.json?t=${this.getNowTimestamp()}`)
                 .subscribe({
-                    next: (response: {
-                        navs: NavigationItem[];
-                        docs: NavigationItem[];
-                        homeMeta?: HomeDocMeta;
-                        contentsPath?: string;
-                    }) => {
+                    next: (response: { navs: NavigationItem[]; docs: NavigationItem[]; homeMeta?: HomeDocMeta; contentsPath?: string }) => {
                         this.homeMeta = response.homeMeta;
                         this.navs = response.navs;
                         this.docItems = this.sortDocItems(this.navs);
@@ -190,22 +246,20 @@ export class GlobalContext {
 
     private loadInlineContents(contentsPath: string) {
         return new Promise<void>((resolve, reject) => {
-            this.http
-                .get<Record<string, string>>(`${this.getAssetsContentPath(contentsPath)}?t=${this.getNowTimestamp()}`)
-                .subscribe({
-                    next: (contents) => {
-                        this.docItems.forEach((docItem) => {
-                            const content = contents[docItem.id];
-                            if (content !== undefined) {
-                                docItem.content = content;
-                            }
-                        });
-                        resolve();
-                    },
-                    error: (error) => {
-                        reject(error);
-                    },
-                });
+            this.http.get<Record<string, string>>(`${this.getAssetsContentPath(contentsPath)}?t=${this.getNowTimestamp()}`).subscribe({
+                next: (contents) => {
+                    this.docItems.forEach((docItem) => {
+                        const content = contents[docItem.id];
+                        if (content !== undefined) {
+                            docItem.content = content;
+                        }
+                    });
+                    resolve();
+                },
+                error: (error) => {
+                    reject(error);
+                },
+            });
         });
     }
 

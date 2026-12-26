@@ -171,7 +171,7 @@
         "full",
         "lite"
       ],
-      "description": "Mode of documentation, full mode contains nav, home page, lite mode only contains menu and doc viewers"
+      "description": "Compatibility preset. lite maps to sidebar layout, full maps to site layout and channel navigation"
     },
     "theme": {
       "type": "string",
@@ -320,9 +320,45 @@
       "type": "string",
       "description": "Default locale"
     },
+    "appearance": {
+      "type": "boolean",
+      "description": "Whether to enable light, dark and system appearance switching"
+    },
     "switchTheme": {
       "type": "boolean",
-      "description": "Whether to enable the theme switching function"
+      "description": "Deprecated. Use appearance"
+    },
+    "themeConfig": {
+      "type": "object",
+      "description": "Theme layout, channel navigation, toc and footer",
+      "properties": {
+        "layout": {
+          "type": "string",
+          "enum": ["sidebar", "site"],
+          "description": "sidebar is the left-right layout, site uses the top navbar shell"
+        },
+        "nav": {
+          "type": "object",
+          "properties": {
+            "channel": {
+              "type": "boolean",
+              "description": "Show first-level items as top channels when true, or as sidebar categories when false"
+            },
+            "action": {
+              "type": "boolean",
+              "description": "Show search, locale, appearance and repo actions in the navbar. Default true. Homepage always shows them"
+            }
+          }
+        },
+        "toc": {
+          "type": ["string", "boolean"],
+          "description": "Default toc placement: content, menu, hidden or false"
+        },
+        "footer": {
+          "type": "string",
+          "description": "Footer HTML"
+        }
+      }
     },
     "search": {
       "type": "object",
