@@ -170,7 +170,7 @@ export class LibraryBuilderImpl extends FileEmitter implements LibraryBuilder {
             const docItem = component.getDocItem(locale);
             if (docItem && !docItem.hidden) {
                 docItem.channelPath = channel.path;
-                docItem.path = `${channel.path}/${docItem.path}`;
+                docItem.path = `${channel.path}/${this.getPagePath(docItem, channel.path)}`;
                 if (categoriesMap[docItem.category]) {
                     categoriesMap[docItem.category].items.push(docItem);
                 } else {
@@ -186,6 +186,15 @@ export class LibraryBuilderImpl extends FileEmitter implements LibraryBuilder {
         });
         channel.items = ascendingSortByOrder(channel.items);
         return docItems;
+    }
+
+    /**
+     * The doc item instance is cached in the component and reused by every navs build, so the channel
+     * path must be joined only once, otherwise paths grow as `components/components/...` on rebuilds.
+     */
+    private getPagePath(docItem: ComponentDocItem, channelPath: string): string {
+        const channelPrefix = `${channelPath}/`;
+        return docItem.path?.startsWith(channelPrefix) ? docItem.path.slice(channelPrefix.length) : docItem.path;
     }
 
     private async buildComponent(component: LibraryComponent) {

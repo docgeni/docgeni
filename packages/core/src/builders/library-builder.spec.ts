@@ -292,6 +292,36 @@ describe('#library-builder', () => {
         expect(zhNavs).toEqual([{ ...componentDocItems.button, path: 'components/button' }]);
     });
 
+    it('should not repeat channel path when generating navs repeatedly', async () => {
+        const libraryBuilder = new LibraryBuilderImpl(context, library);
+        await libraryBuilder.initialize();
+        const components = Array.from(libraryBuilder.components.values());
+        components.map((component) => {
+            return spyOn(component, 'build').and.returnValue(Promise.resolve());
+        });
+        const componentDocItems = {
+            button: {
+                id: `alib/button`,
+                path: `button`,
+                title: 'Button',
+                category: 'general',
+            },
+        };
+        components.map((component) => {
+            return spyOn(component, 'getDocItem').and.returnValue(componentDocItems[component.name]);
+        });
+        await libraryBuilder.build();
+        const createChannel = () => ({
+            lib: 'alib',
+            id: 'alib',
+            title: 'Alib Components',
+            path: 'components',
+        });
+        libraryBuilder.generateDocsAndNavsForLocale('zh-cn', [createChannel()]);
+        const zhNavs = libraryBuilder.generateDocsAndNavsForLocale('zh-cn', [createChannel()]);
+        expect(zhNavs).toEqual([{ ...componentDocItems.button, channelPath: 'components', path: 'components/button' }]);
+    });
+
     it('should generate locale navs without category', async () => {
         const libraryBuilder = new LibraryBuilderImpl(context, { ...library, categories: [] });
         await libraryBuilder.initialize();
