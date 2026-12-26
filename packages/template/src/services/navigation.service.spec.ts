@@ -420,4 +420,35 @@ describe('NavigationService', () => {
             expect(spectator.service.isStandalonePage('/about')).toBe(false);
         });
     });
+
+    describe('sidebarMenus and componentDocItem', () => {
+        afterEach(() => {
+            delete (mockGlobalContext as { channelNav?: boolean }).channelNav;
+        });
+
+        it('should compute sidebarMenus from active channel when channelNav is enabled', () => {
+            (mockGlobalContext as { channelNav?: boolean }).channelNav = true;
+            expect(spectator.service.sidebarMenus()).toEqual([]);
+
+            spectator.service.selectChannelByPath('guides/intro');
+            expect(spectator.service.sidebarMenus()).toHaveLength(1);
+            expect(spectator.service.sidebarMenus()[0].id).toBe('guides/intro');
+        });
+
+        it('should compute sidebarMenus from full navs when channelNav is disabled', () => {
+            (mockGlobalContext as { channelNav?: boolean }).channelNav = false;
+            expect(spectator.service.sidebarMenus()).toEqual(mockGlobalContext.navs);
+        });
+
+        it('should derive componentDocItem only when active docItem is a component doc', () => {
+            spectator.service.selectChannelByPath('guides');
+            spectator.service.selectDocItem('intro');
+            expect(spectator.service.componentDocItem()).toBeNull();
+
+            spectator.service.selectChannelByPath('components');
+            spectator.service.selectDocItem('components/button');
+            expect(spectator.service.componentDocItem()?.id).toBe('button');
+            expect(spectator.service.componentDocItem()?.importSpecifier).toBe('alib/button');
+        });
+    });
 });

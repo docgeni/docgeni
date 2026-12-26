@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, computed, inject } from '@angular/core';
 import { ComponentViewer } from '../component-viewer.component';
 import { NavigationService } from '../../../services/public-api';
 import { ExampleViewer } from '../../../shared/example-viewer/example-viewer.component';
@@ -10,13 +10,15 @@ import { ExampleViewer } from '../../../shared/example-viewer/example-viewer.com
     imports: [ExampleViewer],
 })
 export class ComponentExamples implements OnInit {
-    get examples() {
-        return this.componentViewer.docItem().examples || [];
-    }
-
-    protected componentViewer = inject(ComponentViewer);
+    protected componentViewer = inject(ComponentViewer, { optional: true });
 
     protected navigationService = inject(NavigationService);
+
+    readonly docItem = computed(() => this.componentViewer?.resolvedDocItem() ?? this.navigationService.componentDocItem());
+
+    get examples() {
+        return this.docItem()?.examples || [];
+    }
 
     constructor() {}
 

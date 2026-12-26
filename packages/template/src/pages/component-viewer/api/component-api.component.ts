@@ -1,9 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, NgZone, ElementRef, inject, signal } from '@angular/core';
+import { Component, OnInit, ElementRef, computed, inject, signal } from '@angular/core';
 import { ComponentViewer } from '../component-viewer.component';
-import { GlobalContext } from '../../../services/public-api';
+import { GlobalContext, NavigationService } from '../../../services/public-api';
 import { ApiDeclaration } from '../../../interfaces';
-import { take } from 'rxjs/operators';
 import { TocService } from '../../../services/toc.service';
 import { TableOfContents } from '../../../shared/toc/toc.component';
 import { PropertyNamePipe } from '../../../shared/pipes/property-name.pipe';
@@ -19,22 +18,23 @@ import { PropertyNamePipe } from '../../../shared/pipes/property-name.pipe';
 })
 export class ComponentApi implements OnInit {
     apiDeclarations = signal<ApiDeclaration[] | undefined>(undefined);
-    componentViewer = inject(ComponentViewer);
+    componentViewer = inject(ComponentViewer, { optional: true });
+    private navigationService = inject(NavigationService);
     private global: GlobalContext = inject(GlobalContext);
     private http: HttpClient = inject(HttpClient);
-    private ngZone: NgZone = inject(NgZone);
     private elementRef: ElementRef = inject(ElementRef);
     private tocService: TocService = inject(TocService);
+
+    readonly docItem = computed(() => this.componentViewer?.resolvedDocItem() ?? this.navigationService.componentDocItem());
 
     constructor() {}
 
     ngOnInit(): void {
-        // this.contentUrl = this.global.getAssetsContentPath(
-        //     `api-docs/${this.componentViewer.docItem.importSpecifier}/${this.global.locale}.html`
-        // );
-        const apiUrl = this.global.getAssetsContentPath(
-            `api-docs/${this.componentViewer.docItem().importSpecifier}/${this.global.locale}.json`,
-        );
+        const importSpecifier = this.docItem()?.importSpecifier;
+        if (!importSpecifier) {
+            return;
+        }
+        const apiUrl = this.global.getAssetsContentPath(`api-docs/${importSpecifier}/${this.global.locale}.json`);
         this.http.get<ApiDeclaration[]>(apiUrl).subscribe({
             next: (data) => {
                 this.apiDeclarations.set(data);

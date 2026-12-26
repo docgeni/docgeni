@@ -1,6 +1,6 @@
 @if (docItem(); as docItem) {
   @if (docItem | dgIsComponentDoc) {
-    <dg-theme-outlet name="componentPage" [inputs]="componentPageInputs()" />
+    <dg-theme-outlet name="componentPage" />
   } @else {
     <dg-theme-outlet name="docPage" />
   }

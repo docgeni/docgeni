@@ -6,8 +6,10 @@
 
 @if (navbar.showBrand()) {
   <div class="navbar-brand">
+    <ng-content select="[dgNavbarBrandBefore]"></ng-content>
     <dg-logo></dg-logo>
     <a [routerLink]="['/']" class="title">{{ navbar.title }}</a>
+    <ng-content select="[dgNavbarBrandAfter]"></ng-content>
   </div>
   <div class="nav nav-spacer">
     <a>&nbsp;</a>
@@ -21,6 +23,7 @@
 <div class="spacer"></div>
 @if (showActions()) {
   <div class="action-items">
+    <ng-content select="[dgNavbarContentBefore]"></ng-content>
     @if (navbar.searchEnabled) {
       <dg-search class="action-item search-container"></dg-search>
     }

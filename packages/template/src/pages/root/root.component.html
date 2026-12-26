@@ -1,6 +1,6 @@
 @if (global.isSidebarLayout) {
   @if (showSidebar()) {
-    <dg-theme-outlet name="sidebar" [inputs]="sidebarInputs()" />
+    <dg-theme-outlet name="sidebar" />
   }
   <div class="dg-body">
     @if (showNavbar()) {
@@ -15,7 +15,7 @@
     <dg-theme-outlet name="navbar" />
   }
   @if (showSidebar()) {
-    <dg-theme-outlet name="sidebar" [inputs]="sidebarInputs()" />
+    <dg-theme-outlet name="sidebar" />
   }
   <router-outlet></router-outlet>
 }

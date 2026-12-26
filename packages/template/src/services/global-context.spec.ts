@@ -179,7 +179,7 @@ describe('GlobalContext', () => {
                     providers: [{ provide: DOCGENI_THEME, useValue: { name: 'brand-docs' } }],
                 },
             );
-            expect(themeContext.themeName).toBe('brand-docs');
+            expect(themeContext.theme).toBe('brand-docs');
             expect(document.body.classList.contains('dg-theme-brand-docs')).toBe(true);
 
             document.body.className = '';
@@ -187,7 +187,7 @@ describe('GlobalContext', () => {
                 defaultLocale: 'zh-cn',
                 theme: '@acme/docgeni-theme',
             } as DocgeniSiteConfig);
-            expect(sanitizedContext.themeName).toBe('acme-docgeni-theme');
+            expect(sanitizedContext.theme).toBe('acme-docgeni-theme');
             expect(document.body.classList.contains('dg-theme-acme-docgeni-theme')).toBe(true);
         });
 
@@ -230,6 +230,57 @@ describe('GlobalContext', () => {
                 disable: true,
                 provider: 'local',
             });
+        });
+
+        it('should update theme and body class via setTheme', () => {
+            const context = createGlobalContext({
+                defaultLocale: 'zh-cn',
+                mode: 'full',
+                theme: 'angular',
+            } as DocgeniSiteConfig);
+            expect(context.theme).toBe('angular');
+            expect(document.body.classList.contains('dg-theme-angular')).toBe(true);
+
+            context.setTheme('@acme/vue-docs');
+            expect(context.theme).toBe('acme-vue-docs');
+            expect(context.config.theme).toBe('@acme/vue-docs');
+            expect(document.body.classList.contains('dg-theme-angular')).toBe(false);
+            expect(document.body.classList.contains('dg-theme-acme-vue-docs')).toBe(true);
+        });
+
+        it('should update themeConfig and body layout classes via setThemeConfig', () => {
+            const context = createGlobalContext({
+                defaultLocale: 'zh-cn',
+                mode: 'full',
+                footer: '<p>Initial</p>',
+            } as DocgeniSiteConfig);
+            expect(context.layout).toBe('site');
+            expect(context.channelNav).toBe(true);
+            expect(context.actionNav).toBe(true);
+            expect(context.searchDisabled).toBe(false);
+            expect(context.footerHtml).toBe('<p>Initial</p>');
+            expect(document.body.classList.contains('dg-layout-site')).toBe(true);
+            expect(document.body.classList.contains('dg-has-topbar')).toBe(true);
+
+            context.setThemeConfig({
+                layout: 'sidebar',
+                nav: { channel: false, action: false },
+                search: { disable: true },
+                footer: '<p>Updated</p>',
+            });
+            expect(context.layout).toBe('sidebar');
+            expect(context.channelNav).toBe(false);
+            expect(context.actionNav).toBe(false);
+            expect(context.searchDisabled).toBe(true);
+            expect(context.footerHtml).toBe('<p>Updated</p>');
+            expect(document.body.classList.contains('dg-layout-site')).toBe(false);
+            expect(document.body.classList.contains('dg-layout-sidebar')).toBe(true);
+            expect(document.body.classList.contains('dg-has-topbar')).toBe(false);
+
+            context.setThemeConfig({ footer: undefined });
+            expect(context.footerHtml).toBeUndefined();
+            expect(context.layout).toBe('sidebar');
+            expect(context.searchDisabled).toBe(true);
         });
     });
 

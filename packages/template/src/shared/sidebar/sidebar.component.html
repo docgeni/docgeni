@@ -12,7 +12,8 @@
 }
 <div class="dg-menu">
   <div class="dg-menu-body">
-    @for (menu of menus; track menu) {
+    <ng-content select="[dgSidebarNavBefore]"></ng-content>
+    @for (menu of resolvedMenus(); track menu) {
       <ng-container class="menu-item">
         <ng-container *ngTemplateOutlet="navTemplate; context: { $implicit: menu }"></ng-container>
       </ng-container>
@@ -80,6 +81,7 @@
         }
       }
     </ng-template>
+    <ng-content select="[dgSidebarNavAfter]"></ng-content>
   </div>
   @if (
     !global.actionNav && ((global.config.locales && global.config.locales.length > 1) || global.appearanceEnabled || global.config.repoUrl)

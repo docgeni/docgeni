@@ -13,8 +13,7 @@ export { DocgeniBuiltInComponent, type BuiltInComponentDef } from './built-in/bu
 export { addBuiltInComponents } from './built-in/built-in-components';
 
 // Theme System
-export { defineTheme, type DocgeniThemeDefinition } from './theme/theme';
-export type { DocgeniThemeOutlets } from './theme/theme-outlets';
+export { defineTheme, type DocgeniThemeDefinition, type DocgeniThemeOutlets } from './theme/theme';
 
 // Public Components
 export { Navbar } from './shared/navbar/navbar.component';
@@ -29,19 +28,18 @@ export { TableOfContents } from './shared/toc/toc.component';
 export { DocHeader } from './shared/doc-header/doc-header.component';
 export { DocMeta } from './shared/doc-meta/doc-meta.component';
 export { DocPagesLinks } from './shared/doc-pages-links/doc-pages-links.component';
-export { DefaultHome } from './pages/home/default-home.component';
-export { DefaultDocPage } from './pages/doc-viewer/default-doc-page.component';
+export { Home } from './pages/home/home.component';
+export { DocPage } from './pages/doc-viewer/doc-page.component';
 export { ComponentViewer } from './pages/component-viewer/component-viewer.component';
 
 // Public Services & Classes
-export { GlobalContext } from './services/global-context';
-export { NavigationService } from './services/navigation.service';
-export { TocService, type TocLink } from './services/toc.service';
+export { injectViewContext, type DocgeniDocPages, type DocgeniViewContext } from './services/view-context';
+export type { TocLink } from './services/toc.service';
 export { ExampleLoader, type ExampleLoadResult } from './services/example-loader';
 
 // Public Enums & Types
 export {
-    DocgeniTheme,
+    DocgeniAppearance,
     type DocgeniAlgoliaConfig,
     type DocgeniBuildAsset,
     type DocgeniBuildBudget,

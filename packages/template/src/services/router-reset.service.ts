@@ -9,7 +9,7 @@ import { ComponentApi, ComponentEmpty, ComponentExamples } from '../pages/compon
 import { Home } from '../pages/home/home.component';
 import { ExampleIsolatedViewer } from '../pages/example/example.component';
 import { ActualRoot } from '../pages/root/root.component';
-import { THEME_LAYOUT } from '../theme/theme';
+import { THEME_LAYOUT, THEME_OUTLETS } from '../theme/theme';
 
 const componentChildrenRoutes: Routes = [
     {
@@ -46,14 +46,16 @@ export class RouterResetService {
     private global = inject(GlobalContext);
     private navigationService = inject(NavigationService);
     private themeLayout = inject(THEME_LAYOUT, { optional: true });
+    private themeOutlets = inject(THEME_OUTLETS, { optional: true });
 
     resetRoutes() {
         const config = this.router.config;
         const rootLayout = this.themeLayout ?? ActualRoot;
+        const homeComponent = this.themeOutlets?.home ?? Home;
         const routes: Routes = [
             {
                 path: '',
-                component: Home,
+                component: homeComponent,
                 data: {
                     standalone: true,
                 },

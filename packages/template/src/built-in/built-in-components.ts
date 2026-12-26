@@ -1,6 +1,6 @@
 import { BuiltInComponentDef } from './built-in-component';
 
-let builtInComponents: BuiltInComponentDef[];
+let builtInComponents: BuiltInComponentDef[] = [];
 export function setBuiltInComponents(components: BuiltInComponentDef[]) {
     builtInComponents = components || [];
 }

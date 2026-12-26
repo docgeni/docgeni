@@ -2,7 +2,8 @@ import { Component } from '@angular/core';
 import { Router, RouterModule, Routes } from '@angular/router';
 import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
 import { DocgeniSiteConfig, NavigationItem } from '../interfaces';
-import { THEME_LAYOUT } from '../theme/theme';
+import { Home } from '../pages/home/home.component';
+import { THEME_LAYOUT, THEME_OUTLETS } from '../theme/theme';
 import { GlobalContext } from './global-context';
 import { NavigationService } from './navigation.service';
 import { RouterResetService } from './router-reset.service';
@@ -12,6 +13,12 @@ import { RouterResetService } from './router-reset.service';
     template: '',
 })
 class CustomThemeLayout {}
+
+@Component({
+    selector: 'custom-theme-home',
+    template: '',
+})
+class CustomThemeHome {}
 
 describe('router-reset.service', () => {
     let spectator: SpectatorService<RouterResetService>;
@@ -132,6 +139,16 @@ describe('router-reset.service', () => {
         const rootRoute = spectator.inject(Router).config.find((route) => route.path === '');
         expect(zhRoute?.component).toBe(CustomThemeLayout);
         expect(rootRoute?.component).toBe(CustomThemeLayout);
+        expect(rootRoute?.children?.find((route) => route.path === '')?.component).toBe(Home);
+    });
+
+    it('should resolve home route component from THEME_OUTLETS when provided', () => {
+        spectator = createService({
+            providers: [{ provide: THEME_OUTLETS, useValue: { home: CustomThemeHome } }],
+        });
+        spectator.service.resetRoutes();
+        const rootRoute = spectator.inject(Router).config.find((route) => route.path === '');
+        expect(rootRoute?.children?.find((route) => route.path === '')?.component).toBe(CustomThemeHome);
     });
 
     function assertRoutes(routes: Routes, paths: string[]) {

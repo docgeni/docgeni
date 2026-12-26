@@ -1,4 +1,5 @@
 <div class="dg-toc-container">
+  <ng-content select="[dgTocBefore]"></ng-content>
   <ul [attr.aria-label]="'Table of Contents'">
     @for (link of tocService.links$ | async; track link.id; let i = $index) {
       <li class="dg-level-{{ link.type }}" [attr.data-level]="link.level - tocService.highestLevel + 1">
@@ -14,4 +15,5 @@
       </li>
     }
   </ul>
+  <ng-content select="[dgTocAfter]"></ng-content>
 </div>

@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, inject } from '@angular/core';
-import { NavigationItem } from '../../interfaces';
+import { DocgeniDocPages } from '../../services/view-context';
 import { GlobalContext } from '../../services/global-context';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../icon/icon.component';
@@ -16,10 +16,7 @@ import { TranslatePipe } from '../pipes/translate.pipe';
 export class DocPagesLinks implements OnInit {
     private globalContext = inject(GlobalContext);
 
-    @Input() docPages!: {
-        pre: NavigationItem;
-        next: NavigationItem;
-    };
+    @Input() docPages!: DocgeniDocPages;
     preRouterLink!: string;
     nextRouterLink!: string;
 

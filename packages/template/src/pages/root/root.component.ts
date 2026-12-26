@@ -4,7 +4,6 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, merge, of } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { GlobalContext } from '../../services/public-api';
-import { NavigationItem } from '../../interfaces';
 import { ThemeOutlet } from '../../theme/theme-outlet.component';
 
 @Component({
@@ -33,15 +32,7 @@ export class ActualRoot {
         ),
     );
 
-    sidebarMenus = computed(() => {
-        if (!this.global.channelNav) {
-            return this.navigationService.navs();
-        }
-        const items = this.navigationService.channel()?.items;
-        return items?.length ? (items as NavigationItem[]) : [];
-    });
-
-    sidebarInputs = computed(() => ({ menus: this.sidebarMenus() }));
+    readonly sidebarMenus = this.navigationService.sidebarMenus;
 
     showSidebar = computed(() => {
         if (this.navigationService.standalonePage()) {

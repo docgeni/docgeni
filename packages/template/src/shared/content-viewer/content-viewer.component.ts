@@ -12,6 +12,9 @@ import {
     reflectComponentType,
     inject,
     HostListener,
+    input,
+    computed,
+    effect,
 } from '@angular/core';
 import { LocationStrategy } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -21,6 +24,9 @@ import { ComponentPortal, DomPortalOutlet } from '../../services/dom-portal-outl
 import { getBuiltInComponents } from '../../built-in/built-in-components';
 import { ContentRenderer } from '../content-renderer';
 import { TocService } from '../../services/toc.service';
+import { GlobalContext } from '../../services/global-context';
+import { NavigationService } from '../../services/navigation.service';
+import { DocItem } from '../../interfaces/public-api';
 import { bindOpenApiOperationAside } from '../openapi-operation-aside';
 import { decorateAngularShellCode } from './angular-shell-code';
 
@@ -38,12 +44,45 @@ export class ContentViewer extends ContentRenderer implements OnInit, OnDestroy 
     private viewContainerRef = inject(ViewContainerRef);
     private ngZone = inject(NgZone);
     private tocService = inject(TocService);
+    private global = inject(GlobalContext);
+    private navigationService = inject(NavigationService);
     private cdr = inject(ChangeDetectorRef);
     private router = inject(Router);
     private locationStrategy = inject(LocationStrategy);
 
+    /**
+     * Optional document item to render. Automatically uses inline `content` when present
+     * or fetches `contentPath` under `assets/content/`.
+     * When omitted along with `url` and `content`, renders the active `NavigationService.docItem()`.
+     */
+    readonly docItem = input<Pick<DocItem, 'content' | 'contentPath'> | null | undefined>(undefined);
+
+    private readonly resolvedDocItem = computed(() => {
+        if (this.url() || this.content()) {
+            return null;
+        }
+        const explicitDocItem = this.docItem();
+        return explicitDocItem !== undefined ? explicitDocItem : this.navigationService.docItem();
+    });
+
     private portalHosts: DomPortalOutlet[] = [];
     private unbindOperationAside: () => void = () => undefined;
+
+    constructor() {
+        super();
+        effect(() => {
+            const item = this.resolvedDocItem();
+            if (!item) {
+                return;
+            }
+            if (item.content !== undefined) {
+                this.destroy();
+                this.updateDocument(item.content);
+            } else if (item.contentPath) {
+                this.fetchDocument(this.global.getAssetsContentPath(item.contentPath));
+            }
+        });
+    }
 
     ngOnInit(): void {
         const content = this.content();

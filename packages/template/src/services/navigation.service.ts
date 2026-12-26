@@ -1,5 +1,5 @@
 import { computed, Injectable, signal, inject } from '@angular/core';
-import { NavigationItem, DocItem, ChannelItem, CategoryItem } from '../interfaces/public-api';
+import { NavigationItem, DocItem, ChannelItem, CategoryItem, ComponentDocItem } from '../interfaces/public-api';
 import { GlobalContext } from './global-context';
 
 @Injectable({
@@ -15,7 +15,7 @@ export class NavigationService {
 
     readonly docItem = signal<NavigationItem | null>(null);
 
-    readonly docPages = signal<{ pre: NavigationItem; next: NavigationItem } | null>(null);
+    readonly docPages = signal<{ pre?: NavigationItem; next?: NavigationItem } | null>(null);
 
     /** Responsive layout, sidebar default is hide */
     readonly showSidebar = signal(false);
@@ -25,6 +25,19 @@ export class NavigationService {
     readonly docItems = computed(() => this.global.docItems ?? []);
 
     readonly channels = computed(() => this.buildChannels(this.navs()));
+
+    readonly sidebarMenus = computed<NavigationItem[]>(() => {
+        if (!this.global.channelNav) {
+            return this.navs();
+        }
+        const items = this.channel()?.items;
+        return items?.length ? (items as NavigationItem[]) : [];
+    });
+
+    readonly componentDocItem = computed<ComponentDocItem | null>(() => {
+        const item = this.docItem();
+        return item?.importSpecifier ? item : null;
+    });
 
     getChannel(path: string): ChannelItem {
         return this.channels().find((nav) => nav.path === path) as ChannelItem;

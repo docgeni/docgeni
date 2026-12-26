@@ -1,5 +1,6 @@
-import { Component, OnInit, input } from '@angular/core';
+import { Component, OnInit, computed, inject, input } from '@angular/core';
 import { ComponentDocItem } from '../../interfaces/public-api';
+import { NavigationService } from '../../services/navigation.service';
 import { DocHeader } from '../../shared/doc-header/doc-header.component';
 import { RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { DocMeta } from '../../shared/doc-meta/doc-meta.component';
@@ -14,7 +15,11 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
     imports: [DocHeader, RouterLinkActive, RouterLink, RouterOutlet, DocMeta, TranslatePipe],
 })
 export class ComponentViewer implements OnInit {
-    readonly docItem = input.required<ComponentDocItem>();
+    private navigationService = inject(NavigationService);
+
+    readonly docItem = input<ComponentDocItem | undefined>(undefined);
+
+    readonly resolvedDocItem = computed(() => this.docItem() ?? this.navigationService.componentDocItem());
 
     constructor() {}
 

@@ -27,6 +27,7 @@ export abstract class ContentRenderer {
 
         effect(() => {
             if (this.content()) {
+                this.destroy();
                 this.updateDocument(this.content()!);
             }
         });
