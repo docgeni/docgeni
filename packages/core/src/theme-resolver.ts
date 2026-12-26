@@ -231,7 +231,7 @@ export function renderSiteThemeContent(resolvedTheme: ResolvedDocgeniTheme, site
     resolvedTheme.chain.forEach((layer, index) => {
         if (layer.kind === 'builtin') {
             hasBuiltinImports = true;
-            layerExpressions.push(`BUILTIN_THEMES['${layer.name}']`);
+            layerExpressions.push(`ɵBUILTIN_THEMES['${layer.name}']`);
         } else if (layer.kind === 'package') {
             const identifier = `themeLayer${index}`;
             externalImports.push({

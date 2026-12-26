@@ -2,19 +2,77 @@
  * Public API Surface of @docgeni/template
  */
 
-export { addBuiltInComponents, type BuiltInComponentDef, DocgeniBuiltInComponent } from './built-in';
-export * from './built-in/index';
-export * from './initializer';
-export * from './interfaces/public-api';
-export * from './module';
-export * from './pages/pages.module';
-export * from './pages/public-api';
-export * from './routes';
-export * from './services/public-api';
-// It will warn Circular dependence when export from /services/public-api
-export * from './services/router-reset.service';
-export * from './shared/public-api';
-export * from './shared/shared.module';
-export * from './theme/theme';
-export * from './theme/theme-outlets';
-export * from './theme/theme-outlet.component';
+// Module & Bootstrap
+export { DocgeniTemplateModule } from './module';
+export { DOCGENI_INITIALIZER_PROVIDERS } from './initializer';
+export { CONFIG_TOKEN } from './services/global-context';
+export { Root, RootComponent } from './pages/root/root.component';
+
+// Built-in Components Extensibility
+export { DocgeniBuiltInComponent, type BuiltInComponentDef } from './built-in/built-in-component';
+export { addBuiltInComponents } from './built-in/built-in-components';
+
+// Theme System
+export { defineTheme, type DocgeniThemeDefinition } from './theme/theme';
+export type { DocgeniThemeOutlets } from './theme/theme-outlets';
+
+// Public Components
+export { Navbar } from './shared/navbar/navbar.component';
+export { Sidebar } from './shared/sidebar/sidebar.component';
+export { Footer } from './shared/footer/footer.component';
+export { Logo } from './shared/logo/logo.component';
+export { Search } from './shared/search/search.component';
+export { LocalesSelector } from './shared/locales-selector/locales-selector.component';
+export { ThemesSelector } from './shared/themes-selector/themes-selector.component';
+export { ContentViewer } from './shared/content-viewer/content-viewer.component';
+export { TableOfContents } from './shared/toc/toc.component';
+export { DocHeader } from './shared/doc-header/doc-header.component';
+export { DocMeta } from './shared/doc-meta/doc-meta.component';
+export { DocPagesLinks } from './shared/doc-pages-links/doc-pages-links.component';
+export { DefaultHome } from './pages/home/default-home.component';
+export { DefaultDocPage } from './pages/doc-viewer/default-doc-page.component';
+export { ComponentViewer } from './pages/component-viewer/component-viewer.component';
+
+// Public Services & Classes
+export { GlobalContext } from './services/global-context';
+export { NavigationService } from './services/navigation.service';
+export { TocService, type TocLink } from './services/toc.service';
+export { ExampleLoader, type ExampleLoadResult } from './services/example-loader';
+
+// Public Enums & Types
+export {
+    DocgeniTheme,
+    type DocgeniAlgoliaConfig,
+    type DocgeniBuildAsset,
+    type DocgeniBuildBudget,
+    type DocgeniBuildBudgets,
+    type DocgeniBuildConfig,
+    type DocgeniBuiltinTheme,
+    type DocgeniConfig,
+    type DocgeniLayout,
+    type DocgeniMode,
+    type DocgeniNavItem,
+    type DocgeniRenderMode,
+    type DocgeniSearchConfig,
+    type DocgeniSearchProvider,
+    type DocgeniSiteConfig,
+    type DocgeniSitemapConfig,
+    type DocgeniThemeConfig,
+    type DocgeniThemeNavConfig,
+    type DocgeniThemeSpecifier,
+    type HeroAction,
+    type HomeDocMeta,
+    type ResolvedDocgeniThemeConfig,
+} from './interfaces/config';
+export type { CategoryItem, ChannelItem, ComponentDocItem, DocItem, DocItemToc, NavigationItem } from './interfaces/navigation-item';
+export type { HeadingLink } from './interfaces/toc';
+export type { Locale } from './interfaces/locale';
+export type { DocgeniLibrary } from './interfaces/library';
+export type { ExampleSourceFile, LiveExample } from './interfaces/example';
+export type { NgModuleInfo } from './interfaces/module';
+export type { ApiDeclaration, MethodDeclaration, PropertyDeclaration, PropertyType } from './interfaces/api-declaration';
+export type { SearchIndex, SearchIndexEntry, SearchIndexEntryKind } from './interfaces/search-index';
+
+// Internal (used by Docgeni generated site code)
+/** @internal */
+export { BUILTIN_THEMES as ɵBUILTIN_THEMES, provideDocgeniTheme as ɵprovideDocgeniTheme } from './theme/theme';

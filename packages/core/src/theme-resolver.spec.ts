@@ -189,16 +189,16 @@ describe('#theme-resolver', () => {
         const resolver = new ThemeResolver(host, cwd);
         const builtinResolved = await resolver.resolve('vue');
         const builtinContent = renderSiteThemeContent(builtinResolved, `${cwd}/.docgeni/site/src/app/content`);
-        expect(builtinContent).toContain(`import { provideDocgeniTheme, BUILTIN_THEMES } from '@docgeni/template';`);
-        expect(builtinContent).toContain(`BUILTIN_THEMES['default']`);
-        expect(builtinContent).toContain(`BUILTIN_THEMES['vue']`);
+        expect(builtinContent).toContain(`import { ɵprovideDocgeniTheme, ɵBUILTIN_THEMES } from '@docgeni/template';`);
+        expect(builtinContent).toContain(`ɵBUILTIN_THEMES['default']`);
+        expect(builtinContent).toContain(`ɵBUILTIN_THEMES['vue']`);
         expect(builtinContent).not.toContain(`&#x27;`);
 
         const resolved = await resolver.resolve('./my-theme');
         const content = renderSiteThemeContent(resolved, `${cwd}/.docgeni/site/src/app/content`).replace(/\r\n/g, '\n');
         expect(content).toContain(`import themeLayer0 from 'docgeni-theme-base';`);
         expect(content).toContain(`import themeLayer1 from '../../../../../my-theme/index';`);
-        expect(content).toContain(`provideDocgeniTheme(\n    themeLayer0,\n    themeLayer1,\n)`);
+        expect(content).toContain(`ɵprovideDocgeniTheme(\n    themeLayer0,\n    themeLayer1,\n)`);
     });
 
     it('should fail when local theme path does not exist or directory has no entry file', async () => {
