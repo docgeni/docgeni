@@ -27,7 +27,7 @@
 - 🏡 独立的 Angular 组件预览体验，包含：组件概览，示例，API
 - 📋 对 Markdown 语法进行扩展，在文档中直接导入 Example
 - 💻 多语言支持
-- 🎨 两种模式(`full`和`lite`)以及多种风格(`default`和`angular`)支持
+- 🎨 两种模式(`full`和`lite`)以及多种风格(`default`、`angular`和`vue`)支持
 - 🚀 强大的自定义能力
 
 ## 📖 文档

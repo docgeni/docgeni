@@ -20,7 +20,7 @@ Docgeni 是面向 **Angular 组件库与文档站** 的静态站点生成工具�
 - 🏡 **组件预览**：独立示例区，支持概览、示例、API
 - 📋 **Markdown 扩展**：代码组、Embed、内置组件、示例引用等
 - 💻 **多语言**：文档与配置项均可按语言拆分
-- 🎨 **两种模式**：`full`（含首页）与 `lite`；主题支持 `default` / `angular`
+- 🎨 **两种模式**：`full`（含首页）与 `lite`；主题支持 `default` / `angular` / `vue`
 - 🚀 **可扩展**：`public`、`components`、`app` 等目录覆盖站点能力
 
 ## 为什么做 Docgeni？

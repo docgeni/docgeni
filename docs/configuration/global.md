@@ -19,13 +19,14 @@ toc: menu
 
 ## theme
 
-- 类型：`default`｜`angular`
+- 类型：`default`｜`angular`｜`vue`｜`string`
 - 默认：`default`
 
-设置站点主题。顶部导航布局保持不变。
+设置站点主题。支持内置主题，也支持传入本地主题路径或 npm 主题包名。未显式配置 `themeConfig` 时，会使用对应主题提供的默认布局预设。
 
 - `default`：默认主题，导航背景为白色，页面沿用现有侧栏、目录和正文样式
 - `angular`：Angular 官网文档风格，顶部导航、左侧菜单、目录、代码段、Tabs、提示块和标题链接均采用接近 Angular 官网文档页的视觉样式；代码字体内置 `DM Mono`，shell 命令前自动显示 `$`，`code-group` 与示例源码使用渐变高亮 Tab
+- `vue`：VitePress / Vue 官方文档风格，采用 Vue 绿色品牌体系并内置浅色与深色模式，提供左侧独立侧栏、标题悬停 `#` 锚点、VitePress 风格代码组与提示块，以及适配的组件文档和 OpenAPI 样式；默认 `themeConfig` 为 `layout: 'sidebar'`、`nav: { channel: true, action: true }`、`toc: 'content'`（可通过 `themeConfig` 覆盖）
 
 ## themeConfig
 
