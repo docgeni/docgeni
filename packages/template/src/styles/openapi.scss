@@ -837,7 +837,8 @@ details[open] > summary .dg-openapi-arrow {
     }
 
     .dg-openapi-schema-properties,
-    .dg-openapi-parameter-list {
+    .dg-openapi-parameter-list,
+    .dg-openapi-example:first-child {
         margin-top: 0;
     }
 

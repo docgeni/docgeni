@@ -619,6 +619,15 @@ body.dg-theme-angular {
         }
     }
 
+    .dg-doc-content {
+        .dg-openapi-code,
+        .dg-openapi-example {
+            pre {
+                margin: 0;
+            }
+        }
+    }
+
     .dg-alert {
         --alert-accent: var(--bright-blue);
         --alert-gradient: var(--blue-to-teal-vertical-gradient);
