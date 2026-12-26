@@ -7,7 +7,7 @@ import { toolkit, fs, debug } from '@docgeni/toolkit';
 
 import { DocgeniContext, DocgeniHooks, DocgeniOptions } from './docgeni.interface';
 import { DEFAULT_CONFIG, normalizeBuildConfig } from './defaults';
-import { isDocgeniLayout, isDocItemToc, normalizeThemeConfig } from './theme-config';
+import { isDocgeniLayout, isDocgeniSearchProvider, isDocItemToc, normalizeThemeConfig } from './theme-config';
 import { DocgeniPaths } from './docgeni-paths';
 import { ValidationError } from './errors';
 import { DocsBuilder, DocSourceFile, LibrariesBuilder, NavsBuilder } from './builders';
@@ -160,6 +160,16 @@ export class Docgeni implements DocgeniContext {
             throw new ValidationError(`themeConfig.toc must be content, menu, hidden or false, current is ${this.config.themeConfig.toc}`);
         }
 
+        if (this.config.themeConfig?.search?.disable !== undefined && typeof this.config.themeConfig.search.disable !== 'boolean') {
+            throw new ValidationError(`themeConfig.search.disable must be a boolean, current is ${this.config.themeConfig.search.disable}`);
+        }
+
+        if (this.config.themeConfig?.search?.provider !== undefined && !isDocgeniSearchProvider(this.config.themeConfig.search.provider)) {
+            throw new ValidationError(
+                `themeConfig.search.provider must be local or algolia, current is ${this.config.themeConfig.search.provider}`,
+            );
+        }
+
         if (!['csr', 'ssg', 'ssr'].includes(this.config.renderMode!)) {
             throw new ValidationError(`renderMode must be csr, ssg or ssr, current is ${this.config.renderMode}`);
         }
@@ -196,6 +206,14 @@ export class Docgeni implements DocgeniContext {
         }
         if (inputConfig?.themeConfig?.toc !== undefined && !isDocItemToc(inputConfig.themeConfig.toc)) {
             throw new ValidationError(`themeConfig.toc must be content, menu, hidden or false, current is ${inputConfig.themeConfig.toc}`);
+        }
+        if (inputConfig?.themeConfig?.search?.disable !== undefined && typeof inputConfig.themeConfig.search.disable !== 'boolean') {
+            throw new ValidationError(`themeConfig.search.disable must be a boolean, current is ${inputConfig.themeConfig.search.disable}`);
+        }
+        if (inputConfig?.themeConfig?.search?.provider !== undefined && !isDocgeniSearchProvider(inputConfig.themeConfig.search.provider)) {
+            throw new ValidationError(
+                `themeConfig.search.provider must be local or algolia, current is ${inputConfig.themeConfig.search.provider}`,
+            );
         }
         const appearance = inputConfig?.appearance ?? inputConfig?.switchTheme ?? DEFAULT_CONFIG.appearance;
         config.appearance = appearance;

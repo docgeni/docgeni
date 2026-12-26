@@ -40,6 +40,10 @@ export default {
         },
         toc: 'content',
         footer: 'Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode',
+        search: {
+            disable: false,
+            provider: 'local',
+        },
     },
 };
 ```
@@ -93,6 +97,27 @@ The top-level `toc` option is still accepted. When both are set, `themeConfig.to
 Site footer content. HTML is supported, for example: `Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode`.
 
 The top-level `footer` option is still accepted. When both are set, `themeConfig.footer` wins.
+
+### themeConfig.search
+
+- Type: `DocgeniSearchConfig`
+- Default: `{ disable: false, provider: 'local' }`
+
+Configures site search behavior:
+
+- `disable`: Whether to disable and hide the search box, default is `false`. When set to `true`, neither the navbar nor the sidebar renders the search box, and the search service is not initialized.
+- `provider`: Search provider, `'local'` or `'algolia'`. The built-in local full-text search `'local'` is enabled by default; when `algolia` is configured and `provider` is omitted, Algolia is kept for backward compatibility. If `'algolia'` is selected but `apiKey` / `indexName` is missing, search falls back to the local full-text search.
+
+```ts
+export default {
+    themeConfig: {
+        search: {
+            disable: false,
+            provider: 'local', // 'local' | 'algolia'
+        },
+    },
+};
+```
 
 ## appearance
 
@@ -323,25 +348,6 @@ module.exports = {
 - Default: `null`
 
 When enabled, `sitemap.xml` is generated during the build. `host` specifies the domain prefix for generated URLs.
-
-## search <label>2.0+</label>
-
-- Type: `DocgeniSearchConfig`
-- Default: `{ disable: false, fulltext: 'local' }`
-
-Configures site search behavior:
-
-- `disable`: Whether to disable and hide the search box, default is `false`. When set to `true`, neither the navbar nor the sidebar renders the search box, and the search service is not initialized.
-- `fulltext`: Full-text search engine, `'local'` or `'algolia'`. The built-in local full-text search `'local'` is enabled by default; when `algolia` is configured and `fulltext` is omitted, Algolia is kept for backward compatibility. If `'algolia'` is selected but `apiKey` / `indexName` is missing, search falls back to the local full-text search.
-
-```js
-{
-  search: {
-    disable: false,
-    fulltext: 'local', // 'local' | 'algolia'
-  },
-}
-```
 
 ## algolia <label>2.0+</label>
 

@@ -45,6 +45,8 @@ export interface DocgeniThemeConfig {
     toc?: DocItemToc;
     /** Footer HTML. **/
     footer?: string;
+    /** Search config. **/
+    search?: DocgeniSearchConfig;
 }
 
 export interface ResolvedDocgeniThemeConfig {
@@ -55,6 +57,10 @@ export interface ResolvedDocgeniThemeConfig {
     };
     toc: DocItemToc;
     footer?: string;
+    search: {
+        disable: boolean;
+        provider: DocgeniSearchProvider;
+    };
 }
 
 export type DocgeniRenderMode = 'csr' | 'ssg' | 'ssr';
@@ -93,13 +99,13 @@ export interface DocgeniAlgoliaConfig {
     indexName: string;
 }
 
-export type DocgeniSearchFulltext = 'local' | 'algolia';
+export type DocgeniSearchProvider = 'local' | 'algolia';
 
 export interface DocgeniSearchConfig {
     /** Hide the search box when set to true, default is false */
     disable?: boolean;
-    /** Full-text search engine, default is local (falls back to algolia when algolia is configured without explicit fulltext) */
-    fulltext?: DocgeniSearchFulltext;
+    /** Search provider, default is local (falls back to algolia when algolia is configured without explicit provider) */
+    provider?: DocgeniSearchProvider;
 }
 
 export interface DocgeniSitemapConfig {
@@ -147,7 +153,7 @@ export interface DocgeniConfig {
     mode?: DocgeniMode;
     /** Theme, angular navbar style and default style **/
     theme?: 'default' | 'angular';
-    /** Theme layout, navigation, toc and footer. Overrides the defaults derived from `mode`. **/
+    /** Theme layout, navigation, toc, footer and search. Overrides the defaults derived from `mode`. **/
     themeConfig?: DocgeniThemeConfig;
     /** Base href of documentation, default is / **/
     baseHref?: string;
@@ -185,8 +191,6 @@ export interface DocgeniConfig {
     footer?: string;
     /** algolia config */
     algolia?: DocgeniAlgoliaConfig;
-    /** search config */
-    search?: DocgeniSearchConfig;
     /** @deprecated Use themeConfig.toc. **/
     toc?: DocItemToc;
     /** sitemap config */
@@ -211,7 +215,7 @@ export interface DocgeniSiteConfig {
     mode?: 'full' | 'lite';
     /** Theme, angular navbar style and default style **/
     theme?: 'default' | 'angular';
-    /** Resolved theme layout, navigation, toc and footer. **/
+    /** Resolved theme layout, navigation, toc, footer and search. **/
     themeConfig?: ResolvedDocgeniThemeConfig;
     /** Base href of documentation, default is / **/
     baseHref?: string;
@@ -237,8 +241,6 @@ export interface DocgeniSiteConfig {
     toc?: DocItemToc;
     /** algolia config */
     algolia?: DocgeniAlgoliaConfig;
-    /** search config */
-    search?: DocgeniSearchConfig;
     /** Site render mode, default is csr */
     renderMode?: DocgeniRenderMode;
 }

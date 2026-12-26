@@ -25,7 +25,6 @@ export class ConfigPlugin implements Plugin {
                     footer: docgeni.config.themeConfig?.footer ?? docgeni.config.footer,
                     toc: docgeni.config.themeConfig?.toc ?? docgeni.config.toc,
                     algolia: docgeni.config.algolia,
-                    search: docgeni.config.search,
                     renderMode: docgeni.config.renderMode,
                 };
                 const outputConfigPath = toolkit.path.resolve(docgeni.paths.absSiteContentPath, 'config.ts');
