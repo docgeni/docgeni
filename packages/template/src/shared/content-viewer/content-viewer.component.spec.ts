@@ -159,4 +159,105 @@ describe('#content-viewer', () => {
         await Promise.resolve();
         expect(navigateSpy).not.toHaveBeenCalled();
     });
+
+    it('should keep openapi heading meta as a direct flex sibling of the header link', async () => {
+        const httpTestingController = spectator.inject(HttpTestingController);
+        const locationStrategy = spectator.inject(LocationStrategy);
+        const router = spectator.inject(Router);
+        vi.spyOn(locationStrategy, 'path').mockReturnValue('/api/operations/createUser');
+        const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+
+        spectator.setInput(
+            'content',
+            '<h2 id="request-body" class="dg-openapi-heading dg-openapi-heading-with-meta"><span>请求体<span class="dg-openapi-required-star">*</span></span><span class="dg-openapi-heading-meta"><code class="dg-openapi-media-type-name">application/json</code></span></h2>',
+        );
+        spectator.detectChanges();
+        httpTestingController.verify();
+
+        const heading = spectator.element.querySelector('#request-body') as HTMLElement;
+        const directChildren = Array.from(heading.children);
+        expect(directChildren.length).toBe(2);
+        expect(directChildren[0].tagName).toBe('A');
+        expect(directChildren[0].classList.contains('header-link')).toBe(true);
+        expect(directChildren[0].getAttribute('href')).toBe('/api/operations/createUser#request-body');
+        expect(directChildren[0].textContent).toBe('请求体*');
+        expect(directChildren[1].classList.contains('dg-openapi-heading-meta')).toBe(true);
+        expect(directChildren[1].textContent).toBe('application/json');
+
+        (directChildren[0] as HTMLAnchorElement).click();
+        await Promise.resolve();
+        expect(navigateSpy).toHaveBeenCalledWith('/api/operations/createUser#request-body');
+    });
+
+    it('should mark angular shell commands and flags without changing the copied text', () => {
+        const httpTestingController = spectator.inject(HttpTestingController);
+        document.body.classList.add('dg-theme-angular');
+
+        spectator.setInput(
+            'content',
+            '<pre class="language-bash"><code class="language-bash"><div><span class="token function">npm</span> <span class="token function">install</span> -D @docgeni/cli\nyarn add -D @docgeni/cli</div></code></pre>',
+        );
+        spectator.detectChanges();
+        httpTestingController.verify();
+
+        const pre = spectator.element.querySelector('pre') as HTMLElement;
+        const code = spectator.element.querySelector('code') as HTMLElement;
+        const commands = Array.from(spectator.element.querySelectorAll('.dg-shell-command')).map((item) => item.textContent);
+        const flags = Array.from(spectator.element.querySelectorAll('.dg-shell-flag')).map((item) => item.textContent);
+
+        expect(pre.classList.contains('dg-shell')).toBe(true);
+        expect(code.querySelector(':scope > div > .dg-code-line')).toBeTruthy();
+        expect(spectator.element.querySelectorAll('.dg-code-line').length).toBe(2);
+        expect(spectator.element.querySelectorAll('.dg-shell-prompt').length).toBe(2);
+        expect(commands).toEqual(['npm', 'yarn']);
+        expect(flags).toEqual(['-D', '-D']);
+        expect(code.textContent).toBe('npm install -D @docgeni/cli\nyarn add -D @docgeni/cli');
+
+        document.body.classList.remove('dg-theme-angular');
+    });
+
+    it('should not add a second shell prompt to comments, existing prompts, or command output', () => {
+        const httpTestingController = spectator.inject(HttpTestingController);
+        document.body.classList.add('dg-theme-angular');
+
+        spectator.setInput(
+            'content',
+            '<pre class="language-bash"><code class="language-bash"><div>$ npx @docgeni/cli init\n# or\nnode -v\n24.15.0\ncurl https://example.com \\\n  -H accept</div></code></pre>',
+        );
+        spectator.detectChanges();
+        httpTestingController.verify();
+
+        const prompts = Array.from(spectator.element.querySelectorAll('.dg-shell-prompt')).map((item) => item.textContent);
+        const commands = Array.from(spectator.element.querySelectorAll('.dg-shell-command')).map((item) => item.textContent);
+
+        const output = Array.from(spectator.element.querySelectorAll('.dg-code-line')).find((item) => item.textContent === '24.15.0');
+        const flags = Array.from(spectator.element.querySelectorAll('.dg-shell-flag')).map((item) => item.textContent);
+
+        expect(prompts).toEqual(['node -v', 'curl https://example.com \\', '  -H accept']);
+        expect(commands).toEqual(['npx', 'node', 'curl']);
+        expect(output?.querySelector('.dg-shell-command')).toBeNull();
+        expect(flags).toContain('-H');
+        expect(spectator.element.querySelector('code')?.textContent).toBe(
+            '$ npx @docgeni/cli init\n# or\nnode -v\n24.15.0\ncurl https://example.com \\\n  -H accept',
+        );
+
+        document.body.classList.remove('dg-theme-angular');
+    });
+
+    it('should leave shell markup unchanged for the default theme', () => {
+        const httpTestingController = spectator.inject(HttpTestingController);
+        document.body.classList.remove('dg-theme-angular');
+
+        spectator.setInput(
+            'content',
+            '<pre class="language-bash"><code class="language-bash"><div><span class="token function">npm</span> install -D @docgeni/cli</div></code></pre>',
+        );
+        spectator.detectChanges();
+        httpTestingController.verify();
+
+        const pre = spectator.element.querySelector('pre') as HTMLElement;
+        expect(pre.classList.contains('dg-shell')).toBe(false);
+        expect(spectator.element.querySelector('.dg-code-line')).toBeNull();
+        expect(spectator.element.querySelector('.dg-shell-command')).toBeNull();
+    });
 });

@@ -1,24 +1,8 @@
 @if (docItem(); as docItem) {
   @if (docItem | dgIsComponentDoc) {
-    <dg-component-viewer [docItem]="docItem"></dg-component-viewer>
+    <dg-theme-outlet name="componentPage" [inputs]="componentPageInputs()" />
   } @else {
-    <div class="dg-doc-viewer-inner">
-      <div class="dg-doc-viewer-inner-content">
-        <dg-doc-header [title]="docItem.title!" [subtitle]="docItem.subtitle!" [version]="docItem.version!"></dg-doc-header>
-        @if (docItem.content) {
-          <dg-content-viewer [content]="docItem.content"></dg-content-viewer>
-        } @else {
-          <dg-content-viewer [url]="docItem.contentPath! | dgAssetsContentPath"> </dg-content-viewer>
-        }
-        @if (docPages(); as docPages) {
-          <dg-doc-pages-links [docPages]="docPages"></dg-doc-pages-links>
-        }
-        <dg-doc-meta class="dg-mt-4" [docItem]="docItem"></dg-doc-meta>
-      </div>
-      @if (hasContentToc()) {
-        <dg-toc></dg-toc>
-      }
-    </div>
+    <dg-theme-outlet name="docPage" />
   }
   <div class="dg-spring"></div>
   <dg-footer></dg-footer>

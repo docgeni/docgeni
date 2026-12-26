@@ -1315,7 +1315,7 @@ function renderServers(servers: OpenApiServerModel[], ctx: RenderContext): strin
             const description = server.description
                 ? `<span class="dg-openapi-server-description">${escapeHtml(server.description)}</span>`
                 : '';
-            return `<li class="dg-openapi-server"><div class="dg-openapi-server-line"><code class="dg-openapi-server-url">${escapeHtml(url)}</code>${description}</div>${variables}</li>`;
+            return `<li class="dg-openapi-server"><div class="dg-openapi-server-line"><span class="dg-openapi-server-url">${escapeHtml(url)}</span>${description}</div>${variables}</li>`;
         })
         .join('');
     return `<div class="dg-openapi-servers"><ul class="dg-openapi-server-list">${items}</ul></div>`;
@@ -1939,9 +1939,9 @@ function renderEndpointBlock(operation: OpenApiOperationModel, ctx: RenderContex
                   escapeHtml(operation.parentOperationTitle || operation.parentOperationKey || ''),
               )}</div>`
             : '';
-    return `${parentLink}<div class="dg-openapi-endpoint"><span class="dg-method dg-method-${operation.method}">${operation.method.toUpperCase()}</span><code class="dg-openapi-path">${escapeHtml(
+    return `${parentLink}<div class="dg-openapi-endpoint"><span class="dg-method dg-method-${operation.method}">${operation.method.toUpperCase()}</span><span class="dg-openapi-path">${escapeHtml(
         pathLabel,
-    )}</code>${operation.deprecated ? `<span class="dg-openapi-badge dg-openapi-badge-deprecated">${t(ctx, 'deprecated')}</span>` : ''}</div>`;
+    )}</span>${operation.deprecated ? `<span class="dg-openapi-badge dg-openapi-badge-deprecated">${t(ctx, 'deprecated')}</span>` : ''}</div>`;
 }
 
 function renderOperationCallbacks(operation: OpenApiOperationModel, ctx: RenderContext): string {

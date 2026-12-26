@@ -12,6 +12,7 @@
   },
   "allowedNonPeerDependencies": [
     "@docsearch/js",
-    "@docsearch/css"
+    "@docsearch/css",
+    "@fontsource/dm-mono"
   ]
 }

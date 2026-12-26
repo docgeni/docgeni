@@ -22,10 +22,10 @@ The home page is shown when `docs/index.md` configures `hero` or `features`.
 - Type: `default`｜`angular`
 - Default: `default`
 
-Sets the navbar theme style.
+Sets the site theme. The top navigation layout stays the same.
 
-- `default`: Default theme with a white navbar background
-- `angular`: Angular official site style with a default navbar background of <code style="color: #3f51b5">#3f51b5</code>. You can customize it via SCSS variables
+- `default`: Default theme with a white navbar background. Sidebar, table of contents, and document styles stay as they are now
+- `angular`: Angular documentation style for the navbar, sidebar, table of contents, code blocks, tabs, alerts, and heading links. Code uses the bundled `DM Mono` font, shell commands show a `$` prompt, and `code-group` / example source tabs use gradient active indicators
 
 ## themeConfig
 

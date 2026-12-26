@@ -109,6 +109,7 @@ export class GlobalContext {
                 `dg-mode-${this.config.mode}`,
                 `dg-layout-${this.layout}`,
                 `dg-navbar-theme-${this.config.theme}`,
+                `dg-theme-${this.config.theme ?? 'default'}`,
             );
             if (this.hasTopBar) {
                 this.document.body.classList.add('dg-has-topbar');

@@ -1,17 +1,11 @@
-import { Component, effect, inject, NgModuleFactory, OnInit, signal, Type, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageTitleService } from '../../services/page-title.service';
 import { NavigationService } from '../../services/public-api';
 import { TocService } from '../../services/toc.service';
-import { TableOfContentsComponent } from '../../shared/toc/toc.component';
-import { ComponentViewerComponent } from '../component-viewer/component-viewer.component';
-import { DocHeaderComponent } from '../../shared/doc-header/doc-header.component';
-import { ContentViewerComponent } from '../../shared/content-viewer/content-viewer.component';
-import { DocPagesLinksComponent } from '../../shared/doc-pages-links/doc-pages-links.component';
-import { DocMetaComponent } from '../../shared/doc-meta/doc-meta.component';
 import { FooterComponent } from '../../shared/footer/footer.component';
-import { AssetsContentPathPipe } from '../../shared/pipes/assets-content-path.pipe';
 import { IsComponentDocPipe } from '../../shared/pipes/nav.pipe';
+import { ThemeOutletComponent } from '../../theme/theme-outlet.component';
 
 @Component({
     selector: 'dg-doc-viewer',
@@ -22,17 +16,7 @@ import { IsComponentDocPipe } from '../../shared/pipes/nav.pipe';
         '[class.dg-doc-viewer--toc]': 'hasContentToc()',
     },
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [
-        ComponentViewerComponent,
-        DocHeaderComponent,
-        ContentViewerComponent,
-        DocPagesLinksComponent,
-        DocMetaComponent,
-        TableOfContentsComponent,
-        FooterComponent,
-        AssetsContentPathPipe,
-        IsComponentDocPipe,
-    ],
+    imports: [FooterComponent, IsComponentDocPipe, ThemeOutletComponent],
 })
 export class DocViewerComponent implements OnInit {
     private route = inject(ActivatedRoute);
@@ -46,16 +30,12 @@ export class DocViewerComponent implements OnInit {
 
     readonly hasContentToc = signal(false);
 
-    /** Component type for the current example. */
-    exampleComponentType: Type<any> | null = null;
-
-    exampleModuleFactory: NgModuleFactory<any> | null = null;
-
     readonly docItem = this.navigationService.docItem;
 
-    readonly docPages = this.navigationService.docPages;
-
-    @ViewChild('toc') tableOfContents!: TableOfContentsComponent;
+    readonly componentPageInputs = computed(() => {
+        const docItem = this.docItem();
+        return docItem ? { docItem } : {};
+    });
 
     constructor() {
         effect(() => {

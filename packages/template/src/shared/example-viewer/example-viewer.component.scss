@@ -44,11 +44,13 @@
 
     .dg-example-viewer-wrapper {
         border: 1px solid variables.$dg-border-color;
-        border-radius: 2px;
+        border-radius: variables.$dg-border-radius;
     }
 
     .dg-example-viewer-header {
         border-bottom: 1px solid variables.$dg-border-color;
+        border-top-left-radius: calc(#{variables.$dg-border-radius} - 1px);
+        border-top-right-radius: calc(#{variables.$dg-border-radius} - 1px);
         padding: 5px 20px;
         background: variables.$dg-gray-100;
         color: variables.$dg-gray-700;
@@ -92,6 +94,9 @@
 
     .dg-example-viewer-sources {
         border-top: 1px solid variables.$dg-border-color;
+        border-bottom-left-radius: calc(#{variables.$dg-border-radius} - 1px);
+        border-bottom-right-radius: calc(#{variables.$dg-border-radius} - 1px);
+        overflow: hidden;
         display: block;
         flex-direction: column;
         transition: opacity 1s;

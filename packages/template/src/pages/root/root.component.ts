@@ -5,8 +5,7 @@ import { filter, map, merge, of } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { GlobalContext } from '../../services/public-api';
 import { NavigationItem } from '../../interfaces';
-import { NavbarComponent } from '../../shared/navbar/navbar.component';
-import { SidebarComponent } from '../../shared/sidebar/sidebar.component';
+import { ThemeOutletComponent } from '../../theme/theme-outlet.component';
 
 @Component({
     selector: 'dg-root-actual',
@@ -18,7 +17,7 @@ import { SidebarComponent } from '../../shared/sidebar/sidebar.component';
         '[class.dg-navbar-hidden]': '!showNavbar()',
     },
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NavbarComponent, SidebarComponent, RouterOutlet],
+    imports: [ThemeOutletComponent, RouterOutlet],
 })
 export class ActualRootComponent {
     public global = inject(GlobalContext);
@@ -42,6 +41,8 @@ export class ActualRootComponent {
         const items = this.navigationService.channel()?.items;
         return items?.length ? (items as NavigationItem[]) : [];
     });
+
+    sidebarInputs = computed(() => ({ menus: this.sidebarMenus() }));
 
     showSidebar = computed(() => {
         if (this.navigationService.standalonePage()) {
