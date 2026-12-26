@@ -195,7 +195,7 @@ describe('#theme-resolver', () => {
         expect(builtinContent).not.toContain(`&#x27;`);
 
         const resolved = await resolver.resolve('./my-theme');
-        const content = renderSiteThemeContent(resolved, `${cwd}/.docgeni/site/src/app/content`);
+        const content = renderSiteThemeContent(resolved, `${cwd}/.docgeni/site/src/app/content`).replace(/\r\n/g, '\n');
         expect(content).toContain(`import themeLayer0 from 'docgeni-theme-base';`);
         expect(content).toContain(`import themeLayer1 from '../../../../../my-theme/index';`);
         expect(content).toContain(`provideDocgeniTheme(\n    themeLayer0,\n    themeLayer1,\n)`);
