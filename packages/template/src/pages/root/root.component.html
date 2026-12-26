@@ -1,10 +1,10 @@
 @if (global.isSidebarLayout) {
   @if (showSidebar()) {
-    <dg-sidebar [menus]="sidebarMenus()"></dg-sidebar>
+    <dg-theme-outlet name="sidebar" [inputs]="sidebarInputs()" />
   }
   <div class="dg-body">
     @if (showNavbar()) {
-      <dg-navbar></dg-navbar>
+      <dg-theme-outlet name="navbar" />
     }
     <div class="dg-body-scroll dg-scroll-container">
       <router-outlet></router-outlet>
@@ -12,10 +12,10 @@
   </div>
 } @else {
   @if (showNavbar()) {
-    <dg-navbar></dg-navbar>
+    <dg-theme-outlet name="navbar" />
   }
   @if (showSidebar()) {
-    <dg-sidebar [menus]="sidebarMenus()"></dg-sidebar>
+    <dg-theme-outlet name="sidebar" [inputs]="sidebarInputs()" />
   }
   <router-outlet></router-outlet>
 }

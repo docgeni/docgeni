@@ -137,6 +137,36 @@ describe('GlobalContext', () => {
         });
     });
 
+    describe('theme', () => {
+        beforeEach(() => {
+            document.body.className = '';
+        });
+
+        afterEach(() => {
+            document.body.className = '';
+        });
+
+        it('should add only dg-theme-default without dg-navbar-theme classes by default', () => {
+            createGlobalContext({
+                defaultLocale: 'zh-cn',
+                mode: 'full',
+            } as DocgeniSiteConfig);
+            expect(document.body.classList.contains('dg-theme-default')).toBe(true);
+            expect(document.body.classList.contains('dg-navbar-theme-default')).toBe(false);
+            expect(document.body.classList.contains('dg-navbar-theme-undefined')).toBe(false);
+        });
+
+        it('should add only dg-theme-angular without dg-navbar-theme-angular for angular theme', () => {
+            createGlobalContext({
+                defaultLocale: 'zh-cn',
+                mode: 'full',
+                theme: 'angular',
+            } as DocgeniSiteConfig);
+            expect(document.body.classList.contains('dg-theme-angular')).toBe(true);
+            expect(document.body.classList.contains('dg-navbar-theme-angular')).toBe(false);
+        });
+    });
+
     it('should get now timestamp success', () => {
         spectator = createService();
         const beforeTimestamp = new Date().getTime();
@@ -226,10 +256,7 @@ describe('GlobalContext', () => {
             contentsPath: 'openapi-contents-zh-cn.json',
         };
         req.flush(data);
-        const contentsReq = spectator.expectOne(
-            `assets/content/openapi-contents-zh-cn.json?t=${mockNowTimestamp}`,
-            HttpMethod.GET,
-        );
+        const contentsReq = spectator.expectOne(`assets/content/openapi-contents-zh-cn.json?t=${mockNowTimestamp}`, HttpMethod.GET);
         contentsReq.flush({ 'api-operation-listPets': '<div class="dg-openapi">inline</div>' });
         await promise;
         expect(spectator.service.docItems[0].content).toBe('<div class="dg-openapi">inline</div>');

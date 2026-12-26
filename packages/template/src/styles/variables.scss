@@ -125,14 +125,6 @@ $dg-navbar-background-default: $dg-bg-color;
 $dg-navbar-box-shadow-default: var(--dg-navbar-box-shadow) !default;
 $dg-navbar-color-default: $dg-text-color;
 
-// angular theme
-$dg-navbar-background-angular: #3f51b5 !default;
-$dg-navbar-box-shadow-angular:
-    0 3px 5px -1px rgba(0, 0, 0, 0.2),
-    0 6px 10px 0 rgba(0, 0, 0, 0.14),
-    0 1px 18px 0 rgba(0, 0, 0, 0.12) !default;
-$dg-navbar-color-angular: $dg-white !default;
-
 $dg-hero-background: var(--dg-hero-banner-bg-color) !default;
 $dg-hero-launch-title-color: var(--dg-hero-launch-title-color) !default;
 

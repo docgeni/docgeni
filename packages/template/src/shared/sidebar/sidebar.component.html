@@ -11,74 +11,76 @@
   <dg-search></dg-search>
 }
 <div class="dg-menu">
-  @for (menu of menus; track menu) {
-    <ng-container class="menu-item">
-      <ng-container *ngTemplateOutlet="navTemplate; context: { $implicit: menu }"></ng-container>
-    </ng-container>
-  }
+  <div class="dg-menu-body">
+    @for (menu of menus; track menu) {
+      <ng-container class="menu-item">
+        <ng-container *ngTemplateOutlet="navTemplate; context: { $implicit: menu }"></ng-container>
+      </ng-container>
+    }
 
-  <ng-template let-menu #navTemplate>
-    @if (menu.items) {
-      @if (menu.items.length > 0) {
-        <div class="menu-group" [class.menu-group--open]="menuDisplayMap.get(menu)">
-          <div class="group-header" (click)="toggle(menu)">
-            @if (menu.title) {
-              <div class="group-title">
-                {{ menu.title }}
-              </div>
-            }
-            @if (menu.items && menu.items.length) {
-              <div class="group-arrow"><dg-icon [iconName]="'angleRight'"></dg-icon></div>
-            }
+    <ng-template let-menu #navTemplate>
+      @if (menu.items) {
+        @if (menu.items.length > 0) {
+          <div class="menu-group" [class.menu-group--open]="menuDisplayMap.get(menu)">
+            <div class="group-header" (click)="toggle(menu)">
+              @if (menu.title) {
+                <div class="group-title">
+                  {{ menu.title }}
+                </div>
+              }
+              @if (menu.items && menu.items.length) {
+                <div class="group-arrow"><dg-icon [iconName]="'angleRight'"></dg-icon></div>
+              }
+            </div>
+            <div class="group-body">
+              @for (menu of menu.items; track menu) {
+                <ng-container *ngTemplateOutlet="navTemplate; context: { $implicit: menu }"></ng-container>
+              }
+            </div>
           </div>
-          <div class="group-body">
-            @for (menu of menu.items; track menu) {
-              <ng-container *ngTemplateOutlet="navTemplate; context: { $implicit: menu }"></ng-container>
-            }
-          </div>
-        </div>
-      }
-    } @else {
-      @if (menu.isExternal) {
-        <div class="menu-item">
-          <a class="item-content" href="{{ menu.path }}" target="_blank">
-            <dg-icon class="external-icon" iconName="external"></dg-icon> {{ menu.title }}
-          </a>
-        </div>
+        }
       } @else {
-        <div
-          class="menu-item"
-          #routerLinkActive="routerLinkActive"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: !menu.examples }"
-        >
-          <a class="item-content" [routerLink]="['./' + menu.path]">
-            <div class="item-content-title">
-              @if (menu.method) {
-                <span class="dg-method dg-openapi-menu-method dg-method-{{ menu.method.toLowerCase() }}">{{
-                  menu.method.toUpperCase()
-                }}</span
-                ><span class="menu-title-text">{{ menu.title }}</span>
-              } @else {
-                {{ menu.title }}
-              }
-              @if (menu.subtitle) {
-                <span class="subtitle">{{ menu.subtitle }}</span>
-              }
-            </div>
-            <div class="item-content-label">
-              @if (menu.label) {
-                <dg-label [labelType]="menu.label.color">{{ menu.label.text }}</dg-label>
-              }
-            </div>
-          </a>
-        </div>
-        @if (menu.toc === 'menu' && routerLinkActive.isActive) {
-          <dg-toc class="dg-toc-menu"></dg-toc>
+        @if (menu.isExternal) {
+          <div class="menu-item">
+            <a class="item-content" href="{{ menu.path }}" target="_blank">
+              <dg-icon class="external-icon" iconName="external"></dg-icon> {{ menu.title }}
+            </a>
+          </div>
+        } @else {
+          <div
+            class="menu-item"
+            #routerLinkActive="routerLinkActive"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: !menu.examples }"
+          >
+            <a class="item-content" [routerLink]="['./' + menu.path]">
+              <div class="item-content-title">
+                @if (menu.method) {
+                  <span class="dg-method dg-openapi-menu-method dg-method-{{ menu.method.toLowerCase() }}">{{
+                    menu.method.toUpperCase()
+                  }}</span
+                  ><span class="menu-title-text">{{ menu.title }}</span>
+                } @else {
+                  {{ menu.title }}
+                }
+                @if (menu.subtitle) {
+                  <span class="subtitle">{{ menu.subtitle }}</span>
+                }
+              </div>
+              <div class="item-content-label">
+                @if (menu.label) {
+                  <dg-label [labelType]="menu.label.color">{{ menu.label.text }}</dg-label>
+                }
+              </div>
+            </a>
+          </div>
+          @if (menu.toc === 'menu' && routerLinkActive.isActive) {
+            <dg-toc class="dg-toc-menu"></dg-toc>
+          }
         }
       }
-    }
-  </ng-template>
+    </ng-template>
+  </div>
   @if (
     !global.actionNav && ((global.config.locales && global.config.locales.length > 1) || global.appearanceEnabled || global.config.repoUrl)
   ) {

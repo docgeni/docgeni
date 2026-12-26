@@ -4,12 +4,13 @@
   "private": "true",
   "description": "Docgeni - Angular Template Components",
   "peerDependencies": {
-    "@docsearch/js": "*",
-    "@docsearch/css": "*"
+    "@docsearch/css": "*",
+    "@docsearch/js": "*"
   },
   "dependencies": {
+    "@docsearch/css": "^5.3.0",
     "@docsearch/js": "^5.3.0",
-    "@docsearch/css": "^5.3.0"
+    "@fontsource/dm-mono": "^6.0.0"
   },
   "exports": {
     ".": {

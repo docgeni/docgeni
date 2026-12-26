@@ -3,6 +3,10 @@
 .dg-menu {
     overflow-x: hidden;
 
+    .dg-menu-body {
+        display: contents;
+    }
+
     .menu-group {
         cursor: pointer;
         .group-header {
