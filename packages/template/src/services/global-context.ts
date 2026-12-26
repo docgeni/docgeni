@@ -14,6 +14,7 @@ import {
 import { HttpClient } from '@angular/common/http';
 import { languageCompare } from '../utils/language-compare';
 import { Location } from '@angular/common';
+import { DOCGENI_THEME } from '../theme/theme';
 
 export const CONFIG_TOKEN = new InjectionToken('DOC_SITE_CONFIG');
 
@@ -62,6 +63,13 @@ export class GlobalContext {
 
     private document = inject(DOCUMENT);
 
+    private themeDefinition = inject(DOCGENI_THEME, { optional: true });
+
+    get themeName(): string {
+        const raw = this.themeDefinition?.name || this.config.theme || 'default';
+        return raw.replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'default';
+    }
+
     get isDefaultLocale() {
         return this.locale === this.config.defaultLocale;
     }
@@ -105,11 +113,7 @@ export class GlobalContext {
         }
 
         if (this.document.body) {
-            this.document.body.classList.add(
-                `dg-mode-${this.config.mode}`,
-                `dg-layout-${this.layout}`,
-                `dg-theme-${this.config.theme ?? 'default'}`,
-            );
+            this.document.body.classList.add(`dg-mode-${this.config.mode}`, `dg-layout-${this.layout}`, `dg-theme-${this.themeName}`);
             if (this.hasTopBar) {
                 this.document.body.classList.add('dg-has-topbar');
             }

@@ -30,10 +30,12 @@
     "strictTemplates": true
   },
   "include": [
-    "src/**/*.ts"
+    "src/**/*.ts"{{#each includes}},
+    "{{this}}"{{/each}}
   ],
   "exclude": [
     "src/**/*.spec.ts",
-    "src/assets"
+    "src/assets"{{#each excludes}},
+    "{{this}}"{{/each}}
   ]
 }

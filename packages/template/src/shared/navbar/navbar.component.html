@@ -1,13 +1,13 @@
-@if (global.isSidebarLayout && !navigationService.standalonePage()) {
+@if (navbar.showSidebarToggler()) {
   <button class="sidebar-toggler dg-btn dg-btn-primary" type="button" (click)="toggleSidebar()">
     <dg-icon iconName="list"></dg-icon>
   </button>
 }
 
-@if (global.isSiteLayout || navigationService.standalonePage()) {
+@if (navbar.showBrand()) {
   <div class="navbar-brand">
     <dg-logo></dg-logo>
-    <a [routerLink]="['/']" class="title">{{ global.config.title }}</a>
+    <a [routerLink]="['/']" class="title">{{ navbar.title }}</a>
   </div>
   <div class="nav nav-spacer">
     <a>&nbsp;</a>
@@ -16,52 +16,28 @@
 
 <button class="navbar-toggler dg-btn dg-btn-primary" type="button" (click)="toggleNavbar()"><dg-icon iconName="list"></dg-icon></button>
 @if (showChannel()) {
-  <div class="nav">
-    @for (channel of navigationService.navs(); track channel) {
-      @if (channel.isExternal) {
-        <a href="{{ channel.path }}" target="_blank">{{ channel.title }} <dg-icon iconName="external"></dg-icon> </a>
-      } @else if (!channel.path && channel.items?.length) {
-        <div dgDropdown class="nav-dropdown" routerLinkActive="active">
-          <span class="nav-dropdown-trigger">
-            {{ channel.title }}
-            <dg-icon iconName="angleRight" class="nav-dropdown-icon"></dg-icon>
-          </span>
-          <dg-dropdown-menu>
-            @for (child of channel.items; track child) {
-              @if ($any(child).isExternal) {
-                <a class="dg-dropdown-item" href="{{ child.path }}" target="_blank">
-                  {{ child.title }} <dg-icon iconName="external"></dg-icon>
-                </a>
-              } @else {
-                <a class="dg-dropdown-item" [routerLink]="[child.path]" routerLinkActive="active">{{ child.title }}</a>
-              }
-            }
-          </dg-dropdown-menu>
-        </div>
-      } @else {
-        <a [routerLink]="channel.path" routerLinkActive="active">{{ channel.title }}</a>
-      }
-    }
-  </div>
+  <dg-navbar-nav></dg-navbar-nav>
 }
 <div class="spacer"></div>
 @if (showActions()) {
   <div class="action-items">
-    @if (!global.searchDisabled) {
+    @if (navbar.searchEnabled) {
       <dg-search class="action-item search-container"></dg-search>
     }
-    @if (global.config.locales && global.config.locales.length > 1) {
+    @if (navbar.showLocales) {
       <dg-locales-selector class="action-icon-item"></dg-locales-selector>
     }
-    @if (global.appearanceEnabled) {
+    @if (navbar.appearanceEnabled) {
       <dg-themes-selector class="action-icon-item"></dg-themes-selector>
     }
-    @if (global.config.repoUrl) {
-      <a class="action-icon-item" href="{{ global.config.repoUrl }}" target="_blank">
+    <ng-content select="[dgNavbarActions]"></ng-content>
+    @if (navbar.repoUrl) {
+      <a class="action-icon-item" href="{{ navbar.repoUrl }}" target="_blank">
         <button type="button" class="action-icon">
           <dg-icon iconName="github"></dg-icon>
         </button>
       </a>
     }
+    <ng-content select="[dgNavbarActionsEnd]"></ng-content>
   </div>
 }

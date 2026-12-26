@@ -505,4 +505,54 @@ describe('#site-plugin', () => {
             expect(newAppConfig).toContain(`...DOCGENI_SITE_PROVIDERS`);
         });
     });
+
+    describe('theme compilation and styles', () => {
+        it('should append local theme styles after built-in styles and include local theme ts files in tsconfig', async () => {
+            await writeFilesToHost(context.host, {
+                [`${DEFAULT_TEST_ROOT_PATH}/my-theme/index.ts`]: `
+                    export default {
+                        name: 'my-theme',
+                        extends: 'default',
+                        styles: ['./theme.scss'],
+                    };
+                `,
+                [`${DEFAULT_TEST_ROOT_PATH}/my-theme/theme.scss`]: `.my-theme { color: blue; }`,
+            });
+            updateContextConfig(context, { theme: './my-theme' });
+
+            await context.hooks.beforeRun.promise();
+
+            const angularJson = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/angular.json`));
+            expect(angularJson.projects.site.architect.build.options.styles).toEqual(['src/styles.scss', '../../my-theme/theme.scss']);
+
+            const tsconfig = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/tsconfig.app.json`));
+            expect(tsconfig.include).toEqual(['src/**/*.ts', '../../my-theme/**/*.ts']);
+            expect(tsconfig.exclude).toEqual(['src/**/*.spec.ts', 'src/assets', '../../my-theme/**/*.spec.ts']);
+        });
+
+        it('should append npm package theme styles after built-in styles', async () => {
+            await writeFilesToHost(context.host, {
+                [`${DEFAULT_TEST_ROOT_PATH}/node_modules/docgeni-theme-demo/package.json`]: JSON.stringify({
+                    name: 'docgeni-theme-demo',
+                    module: './index.mjs',
+                }),
+                [`${DEFAULT_TEST_ROOT_PATH}/node_modules/docgeni-theme-demo/index.mjs`]: `
+                    export default {
+                        name: 'demo',
+                        styles: './styles.css',
+                    };
+                `,
+                [`${DEFAULT_TEST_ROOT_PATH}/node_modules/docgeni-theme-demo/styles.css`]: `.demo {}`,
+            });
+            updateContextConfig(context, { theme: 'docgeni-theme-demo' });
+
+            await context.hooks.beforeRun.promise();
+
+            const angularJson = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/angular.json`));
+            expect(angularJson.projects.site.architect.build.options.styles).toEqual([
+                'src/styles.scss',
+                '../../node_modules/docgeni-theme-demo/styles.css',
+            ]);
+        });
+    });
 });

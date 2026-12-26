@@ -9,6 +9,7 @@ import { ComponentApiComponent, ComponentEmptyComponent, ComponentExamplesCompon
 import { HomeComponent } from '../pages/home/home.component';
 import { ExampleIsolatedViewerComponent } from '../pages/example/example.component';
 import { ActualRootComponent } from '../pages/root/root.component';
+import { THEME_LAYOUT } from '../theme/theme';
 
 const componentChildrenRoutes: Routes = [
     {
@@ -44,9 +45,11 @@ export class RouterResetService {
     private router = inject(Router);
     private global = inject(GlobalContext);
     private navigationService = inject(NavigationService);
+    private themeLayout = inject(THEME_LAYOUT, { optional: true });
 
     resetRoutes() {
         const config = this.router.config;
+        const rootLayout = this.themeLayout ?? ActualRootComponent;
         const routes: Routes = [
             {
                 path: '',
@@ -60,13 +63,13 @@ export class RouterResetService {
             ...this.global.config.locales!.map((locale) => {
                 return {
                     path: locale.key,
-                    component: ActualRootComponent,
+                    component: rootLayout,
                     children: routes,
                 };
             }),
             {
                 path: '',
-                component: ActualRootComponent,
+                component: rootLayout,
                 children: routes,
             },
             {

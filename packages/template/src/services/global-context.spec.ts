@@ -6,7 +6,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { HttpClient, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { Location } from '@angular/common';
-import { PLATFORM_ID } from '@angular/core';
+import { PLATFORM_ID, Provider } from '@angular/core';
+import { DOCGENI_THEME } from '../theme/theme';
 
 describe('GlobalContext', () => {
     let spectator: SpectatorHttp<GlobalContext>;
@@ -27,6 +28,7 @@ describe('GlobalContext', () => {
         config: Partial<DocgeniSiteConfig>,
         options?: {
             url?: string;
+            providers?: Provider[];
         },
     ) {
         TestBed.resetTestingModule();
@@ -35,6 +37,7 @@ describe('GlobalContext', () => {
             providers: [
                 GlobalContext,
                 { provide: CONFIG_TOKEN, useValue: config },
+                ...(options?.providers || []),
                 provideHttpClient(withXhr(), withInterceptorsFromDi()),
                 provideHttpClientTesting(),
             ],
@@ -164,6 +167,28 @@ describe('GlobalContext', () => {
             } as DocgeniSiteConfig);
             expect(document.body.classList.contains('dg-theme-angular')).toBe(true);
             expect(document.body.classList.contains('dg-navbar-theme-angular')).toBe(false);
+        });
+
+        it('should prefer DOCGENI_THEME name and sanitize path or package specifiers', () => {
+            const themeContext = createGlobalContext(
+                {
+                    defaultLocale: 'zh-cn',
+                    theme: './themes/custom',
+                } as DocgeniSiteConfig,
+                {
+                    providers: [{ provide: DOCGENI_THEME, useValue: { name: 'brand-docs' } }],
+                },
+            );
+            expect(themeContext.themeName).toBe('brand-docs');
+            expect(document.body.classList.contains('dg-theme-brand-docs')).toBe(true);
+
+            document.body.className = '';
+            const sanitizedContext = createGlobalContext({
+                defaultLocale: 'zh-cn',
+                theme: '@acme/docgeni-theme',
+            } as DocgeniSiteConfig);
+            expect(sanitizedContext.themeName).toBe('acme-docgeni-theme');
+            expect(document.body.classList.contains('dg-theme-acme-docgeni-theme')).toBe(true);
         });
 
         it('should resolve themeConfig.search defaults and overrides', () => {

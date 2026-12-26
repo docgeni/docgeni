@@ -1,0 +1,270 @@
+import * as systemPath from 'path';
+import { toolkit } from '@docgeni/toolkit';
+import { createTestDocgeniFsHost } from '../../toolkit/src/testing';
+import { ValidationError } from './errors';
+import { renderSiteThemeContent, ThemeResolver } from './theme-resolver';
+
+describe('#theme-resolver', () => {
+    const cwd = '/D/project';
+
+    beforeAll(() => {
+        toolkit.initialize({
+            baseDir: systemPath.resolve(__dirname),
+        });
+    });
+
+    it('should resolve built-in default, angular, and vue themes', async () => {
+        const host = createTestDocgeniFsHost({});
+        const resolver = new ThemeResolver(host, cwd);
+
+        const defaultTheme = await resolver.resolve('default');
+        expect(defaultTheme.kind).toBe('builtin');
+        expect(defaultTheme.name).toBe('default');
+        expect(defaultTheme.chain.map((layer) => layer.name)).toEqual(['default']);
+        expect(defaultTheme.defaults).toEqual({});
+        expect(defaultTheme.styles).toEqual([]);
+
+        const angularTheme = await resolver.resolve('angular');
+        expect(angularTheme.kind).toBe('builtin');
+        expect(angularTheme.name).toBe('angular');
+        expect(angularTheme.chain.map((layer) => layer.name)).toEqual(['default', 'angular']);
+
+        const vueTheme = await resolver.resolve('vue');
+        expect(vueTheme.kind).toBe('builtin');
+        expect(vueTheme.name).toBe('vue');
+        expect(vueTheme.chain.map((layer) => layer.name)).toEqual(['default', 'vue']);
+        expect(vueTheme.defaults).toEqual({
+            layout: 'sidebar',
+            nav: { channel: true, action: true },
+            toc: 'content',
+        });
+    });
+
+    it('should resolve a local directory theme with explicit styles and extends', async () => {
+        const host = createTestDocgeniFsHost({
+            [`${cwd}/themes/brand/index.ts`]: `
+                import { defineTheme } from '@docgeni/template';
+                import { BrandNavbarComponent } from './navbar.component';
+
+                export default defineTheme({
+                    name: 'brand',
+                    extends: 'vue',
+                    themeConfig: {
+                        nav: { action: false },
+                        toc: 'menu',
+                    },
+                    outlets: {
+                        navbar: BrandNavbarComponent,
+                    },
+                    styles: ['./styles/theme.scss'],
+                });
+            `,
+            [`${cwd}/themes/brand/styles/theme.scss`]: `.brand { color: red; }`,
+        });
+
+        const resolver = new ThemeResolver(host, cwd);
+        const resolved = await resolver.resolve('./themes/brand');
+        expect(resolved.kind).toBe('local');
+        expect(resolved.name).toBe('brand');
+        expect(resolved.chain.map((layer) => layer.name)).toEqual(['default', 'vue', 'brand']);
+        expect(resolved.defaults).toEqual({
+            layout: 'sidebar',
+            nav: { channel: true, action: false },
+            toc: 'menu',
+        });
+        expect(resolved.styles).toEqual([`${cwd}/themes/brand/styles/theme.scss`]);
+    });
+
+    it('should auto-discover convention styles.scss in a local directory theme', async () => {
+        const host = createTestDocgeniFsHost({
+            [`${cwd}/.docgeni/my-theme/index.ts`]: `
+                export default {
+                    extends: 'default',
+                };
+            `,
+            [`${cwd}/.docgeni/my-theme/styles.scss`]: `body { color: #333; }`,
+        });
+
+        const resolver = new ThemeResolver(host, cwd);
+        const resolved = await resolver.resolve('./.docgeni/my-theme');
+        expect(resolved.name).toBe('my-theme');
+        expect(resolved.styles).toEqual([`${cwd}/.docgeni/my-theme/styles.scss`]);
+    });
+
+    it('should resolve a local single-file theme with or without extension and variable reference', async () => {
+        const host = createTestDocgeniFsHost({
+            [`${cwd}/custom-theme.ts`]: `
+                const theme = {
+                    name: 'single-file',
+                    themeConfig: {
+                        layout: 'site',
+                    },
+                    styles: './custom.css',
+                };
+                export default theme;
+            `,
+            [`${cwd}/custom.css`]: `.custom {}`,
+        });
+
+        const resolver = new ThemeResolver(host, cwd);
+        const resolved = await resolver.resolve('./custom-theme');
+        expect(resolved.kind).toBe('local');
+        expect(resolved.name).toBe('single-file');
+        expect(resolved.chain[0].isSingleFile).toBe(true);
+        expect(resolved.defaults).toEqual({ layout: 'site' });
+        expect(resolved.styles).toEqual([`${cwd}/custom.css`]);
+    });
+
+    it('should resolve npm package themes (unscoped and scoped) and inheritance chain styles in order', async () => {
+        const host = createTestDocgeniFsHost({
+            [`${cwd}/node_modules/docgeni-theme-base/package.json`]: JSON.stringify({
+                name: 'docgeni-theme-base',
+                module: './fesm2022/index.mjs',
+            }),
+            [`${cwd}/node_modules/docgeni-theme-base/fesm2022/index.mjs`]: `
+                export default {
+                    name: 'base-pkg',
+                    themeConfig: {
+                        layout: 'site',
+                        nav: { channel: true },
+                    },
+                    styles: '../styles/base.css',
+                };
+            `,
+            [`${cwd}/node_modules/docgeni-theme-base/styles/base.css`]: `.base {}`,
+            [`${cwd}/node_modules/@acme/docgeni-theme-pro/package.json`]: JSON.stringify({
+                name: '@acme/docgeni-theme-pro',
+                exports: {
+                    '.': {
+                        default: './index.mjs',
+                    },
+                },
+                docgeni: {
+                    styles: ['./pro.scss'],
+                },
+            }),
+            [`${cwd}/node_modules/@acme/docgeni-theme-pro/index.mjs`]: `
+                export default {
+                    name: 'acme-pro',
+                    extends: 'docgeni-theme-base',
+                    themeConfig: {
+                        toc: 'hidden',
+                    },
+                };
+            `,
+            [`${cwd}/node_modules/@acme/docgeni-theme-pro/pro.scss`]: `.pro {}`,
+        });
+
+        const resolver = new ThemeResolver(host, cwd);
+        const resolved = await resolver.resolve('@acme/docgeni-theme-pro');
+        expect(resolved.kind).toBe('package');
+        expect(resolved.name).toBe('acme-pro');
+        expect(resolved.chain.map((layer) => layer.name)).toEqual(['base-pkg', 'acme-pro']);
+        expect(resolved.defaults).toEqual({
+            layout: 'site',
+            nav: { channel: true },
+            toc: 'hidden',
+        });
+        expect(resolved.styles).toEqual([
+            `${cwd}/node_modules/docgeni-theme-base/styles/base.css`,
+            `${cwd}/node_modules/@acme/docgeni-theme-pro/pro.scss`,
+        ]);
+    });
+
+    it('should render content/theme.ts for built-in, local, and npm package themes', async () => {
+        const host = createTestDocgeniFsHost({
+            [`${cwd}/node_modules/docgeni-theme-base/package.json`]: JSON.stringify({
+                name: 'docgeni-theme-base',
+                main: './index.js',
+            }),
+            [`${cwd}/node_modules/docgeni-theme-base/index.js`]: `export default { name: 'base' };`,
+            [`${cwd}/my-theme/index.ts`]: `
+                export default {
+                    name: 'local-child',
+                    extends: 'docgeni-theme-base',
+                };
+            `,
+        });
+
+        const resolver = new ThemeResolver(host, cwd);
+        const builtinResolved = await resolver.resolve('vue');
+        const builtinContent = renderSiteThemeContent(builtinResolved, `${cwd}/.docgeni/site/src/app/content`);
+        expect(builtinContent).toContain(`import { provideDocgeniTheme, BUILTIN_THEMES } from '@docgeni/template';`);
+        expect(builtinContent).toContain(`BUILTIN_THEMES['default']`);
+        expect(builtinContent).toContain(`BUILTIN_THEMES['vue']`);
+        expect(builtinContent).not.toContain(`&#x27;`);
+
+        const resolved = await resolver.resolve('./my-theme');
+        const content = renderSiteThemeContent(resolved, `${cwd}/.docgeni/site/src/app/content`);
+        expect(content).toContain(`import themeLayer0 from 'docgeni-theme-base';`);
+        expect(content).toContain(`import themeLayer1 from '../../../../../my-theme/index';`);
+        expect(content).toContain(`provideDocgeniTheme(\n    themeLayer0,\n    themeLayer1,\n)`);
+    });
+
+    it('should fail when local theme path does not exist or directory has no entry file', async () => {
+        const host = createTestDocgeniFsHost({
+            [`${cwd}/empty-theme/README.md`]: '# empty',
+        });
+        const resolver = new ThemeResolver(host, cwd);
+
+        await expectAsync(resolver.resolve('./missing-theme')).toBeRejectedWithError(
+            ValidationError,
+            /Theme path "\.\/missing-theme" does not exist/,
+        );
+        await expectAsync(resolver.resolve('./empty-theme')).toBeRejectedWithError(
+            ValidationError,
+            /Theme directory "\.\/empty-theme" has no entry file/,
+        );
+    });
+
+    it('should fail when npm theme package cannot be resolved', async () => {
+        const host = createTestDocgeniFsHost({});
+        const resolver = new ThemeResolver(host, cwd);
+
+        await expectAsync(resolver.resolve('docgeni-theme-non-existent-pkg')).toBeRejectedWithError(
+            ValidationError,
+            /Cannot resolve theme package "docgeni-theme-non-existent-pkg"/,
+        );
+    });
+
+    it('should fail when theme default export is missing or invalid', async () => {
+        const host = createTestDocgeniFsHost({
+            [`${cwd}/no-default.ts`]: `export const foo = 1;`,
+            [`${cwd}/non-object.ts`]: `export default 'not-an-object';`,
+            [`${cwd}/unknown-key.ts`]: `export default { nope: true };`,
+            [`${cwd}/bad-outlet.ts`]: `export default { outlets: { invalidSlot: Foo } };`,
+            [`${cwd}/bad-theme-config.ts`]: `export default { themeConfig: { layout: 'grid' } };`,
+            [`${cwd}/missing-style.ts`]: `export default { styles: './nope.scss' };`,
+        });
+        const resolver = new ThemeResolver(host, cwd);
+
+        await expectAsync(resolver.resolve('./no-default.ts')).toBeRejectedWithError(ValidationError, /must have a default export/);
+        await expectAsync(resolver.resolve('./non-object.ts')).toBeRejectedWithError(
+            ValidationError,
+            /default export must be a theme definition object/,
+        );
+        await expectAsync(resolver.resolve('./unknown-key.ts')).toBeRejectedWithError(ValidationError, /has unknown property "nope"/);
+        await expectAsync(resolver.resolve('./bad-outlet.ts')).toBeRejectedWithError(
+            ValidationError,
+            /outlets has unknown slot "invalidSlot"/,
+        );
+        await expectAsync(resolver.resolve('./bad-theme-config.ts')).toBeRejectedWithError(
+            ValidationError,
+            /themeConfig\.layout must be sidebar or site/,
+        );
+        await expectAsync(resolver.resolve('./missing-style.ts')).toBeRejectedWithError(
+            ValidationError,
+            /style "\.\/nope\.scss" does not exist/,
+        );
+    });
+
+    it('should fail on circular theme inheritance', async () => {
+        const host = createTestDocgeniFsHost({
+            [`${cwd}/theme-a.ts`]: `export default { extends: './theme-b.ts' };`,
+            [`${cwd}/theme-b.ts`]: `export default { extends: './theme-a.ts' };`,
+        });
+        const resolver = new ThemeResolver(host, cwd);
+
+        await expectAsync(resolver.resolve('./theme-a.ts')).toBeRejectedWithError(ValidationError, /Circular theme inheritance detected/);
+    });
+});

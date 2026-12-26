@@ -1,7 +1,8 @@
 import { Plugin } from './plugin';
 import { DocgeniContext } from '../docgeni.interface';
-import { DocgeniSiteConfig } from '../interfaces';
+import { DocgeniBuiltinTheme, DocgeniSiteConfig } from '../interfaces';
 import { toolkit } from '@docgeni/toolkit';
+import { isBuiltinTheme, renderSiteThemeContent, resolveBuiltinThemeSync } from '../theme-resolver';
 
 const PLUGIN_NAME = 'SiteConfigPlugin';
 
@@ -9,11 +10,16 @@ export class ConfigPlugin implements Plugin {
     apply(docgeni: DocgeniContext): void {
         docgeni.hooks.compilation.tap(PLUGIN_NAME, (compilation) => {
             compilation.hooks.buildSucceed.tap(PLUGIN_NAME, () => {
+                const resolvedTheme =
+                    docgeni.resolvedTheme ||
+                    resolveBuiltinThemeSync(
+                        isBuiltinTheme(docgeni.config.theme) ? (docgeni.config.theme as DocgeniBuiltinTheme) : 'default',
+                    );
                 const siteConfig: DocgeniSiteConfig = {
                     title: docgeni.config.title,
                     description: docgeni.config.description,
                     mode: docgeni.config.mode,
-                    theme: docgeni.config.theme,
+                    theme: resolvedTheme.name,
                     themeConfig: docgeni.config.themeConfig as DocgeniSiteConfig['themeConfig'],
                     baseHref: docgeni.config.baseHref,
                     locales: docgeni.config.locales,
@@ -32,6 +38,10 @@ export class ConfigPlugin implements Plugin {
                     siteConfig: JSON.stringify(siteConfig, null, 4),
                 });
                 compilation.addEmitFiles(outputConfigPath, content);
+
+                const outputThemePath = toolkit.path.resolve(docgeni.paths.absSiteContentPath, 'theme.ts');
+                const themeContent = renderSiteThemeContent(resolvedTheme, docgeni.paths.absSiteContentPath);
+                compilation.addEmitFiles(outputThemePath, themeContent);
             });
         });
     }

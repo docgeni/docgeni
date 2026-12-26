@@ -224,6 +224,124 @@ describe('#config', () => {
             expect(docgeni.config.themeConfig?.nav).toEqual({ channel: false, action: false });
         });
 
+        it('should apply built-in vue theme defaults and merge in order: theme < explicit mode < user themeConfig', () => {
+            const vueOnly = new Docgeni({
+                config: {
+                    theme: 'vue',
+                },
+            });
+            expect(vueOnly.config.themeConfig).toEqual({
+                layout: 'sidebar',
+                nav: { channel: true, action: true },
+                toc: 'content',
+                footer: undefined,
+                search: { disable: false, provider: 'local' },
+            });
+
+            const vueWithMode = new Docgeni({
+                config: {
+                    theme: 'vue',
+                    mode: 'full',
+                },
+            });
+            expect(vueWithMode.config.themeConfig).toEqual({
+                layout: 'site',
+                nav: { channel: true, action: true },
+                toc: 'content',
+                footer: undefined,
+                search: { disable: false, provider: 'local' },
+            });
+
+            const vueWithModeAndUser = new Docgeni({
+                config: {
+                    theme: 'vue',
+                    mode: 'lite',
+                    themeConfig: {
+                        nav: { channel: true, action: false },
+                        toc: 'menu',
+                    },
+                },
+            });
+            expect(vueWithModeAndUser.config.themeConfig).toEqual({
+                layout: 'sidebar',
+                nav: { channel: true, action: false },
+                toc: 'menu',
+                footer: undefined,
+                search: { disable: false, provider: 'local' },
+            });
+        });
+
+        it('should merge external theme defaults, explicit mode defaults, and user themeConfig in order', async () => {
+            const cwd = process.cwd();
+            docgeniHost.writeFile(
+                `${cwd}/my-theme/index.ts`,
+                `export default {
+                    name: 'custom-theme',
+                    themeConfig: {
+                        layout: 'site',
+                        nav: { channel: true, action: false },
+                        toc: 'menu',
+                        footer: 'theme footer',
+                    },
+                };`,
+            );
+
+            const themeOnly = new Docgeni({
+                config: {
+                    theme: './my-theme',
+                },
+                host: docgeniHost,
+            });
+            await themeOnly.resolveTheme();
+            expect(themeOnly.config.themeConfig).toEqual({
+                layout: 'site',
+                nav: { channel: true, action: false },
+                toc: 'menu',
+                footer: 'theme footer',
+                search: { disable: false, provider: 'local' },
+            });
+            expect(themeOnly.config.toc).toBe('menu');
+            expect(themeOnly.config.footer).toBe('theme footer');
+
+            const withExplicitMode = new Docgeni({
+                config: {
+                    theme: './my-theme',
+                    mode: 'lite',
+                },
+                host: docgeniHost,
+            });
+            await withExplicitMode.resolveTheme();
+            expect(withExplicitMode.config.themeConfig).toEqual({
+                layout: 'sidebar',
+                nav: { channel: false, action: false },
+                toc: 'menu',
+                footer: 'theme footer',
+                search: { disable: false, provider: 'local' },
+            });
+
+            const withUserOverride = new Docgeni({
+                config: {
+                    theme: './my-theme',
+                    mode: 'lite',
+                    themeConfig: {
+                        layout: 'site',
+                        nav: { action: true },
+                        toc: 'hidden',
+                        footer: 'user footer',
+                    },
+                },
+                host: docgeniHost,
+            });
+            await withUserOverride.resolveTheme();
+            expect(withUserOverride.config.themeConfig).toEqual({
+                layout: 'site',
+                nav: { channel: false, action: true },
+                toc: 'hidden',
+                footer: 'user footer',
+                search: { disable: false, provider: 'local' },
+            });
+        });
+
         it('should normalize lib and keep libs compatible', () => {
             const library = {
                 name: 'alib',
@@ -418,6 +536,39 @@ describe('#config', () => {
                         host: docgeniHost,
                     }),
             ).toThrowError('themeConfig.search.provider must be local or algolia, current is elastic');
+        });
+
+        it('should throw error when theme path, package, or export is invalid during verifyConfig', async () => {
+            const cwd = process.cwd();
+            docgeniHost.writeFile(`${cwd}/docs/index.md`, 'content');
+            docgeniHost.writeFile(`${cwd}/bad-theme.ts`, `export const x = 1;`);
+
+            await expectAsync(
+                new Docgeni({
+                    config: {
+                        theme: './not-exists-theme',
+                    },
+                    host: docgeniHost,
+                }).verifyConfig(),
+            ).toBeRejectedWithError(/Theme path "\.\/not-exists-theme" does not exist/);
+
+            await expectAsync(
+                new Docgeni({
+                    config: {
+                        theme: 'docgeni-theme-not-installed',
+                    },
+                    host: docgeniHost,
+                }).verifyConfig(),
+            ).toBeRejectedWithError(/Cannot resolve theme package "docgeni-theme-not-installed"/);
+
+            await expectAsync(
+                new Docgeni({
+                    config: {
+                        theme: './bad-theme.ts',
+                    },
+                    host: docgeniHost,
+                }).verifyConfig(),
+            ).toBeRejectedWithError(/must have a default export/);
         });
     });
 });
