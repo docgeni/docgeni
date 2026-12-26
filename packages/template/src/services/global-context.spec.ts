@@ -165,6 +165,47 @@ describe('GlobalContext', () => {
             expect(document.body.classList.contains('dg-theme-angular')).toBe(true);
             expect(document.body.classList.contains('dg-navbar-theme-angular')).toBe(false);
         });
+
+        it('should resolve themeConfig.search defaults and overrides', () => {
+            const defaultContext = createGlobalContext({
+                defaultLocale: 'zh-cn',
+            } as DocgeniSiteConfig);
+            expect(defaultContext.searchDisabled).toBe(false);
+            expect(defaultContext.resolveThemeConfig().search).toEqual({
+                disable: false,
+                provider: 'local',
+            });
+
+            const algoliaContext = createGlobalContext({
+                defaultLocale: 'zh-cn',
+                algolia: {
+                    apiKey: 'key',
+                    indexName: 'idx',
+                },
+            } as DocgeniSiteConfig);
+            expect(algoliaContext.resolveThemeConfig().search).toEqual({
+                disable: false,
+                provider: 'algolia',
+            });
+
+            const disabledContext = createGlobalContext({
+                defaultLocale: 'zh-cn',
+                themeConfig: {
+                    layout: 'sidebar',
+                    nav: { channel: false, action: true },
+                    toc: 'content',
+                    search: {
+                        disable: true,
+                        provider: 'local',
+                    },
+                },
+            } as DocgeniSiteConfig);
+            expect(disabledContext.searchDisabled).toBe(true);
+            expect(disabledContext.resolveThemeConfig().search).toEqual({
+                disable: true,
+                provider: 'local',
+            });
+        });
     });
 
     it('should get now timestamp success', () => {

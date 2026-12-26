@@ -330,7 +330,7 @@
     },
     "themeConfig": {
       "type": "object",
-      "description": "Theme layout, channel navigation, toc and footer",
+      "description": "Theme layout, channel navigation, toc, footer and search",
       "properties": {
         "layout": {
           "type": "string",
@@ -357,21 +357,21 @@
         "footer": {
           "type": "string",
           "description": "Footer HTML"
-        }
-      }
-    },
-    "search": {
-      "type": "object",
-      "description": "Search options",
-      "properties": {
-        "disable": {
-          "type": "boolean",
-          "description": "Hide the search box when set to true"
         },
-        "fulltext": {
-          "type": "string",
-          "enum": ["local", "algolia"],
-          "description": "Full-text search engine, default is local"
+        "search": {
+          "type": "object",
+          "description": "Search options",
+          "properties": {
+            "disable": {
+              "type": "boolean",
+              "description": "Hide the search box when set to true"
+            },
+            "provider": {
+              "type": "string",
+              "enum": ["local", "algolia"],
+              "description": "Search provider, default is local"
+            }
+          }
         }
       }
     }

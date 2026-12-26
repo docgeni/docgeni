@@ -47,7 +47,7 @@
 <div class="spacer"></div>
 @if (showActions()) {
   <div class="action-items">
-    @if (!global.config.search?.disable) {
+    @if (!global.searchDisabled) {
       <dg-search class="action-item search-container"></dg-search>
     }
     @if (global.config.locales && global.config.locales.length > 1) {

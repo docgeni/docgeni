@@ -70,8 +70,10 @@ describe('#search', () => {
         const initSearchSpy = vi.spyOn(searchService, 'initSearch').mockImplementation(() => undefined);
         try {
             (globalContext as any).config = {
-                search: {
-                    disable: true,
+                themeConfig: {
+                    search: {
+                        disable: true,
+                    },
                 },
             };
             spectator.detectChanges();

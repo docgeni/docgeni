@@ -135,6 +135,10 @@ export class GlobalContext {
         return this.resolveThemeConfig().nav.action;
     }
 
+    get searchDisabled(): boolean {
+        return this.resolveThemeConfig().search.disable;
+    }
+
     get isSidebarLayout(): boolean {
         return this.layout === 'sidebar';
     }
@@ -157,6 +161,8 @@ export class GlobalContext {
 
     resolveThemeConfig(): ResolvedDocgeniThemeConfig {
         const mode = this.config.mode;
+        const algolia = this.config.algolia;
+        const hasAlgolia = !!(algolia && algolia.apiKey && algolia.indexName);
         return {
             layout: this.config.themeConfig?.layout ?? (mode === 'full' ? 'site' : 'sidebar'),
             nav: {
@@ -165,6 +171,10 @@ export class GlobalContext {
             },
             toc: this.config.themeConfig?.toc ?? this.config.toc ?? 'content',
             footer: this.config.themeConfig?.footer ?? this.config.footer,
+            search: {
+                disable: this.config.themeConfig?.search?.disable ?? false,
+                provider: this.config.themeConfig?.search?.provider ?? (hasAlgolia ? 'algolia' : 'local'),
+            },
         };
     }
 

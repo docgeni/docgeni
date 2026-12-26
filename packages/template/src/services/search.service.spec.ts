@@ -108,51 +108,57 @@ describe('#SearchService', () => {
         }
     });
 
-    it('should default to local full-text search when search config is omitted', () => {
-        expect(spectator.service.fulltext).toBe('local');
+    it('should default to local search provider when themeConfig.search is omitted', () => {
+        expect(spectator.service.provider).toBe('local');
         expect(spectator.service.searchDisabled).toBe(false);
         expect(spectator.service.hasAlgolia).toBe(false);
     });
 
-    it('should use local full-text search when fulltext is explicitly local even if Algolia is configured', () => {
+    it('should use local search when provider is explicitly local even if Algolia is configured', () => {
         globalContextMock.config = {
             algolia: {
                 appId: 'test-app-id',
                 apiKey: 'test-api-key',
                 indexName: 'test-index',
             },
-            search: {
-                fulltext: 'local',
+            themeConfig: {
+                search: {
+                    provider: 'local',
+                },
             },
         };
-        expect(spectator.service.fulltext).toBe('local');
+        expect(spectator.service.provider).toBe('local');
         expect(spectator.service.hasAlgolia).toBe(false);
         expect(docsearchMocks.docsearch).not.toHaveBeenCalled();
     });
 
-    it('should fall back to local search when fulltext is algolia but credentials are missing', () => {
+    it('should fall back to local search when provider is algolia but credentials are missing', () => {
         globalContextMock.config = {
             algolia: {
                 appId: 'test-app-id',
                 apiKey: 'test-api-key',
             },
-            search: {
-                fulltext: 'algolia',
+            themeConfig: {
+                search: {
+                    provider: 'algolia',
+                },
             },
         };
-        expect(spectator.service.fulltext).toBe('algolia');
+        expect(spectator.service.provider).toBe('algolia');
         expect(spectator.service.hasAlgolia).toBe(false);
     });
 
-    it('should disable search and skip initialization when search.disable is true', () => {
+    it('should disable search and skip initialization when themeConfig.search.disable is true', () => {
         globalContextMock.config = {
             algolia: {
                 appId: 'test-app-id',
                 apiKey: 'test-api-key',
                 indexName: 'test-index',
             },
-            search: {
-                disable: true,
+            themeConfig: {
+                search: {
+                    disable: true,
+                },
             },
         };
         expect(spectator.service.searchDisabled).toBe(true);
@@ -217,16 +223,18 @@ describe('#SearchService', () => {
             });
         });
 
-        it('should use Algolia when fulltext is explicitly algolia', async () => {
+        it('should use Algolia when provider is explicitly algolia', async () => {
             globalContextMock.config = {
                 algolia: algoliaConfig,
-                search: {
-                    fulltext: 'algolia',
+                themeConfig: {
+                    search: {
+                        provider: 'algolia',
+                    },
                 },
             };
             await initAlgolia();
 
-            expect(spectator.service.fulltext).toBe('algolia');
+            expect(spectator.service.provider).toBe('algolia');
             expect(spectator.service.hasAlgolia).toBe(true);
             expect(docsearchMocks.docsearch).toHaveBeenCalledTimes(2);
         });

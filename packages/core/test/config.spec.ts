@@ -54,6 +54,7 @@ describe('#config', () => {
                     nav: { channel: false, action: true },
                     toc: 'content',
                     footer: undefined,
+                    search: { disable: false, provider: 'local' },
                 },
                 renderMode: 'csr',
                 build: DEFAULT_BUILD_CONFIG,
@@ -142,6 +143,7 @@ describe('#config', () => {
                     nav: { channel: true, action: true },
                     toc: 'menu',
                     footer: customConfig.footer,
+                    search: { disable: false, provider: 'local' },
                 },
                 renderMode: 'csr',
                 build: DEFAULT_BUILD_CONFIG,
@@ -161,6 +163,7 @@ describe('#config', () => {
                         nav: { channel: true, action: true },
                         toc: 'hidden',
                         footer: 'theme footer',
+                        search: { disable: true, provider: 'algolia' },
                     },
                 },
             });
@@ -174,6 +177,38 @@ describe('#config', () => {
                 nav: { channel: true, action: true },
                 toc: 'hidden',
                 footer: 'theme footer',
+                search: { disable: true, provider: 'algolia' },
+            });
+        });
+
+        it('should default themeConfig.search.provider to algolia when algolia is configured', () => {
+            const withAlgolia = new Docgeni({
+                config: {
+                    algolia: {
+                        apiKey: 'test-key',
+                        indexName: 'test-index',
+                    },
+                },
+            });
+            expect(withAlgolia.config.themeConfig?.search).toEqual({
+                disable: false,
+                provider: 'algolia',
+            });
+
+            const explicitLocal = new Docgeni({
+                config: {
+                    algolia: {
+                        apiKey: 'test-key',
+                        indexName: 'test-index',
+                    },
+                    themeConfig: {
+                        search: { provider: 'local' },
+                    },
+                },
+            });
+            expect(explicitLocal.config.themeConfig?.search).toEqual({
+                disable: false,
+                provider: 'local',
             });
         });
 
@@ -353,6 +388,36 @@ describe('#config', () => {
                 });
                 await docgeni.verifyConfig();
             }, `renderMode must be csr, ssg or ssr, current is isr`);
+        });
+
+        it('should throw error when themeConfig.search is invalid', () => {
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            themeConfig: {
+                                search: {
+                                    disable: 'true' as any,
+                                },
+                            },
+                        },
+                        host: docgeniHost,
+                    }),
+            ).toThrowError('themeConfig.search.disable must be a boolean, current is true');
+
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            themeConfig: {
+                                search: {
+                                    provider: 'elastic' as any,
+                                },
+                            },
+                        },
+                        host: docgeniHost,
+                    }),
+            ).toThrowError('themeConfig.search.provider must be local or algolia, current is elastic');
         });
     });
 });
