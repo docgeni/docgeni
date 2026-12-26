@@ -65,7 +65,7 @@ export class TocService {
     constructor() {
         const global = inject(GlobalContext);
 
-        if (!global.hasTopBar) {
+        if (global.isSidebarLayout || !global.hasTopBar || (!global.channelNav && !global.actionNav)) {
             OFFSET = 0;
         }
         this.viewportScroller.setOffset([0, OFFSET]);

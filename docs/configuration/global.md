@@ -49,7 +49,7 @@ export default {
 - 类型：`sidebar`｜`site`
 - 默认：`lite` 为 `sidebar`，`full` 为 `site`
 
-- `sidebar`：左右结构。Logo、标题、搜索和语言切换在左侧
+- `sidebar`：左右结构。文档页的 Logo 和标题在左侧，右侧上方显示导航栏；`channel` 和 `action` 都为 `false` 时文档页隐藏导航栏。搜索、语言切换和外观切换默认在导航栏右侧。首页等没有侧栏菜单的独立页面隐藏左侧栏，并在导航栏显示 Logo 和标题
 - `site`：顶栏壳。Logo、标题、搜索和语言切换在顶部
 
 ### themeConfig.nav.channel
@@ -60,7 +60,17 @@ export default {
 - `true`：一级导航显示在顶部，左侧只展示当前频道的菜单
 - `false`：一级目录作为类别显示在左侧
 
-`layout: 'sidebar'` 且 `channel: true` 时，顶部只增加一级导航，品牌和搜索仍留在左侧。
+### themeConfig.nav.action
+
+- 类型：`boolean`
+- 默认：`true`
+
+- `true`：搜索、语言切换、外观切换和仓库链接显示在导航栏右侧
+- `false`：文档页导航栏隐藏这些操作。左侧栏显示搜索，语言切换、外观切换和仓库链接三个图标排在菜单末尾同一行，滚动到菜单底部时显示
+
+`channel` 和 `action` 都为 `false` 时，文档页隐藏整个导航栏。首页不受这两项配置影响，始终显示一级导航和操作按钮。
+
+`layout: 'sidebar'` 时，文档页左侧栏占满屏幕高度，右侧上方显示导航栏。首页这类没有子菜单的独立页面会隐藏左侧栏，导航栏显示 Logo 和标题。后续关于、下载等独立页面也使用同一套布局。`channel: true` 时，一级导航显示在这条导航栏里。`channel` 和 `action` 都为 `false` 时，文档页不显示这条导航栏。
 
 ### themeConfig.toc <label>1.1.0+</label>
 

@@ -9,6 +9,10 @@
     bottom: 0;
     left: 0;
     right: 0;
+
+    &.dg-navbar-hidden {
+        top: 0;
+    }
 }
 
 .dg-scroll-container {
@@ -22,12 +26,16 @@
     .dg-sidebar {
         flex: 0 0 auto;
         width: 300px;
-        overflow: auto;
+        overflow: hidden;
         padding-top: 20px;
         border-right: 1px solid variables.$dg-gray-300;
         position: fixed;
         top: variables.$dg-navbar-height;
         bottom: 0;
+    }
+
+    &.dg-navbar-hidden .dg-sidebar {
+        top: 0;
     }
 
     .dg-doc-viewer {
@@ -57,7 +65,7 @@
     @include breakpoints.dg-media-breakpoint-down('md') {
         &.dg-sidebar-show {
             .dg-sidebar {
-                display: block;
+                display: flex;
                 left: 0;
                 background: variables.$dg-gray-100;
             }
@@ -85,8 +93,7 @@
     }
 }
 
-.dg-mode-lite:not(.dg-has-topbar),
-.dg-layout-sidebar:not(.dg-has-topbar) {
+.dg-mode-lite:not(.dg-has-topbar) {
     .dg-main {
         top: 0;
     }
@@ -98,10 +105,115 @@
     }
 }
 
-.dg-layout-sidebar.dg-has-topbar {
+dg-navbar .sidebar-toggler {
+    display: none;
+}
+
+.dg-layout-sidebar {
+    .dg-main {
+        top: 0;
+        flex-direction: row;
+        overflow: hidden;
+    }
+
     .dg-layout {
+        flex-direction: row;
+
         .dg-sidebar {
+            position: relative;
+            top: auto;
+            bottom: auto;
+            height: 100%;
+            box-sizing: border-box;
             background: variables.$dg-gray-100;
+        }
+
+        .dg-doc-viewer,
+        .dg-doc-viewer--single,
+        .dg-home {
+            margin-left: 0;
+        }
+    }
+
+    .dg-body {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 100%;
+    }
+
+    .dg-body-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    .dg-navbar {
+        position: relative;
+        left: auto;
+        right: auto;
+        flex: 0 0 auto;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .sidebar-toggler {
+        display: none;
+        margin-right: 10px;
+    }
+
+    @include breakpoints.dg-media-breakpoint-down('md') {
+        .dg-layout .dg-sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            height: 100%;
+            z-index: 101;
+        }
+
+        .sidebar-toggler {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dg-navbar .navbar-toggler {
+            display: none;
+        }
+
+        .dg-navbar:has(.nav) .navbar-toggler {
+            display: block;
+        }
+
+        .dg-navbar {
+            flex-wrap: nowrap;
+        }
+
+        .dg-navbar .spacer {
+            display: block;
+            flex: 1 1 auto;
+        }
+
+        .dg-navbar .action-items {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            flex: 0 0 auto;
+        }
+
+        .dg-navbar .action-items .search-container {
+            max-width: 96px;
+        }
+
+        .dg-navbar:has(.navbar-brand) .action-items .search-container {
+            max-width: 52px;
+        }
+
+        .dg-doc-viewer,
+        .dg-doc-viewer--single,
+        .dg-home {
+            margin-left: 0;
         }
     }
 }

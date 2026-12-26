@@ -1,4 +1,4 @@
-import { Component, OnInit, ElementRef, signal, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ElementRef, computed, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationService, GlobalContext } from '../../services/public-api';
 import { LogoComponent } from '../logo/logo.component';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -36,11 +36,37 @@ export class NavbarComponent implements OnInit {
 
     readonly showNav = signal(false);
 
+    readonly showChannel = computed(() => this.navigationService.standalonePage() || this.global.channelNav);
+
+    readonly showActions = computed(() => {
+        if (this.navigationService.standalonePage() || this.global.actionNav) {
+            return true;
+        }
+        return !this.sidebarShown();
+    });
+
     ngOnInit(): void {
         this.elementRef.nativeElement.classList.add(this.global.config.theme!);
     }
 
     toggleNavbar() {
         this.showNav.update((open) => !open);
+    }
+
+    toggleSidebar() {
+        this.navigationService.toggleSidebar();
+    }
+
+    private sidebarShown(): boolean {
+        if (this.navigationService.standalonePage()) {
+            return false;
+        }
+        if (this.global.isSidebarLayout) {
+            return true;
+        }
+        if (!this.global.channelNav) {
+            return this.navigationService.navs().length > 0;
+        }
+        return (this.navigationService.channel()?.items?.length ?? 0) > 0;
     }
 }

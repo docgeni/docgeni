@@ -38,7 +38,7 @@ export class TableOfContentsComponent implements OnInit, OnDestroy {
     private urlFragment = '';
 
     constructor() {
-        if (!this.global.hasTopBar) {
+        if (this.global.isSidebarLayout || !this.global.hasTopBar || (!this.global.channelNav && !this.global.actionNav)) {
             OFFSET = 0;
         }
         this.router.events.pipe(takeUntil(this.destroyed)).subscribe((event) => {

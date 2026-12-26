@@ -343,6 +343,10 @@
             "channel": {
               "type": "boolean",
               "description": "Show first-level items as top channels when true, or as sidebar categories when false"
+            },
+            "action": {
+              "type": "boolean",
+              "description": "Show search, locale, appearance and repo actions in the navbar. Default true. Homepage always shows them"
             }
           }
         },

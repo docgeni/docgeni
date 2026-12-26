@@ -152,6 +152,10 @@ export class Docgeni implements DocgeniContext {
             throw new ValidationError(`themeConfig.nav.channel must be a boolean, current is ${this.config.themeConfig.nav.channel}`);
         }
 
+        if (this.config.themeConfig?.nav?.action !== undefined && typeof this.config.themeConfig.nav.action !== 'boolean') {
+            throw new ValidationError(`themeConfig.nav.action must be a boolean, current is ${this.config.themeConfig.nav.action}`);
+        }
+
         if (this.config.themeConfig?.toc !== undefined && !isDocItemToc(this.config.themeConfig.toc)) {
             throw new ValidationError(`themeConfig.toc must be content, menu, hidden or false, current is ${this.config.themeConfig.toc}`);
         }
@@ -186,6 +190,9 @@ export class Docgeni implements DocgeniContext {
         }
         if (inputConfig?.themeConfig?.nav?.channel !== undefined && typeof inputConfig.themeConfig.nav.channel !== 'boolean') {
             throw new ValidationError(`themeConfig.nav.channel must be a boolean, current is ${inputConfig.themeConfig.nav.channel}`);
+        }
+        if (inputConfig?.themeConfig?.nav?.action !== undefined && typeof inputConfig.themeConfig.nav.action !== 'boolean') {
+            throw new ValidationError(`themeConfig.nav.action must be a boolean, current is ${inputConfig.themeConfig.nav.action}`);
         }
         if (inputConfig?.themeConfig?.toc !== undefined && !isDocItemToc(inputConfig.themeConfig.toc)) {
             throw new ValidationError(`themeConfig.toc must be content, menu, hidden or false, current is ${inputConfig.themeConfig.toc}`);

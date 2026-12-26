@@ -67,7 +67,7 @@ export class DocViewerComponent implements OnInit {
 
     ngOnInit(): void {
         if (this.route.snapshot.data) {
-            this.isSingle.set(this.route.snapshot.data['single']);
+            this.isSingle.set(!!(this.route.snapshot.data['single'] || this.route.snapshot.data['standalone']));
         }
         this.route.paramMap.subscribe(() => {
             const path = this.route.snapshot.routeConfig?.path;

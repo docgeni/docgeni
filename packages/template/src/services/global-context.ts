@@ -60,6 +60,8 @@ export class GlobalContext {
 
     private isBrowser: boolean;
 
+    private document = inject(DOCUMENT);
+
     get isDefaultLocale() {
         return this.locale === this.config.defaultLocale;
     }
@@ -98,14 +100,18 @@ export class GlobalContext {
             this.config.themeConfig = {
                 ...this.resolveThemeConfig(),
                 layout: cacheMode === 'full' ? 'site' : 'sidebar',
-                nav: { channel: cacheMode === 'full' },
+                nav: { channel: cacheMode === 'full', action: this.resolveThemeConfig().nav.action },
             };
         }
 
-        if (this.isBrowser) {
-            document.body.classList.add(`dg-mode-${this.config.mode}`, `dg-layout-${this.layout}`, `dg-navbar-theme-${this.config.theme}`);
+        if (this.document.body) {
+            this.document.body.classList.add(
+                `dg-mode-${this.config.mode}`,
+                `dg-layout-${this.layout}`,
+                `dg-navbar-theme-${this.config.theme}`,
+            );
             if (this.hasTopBar) {
-                document.body.classList.add('dg-has-topbar');
+                this.document.body.classList.add('dg-has-topbar');
             }
         }
         if (this.config.repoUrl) {
@@ -125,6 +131,10 @@ export class GlobalContext {
         return this.resolveThemeConfig().nav.channel;
     }
 
+    get actionNav(): boolean {
+        return this.resolveThemeConfig().nav.action;
+    }
+
     get isSidebarLayout(): boolean {
         return this.layout === 'sidebar';
     }
@@ -134,7 +144,7 @@ export class GlobalContext {
     }
 
     get hasTopBar(): boolean {
-        return this.isSiteLayout || this.channelNav;
+        return this.isSiteLayout || this.channelNav || this.actionNav;
     }
 
     get appearanceEnabled(): boolean {
@@ -151,6 +161,7 @@ export class GlobalContext {
             layout: this.config.themeConfig?.layout ?? (mode === 'full' ? 'site' : 'sidebar'),
             nav: {
                 channel: this.config.themeConfig?.nav?.channel ?? mode === 'full',
+                action: this.config.themeConfig?.nav?.action ?? true,
             },
             toc: this.config.themeConfig?.toc ?? this.config.toc ?? 'content',
             footer: this.config.themeConfig?.footer ?? this.config.footer,
@@ -191,11 +202,11 @@ export class GlobalContext {
         }
 
         if (this.isDarkTheme()) {
-            document.documentElement.setAttribute('theme', DocgeniTheme.dark);
-            document.documentElement.style.setProperty('color-scheme', 'dark');
+            this.document.documentElement.setAttribute('theme', DocgeniTheme.dark);
+            this.document.documentElement.style.setProperty('color-scheme', 'dark');
         } else {
-            document.documentElement.removeAttribute('theme');
-            document.documentElement.style.removeProperty('color-scheme');
+            this.document.documentElement.removeAttribute('theme');
+            this.document.documentElement.style.removeProperty('color-scheme');
         }
     }
 

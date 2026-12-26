@@ -98,6 +98,22 @@
 }
 
 .dg-sidebar {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .dg-sidebar-header,
+    dg-search {
+        flex: 0 0 auto;
+    }
+
+    .dg-menu {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
     .dg-sidebar-header {
         display: flex;
         flex-direction: column;
@@ -124,11 +140,54 @@
     }
 
     .action-items {
-        border-top: 1px solid variables.$dg-gray-200;
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 16px;
+        padding: 24px 16px;
 
         .action-item {
-            padding: 10px 30px;
+            display: flex;
+            align-items: center;
+            padding: 0;
         }
+
+        .action-icon {
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            color: variables.$dg-text-color;
+            cursor: pointer;
+
+            .dg-icon {
+                font-size: variables.$dg-font-size-lg;
+            }
+        }
+
+        a.action-icon:hover {
+            color: variables.$dg-primary;
+            text-decoration: none;
+        }
+    }
+
+    .dg-locales-selector .locales-container,
+    .dg-themes-selector .themes-container {
+        top: auto;
+        bottom: 100%;
+    }
+
+    .dg-locales-selector .locales-menu,
+    .dg-themes-selector .themes-menu {
+        margin-top: 0;
+        margin-bottom: 8px;
     }
 
     .dg-search-container {

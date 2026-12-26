@@ -13,8 +13,9 @@ import { SidebarComponent } from '../../shared/sidebar/sidebar.component';
     templateUrl: './root.component.html',
     host: {
         class: 'dg-main dg-layout',
-        '[class.dg-scroll-container]': 'global.isSidebarLayout || !!navigationService.channel()',
+        '[class.dg-scroll-container]': 'global.isSiteLayout && !!navigationService.channel()',
         '[class.dg-sidebar-show]': 'navigationService.showSidebar()',
+        '[class.dg-navbar-hidden]': '!showNavbar()',
     },
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NavbarComponent, SidebarComponent, RouterOutlet],
@@ -39,15 +40,31 @@ export class ActualRootComponent {
             return this.navigationService.navs();
         }
         const items = this.navigationService.channel()?.items;
-        return items?.length ? (items as NavigationItem[]) : null;
+        return items?.length ? (items as NavigationItem[]) : [];
+    });
+
+    showSidebar = computed(() => {
+        if (this.navigationService.standalonePage()) {
+            return false;
+        }
+        return this.global.isSidebarLayout || this.sidebarMenus().length > 0;
+    });
+
+    showNavbar = computed(() => {
+        if (this.navigationService.standalonePage()) {
+            return true;
+        }
+        return this.global.channelNav || this.global.actionNav;
     });
 
     constructor() {
         effect(() => {
+            const path = this.url() ?? this.router.url;
+            this.navigationService.syncStandalonePage(path);
             if (!this.global.channelNav) {
                 return;
             }
-            this.navigationService.selectChannelByPath(this.url() ?? this.router.url);
+            this.navigationService.selectChannelByPath(path);
         });
     }
 }

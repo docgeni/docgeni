@@ -51,7 +51,7 @@ describe('#config', () => {
                 toc: 'content',
                 themeConfig: {
                     layout: 'sidebar',
-                    nav: { channel: false },
+                    nav: { channel: false, action: true },
                     toc: 'content',
                     footer: undefined,
                 },
@@ -139,7 +139,7 @@ describe('#config', () => {
                 footer: customConfig.footer,
                 themeConfig: {
                     layout: 'site',
-                    nav: { channel: true },
+                    nav: { channel: true, action: true },
                     toc: 'menu',
                     footer: customConfig.footer,
                 },
@@ -158,7 +158,7 @@ describe('#config', () => {
                     footer: 'legacy footer',
                     themeConfig: {
                         layout: 'site',
-                        nav: { channel: true },
+                        nav: { channel: true, action: true },
                         toc: 'hidden',
                         footer: 'theme footer',
                     },
@@ -171,10 +171,22 @@ describe('#config', () => {
             expect(docgeni.config.footer).toBe('theme footer');
             expect(docgeni.config.themeConfig).toEqual({
                 layout: 'site',
-                nav: { channel: true },
+                nav: { channel: true, action: true },
                 toc: 'hidden',
                 footer: 'theme footer',
             });
+        });
+
+        it('should keep navbar actions off when themeConfig.nav.action is false', () => {
+            const docgeni = new Docgeni({
+                config: {
+                    themeConfig: {
+                        nav: { action: false },
+                    },
+                },
+            });
+
+            expect(docgeni.config.themeConfig?.nav).toEqual({ channel: false, action: false });
         });
 
         it('should normalize lib and keep libs compatible', () => {

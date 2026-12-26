@@ -49,7 +49,7 @@ export default {
 - Type: `sidebar`｜`site`
 - Default: `sidebar` for `lite`, `site` for `full`
 
-- `sidebar`: left-right layout. Logo, title, search, and locale switch stay in the sidebar
+- `sidebar`: left-right layout. On document pages, logo and title stay in the sidebar. The right column shows a navbar, with search, locale switch, and appearance switch on the right of that navbar by default. Document pages hide the navbar when both `channel` and `action` are `false`. Standalone pages such as the homepage hide the sidebar and show logo and title in the navbar
 - `site`: top navbar shell. Logo, title, search, and locale switch stay in the navbar
 
 ### themeConfig.nav.channel
@@ -60,7 +60,17 @@ export default {
 - `true`: first-level navigation is shown at the top, and the sidebar shows only the current channel
 - `false`: first-level folders are shown as categories in the sidebar
 
-When `layout` is `sidebar` and `channel` is `true`, the top bar only adds first-level navigation. Brand and search stay in the sidebar.
+### themeConfig.nav.action
+
+- Type: `boolean`
+- Default: `true`
+
+- `true`: search, locale switch, appearance switch, and repo link stay on the right of the navbar
+- `false`: document pages hide those actions in the navbar. The sidebar shows search, and the locale, appearance, and repo icons sit in one row after the menu, visible when the menu is scrolled to the end
+
+When both `channel` and `action` are `false`, document pages hide the whole navbar. The homepage ignores both settings and always shows first-level navigation and the action buttons.
+
+When `layout` is `sidebar`, document pages keep a full-height sidebar and the right column shows a navbar. Standalone pages without a submenu, such as the homepage, hide the sidebar and show logo and title in the navbar. Later pages such as About and Download use the same layout. When `channel` is `true`, first-level navigation is shown in that navbar. Document pages hide that navbar when both `channel` and `action` are `false`.
 
 ### themeConfig.toc <label>1.1.0+</label>
 

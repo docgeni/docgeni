@@ -51,6 +51,9 @@ export class RouterResetService {
             {
                 path: '',
                 component: HomeComponent,
+                data: {
+                    standalone: true,
+                },
             },
         ];
         const rootRoutes: Routes = [
@@ -110,6 +113,7 @@ export class RouterResetService {
                     // 独立的页面，不属于任何频道
                     route.data = {
                         single: true,
+                        standalone: true,
                     };
                     routes.push(route);
                 }

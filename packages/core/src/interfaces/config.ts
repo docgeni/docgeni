@@ -34,6 +34,8 @@ export type DocgeniLayout = 'sidebar' | 'site';
 export interface DocgeniThemeNavConfig {
     /** Show first-level items as top channels. `false` keeps them as sidebar categories. **/
     channel?: boolean;
+    /** Show search, locale, appearance and repo actions in the navbar. Default true. **/
+    action?: boolean;
 }
 
 export interface DocgeniThemeConfig {
@@ -50,6 +52,7 @@ export interface ResolvedDocgeniThemeConfig {
     layout: DocgeniLayout;
     nav: {
         channel: boolean;
+        action: boolean;
     };
     toc: DocItemToc;
     footer?: string;

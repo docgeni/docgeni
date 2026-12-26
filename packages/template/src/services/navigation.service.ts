@@ -10,6 +10,9 @@ export class NavigationService {
 
     readonly channel = signal<ChannelItem | null>(null);
 
+    /** 没有侧栏子菜单的独立页面，例如首页。后续关于、下载等配置页也走这里。 */
+    readonly standalonePage = signal(false);
+
     readonly docItem = signal<NavigationItem | null>(null);
 
     readonly docPages = signal<{ pre: NavigationItem; next: NavigationItem } | null>(null);
@@ -49,6 +52,22 @@ export class NavigationService {
             });
         }
         return docItems[index];
+    }
+
+    syncStandalonePage(path: string) {
+        this.standalonePage.set(this.isStandalonePage(path));
+    }
+
+    isStandalonePage(path: string): boolean {
+        const routePath = this.normalizeRoutePath(path);
+        if (routePath === '' && this.global.homeMeta) {
+            return true;
+        }
+        if (!routePath || !this.global.channelNav) {
+            return false;
+        }
+        // channel 导航下，不属于任何频道的文档页没有侧栏子菜单
+        return this.docItems().some((docItem) => docItem.path === routePath && !docItem.channelPath);
     }
 
     selectChannelByPath(path: string) {

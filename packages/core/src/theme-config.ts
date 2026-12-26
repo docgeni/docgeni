@@ -27,11 +27,12 @@ export function isHomepageConfigured(meta?: Pick<HomeDocMeta, 'hero' | 'features
 export function normalizeThemeConfig(config: DocgeniConfig): ResolvedDocgeniThemeConfig {
     const layout = config.themeConfig?.layout ?? layoutFromMode(config.mode);
     const channel = typeof config.themeConfig?.nav?.channel === 'boolean' ? config.themeConfig.nav.channel : channelFromMode(config.mode);
+    const action = typeof config.themeConfig?.nav?.action === 'boolean' ? config.themeConfig.nav.action : true;
     const toc = (config.themeConfig?.toc ?? config.toc ?? 'content') as DocItemToc;
     const footer = config.themeConfig?.footer ?? config.footer;
     return {
         layout,
-        nav: { channel },
+        nav: { channel, action },
         toc,
         footer,
     };

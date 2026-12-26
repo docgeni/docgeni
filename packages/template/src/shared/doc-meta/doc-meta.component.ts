@@ -45,10 +45,17 @@ export class DocMetaComponent implements OnChanges {
                             },
                         )
                         .pipe(filter((result) => !!result.length))
-                        .subscribe((result) => {
-                            this.contributors.set(Array.from(new Set(result.map((item) => item.author.login))));
-                            this.lastUpdatedTime.set(new Date(result[0].commit.author.date));
-                            this.hideDocMeta.set(false);
+                        .subscribe({
+                            next: (result) => {
+                                this.contributors.set(Array.from(new Set(result.map((item) => item.author.login))));
+                                this.lastUpdatedTime.set(new Date(result[0].commit.author.date));
+                                this.hideDocMeta.set(false);
+                            },
+                            error: () => {
+                                this.contributors.set(undefined);
+                                this.lastUpdatedTime.set(undefined);
+                                this.hideDocMeta.set(true);
+                            },
                         });
                 } else {
                     this.contributors.set(undefined);
