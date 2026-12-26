@@ -26,8 +26,8 @@ export class ThemesSelector implements OnInit {
     theme!: DocgeniAppearance;
 
     themesMap = {
-        [DocgeniAppearance.light]: { key: DocgeniAppearance.light, name: '亮色主题', icon: 'lightTheme' },
-        [DocgeniAppearance.dark]: { key: DocgeniAppearance.dark, name: '暗黑主题', icon: 'darkTheme' },
+        [DocgeniAppearance.light]: { key: DocgeniAppearance.light, name: '浅色', icon: 'lightTheme' },
+        [DocgeniAppearance.dark]: { key: DocgeniAppearance.dark, name: '深色', icon: 'darkTheme' },
         [DocgeniAppearance.system]: { key: DocgeniAppearance.system, name: '跟随系统', icon: 'systemTheme' },
     };
 

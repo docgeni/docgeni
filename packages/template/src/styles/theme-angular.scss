@@ -101,6 +101,8 @@ body.dg-theme-angular {
     --hot-pink: oklch(59.91% 0.239 8.14); // #e90464
     --hot-red: oklch(61.42% 0.238 15.34); // #f11653
     --orange-red: oklch(63.32% 0.24 31.68); // #fa2c04
+    --amber-warning: #d97706;
+    --amber-warning-light: #f59e0b;
     --super-green: oklch(79.12% 0.257 155.13); // #00c572
     --symbolic-cyan: oklch(67.05% 0.1205924489987394 181.34025902203868); // #00ad9a
     --light-blue: color-mix(in srgb, var(--bright-blue), white 50%);
@@ -114,6 +116,7 @@ body.dg-theme-angular {
     --blue-to-teal-vertical-gradient: linear-gradient(0deg, var(--bright-blue) 0%, var(--light-blue) 100%);
     --green-to-cyan-vertical-gradient: linear-gradient(0deg, var(--symbolic-cyan) 0%, var(--super-green) 100%);
     --red-to-orange-vertical-gradient: linear-gradient(0deg, var(--hot-pink) 0%, var(--orange-red) 100%);
+    --amber-vertical-gradient: linear-gradient(0deg, var(--amber-warning) 0%, var(--amber-warning-light) 100%);
     --red-to-pink-vertical-gradient: linear-gradient(0deg, var(--hot-red) 0%, var(--vivid-pink) 100%);
 
     // Code block surface & shell highlight (github-light)
@@ -628,22 +631,33 @@ body.dg-theme-angular {
         }
     }
 
+    .dg-label-primary {
+        background-color: var(--electric-violet);
+        color: #ffffff;
+    }
+
+    .dg-label-outline-primary {
+        color: var(--electric-violet);
+        border-color: var(--electric-violet);
+        background-color: transparent;
+    }
+
     .dg-alert {
         --alert-accent: var(--bright-blue);
         --alert-gradient: var(--blue-to-teal-vertical-gradient);
-        margin: 1rem 0;
-        padding: 1.15rem 1.25rem 1.15rem 2.75rem;
+        margin: 12px 0;
+        padding: 0.75rem 1rem 0.75rem 2.5rem;
+        font-size: 14px;
         line-height: 1.5rem;
-        border-width: 0;
-        border-inline-start-width: 3px;
-        border-style: solid;
-        border-image: var(--alert-gradient) 1;
-        border-radius: 0;
+        border: 0;
+        border-radius: 6px;
+        overflow: hidden;
         background: color-mix(in srgb, var(--alert-accent) var(--dg-angular-alert-bg-mix), transparent);
         color: var(--primary-contrast);
 
         > p {
             line-height: 1.5rem;
+            margin-bottom: 0.5rem;
 
             &:first-child {
                 margin-top: 0;
@@ -660,7 +674,14 @@ body.dg-theme-angular {
         }
 
         &::after {
-            display: none;
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 3px;
+            border-radius: 0;
+            background: var(--alert-gradient);
         }
 
         &::before {
@@ -668,7 +689,7 @@ body.dg-theme-angular {
                 "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z'/%3E%3C/svg%3E"
             );
             position: absolute;
-            top: calc(1.15rem + (1.5rem - 1.15rem) / 2);
+            top: calc(0.75rem + (1.5rem - 1.15rem) / 2);
             left: 0.85rem;
             color: var(--alert-accent);
         }
@@ -685,8 +706,8 @@ body.dg-theme-angular {
     }
 
     .dg-alert-warning {
-        --alert-accent: var(--orange-red);
-        --alert-gradient: var(--red-to-orange-vertical-gradient);
+        --alert-accent: var(--amber-warning);
+        --alert-gradient: var(--amber-vertical-gradient);
 
         &::before {
             mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 3 2 21h20zm-1 7h2v5h-2zm0 7h2v2h-2z'/%3E%3C/svg%3E");
@@ -699,14 +720,19 @@ body.dg-theme-angular {
         --alert-gradient: var(--red-to-pink-vertical-gradient);
 
         &::before {
-            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 3 2 21h20zm-1 7h2v5h-2zm0 7h2v2h-2z'/%3E%3C/svg%3E");
-            -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 3 2 21h20zm-1 7h2v5h-2zm0 7h2v2h-2z'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.2 12.8-1.4 1.4L12 13.4l-2.8 2.8-1.4-1.4 2.8-2.8-2.8-2.8 1.4-1.4 2.8 2.8 2.8-2.8 1.4 1.4-2.8 2.8z'/%3E%3C/svg%3E");
+            -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.2 12.8-1.4 1.4L12 13.4l-2.8 2.8-1.4-1.4 2.8-2.8-2.8-2.8 1.4-1.4 2.8 2.8 2.8-2.8 1.4 1.4-2.8 2.8z'/%3E%3C/svg%3E");
         }
     }
 
     .dg-alert-primary {
         --alert-accent: var(--electric-violet);
         --alert-gradient: var(--pink-to-purple-vertical-gradient);
+
+        &::before {
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 2 14.9 8.6 22 9.3l-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z'/%3E%3C/svg%3E");
+            -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 2 14.9 8.6 22 9.3l-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z'/%3E%3C/svg%3E");
+        }
     }
 }
 
@@ -730,6 +756,8 @@ body.dg-theme-angular {
     --hot-pink: color-mix(in srgb, oklch(59.91% 0.239 8.14), var(--full-contrast) 70%);
     --hot-red: color-mix(in srgb, oklch(61.42% 0.238 15.34), var(--full-contrast) 70%);
     --orange-red: color-mix(in srgb, oklch(63.32% 0.24 31.68), var(--full-contrast) 60%);
+    --amber-warning: #fbbf24;
+    --amber-warning-light: #fcd34d;
     --super-green: color-mix(in srgb, oklch(79.12% 0.257 155.13), var(--full-contrast) 70%);
     --symbolic-cyan: color-mix(in srgb, oklch(67.05% 0.1205924489987394 181.34025902203868), var(--full-contrast) 65%);
 
@@ -761,6 +789,12 @@ body.dg-theme-angular {
     --dg-angular-shell-flag: #79b8ff;
     --dg-angular-alert-bg-mix: 10%;
     --dg-angular-selection-mix: 30%;
+
+    .dg-label-primary {
+        background-color: var(--electric-violet);
+        color: var(--page-background);
+        font-weight: 500;
+    }
 
     .dg-doc-content,
     .dg-source-code-content,

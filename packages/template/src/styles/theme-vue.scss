@@ -40,14 +40,21 @@ body.dg-theme-vue {
     --vp-c-brand-soft: rgba(66, 184, 131, 0.14);
 
     // Semantic custom block colors
-    --vp-c-info-bg: rgba(142, 150, 170, 0.12);
-    --vp-c-info-border: rgba(142, 150, 170, 0.25);
-    --vp-c-tip-bg: rgba(66, 184, 131, 0.12);
-    --vp-c-tip-border: rgba(66, 184, 131, 0.3);
-    --vp-c-warning-bg: rgba(234, 179, 8, 0.14);
-    --vp-c-warning-border: rgba(234, 179, 8, 0.32);
-    --vp-c-danger-bg: rgba(244, 63, 94, 0.12);
-    --vp-c-danger-border: rgba(244, 63, 94, 0.3);
+    --vp-c-primary-bg: rgba(66, 184, 131, 0.1);
+    --vp-c-primary-border: rgba(66, 184, 131, 0.32);
+    --vp-c-primary-icon: #33a06f;
+    --vp-c-info-bg: rgba(59, 130, 246, 0.08);
+    --vp-c-info-border: rgba(59, 130, 246, 0.26);
+    --vp-c-info-icon: #2563eb;
+    --vp-c-tip-bg: rgba(16, 185, 129, 0.09);
+    --vp-c-tip-border: rgba(16, 185, 129, 0.28);
+    --vp-c-tip-icon: #059669;
+    --vp-c-warning-bg: rgba(245, 158, 11, 0.1);
+    --vp-c-warning-border: rgba(245, 158, 11, 0.3);
+    --vp-c-warning-icon: #d97706;
+    --vp-c-danger-bg: rgba(244, 63, 94, 0.09);
+    --vp-c-danger-border: rgba(244, 63, 94, 0.28);
+    --vp-c-danger-icon: #e11d48;
 
     // Code block & syntax colors
     --vp-code-bg: #eff0f3;
@@ -593,6 +600,14 @@ body.dg-theme-vue {
     // -------------------------------------------------------------------------
     .dg-locales-selector,
     .dg-themes-selector {
+        .locales-container,
+        .themes-container {
+            left: auto;
+            right: 0;
+            min-width: 108px;
+            width: max-content;
+        }
+
         .locales-menu,
         .themes-menu {
             background-color: var(--vp-c-bg-elv);
@@ -604,10 +619,13 @@ body.dg-theme-vue {
 
         .locale,
         .theme {
+            padding: 0 12px;
+            line-height: 32px;
             border-radius: 6px;
             color: var(--vp-c-text-1);
             font-size: 13px;
             font-weight: 500;
+            white-space: nowrap;
 
             &:hover {
                 background-color: var(--vp-c-bg-soft);
@@ -1184,40 +1202,121 @@ body.dg-theme-vue {
         }
     }
 
+    // Built-in Label primary color aligned with Vue brand palette
+    .dg-label-primary {
+        background-color: var(--vp-c-brand-2);
+        color: #ffffff;
+    }
+
+    .dg-label-outline-primary {
+        color: var(--vp-c-brand-1);
+        border-color: var(--vp-c-brand-1);
+        background-color: transparent;
+    }
+
+    .dg-label-default {
+        background-color: var(--vp-c-bg-mute);
+        color: var(--vp-c-text-1);
+    }
+
+    .dg-label-light {
+        background-color: var(--vp-c-text-3);
+        color: #ffffff;
+    }
+
     // VitePress Custom Block style alerts
     .dg-alert {
-        margin: 16px 0;
-        padding: 16px 18px;
+        --vp-alert-icon-color: var(--vp-c-info-icon);
+        position: relative;
+        margin: 12px 0;
+        padding: 12px 16px 12px 40px;
         border: 1px solid var(--vp-c-info-border);
         border-radius: 8px;
         background-color: var(--vp-c-info-bg);
         color: var(--vp-c-text-1);
         font-size: 14px;
-        line-height: 24px;
+        line-height: 22px;
+
+        > p {
+            font-size: 14px;
+            line-height: 22px;
+            margin-bottom: 8px;
+
+            &:first-child {
+                margin-top: 0;
+            }
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+        }
 
         &::after {
             display: none;
         }
 
-        &.dg-alert-primary,
+        &::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 14px;
+            width: 16px;
+            height: 16px;
+            background-color: var(--vp-alert-icon-color);
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z'/%3E%3C/svg%3E")
+                center / contain no-repeat;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z'/%3E%3C/svg%3E")
+                center / contain no-repeat;
+        }
+
+        &.dg-alert-primary {
+            --vp-alert-icon-color: var(--vp-c-primary-icon);
+            background-color: var(--vp-c-primary-bg);
+            border-color: var(--vp-c-primary-border);
+
+            &::before {
+                mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 2 14.9 8.6 22 9.3l-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z'/%3E%3C/svg%3E");
+                -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 2 14.9 8.6 22 9.3l-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z'/%3E%3C/svg%3E");
+            }
+        }
+
         &.dg-alert-info {
+            --vp-alert-icon-color: var(--vp-c-info-icon);
             background-color: var(--vp-c-info-bg);
             border-color: var(--vp-c-info-border);
         }
 
         &.dg-alert-success {
+            --vp-alert-icon-color: var(--vp-c-tip-icon);
             background-color: var(--vp-c-tip-bg);
             border-color: var(--vp-c-tip-border);
+
+            &::before {
+                mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.5-4.5 1.4 1.4z'/%3E%3C/svg%3E");
+                -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.5-4.5 1.4 1.4z'/%3E%3C/svg%3E");
+            }
         }
 
         &.dg-alert-warning {
+            --vp-alert-icon-color: var(--vp-c-warning-icon);
             background-color: var(--vp-c-warning-bg);
             border-color: var(--vp-c-warning-border);
+
+            &::before {
+                mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 3 2 21h20zm-1 7h2v5h-2zm0 7h2v2h-2z'/%3E%3C/svg%3E");
+                -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 3 2 21h20zm-1 7h2v5h-2zm0 7h2v2h-2z'/%3E%3C/svg%3E");
+            }
         }
 
         &.dg-alert-danger {
+            --vp-alert-icon-color: var(--vp-c-danger-icon);
             background-color: var(--vp-c-danger-bg);
             border-color: var(--vp-c-danger-border);
+
+            &::before {
+                mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.2 12.8-1.4 1.4L12 13.4l-2.8 2.8-1.4-1.4 2.8-2.8-2.8-2.8 1.4-1.4 2.8 2.8 2.8-2.8 1.4 1.4-2.8 2.8z'/%3E%3C/svg%3E");
+                -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.2 12.8-1.4 1.4L12 13.4l-2.8 2.8-1.4-1.4 2.8-2.8-2.8-2.8 1.4-1.4 2.8 2.8 2.8-2.8 1.4 1.4-2.8 2.8z'/%3E%3C/svg%3E");
+            }
         }
     }
 
@@ -1847,14 +1946,21 @@ body.dg-theme-vue {
     --vp-c-brand-3: #299764;
     --vp-c-brand-soft: rgba(66, 211, 146, 0.16);
 
-    --vp-c-info-bg: rgba(101, 117, 133, 0.16);
-    --vp-c-info-border: rgba(101, 117, 133, 0.3);
-    --vp-c-tip-bg: rgba(66, 211, 146, 0.14);
-    --vp-c-tip-border: rgba(66, 211, 146, 0.3);
-    --vp-c-warning-bg: rgba(234, 179, 8, 0.16);
-    --vp-c-warning-border: rgba(234, 179, 8, 0.34);
-    --vp-c-danger-bg: rgba(244, 63, 94, 0.16);
-    --vp-c-danger-border: rgba(244, 63, 94, 0.34);
+    --vp-c-primary-bg: rgba(66, 211, 146, 0.14);
+    --vp-c-primary-border: rgba(66, 211, 146, 0.34);
+    --vp-c-primary-icon: #42d392;
+    --vp-c-info-bg: rgba(96, 165, 250, 0.14);
+    --vp-c-info-border: rgba(96, 165, 250, 0.32);
+    --vp-c-info-icon: #60a5fa;
+    --vp-c-tip-bg: rgba(52, 211, 153, 0.13);
+    --vp-c-tip-border: rgba(52, 211, 153, 0.32);
+    --vp-c-tip-icon: #34d399;
+    --vp-c-warning-bg: rgba(251, 191, 36, 0.14);
+    --vp-c-warning-border: rgba(251, 191, 36, 0.34);
+    --vp-c-warning-icon: #fbbf24;
+    --vp-c-danger-bg: rgba(251, 113, 133, 0.14);
+    --vp-c-danger-border: rgba(251, 113, 133, 0.34);
+    --vp-c-danger-icon: #fb7185;
 
     --vp-code-bg: rgba(101, 117, 133, 0.18);
     --vp-code-color: #42d392;
