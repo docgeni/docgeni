@@ -22,7 +22,7 @@ features:
     description: 独立的 Angular 组件预览体验，组件概览，示例，API，丰富的 Markdown 扩展，使文档编写起来更简单，支持同时存在多个类库 
   - icon: ./assets/images/home/feature3.png
     title: 两种模式和多种风格支持
-    description: 支持 full 和 lite 两种模式满足不同的需求，同时支持默认和 Angular 风格，让用户选择适合自己的主题
+    description: 支持 full 和 lite 两种模式满足不同的需求，同时支持默认、Angular 和 Vue 风格，让用户选择适合自己的主题
   - icon: ./assets/images/home/feature4.png
     title: 强大的自定义能力
     description: 提供了 publicDir 实现自定义 HTML，资源，样式等功能，同时还支持定义根模块元数据以及完全自定义的站点

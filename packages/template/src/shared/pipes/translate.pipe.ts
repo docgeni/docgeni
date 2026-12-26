@@ -10,6 +10,9 @@ const TRANSLATES: Record<string, Record<string, string>> = {
         PRE_PAGE: '上一篇',
         NEXT_PAGE: '下一篇',
         SEARCH: '搜索',
+        APPEARANCE_LIGHT: '浅色',
+        APPEARANCE_DARK: '深色',
+        APPEARANCE_SYSTEM: '跟随系统',
     },
     'en-us': {
         OVERVIEW: 'Overview',
@@ -19,6 +22,9 @@ const TRANSLATES: Record<string, Record<string, string>> = {
         PRE_PAGE: 'Previous',
         NEXT_PAGE: 'Next',
         SEARCH: 'Search',
+        APPEARANCE_LIGHT: 'Light',
+        APPEARANCE_DARK: 'Dark',
+        APPEARANCE_SYSTEM: 'System',
     },
 };
 

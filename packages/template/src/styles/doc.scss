@@ -305,11 +305,14 @@ $dg-pipe-color: #546e7a;
         margin: 10px 0px 10px 0px;
     }
 
-    .docs-header-link,
     .docs-header-clickable {
         cursor: pointer;
+    }
 
+    .docs-header-link,
+    .docs-header-clickable {
         .header-link {
+            cursor: pointer;
             color: inherit;
             font-weight: inherit;
             text-decoration: none;
@@ -325,6 +328,13 @@ $dg-pipe-color: #546e7a;
     @include content-child-selector(h5) {
         font-size: 14px;
         margin: 10px 0px 10px 0px;
+    }
+
+    @include content-child-selector((h1, h2, h3, h4, h5, h6)) {
+        .dg-label {
+            position: relative;
+            top: -0.15em;
+        }
     }
 
     @include content-child-selector((ul, ol)) {

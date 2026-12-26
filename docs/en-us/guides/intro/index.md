@@ -20,7 +20,7 @@ Place files in the expected folders, configure `.docgenirc.js`, and Docgeni **bu
 - 🏡 **Component preview**: Overview, examples, and API in one place
 - 📋 **Markdown extensions**: Code groups, embed, built-in components, example tags
 - 💻 **i18n**: Split docs and config by locale
-- 🎨 **Two modes**: `full` (with home page) and `lite`; themes `default` / `angular`
+- 🎨 **Two modes**: `full` (with home page) and `lite`; themes `default` / `angular` / `vue`
 - 🚀 **Extensible**: Override the site via `public`, `components`, `app`, and more
 
 ## Why we built it

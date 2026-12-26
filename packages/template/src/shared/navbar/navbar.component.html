@@ -22,11 +22,13 @@
 }
 <div class="spacer"></div>
 @if (showActions()) {
-  <div class="action-items">
-    <ng-content select="[dgNavbarContentBefore]"></ng-content>
-    @if (navbar.searchEnabled) {
+  <ng-content select="[dgNavbarContentBefore]"></ng-content>
+  @if (navbar.searchEnabled) {
+    <div class="navbar-search">
       <dg-search class="action-item search-container"></dg-search>
-    }
+    </div>
+  }
+  <div class="action-items">
     @if (navbar.showLocales) {
       <dg-locales-selector class="action-icon-item"></dg-locales-selector>
     }

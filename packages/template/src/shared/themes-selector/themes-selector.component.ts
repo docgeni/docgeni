@@ -3,11 +3,12 @@ import { NavigationService, GlobalContext } from '../../services/public-api';
 import { DocgeniAppearance } from '../../interfaces';
 import { NgClass } from '@angular/common';
 import { Icon } from '../icon/icon.component';
+import { TranslatePipe } from '../pipes/translate.pipe';
 
 @Component({
     selector: 'dg-themes-selector',
     templateUrl: './themes-selector.component.html',
-    imports: [NgClass, Icon],
+    imports: [NgClass, Icon, TranslatePipe],
     host: {
         class: 'dg-themes-selector',
     },
@@ -26,9 +27,9 @@ export class ThemesSelector implements OnInit {
     theme!: DocgeniAppearance;
 
     themesMap = {
-        [DocgeniAppearance.light]: { key: DocgeniAppearance.light, name: '亮色主题', icon: 'lightTheme' },
-        [DocgeniAppearance.dark]: { key: DocgeniAppearance.dark, name: '暗黑主题', icon: 'darkTheme' },
-        [DocgeniAppearance.system]: { key: DocgeniAppearance.system, name: '跟随系统', icon: 'systemTheme' },
+        [DocgeniAppearance.light]: { key: DocgeniAppearance.light, name: 'APPEARANCE_LIGHT', icon: 'lightTheme' },
+        [DocgeniAppearance.dark]: { key: DocgeniAppearance.dark, name: 'APPEARANCE_DARK', icon: 'darkTheme' },
+        [DocgeniAppearance.system]: { key: DocgeniAppearance.system, name: 'APPEARANCE_SYSTEM', icon: 'systemTheme' },
     };
 
     themes = [this.themesMap[DocgeniAppearance.light], this.themesMap[DocgeniAppearance.dark], this.themesMap[DocgeniAppearance.system]];

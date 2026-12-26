@@ -8,7 +8,8 @@
         position: absolute;
         top: 100%;
         left: 0;
-        width: 80px;
+        min-width: 96px;
+        width: max-content;
     }
 
     .themes-menu {
@@ -24,7 +25,7 @@
         .theme {
             cursor: pointer;
             font-size: variables.$dg-font-size-base;
-            padding: 0 8px;
+            padding: 0 12px;
             line-height: 36px;
             overflow: hidden;
             white-space: nowrap;

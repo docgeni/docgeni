@@ -107,5 +107,68 @@ describe('Navbar & NavbarService', () => {
         expect(customActionIdx).toBeGreaterThan(appearanceIdx);
         expect(githubIdx).toBeGreaterThan(customActionIdx);
         expect(customEndIdx).toBeGreaterThan(githubIdx);
+        expect(root.querySelector('.navbar-search')).toBeNull();
+    });
+
+    it('should render navbar search as a sibling of action-items when search is enabled', () => {
+        setup({
+            theme: 'vue',
+            locales: [
+                { key: 'zh-cn', name: '中文' },
+                { key: 'en-us', name: 'English' },
+            ],
+            themeConfig: {
+                layout: 'sidebar',
+                nav: { channel: true, action: true },
+                toc: 'content',
+                search: { disable: false, provider: 'local' },
+            },
+        });
+        const global = TestBed.inject(GlobalContext);
+        global.navs = [{ id: 'guides', path: 'guides', title: 'Guides' }];
+
+        const fixture = TestBed.createComponent(TestCustomNavbarHost);
+        fixture.detectChanges();
+
+        const root: HTMLElement = fixture.nativeElement;
+        const navbarEl = root.querySelector('dg-navbar');
+        const searchWrapper = root.querySelector('.navbar-search');
+        const actionItems = root.querySelector('.action-items');
+
+        expect(navbarEl).toBeTruthy();
+        expect(searchWrapper).toBeTruthy();
+        expect(actionItems).toBeTruthy();
+        expect(searchWrapper?.parentElement).toBe(navbarEl);
+        expect(searchWrapper?.querySelector('dg-search')).toBeTruthy();
+        expect(actionItems?.querySelector('dg-search')).toBeNull();
+        expect(actionItems?.querySelector('dg-locales-selector')).toBeTruthy();
+        expect(actionItems?.querySelector('dg-themes-selector')).toBeTruthy();
+        expect(actionItems?.querySelector('a[href="https://github.com/docgeni/docgeni"]')).toBeTruthy();
+        expect(root.querySelector('.navbar-brand')).toBeNull();
+        expect(root.querySelector('.sidebar-toggler')).toBeTruthy();
+        expect(root.querySelector('dg-navbar-nav.nav')).toBeTruthy();
+    });
+
+    it('should respect themeConfig overrides on vue theme navbar layout', () => {
+        setup({
+            theme: 'vue',
+            themeConfig: {
+                layout: 'site',
+                nav: { channel: false, action: true },
+                toc: 'menu',
+                search: { disable: false, provider: 'local' },
+            },
+        });
+        const global = TestBed.inject(GlobalContext);
+        global.navs = [{ id: 'guides', path: 'guides', title: 'Guides' }];
+
+        const fixture = TestBed.createComponent(TestCustomNavbarHost);
+        fixture.detectChanges();
+
+        const root: HTMLElement = fixture.nativeElement;
+        expect(root.querySelector('.navbar-brand')).toBeTruthy();
+        expect(root.querySelector('.sidebar-toggler')).toBeNull();
+        expect(root.querySelector('dg-navbar-nav.nav')).toBeNull();
+        expect(root.querySelector('.navbar-search dg-search')).toBeTruthy();
     });
 });
