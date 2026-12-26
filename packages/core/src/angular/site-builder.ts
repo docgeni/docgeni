@@ -11,6 +11,7 @@ import { SITE_ASSETS_RELATIVE_PATH } from '../constants';
 import { getNgModuleMetadataFromDefaultExport } from '../ast-utils';
 import { NgSourceUpdater } from '../ng-source-updater';
 import { resolveGeneratedSiteBuildOptions } from './site-build-config';
+import { resolveDocgeniTheme } from '../theme-resolver';
 
 interface CopyFile {
     from: string;
@@ -68,6 +69,9 @@ export class SiteBuilder {
 
     public async build() {
         await this.detect();
+        if (!this.docgeni.resolvedTheme || this.docgeni.resolvedTheme.specifier !== (this.docgeni.config.theme || 'default')) {
+            this.docgeni.resolvedTheme = await resolveDocgeniTheme(this.docgeni);
+        }
         if (this.siteProject) {
             this.docgeni.paths.setSitePaths(this.siteProject.root, this.siteProject.sourceRoot);
             await this.syncSiteProject();
@@ -185,6 +189,10 @@ export class SiteBuilder {
         const build = angularJson.projects.site.architect.build;
         const buildOptions = await resolveGeneratedSiteBuildOptions(this.docgeni, this.siteProject.root);
         build.options.assets.push(...buildOptions.assets);
+        const themeStyles = this.getResolvedThemeStyles();
+        if (themeStyles.length > 0) {
+            build.options.styles = [...new Set([...(build.options.styles || []), ...themeStyles])];
+        }
         build.options.allowedCommonJsDependencies = buildOptions.allowedCommonJsDependencies;
         build.options.stylePreprocessorOptions = {
             includePaths: buildOptions.styleIncludePaths,
@@ -240,11 +248,51 @@ export class SiteBuilder {
                 },
             );
         }
+        const { includes, excludes } = this.getLocalThemeTsconfigGlobs();
         const tsconfigAppJsonPath = toolkit.path.resolve(this.siteProject.root, './tsconfig.app.json');
         const tsconfigAppJsonContent = toolkit.template.compile('tsconfig-app-json.hbs', {
             paths: tsPaths,
+            includes,
+            excludes,
         });
         await this.docgeni.host.writeFile(tsconfigAppJsonPath, tsconfigAppJsonContent);
+    }
+
+    private getResolvedThemeStyles(): string[] {
+        const styles = this.docgeni.resolvedTheme?.styles || [];
+        return styles.map((stylePath) => toolkit.path.normalize(toolkit.path.relative(this.siteProject.root, stylePath)));
+    }
+
+    private getLocalThemeTsconfigGlobs(): { includes: string[]; excludes: string[] } {
+        const includes: string[] = [];
+        const excludes: string[] = [];
+        const chain = this.docgeni.resolvedTheme?.chain || [];
+        for (const layer of chain) {
+            if (layer.kind !== 'local' || !layer.entryPath) {
+                continue;
+            }
+            const relToSourceRoot = toolkit.path.normalize(toolkit.path.relative(this.siteProject.sourceRoot, layer.entryPath));
+            if (!relToSourceRoot.startsWith('..')) {
+                continue;
+            }
+            if (layer.isSingleFile) {
+                const relEntry = toolkit.path.normalize(toolkit.path.relative(this.siteProject.root, layer.entryPath));
+                if (!includes.includes(relEntry)) {
+                    includes.push(relEntry);
+                }
+            } else if (layer.rootDir) {
+                const relRoot = toolkit.path.normalize(toolkit.path.relative(this.siteProject.root, layer.rootDir));
+                const includeGlob = `${relRoot}/**/*.ts`;
+                const excludeGlob = `${relRoot}/**/*.spec.ts`;
+                if (!includes.includes(includeGlob)) {
+                    includes.push(includeGlob);
+                }
+                if (!excludes.includes(excludeGlob)) {
+                    excludes.push(excludeGlob);
+                }
+            }
+        }
+        return { includes, excludes };
     }
 
     private async publicDirExists() {

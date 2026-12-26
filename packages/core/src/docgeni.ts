@@ -8,6 +8,13 @@ import { toolkit, fs, debug } from '@docgeni/toolkit';
 import { DocgeniContext, DocgeniHooks, DocgeniOptions } from './docgeni.interface';
 import { DEFAULT_CONFIG, normalizeBuildConfig } from './defaults';
 import { isDocgeniLayout, isDocgeniSearchProvider, isDocItemToc, normalizeThemeConfig } from './theme-config';
+import {
+    getBuiltinThemeDefaults,
+    isBuiltinTheme,
+    ResolvedDocgeniTheme,
+    resolveBuiltinThemeSync,
+    resolveDocgeniTheme,
+} from './theme-resolver';
 import { DocgeniPaths } from './docgeni-paths';
 import { ValidationError } from './errors';
 import { DocsBuilder, DocSourceFile, LibrariesBuilder, NavsBuilder } from './builders';
@@ -21,6 +28,7 @@ export class Docgeni implements DocgeniContext {
     watch: boolean;
     paths: DocgeniPaths;
     config: DocgeniConfig;
+    resolvedTheme?: ResolvedDocgeniTheme;
     enableIvy: boolean;
     public docsBuilder: DocsBuilder = new DocsBuilder(this);
     public librariesBuilder: LibrariesBuilder = new LibrariesBuilder(this);
@@ -30,6 +38,7 @@ export class Docgeni implements DocgeniContext {
     public host: fs.DocgeniFsHost;
     public version: string;
     private options: DocgeniOptions;
+    private rawInputConfig: DocgeniConfig;
     private presets: string[];
     private plugins: string[];
     private initialPlugins: Plugin[] = [];
@@ -60,6 +69,7 @@ export class Docgeni implements DocgeniContext {
 
     constructor(options: DocgeniOptions) {
         this.options = options;
+        this.rawInputConfig = options.config || {};
         this.config = this.normalizeConfig(options.config);
         this.paths = new DocgeniPaths(options.cwd || process.cwd(), this.config.docsDir, this.config.outputDir);
         this.watch = options.watch || false;
@@ -95,6 +105,7 @@ export class Docgeni implements DocgeniContext {
 
     async run() {
         try {
+            await this.resolveTheme();
             await this.hooks.beforeRun.promise();
             await this.verifyConfig();
             await this.clearAndEnsureDirs();
@@ -112,6 +123,13 @@ export class Docgeni implements DocgeniContext {
             }
             process.exit(0);
         }
+    }
+
+    public async resolveTheme(): Promise<ResolvedDocgeniTheme> {
+        const resolved = await resolveDocgeniTheme(this);
+        this.resolvedTheme = resolved;
+        this.applyThemeConfigDefaults(this.config, this.rawInputConfig, resolved.defaults);
+        return resolved;
     }
 
     private async clearAndEnsureDirs() {
@@ -174,6 +192,8 @@ export class Docgeni implements DocgeniContext {
             throw new ValidationError(`renderMode must be csr, ssg or ssr, current is ${this.config.renderMode}`);
         }
 
+        await this.resolveTheme();
+
         if (this.config.docsDir) {
             const absDocsPath = toolkit.path.resolve(this.paths.cwd, this.config.docsDir);
             const docsDosExists = await this.host.pathExists(absDocsPath);
@@ -194,7 +214,13 @@ export class Docgeni implements DocgeniContext {
         const config = { ...DEFAULT_CONFIG, ...inputConfig };
         config.defaultLocale = config.defaultLocale || DEFAULT_CONFIG.defaultLocale;
         config.mode = config.mode || DEFAULT_CONFIG.mode;
-        config.theme = config.theme || DEFAULT_CONFIG.theme;
+        if (inputConfig?.theme !== undefined && (typeof inputConfig.theme !== 'string' || !inputConfig.theme.trim())) {
+            throw new ValidationError(`theme must be a non-empty string, current is ${String(inputConfig.theme)}`);
+        }
+        config.theme = inputConfig?.theme?.trim() || DEFAULT_CONFIG.theme;
+        if (isBuiltinTheme(config.theme)) {
+            this.resolvedTheme = resolveBuiltinThemeSync(config.theme);
+        }
         if (inputConfig?.themeConfig?.layout && !isDocgeniLayout(inputConfig.themeConfig.layout)) {
             throw new ValidationError(`themeConfig.layout must be sidebar or site, current is ${inputConfig.themeConfig.layout}`);
         }
@@ -218,17 +244,7 @@ export class Docgeni implements DocgeniContext {
         const appearance = inputConfig?.appearance ?? inputConfig?.switchTheme ?? DEFAULT_CONFIG.appearance;
         config.appearance = appearance;
         config.switchTheme = appearance;
-        config.themeConfig = normalizeThemeConfig({
-            ...config,
-            toc: inputConfig?.themeConfig?.toc ?? inputConfig?.toc,
-            footer: inputConfig?.themeConfig?.footer ?? inputConfig?.footer,
-        });
-        config.toc = config.themeConfig.toc;
-        if (config.themeConfig.footer !== undefined) {
-            config.footer = config.themeConfig.footer;
-        } else {
-            delete config.footer;
-        }
+        this.applyThemeConfigDefaults(config, inputConfig, getBuiltinThemeDefaults(config.theme));
         config.renderMode = config.renderMode || DEFAULT_CONFIG.renderMode;
         config.build = normalizeBuildConfig(inputConfig?.build);
         // set locales from defaultLocale
@@ -253,6 +269,31 @@ export class Docgeni implements DocgeniContext {
             config.navs = [];
         }
         return config;
+    }
+
+    private applyThemeConfigDefaults(
+        config: DocgeniConfig,
+        inputConfig: DocgeniConfig | undefined,
+        themeDefaults?: Partial<DocgeniConfig['themeConfig']>,
+    ) {
+        config.themeConfig = normalizeThemeConfig(
+            {
+                ...config,
+                themeConfig: inputConfig?.themeConfig,
+                toc: inputConfig?.themeConfig?.toc ?? inputConfig?.toc,
+                footer: inputConfig?.themeConfig?.footer ?? inputConfig?.footer,
+            },
+            {
+                themeDefaults,
+                explicitMode: inputConfig?.mode !== undefined,
+            },
+        );
+        config.toc = config.themeConfig.toc;
+        if (config.themeConfig.footer !== undefined) {
+            config.footer = config.themeConfig.footer;
+        } else {
+            delete config.footer;
+        }
     }
 
     public getAbsPath(absOrRelativePath: string) {

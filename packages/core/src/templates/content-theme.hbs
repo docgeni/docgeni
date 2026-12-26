@@ -1,0 +1,10 @@
+import { provideDocgeniTheme{{#if hasBuiltinImports}}, BUILTIN_THEMES{{/if}} } from '@docgeni/template';
+{{#each externalImports}}
+import {{{identifier}}} from '{{{specifier}}}';
+{{/each}}
+
+export const DOCGENI_THEME_PROVIDERS = provideDocgeniTheme(
+{{#each layerExpressions}}
+    {{{this}}},
+{{/each}}
+);

@@ -109,6 +109,7 @@ export default {
     sitemap: {
         host: 'http://docgeni.com',
     },
+    theme: './.docgeni/theme',
     themeConfig: {
         layout: 'site',
         nav: {

@@ -7,6 +7,7 @@ import { DocgeniPaths } from './docgeni-paths';
 import { DocSourceFile, LibrariesBuilder, NavsBuilder } from './builders';
 import { CompilationIncrement, DocgeniCompilation, LibraryBuilder, LibraryComponent } from './types';
 import { virtualFs } from '@angular-devkit/core';
+import type { ResolvedDocgeniTheme } from './theme-resolver';
 
 export interface DocgeniHooks {
     beforeRun: AsyncSeriesHook;
@@ -28,6 +29,7 @@ export interface DocgeniContext {
     readonly version: string;
     readonly watch: boolean;
     readonly config: DocgeniConfig;
+    resolvedTheme?: ResolvedDocgeniTheme;
     readonly paths: DocgeniPaths;
     readonly hooks: DocgeniHooks;
     readonly logger: Print;

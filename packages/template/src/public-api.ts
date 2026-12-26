@@ -15,5 +15,6 @@ export * from './services/public-api';
 export * from './services/router-reset.service';
 export * from './shared/public-api';
 export * from './shared/shared.module';
+export * from './theme/theme';
 export * from './theme/theme-outlets';
 export * from './theme/theme-outlet.component';

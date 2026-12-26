@@ -1,7 +1,8 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, InjectionToken } from '@angular/core';
 import { createComponentFactory, Spectator } from '@ngneat/spectator';
 import { ThemeOutletComponent } from './theme-outlet.component';
 import { DEFAULT_THEME_OUTLETS, THEME_OUTLETS, ThemeOutletRegistry } from './theme-outlets';
+import { BUILTIN_THEMES, defineTheme, DOCGENI_THEME, provideDocgeniTheme, THEME_LAYOUT } from './theme';
 import { TestBed } from '@angular/core/testing';
 
 @Component({
@@ -10,6 +11,15 @@ import { TestBed } from '@angular/core/testing';
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 class StubNavbarComponent {}
+
+@Component({
+    selector: 'stub-layout',
+    template: 'stub-layout',
+    changeDetection: ChangeDetectionStrategy.Eager,
+})
+class StubLayoutComponent {}
+
+const EXTRA_TOKEN = new InjectionToken<string>('EXTRA_TOKEN');
 
 describe('ThemeOutletRegistry', () => {
     it('should fall back to the built-in outlet components', () => {
@@ -65,5 +75,32 @@ describe('ThemeOutletComponent', () => {
 
         expect(spectator.element.classList.contains('dg-theme-outlet')).toBe(true);
         expect(spectator.element.textContent).toContain('stub-navbar');
+    });
+});
+
+describe('provideDocgeniTheme', () => {
+    it('should merge theme layers and provide outlets, layout, and custom providers', () => {
+        const customTheme = defineTheme({
+            name: 'custom',
+            extends: 'vue',
+            layout: StubLayoutComponent,
+            outlets: {
+                navbar: StubNavbarComponent,
+            },
+            providers: [{ provide: EXTRA_TOKEN, useValue: 'hello' }],
+        });
+
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+            providers: [...provideDocgeniTheme(BUILTIN_THEMES.default, BUILTIN_THEMES.vue, customTheme)],
+        });
+
+        const resolvedTheme = TestBed.inject(DOCGENI_THEME);
+        const registry = TestBed.inject(ThemeOutletRegistry);
+        expect(resolvedTheme.name).toBe('custom');
+        expect(registry.resolve('navbar')).toBe(StubNavbarComponent);
+        expect(registry.resolve('sidebar')).toBe(DEFAULT_THEME_OUTLETS.sidebar);
+        expect(TestBed.inject(THEME_LAYOUT)).toBe(StubLayoutComponent);
+        expect(TestBed.inject(EXTRA_TOKEN)).toBe('hello');
     });
 });

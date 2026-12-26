@@ -1,13 +1,13 @@
-import { Component, OnInit, ElementRef, computed, signal, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ElementRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationService, GlobalContext } from '../../services/public-api';
 import { LogoComponent } from '../logo/logo.component';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { IconComponent } from '../icon/icon.component';
-import { DropdownDirective } from '../dropdown/dropdown.directive';
-import { DropdownMenuComponent } from '../dropdown/dropdown-menu.component';
 import { SearchComponent } from '../search/search.component';
 import { LocalesSelectorComponent } from '../locales-selector/locales-selector.component';
 import { ThemesSelectorComponent } from '../themes-selector/themes-selector.component';
+import { NavbarNavComponent } from './navbar-nav.component';
+import { NavbarService } from './navbar.service';
 
 @Component({
     selector: 'dg-navbar',
@@ -16,9 +16,7 @@ import { ThemesSelectorComponent } from '../themes-selector/themes-selector.comp
         LogoComponent,
         RouterLink,
         IconComponent,
-        DropdownDirective,
-        RouterLinkActive,
-        DropdownMenuComponent,
+        NavbarNavComponent,
         SearchComponent,
         LocalesSelectorComponent,
         ThemesSelectorComponent,
@@ -30,43 +28,28 @@ import { ThemesSelectorComponent } from '../themes-selector/themes-selector.comp
     },
 })
 export class NavbarComponent implements OnInit {
+    navbar = inject(NavbarService);
     global = inject(GlobalContext);
     navigationService = inject(NavigationService);
     private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
-    readonly showNav = signal(false);
+    readonly showNav = this.navbar.showNav;
 
-    readonly showChannel = computed(() => this.navigationService.standalonePage() || this.global.channelNav);
+    readonly showChannel = this.navbar.showChannel;
 
-    readonly showActions = computed(() => {
-        if (this.navigationService.standalonePage() || this.global.actionNav) {
-            return true;
-        }
-        return !this.sidebarShown();
-    });
+    readonly showActions = this.navbar.showActions;
 
     ngOnInit(): void {
-        this.elementRef.nativeElement.classList.add(this.global.config.theme!);
+        if (this.navbar.themeName) {
+            this.elementRef.nativeElement.classList.add(this.navbar.themeName);
+        }
     }
 
     toggleNavbar() {
-        this.showNav.update((open) => !open);
+        this.navbar.toggleNavbar();
     }
 
     toggleSidebar() {
-        this.navigationService.toggleSidebar();
-    }
-
-    private sidebarShown(): boolean {
-        if (this.navigationService.standalonePage()) {
-            return false;
-        }
-        if (this.global.isSidebarLayout) {
-            return true;
-        }
-        if (!this.global.channelNav) {
-            return this.navigationService.navs().length > 0;
-        }
-        return (this.navigationService.channel()?.items?.length ?? 0) > 0;
+        this.navbar.toggleSidebar();
     }
 }

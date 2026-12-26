@@ -1,9 +1,18 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Router, RouterModule, Routes } from '@angular/router';
 import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
 import { DocgeniSiteConfig, NavigationItem } from '../interfaces';
+import { THEME_LAYOUT } from '../theme/theme';
 import { GlobalContext } from './global-context';
 import { NavigationService } from './navigation.service';
 import { RouterResetService } from './router-reset.service';
+
+@Component({
+    selector: 'custom-theme-layout',
+    template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
+})
+class CustomThemeLayoutComponent {}
 
 describe('router-reset.service', () => {
     let spectator: SpectatorService<RouterResetService>;
@@ -113,6 +122,17 @@ describe('router-reset.service', () => {
         expect(libRoute!.children!.map((route) => route.path)).toEqual(['', 'overview', 'api', 'examples', 'empty', '**']);
         const channelRoute = routes.find((route) => route.path === 'components');
         expect(channelRoute!.redirectTo).toEqual('components/button');
+    });
+
+    it('should use THEME_LAYOUT component when provided by a theme', () => {
+        spectator = createService({
+            providers: [{ provide: THEME_LAYOUT, useValue: CustomThemeLayoutComponent }],
+        });
+        spectator.service.resetRoutes();
+        const zhRoute = spectator.inject(Router).config.find((route) => route.path === 'zh-cn');
+        const rootRoute = spectator.inject(Router).config.find((route) => route.path === '');
+        expect(zhRoute?.component).toBe(CustomThemeLayoutComponent);
+        expect(rootRoute?.component).toBe(CustomThemeLayoutComponent);
     });
 
     function assertRoutes(routes: Routes, paths: string[]) {

@@ -175,11 +175,7 @@
     },
     "theme": {
       "type": "string",
-      "enum": [
-        "default",
-        "angular"
-      ],
-      "description": "Theme, angular navbar style and default style"
+      "description": "Theme name ('default', 'angular', 'vue'), local path, or npm package name"
     },
     "baseHref": {
       "type": "string",

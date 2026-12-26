@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { NavbarComponent } from './navbar/navbar.component';
+import { NavbarNavComponent } from './navbar/navbar-nav.component';
 import { FooterComponent } from './footer/footer.component';
 import { ExampleViewerComponent } from './example-viewer/example-viewer.component';
 import { IconComponent } from './icon/icon.component';
@@ -34,6 +35,7 @@ import { DropdownMenuComponent } from './dropdown/dropdown-menu.component';
 
 const COMPONENTS = [
     NavbarComponent,
+    NavbarNavComponent,
     FooterComponent,
     SidebarComponent,
     ExampleViewerComponent,

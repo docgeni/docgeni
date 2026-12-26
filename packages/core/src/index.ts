@@ -4,6 +4,8 @@ export {
     DocgeniNavItem,
     DocgeniConfig,
     DocgeniSiteConfig,
+    DocgeniBuiltinTheme,
+    DocgeniThemeSpecifier,
     DocgeniLibrary,
     Locale,
     NgModuleInfo,
@@ -13,6 +15,7 @@ export {
 } from './interfaces';
 export * from './defaults';
 export * from './theme-config';
+export * from './theme-resolver';
 export * from './builders';
 export * from './openapi';
 export * from './types';
