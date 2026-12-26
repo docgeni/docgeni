@@ -1,5 +1,7 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
+import { LocationStrategy } from '@angular/common';
+import { provideRouter, Router } from '@angular/router';
 import { createComponentFactory, createHostFactory, Spectator, SpectatorHost, createHttpFactory } from '@ngneat/spectator';
 import { ContentViewerComponent } from './content-viewer.component';
 import { DocgeniBuiltInComponent } from '../../built-in/built-in-component';
@@ -37,6 +39,7 @@ describe('#content-viewer', () => {
             },
             provideHttpClient(withXhr(), withInterceptorsFromDi()),
             provideHttpClientTesting(),
+            provideRouter([]),
         ],
     });
 
@@ -105,5 +108,55 @@ describe('#content-viewer', () => {
         spectator.setInput('content', '<div>inline content</div>');
         httpTestingController.verify();
         expect(spectator.element.innerHTML).toEqual('<div>inline content</div>');
+    });
+
+    it('should point heading clicks at the current page anchor', async () => {
+        const httpTestingController = spectator.inject(HttpTestingController);
+        const locationStrategy = spectator.inject(LocationStrategy);
+        const router = spectator.inject(Router);
+        vi.spyOn(locationStrategy, 'path').mockReturnValue('/guides/basic/markdown');
+        const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+
+        spectator.setInput('content', '<h2 id="标题" class="docs-header-link">标题</h2>');
+        spectator.detectChanges();
+        httpTestingController.verify();
+
+        const link = spectator.element.querySelector('h2 a.header-link') as HTMLAnchorElement;
+        expect(spectator.element.innerHTML).toContain('header-link');
+        expect(link).toBeTruthy();
+        expect(link.getAttribute('href')).toEqual('/guides/basic/markdown#标题');
+        expect(link.getAttribute('href')).not.toEqual('#标题');
+
+        link.click();
+        await Promise.resolve();
+        expect(navigateSpy).toHaveBeenCalledWith('/guides/basic/markdown#标题');
+    });
+
+    it('should keep nested heading links and still jump from the heading text', async () => {
+        const httpTestingController = spectator.inject(HttpTestingController);
+        const locationStrategy = spectator.inject(LocationStrategy);
+        const router = spectator.inject(Router);
+        vi.spyOn(locationStrategy, 'path').mockReturnValue('/guides/intro');
+        const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+
+        spectator.setInput(
+            'content',
+            '<h2 id="heading1-link" class="docs-header-link">heading1 <a href="https://example.com">Link</a></h2>',
+        );
+        spectator.detectChanges();
+        httpTestingController.verify();
+
+        const heading = spectator.element.querySelector('h2') as HTMLElement;
+        expect(heading.querySelector('a.header-link')).toBeNull();
+        heading.click();
+        await Promise.resolve();
+        expect(navigateSpy).toHaveBeenCalledWith('/guides/intro#heading1-link');
+
+        navigateSpy.mockClear();
+        const nestedLink = heading.querySelector('a') as HTMLAnchorElement;
+        nestedLink.addEventListener('click', (event) => event.preventDefault());
+        nestedLink.click();
+        await Promise.resolve();
+        expect(navigateSpy).not.toHaveBeenCalled();
     });
 });
