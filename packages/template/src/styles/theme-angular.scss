@@ -806,8 +806,7 @@ body.dg-theme-angular {
     }
 }
 
-:root body.dg-theme-angular,
-:root[theme='dark'] body.dg-theme-angular.dg-navbar-theme-angular {
+body.dg-theme-angular {
     .dg-navbar {
         box-sizing: border-box;
         height: variables.$dg-navbar-height;

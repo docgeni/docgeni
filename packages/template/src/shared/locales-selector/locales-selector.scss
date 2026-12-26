@@ -59,10 +59,6 @@
     }
 }
 
-.dg-navbar-theme-default {
+.dg-theme-default {
     @include dg-locales-selector-theme(inherit, rgba($color: variables.$dg-text-color, $alpha: 0.8));
-}
-
-.dg-navbar-theme-angular {
-    @include dg-locales-selector-theme(variables.$dg-white, rgba($color: variables.$dg-white, $alpha: 0.8));
 }
