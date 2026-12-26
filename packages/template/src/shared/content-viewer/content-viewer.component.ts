@@ -12,8 +12,11 @@ import {
     ChangeDetectionStrategy,
     reflectComponentType,
     inject,
+    HostListener,
 } from '@angular/core';
+import { LocationStrategy } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { ExampleViewerComponent } from '../example-viewer/example-viewer.component';
 import { ComponentPortal, DomPortalOutlet } from '../../services/dom-portal-outlet';
 import { getBuiltInComponents } from '../../built-in/built-in-components';
@@ -37,6 +40,8 @@ export class ContentViewerComponent extends ContentRenderer implements OnInit, O
     private ngZone = inject(NgZone);
     private tocService = inject(TocService);
     private cdr = inject(ChangeDetectorRef);
+    private router = inject(Router);
+    private locationStrategy = inject(LocationStrategy);
 
     private portalHosts: DomPortalOutlet[] = [];
     private unbindOperationAside: () => void = () => undefined;
@@ -53,6 +58,7 @@ export class ContentViewerComponent extends ContentRenderer implements OnInit, O
         this.unbindOperationAside = () => undefined;
         this.clearLiveExamples();
         this.elementRef.nativeElement.innerHTML = content;
+        this.bindHeadingAnchors(this.elementRef.nativeElement);
         this.loadComponents('example', ExampleViewerComponent);
         getBuiltInComponents().forEach((item) => {
             this.loadComponents(item.selector, item.component, true);
@@ -73,6 +79,59 @@ export class ContentViewerComponent extends ContentRenderer implements OnInit, O
         if (docViewerContent) {
             this.tocService.generateToc(docViewerContent);
         }
+    }
+
+    @HostListener('click', ['$event'])
+    onContentClick(event: MouseEvent) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+        const target = event.target;
+        if (!(target instanceof Element)) {
+            return;
+        }
+        const nestedLink = target.closest('a');
+        if (nestedLink && !nestedLink.classList.contains('header-link')) {
+            return;
+        }
+        const heading = target.closest('h1[id], h2[id], h3[id], h4[id]');
+        if (!heading || !this.elementRef.nativeElement.contains(heading)) {
+            return;
+        }
+        event.preventDefault();
+        this.jumpToCurrentPageAnchor(heading.id);
+    }
+
+    private bindHeadingAnchors(root: HTMLElement) {
+        const pagePath = this.currentPagePath();
+        root.querySelectorAll<HTMLElement>('h1[id], h2[id], h3[id], h4[id]').forEach((heading) => {
+            if (heading.querySelector(':scope > a.header-link')) {
+                return;
+            }
+            if (heading.querySelector('a')) {
+                heading.classList.add('docs-header-clickable');
+                return;
+            }
+            const anchor = heading.ownerDocument.createElement('a');
+            anchor.className = 'header-link';
+            anchor.setAttribute('href', `${pagePath}#${heading.id}`);
+            while (heading.firstChild) {
+                anchor.appendChild(heading.firstChild);
+            }
+            heading.appendChild(anchor);
+        });
+    }
+
+    private jumpToCurrentPageAnchor(headingId: string) {
+        const url = `${this.currentPagePath()}#${headingId}`;
+        void this.router.navigateByUrl(url).finally(() => {
+            this.tocService.scrollToAnchor(headingId);
+        });
+    }
+
+    private currentPagePath(): string {
+        const path = this.locationStrategy.path(false) || '/';
+        return path.startsWith('/') ? path : `/${path}`;
     }
 
     private loadComponents(selector: string, componentClass: Type<unknown>, replace: boolean = false) {

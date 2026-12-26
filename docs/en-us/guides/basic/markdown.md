@@ -18,7 +18,7 @@ Use `#` for heading levels 1–6:
 ###### Heading 6
 ```
 
-Headings level 1–4 get automatic anchor IDs and appear in the on-page table of contents. IDs are derived from the heading text (lowercased; spaces and punctuation become `-`).
+Headings level 1–4 get automatic anchor IDs and appear in the on-page table of contents. IDs are derived from the heading text (lowercased; spaces and punctuation become `-`). Clicking a heading jumps to that anchor on the current page.
 
 ## Links
 

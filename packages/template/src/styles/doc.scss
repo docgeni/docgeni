@@ -305,18 +305,18 @@ $dg-pipe-color: #546e7a;
         margin: 10px 0px 10px 0px;
     }
 
-    .docs-header-link {
-        .header-anchor {
-            display: inline-block;
-            margin-right: 6px;
-            color: variables.$dg-gray-400;
-            font-weight: 400;
+    .docs-header-link,
+    .docs-header-clickable {
+        cursor: pointer;
+
+        .header-link {
+            color: inherit;
+            font-weight: inherit;
             text-decoration: none;
-            transition: color 0.15s ease;
 
             &:hover,
             &:focus-visible {
-                color: variables.$dg-primary;
+                color: inherit;
                 text-decoration: none;
             }
         }

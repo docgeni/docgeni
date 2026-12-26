@@ -102,7 +102,7 @@ export class TocService {
                 });
                 return;
             }
-            // remove the 'TocLink' icon name and heading anchor link from the inner text
+            // remove the 'TocLink' icon name from the inner text
             const name = getHeadingText(header);
             const top = this.getElementTop(header);
             const headerLevel = parseInt(header.tagName[1], 10);
