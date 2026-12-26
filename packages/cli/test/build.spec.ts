@@ -157,6 +157,9 @@ describe('#cli', () => {
                 },
             ],
             homeMeta: {
+                hero: {
+                    title: 'Docgeni',
+                },
                 contentPath: 'docs/index.html',
             },
         };

@@ -51,6 +51,9 @@ export class RouterResetService {
             {
                 path: '',
                 component: HomeComponent,
+                data: {
+                    standalone: true,
+                },
             },
         ];
         const rootRoutes: Routes = [
@@ -73,7 +76,7 @@ export class RouterResetService {
         ];
 
         let shouldRemoveHome = false;
-        if (this.global.config.mode === 'full') {
+        if (this.global.channelNav ?? this.global.config.mode === 'full') {
             this.navigationService
                 .channels()
                 .filter((channel) => !channel.isExternal && channel.path)
@@ -110,10 +113,17 @@ export class RouterResetService {
                     // 独立的页面，不属于任何频道
                     route.data = {
                         single: true,
+                        standalone: true,
                     };
                     routes.push(route);
                 }
+                if (route.path === '') {
+                    shouldRemoveHome = true;
+                }
             });
+            if (shouldRemoveHome) {
+                routes.splice(0, 1);
+            }
         } else {
             this.global.docItems.forEach((docItem) => {
                 const route = docItem.importSpecifier

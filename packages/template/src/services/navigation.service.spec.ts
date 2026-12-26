@@ -355,4 +355,69 @@ describe('NavigationService', () => {
             }),
         );
     });
+
+    describe('standalone page', () => {
+        const originalDocItems = mockGlobalContext.docItems;
+        const originalConfig = mockGlobalContext.config;
+
+        afterEach(() => {
+            mockGlobalContext.docItems = originalDocItems;
+            mockGlobalContext.config = originalConfig;
+            delete (mockGlobalContext as { homeMeta?: unknown }).homeMeta;
+            delete (mockGlobalContext as { channelNav?: boolean }).channelNav;
+        });
+
+        it('should treat homepage as standalone', () => {
+            (mockGlobalContext as { homeMeta?: { hero: { title: string } } }).homeMeta = { hero: { title: 'Home' } };
+            (mockGlobalContext as { channelNav?: boolean }).channelNav = true;
+            mockGlobalContext.config = {
+                ...originalConfig,
+                locales: [
+                    { key: 'zh-cn', name: 'ZH' },
+                    { key: 'en-us', name: 'EN' },
+                ],
+            } as typeof originalConfig;
+
+            expect(spectator.service.isStandalonePage('/')).toBe(true);
+            expect(spectator.service.isStandalonePage('/en-us')).toBe(true);
+            spectator.service.syncStandalonePage('/');
+            expect(spectator.service.standalonePage()).toBe(true);
+        });
+
+        it('should treat channel docs as pages with a sidebar', () => {
+            (mockGlobalContext as { homeMeta?: { hero: { title: string } } }).homeMeta = { hero: { title: 'Home' } };
+            (mockGlobalContext as { channelNav?: boolean }).channelNav = true;
+
+            expect(spectator.service.isStandalonePage('/guides/intro')).toBe(false);
+        });
+
+        it('should treat docs outside any channel as standalone', () => {
+            (mockGlobalContext as { channelNav?: boolean }).channelNav = true;
+            mockGlobalContext.docItems = [
+                ...originalDocItems,
+                {
+                    id: 'about',
+                    path: 'about',
+                    channelPath: '',
+                    title: 'About',
+                },
+            ] as typeof originalDocItems;
+
+            expect(spectator.service.isStandalonePage('/about')).toBe(true);
+        });
+
+        it('should keep root docs in the sidebar when channel nav is off', () => {
+            (mockGlobalContext as { channelNav?: boolean }).channelNav = false;
+            mockGlobalContext.docItems = [
+                {
+                    id: 'about',
+                    path: 'about',
+                    channelPath: '',
+                    title: 'About',
+                },
+            ] as typeof originalDocItems;
+
+            expect(spectator.service.isStandalonePage('/about')).toBe(false);
+        });
+    });
 });

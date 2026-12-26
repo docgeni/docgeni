@@ -55,28 +55,8 @@ describe('#navs-builder', () => {
                             ],
                             order: 1,
                         },
-                        {
-                            id: 'index',
-                            path: '',
-                            channelPath: '',
-                            title: 'Home',
-                            order: 10,
-                            contentPath: `docs/${dir}index.html`,
-                            originPath: `docs/${dir}index.md`,
-                            headings: [{ id: 'installation', name: 'Installation', level: 2, type: 'h2' }],
-                        },
                     ],
                     docs: [
-                        {
-                            id: 'index',
-                            path: '',
-                            channelPath: '',
-                            title: 'Home',
-                            order: 10,
-                            contentPath: `docs/${dir}index.html`,
-                            originPath: `docs/${dir}index.md`,
-                            headings: [{ id: 'installation', name: 'Installation', level: 2, type: 'h2' }],
-                        },
                         {
                             id: 'intro',
                             path: 'guides/intro',
@@ -88,6 +68,30 @@ describe('#navs-builder', () => {
                             headings: [],
                         },
                     ],
+                    homeMeta: {
+                        title: 'Home',
+                        order: 10,
+                        hero: {
+                            title: 'Alib',
+                            description: 'A Power and Fast Angular UI Components',
+                            actions: [
+                                {
+                                    text: 'Getting Started',
+                                    link: '/guide/intro/getting-started',
+                                    btnShape: 'round',
+                                },
+                            ],
+                        },
+                        features: [
+                            { icon: './assets/images/home/feature1.png', title: 'Feature1', description: 'Feature1 Description' },
+                            { icon: './assets/images/home/feature2.png', title: 'Feature2', description: 'Feature2 Description' },
+                            { icon: './assets/images/home/feature3.png', title: 'Feature3', description: 'Feature3 Description' },
+                            { icon: './assets/images/home/feature4.png', title: 'Feature4', description: 'Feature4 Description' },
+                            { icon: './assets/images/home/feature5.png', title: 'Feature5', description: 'Feature5 Description' },
+                            { icon: './assets/images/home/feature6.png', title: 'Feature6', description: 'Feature6 Description' },
+                        ],
+                        contentPath: `docs/${dir}index.html`,
+                    },
                 });
                 expect(JSON.parse(zhJSONStr)).toEqual({
                     navs: [
@@ -143,30 +147,32 @@ describe('#navs-builder', () => {
                 const zhJSONStr = await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/navigations-zh-cn.json`);
                 const enJSONStr = await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/navigations-en-us.json`);
                 expect(JSON.parse(enJSONStr)).toEqual({
-                    navs: [
-                        {
-                            id: 'index',
-                            path: '',
-                            channelPath: '',
-                            title: 'Home',
-                            order: 10,
-                            contentPath: `docs/${dir}index.html`,
-                            originPath: `docs/${dir}index.md`,
-                            headings: [{ id: 'installation', name: 'Installation', level: 2, type: 'h2' }],
+                    navs: [],
+                    docs: [],
+                    homeMeta: {
+                        title: 'Home',
+                        order: 10,
+                        hero: {
+                            title: 'Alib',
+                            description: 'A Power and Fast Angular UI Components',
+                            actions: [
+                                {
+                                    text: 'Getting Started',
+                                    link: '/guide/intro/getting-started',
+                                    btnShape: 'round',
+                                },
+                            ],
                         },
-                    ],
-                    docs: [
-                        {
-                            id: 'index',
-                            path: '',
-                            channelPath: '',
-                            title: 'Home',
-                            order: 10,
-                            contentPath: `docs/${dir}index.html`,
-                            originPath: `docs/${dir}index.md`,
-                            headings: [{ id: 'installation', name: 'Installation', level: 2, type: 'h2' }],
-                        },
-                    ],
+                        features: [
+                            { icon: './assets/images/home/feature1.png', title: 'Feature1', description: 'Feature1 Description' },
+                            { icon: './assets/images/home/feature2.png', title: 'Feature2', description: 'Feature2 Description' },
+                            { icon: './assets/images/home/feature3.png', title: 'Feature3', description: 'Feature3 Description' },
+                            { icon: './assets/images/home/feature4.png', title: 'Feature4', description: 'Feature4 Description' },
+                            { icon: './assets/images/home/feature5.png', title: 'Feature5', description: 'Feature5 Description' },
+                            { icon: './assets/images/home/feature6.png', title: 'Feature6', description: 'Feature6 Description' },
+                        ],
+                        contentPath: `docs/${dir}index.html`,
+                    },
                 });
                 expect(JSON.parse(zhJSONStr)).toEqual({
                     navs: [],

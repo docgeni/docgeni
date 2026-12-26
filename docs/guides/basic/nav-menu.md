@@ -42,10 +42,12 @@ Docgeni 的导航由一棵 `NavigationItem` 树描述，同一套数据驱动顶
 
 Docgeni 会根据 `docs` 目录结构和 Front Matter 自动生成导航、菜单与路由：
 
-- **`full` 模式**：`docs` 下一级目录 → 一级导航（顶部导航栏）
-- **`full` 模式**：更深层目录 → 类别（左侧分组，无路由）
-- **`lite` 模式**：所有目录 → 类别（左侧分组）
+- **`themeConfig.nav.channel: true`**：`docs` 下一级目录 → 一级导航（顶部）
+- **`themeConfig.nav.channel: true`**：更深层目录 → 类别（左侧分组，无路由）
+- **`themeConfig.nav.channel: false`**：所有目录 → 类别（左侧分组）
 - **所有 `.md` 文件** → 文档页
+
+未设置 `themeConfig.nav.channel` 时，`mode: 'full'` 等同于 `true`，`mode: 'lite'` 等同于 `false`。
 
 ### 默认路由规则
 
@@ -59,9 +61,9 @@ Docgeni 会根据 `docs` 目录结构和 Front Matter 自动生成导航、菜�
 
 ### 路径示例
 
-| 文件路径 | full 模式 | lite 模式 |
+| 文件路径 | `channel: true` | `channel: false` |
 | --- | --- | --- |
-| `/docs/index.md` | 首页 `/` | 首页 `/` |
+| `/docs/index.md` | 配置了首页时为 `/`，否则为文档页 `/` | 配置了首页时为 `/`，否则为文档页 `/` |
 | `/docs/getting-started.md` | 页面 `/getting-started` | 页面 `/getting-started` |
 | `/docs/guide/index.md` | 一级导航 `guide`，页面 `/guide` | 类别 `guide`，页面 `/guide` |
 | `/docs/guide/hello.md` | 一级导航 `guide`，页面 `/guide/hello` | 类别 `guide`，页面 `/guide/hello` |

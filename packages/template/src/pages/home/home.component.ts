@@ -57,7 +57,7 @@ export class HomeComponent implements OnInit {
 
     constructor() {
         if (!this.global.homeMeta) {
-            if (this.global.config.mode === 'full') {
+            if (this.global.channelNav) {
                 const channels = this.navigationService.channels();
                 const firstChannel = channels.find((channel) => channel.path && !channel.isExternal);
                 if (firstChannel) {

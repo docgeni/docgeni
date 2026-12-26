@@ -1,6 +1,7 @@
 import { toolkit } from '@docgeni/toolkit';
 import { DocgeniContext } from '../../docgeni.interface';
 import { ComponentDocItem, DocItem, HomeDocMeta, Locale, NavigationItem } from '../../interfaces';
+import { isHomepageConfigured } from '../../theme-config';
 import { ascendingSortByOrder, DOCS_ENTRY_FILE_NAMES, getDocTitle, isEntryDoc } from '../../utils';
 import { DocSourceFile } from '../doc-file';
 import { ConfigNavsPreparer } from './config-navs-preparer';
@@ -170,7 +171,7 @@ export class NavsBuilder {
                 throw new Error(`Can't find doc file for ${absDocPath}`);
             }
             const isEntry = isEntryDoc(docFile.name);
-            if (isEntry && !parentItem && this.docgeni.config.mode === 'full') {
+            if (isEntry && !parentItem && isHomepageConfigured(docFile.meta)) {
                 continue;
             }
             if (isEntry && toolkit.utils.isEmpty(docFile.output)) {
@@ -201,7 +202,9 @@ export class NavsBuilder {
             subtitle: docFile.meta.subtitle,
             order: toolkit.utils.isNumber(docFile.meta.order) ? docFile.meta.order : Number.MAX_SAFE_INTEGER,
             hidden: docFile.meta.hidden,
-            toc: toolkit.utils.isUndefinedOrNull(docFile.meta.toc) ? this.docgeni.config.toc : docFile.meta.toc,
+            toc: toolkit.utils.isUndefinedOrNull(docFile.meta.toc)
+                ? (this.docgeni.config.themeConfig?.toc ?? this.docgeni.config.toc)
+                : docFile.meta.toc,
             headings: docFile.headings,
         };
         docItem.contentPath = docFile.getRelativeOutputPath();
@@ -210,11 +213,11 @@ export class NavsBuilder {
     }
 
     private resolveHomeMeta(dirPath: string, parentItem?: NavigationItem): HomeDocMeta | undefined {
-        if (parentItem || this.docgeni.config.mode !== 'full') {
+        if (parentItem) {
             return undefined;
         }
         const entryFile = this.tryGetEntryFile(dirPath);
-        if (!entryFile || !isEntryDoc(entryFile.name)) {
+        if (!entryFile || !isEntryDoc(entryFile.name) || !isHomepageConfigured(entryFile.meta)) {
             return undefined;
         }
         const homeMeta = entryFile.meta;

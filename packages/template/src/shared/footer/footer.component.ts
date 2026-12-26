@@ -16,8 +16,8 @@ export class FooterComponent implements OnInit {
     @HostBinding(`class.dg-hidden`) isHide = true;
 
     ngOnInit(): void {
-        if (this.global.config.footer) {
-            this.elementRef.nativeElement.innerHTML = this.global.config.footer;
+        if (this.global.footerHtml) {
+            this.elementRef.nativeElement.innerHTML = this.global.footerHtml;
             this.isHide = false;
         } else {
             this.isHide = true;

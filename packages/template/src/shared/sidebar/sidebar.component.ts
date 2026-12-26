@@ -4,13 +4,13 @@ import { filter } from 'rxjs/operators';
 import { CategoryItem, NavigationItem } from '../../interfaces/public-api';
 import { GlobalContext } from '../../services/global-context';
 import { LogoComponent } from '../logo/logo.component';
-import { SearchComponent } from '../search/search.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { IconComponent } from '../icon/icon.component';
 import { LabelComponent } from '../label/label.component';
 import { TableOfContentsComponent } from '../toc/toc.component';
+import { SearchComponent } from '../search/search.component';
 import { LocalesSelectorComponent } from '../locales-selector/locales-selector.component';
-import { IsModeLitePipe } from '../pipes/mode.pipe';
+import { ThemesSelectorComponent } from '../themes-selector/themes-selector.component';
 
 @Component({
     selector: 'dg-sidebar',
@@ -19,14 +19,14 @@ import { IsModeLitePipe } from '../pipes/mode.pipe';
     imports: [
         LogoComponent,
         RouterLink,
-        SearchComponent,
         NgTemplateOutlet,
         IconComponent,
         RouterLinkActive,
         LabelComponent,
         TableOfContentsComponent,
+        SearchComponent,
         LocalesSelectorComponent,
-        IsModeLitePipe,
+        ThemesSelectorComponent,
     ],
 })
 export class SidebarComponent implements OnInit, OnChanges {
