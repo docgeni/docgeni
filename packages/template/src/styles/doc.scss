@@ -330,6 +330,13 @@ $dg-pipe-color: #546e7a;
         margin: 10px 0px 10px 0px;
     }
 
+    @include content-child-selector((h1, h2, h3, h4, h5, h6)) {
+        .dg-label {
+            position: relative;
+            top: -0.15em;
+        }
+    }
+
     @include content-child-selector((ul, ol)) {
         margin: 10px 0 10px 32px;
         padding: 0;

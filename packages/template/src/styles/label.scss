@@ -5,12 +5,14 @@
 .dg-label {
     display: inline-flex;
     align-items: center;
+    vertical-align: middle;
     color: variables.$dg-white;
     padding: 4px 10px;
     border-radius: 4px;
-    font-size: variables.$dg-font-size-base;
     margin-bottom: 0px;
     font-size: variables.$dg-font-size-sm;
+    font-weight: 500;
+    letter-spacing: normal;
     line-height: 1;
 }
 
