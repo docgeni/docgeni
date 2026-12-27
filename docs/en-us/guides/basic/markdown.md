@@ -24,12 +24,20 @@ Headings level 1–4 get automatic anchor IDs and appear in the on-page table of
 
 ### Internal links
 
-Use relative paths to link to other pages or assets in the site:
+Use paths relative to the current file to link to other pages or assets in the site (with or without the `.md` extension):
 
 ```markdown
 [Getting started](../intro/getting-started)
 [Navigation & menu](./nav-menu)
+[Navigation & menu (with extension)](./nav-menu.md)
 ```
+
+At build time, Docgeni normalizes internal links to site route URLs:
+
+- Relative paths are resolved from the directory of the current Markdown file to the target document route, preserving query strings and hash fragments;
+- Paths starting with `/` are resolved from the site root; when `baseHref` is configured, its prefix is added automatically;
+- If a linked document route or static asset does not exist, the build fails with a dead-link report; put images and other assets in `publicDir/assets` or publish them via `build.assets`;
+- Same-page hash links (such as `[Title](#title)`) are kept unchanged.
 
 ### External links
 

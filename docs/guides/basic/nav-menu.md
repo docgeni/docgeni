@@ -170,7 +170,7 @@ export default {
 
 在 `full` 模式下，`docs` **下一级目录**可在该目录的 `index.md` Front Matter 中将 `path` 设为 `""`（空字符串）。构建时会生成 `path` 为空的一级导航，该目录下的子目录与文档作为 `items`，顶部导航栏同样渲染为下拉菜单。
 
-例如 [`docs/reference/index.md`](../../reference/index.md)：
+例如 `docs/reference/index.md`：
 
 ```markdown
 ---

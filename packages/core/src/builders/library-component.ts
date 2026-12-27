@@ -111,6 +111,10 @@ export class LibraryComponentImpl extends FileEmitter implements LibraryComponen
         return this.localeOverviewsMap[locale]?.output;
     }
 
+    public getOverviewSourceFiles(): DocSourceFile[] {
+        return Array.from(new Set(Object.values(this.localeOverviewsMap)));
+    }
+
     /**
      * Get module key, `{libName}/{name}`
      * example alib/button
