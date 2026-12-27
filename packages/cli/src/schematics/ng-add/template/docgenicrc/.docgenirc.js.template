@@ -2,7 +2,8 @@
  * @type {import('@docgeni/core').DocgeniConfig}
  */
 module.exports = {
-    mode: '<%= config.mode %>',
+    theme: '<%= config.theme %>',
+    themeConfig: <%= util.stringify(config.themeConfig,4,4) %>,
     title: '<%= config.title %>',
     description: '<%= config.description %>',
     docsDir: '<%= config.docsDir %>',<% if(config.repoUrl) { %>

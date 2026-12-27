@@ -30,26 +30,12 @@
           }
           var theme = window.localStorage.getItem('docgeni-site-theme');
           if (theme === 'default' || theme === 'angular' || theme === 'vue' || theme === 'react') {
-            var currentLayout = body.classList.contains('dg-layout-sidebar')
-              ? 'sidebar'
-              : body.classList.contains('dg-layout-site')
-                ? 'site'
-                : null;
-            var targetLayout = theme === 'vue' ? 'sidebar' : 'site';
             Array.prototype.slice.call(body.classList).forEach(function (cls) {
               if (cls.indexOf('dg-theme-') === 0) {
                 body.classList.remove(cls);
               }
             });
             body.classList.add('dg-theme-' + theme);
-            body.classList.remove('dg-layout-site', 'dg-layout-sidebar');
-            body.classList.add('dg-layout-' + targetLayout);
-            if (currentLayout && currentLayout !== targetLayout) {
-              docEl.classList.add('dg-theme-hydrating');
-              window.setTimeout(function () {
-                docEl.classList.remove('dg-theme-hydrating');
-              }, 2000);
-            }
           }
         } catch (e) {}
       })();
