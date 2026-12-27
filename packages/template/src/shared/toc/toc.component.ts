@@ -1,17 +1,19 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, input, signal, inject } from '@angular/core';
-import { LocationStrategy, AsyncPipe } from '@angular/common';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, contentChildren, input, signal, inject } from '@angular/core';
+import { LocationStrategy, AsyncPipe, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { GlobalContext } from '../../services/global-context';
 import { TocLink, TocService } from '../../services/toc.service';
+import { ThemeTemplateDef, ThemeTemplateRegistry } from '../../theme/theme-template-def';
 
 let OFFSET = 60;
 
 @Component({
     selector: 'dg-toc',
     templateUrl: './toc.component.html',
-    imports: [AsyncPipe],
+    providers: [ThemeTemplateRegistry],
+    imports: [AsyncPipe, NgTemplateOutlet],
     host: {
         class: 'dg-toc',
         '[class.dg-d-none]': 'hideToc()',
@@ -24,6 +26,8 @@ export class TableOfContents implements OnInit, OnDestroy {
     private locationStrategy = inject(LocationStrategy);
     private cdr = inject(ChangeDetectorRef);
     public tocService = inject(TocService);
+    protected readonly templates = inject(ThemeTemplateRegistry);
+    private readonly templateDefs = contentChildren(ThemeTemplateDef);
 
     readonly container = input<string>('.dg-scroll-container');
 
@@ -38,6 +42,7 @@ export class TableOfContents implements OnInit, OnDestroy {
     private urlFragment = '';
 
     constructor() {
+        this.templates.bind(this.templateDefs);
         if (this.global.isSidebarLayout || !this.global.hasTopBar || (!this.global.channelNav && !this.global.actionNav)) {
             OFFSET = 0;
         }

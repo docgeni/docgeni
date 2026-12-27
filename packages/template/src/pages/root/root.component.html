@@ -1,13 +1,16 @@
+<ng-container [ngTemplateOutlet]="templates.resolve('layout-top')" />
 @if (global.isSidebarLayout) {
-  @if (showSidebar()) {
-    <dg-theme-outlet name="sidebar" />
-  }
-  <div class="dg-body">
-    @if (showNavbar()) {
-      <dg-theme-outlet name="navbar" />
+  <div class="dg-layout-container">
+    @if (showSidebar()) {
+      <dg-theme-outlet name="sidebar" />
     }
-    <div class="dg-body-scroll dg-scroll-container">
-      <router-outlet></router-outlet>
+    <div class="dg-body">
+      @if (showNavbar()) {
+        <dg-theme-outlet name="navbar" />
+      }
+      <div class="dg-body-scroll dg-scroll-container">
+        <router-outlet></router-outlet>
+      </div>
     </div>
   </div>
 } @else {
@@ -19,3 +22,4 @@
   }
   <router-outlet></router-outlet>
 }
+<ng-container [ngTemplateOutlet]="templates.resolve('layout-bottom')" />

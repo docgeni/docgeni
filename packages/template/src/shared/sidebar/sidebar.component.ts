@@ -1,10 +1,22 @@
-import { ChangeDetectorRef, Component, DestroyRef, HostBinding, OnInit, computed, effect, inject, input } from '@angular/core';
+import {
+    ChangeDetectorRef,
+    Component,
+    DestroyRef,
+    HostBinding,
+    OnInit,
+    computed,
+    contentChildren,
+    effect,
+    inject,
+    input,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { CategoryItem, NavigationItem } from '../../interfaces/public-api';
 import { GlobalContext } from '../../services/global-context';
 import { NavigationService } from '../../services/navigation.service';
+import { ThemeTemplateDef, ThemeTemplateRegistry } from '../../theme/theme-template-def';
 import { Logo } from '../logo/logo.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { Icon } from '../icon/icon.component';
@@ -17,6 +29,7 @@ import { AppearanceSwitcher } from '../appearance-switcher/appearance-switcher.c
 @Component({
     selector: 'dg-sidebar',
     templateUrl: './sidebar.component.html',
+    providers: [ThemeTemplateRegistry],
     imports: [
         Logo,
         RouterLink,
@@ -37,6 +50,8 @@ export class Sidebar implements OnInit {
     private activatedRoute = inject(ActivatedRoute);
     private cdr = inject(ChangeDetectorRef);
     private destroyRef = inject(DestroyRef);
+    protected readonly templates = inject(ThemeTemplateRegistry);
+    private readonly templateDefs = contentChildren(ThemeTemplateDef);
 
     @HostBinding(`class.dg-sidebar`) isSidebar = true;
 
@@ -49,6 +64,7 @@ export class Sidebar implements OnInit {
     readonly initDisplay = true;
 
     constructor() {
+        this.templates.bind(this.templateDefs);
         effect(() => {
             const menus = this.resolvedMenus();
             if (this.initDisplay) {

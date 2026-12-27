@@ -1,6 +1,8 @@
-import { Component, OnInit, computed, inject, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, OnInit, computed, contentChildren, inject, input } from '@angular/core';
 import { ComponentDocItem } from '../../interfaces/public-api';
 import { NavigationService } from '../../services/navigation.service';
+import { ThemeTemplateDef, ThemeTemplateRegistry } from '../../theme/theme-template-def';
 import { DocHeader } from '../../shared/doc-header/doc-header.component';
 import { RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { DocMeta } from '../../shared/doc-meta/doc-meta.component';
@@ -12,16 +14,21 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
     host: {
         class: 'dg-component-viewer',
     },
-    imports: [DocHeader, RouterLinkActive, RouterLink, RouterOutlet, DocMeta, TranslatePipe],
+    providers: [ThemeTemplateRegistry],
+    imports: [NgTemplateOutlet, DocHeader, RouterLinkActive, RouterLink, RouterOutlet, DocMeta, TranslatePipe],
 })
 export class ComponentViewer implements OnInit {
     private navigationService = inject(NavigationService);
+    protected readonly templates = inject(ThemeTemplateRegistry);
+    private readonly templateDefs = contentChildren(ThemeTemplateDef);
 
     readonly docItem = input<ComponentDocItem | undefined>(undefined);
 
     readonly resolvedDocItem = computed(() => this.docItem() ?? this.navigationService.componentDocItem());
 
-    constructor() {}
+    constructor() {
+        this.templates.bind(this.templateDefs);
+    }
 
     ngOnInit(): void {}
 }

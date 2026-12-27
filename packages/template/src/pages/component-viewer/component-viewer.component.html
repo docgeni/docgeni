@@ -1,7 +1,7 @@
 @if (resolvedDocItem(); as item) {
-  <ng-content select="[dgComponentHeaderBefore]"></ng-content>
+  <ng-container [ngTemplateOutlet]="templates.resolve('component-header-before')" />
   <dg-doc-header [title]="item.title!" [subtitle]="item.subtitle!"></dg-doc-header>
-  <ng-content select="[dgComponentHeaderAfter]"></ng-content>
+  <ng-container [ngTemplateOutlet]="templates.resolve('component-header-after')" />
   <div class="dg-tab-links">
     @if (item.overview) {
       <a class="dg-tab-link" [routerLink]="['./overview']" routerLinkActive="active">{{ 'OVERVIEW' | dgTranslate }}</a>
@@ -18,4 +18,4 @@
 @if (resolvedDocItem(); as item) {
   <dg-doc-meta [docItem]="item"></dg-doc-meta>
 }
-<ng-content select="[dgComponentBottom]"></ng-content>
+<ng-container [ngTemplateOutlet]="templates.resolve('component-bottom')" />

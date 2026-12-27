@@ -6,10 +6,10 @@
 
 @if (navbar.showBrand()) {
   <div class="navbar-brand">
-    <ng-content select="[dgNavbarBrandBefore]"></ng-content>
+    <ng-container [ngTemplateOutlet]="templates.resolve('navbar-brand-before')" />
     <dg-logo></dg-logo>
     <a [routerLink]="['/']" class="title">{{ navbar.title }}</a>
-    <ng-content select="[dgNavbarBrandAfter]"></ng-content>
+    <ng-container [ngTemplateOutlet]="templates.resolve('navbar-brand-after')" />
   </div>
   <div class="nav nav-spacer">
     <a>&nbsp;</a>
@@ -22,20 +22,19 @@
 }
 <div class="spacer"></div>
 @if (showActions()) {
-  <ng-content select="[dgNavbarContentBefore]"></ng-content>
   @if (navbar.searchEnabled) {
     <div class="navbar-search">
       <dg-search class="action-item search-container"></dg-search>
     </div>
   }
   <div class="action-items">
+    <ng-container [ngTemplateOutlet]="templates.resolve('navbar-actions-before')" />
     @if (navbar.showLocales) {
       <dg-locales-selector class="action-icon-item"></dg-locales-selector>
     }
     @if (navbar.appearanceEnabled) {
       <dg-appearance-switcher class="action-icon-item"></dg-appearance-switcher>
     }
-    <ng-content select="[dgNavbarActions]"></ng-content>
     @if (navbar.repoUrl) {
       <a class="action-icon-item" href="{{ navbar.repoUrl }}" target="_blank">
         <button type="button" class="action-icon">
@@ -43,6 +42,6 @@
         </button>
       </a>
     }
-    <ng-content select="[dgNavbarActionsEnd]"></ng-content>
+    <ng-container [ngTemplateOutlet]="templates.resolve('navbar-actions-after')" />
   </div>
 }

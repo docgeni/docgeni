@@ -113,7 +113,90 @@ body.dg-theme-brand {
 
 继承内置主题时，Docgeni 会自动在 `<body>` 上同时保留父主题和子主题的类名（例如 `dg-theme-vue dg-theme-brand`），因此内置 `vue` / `angular` 主题的视觉样式与深色模式规则会完整保留，你只需针对 `body.dg-theme-brand` 增量覆写即可。
 
-## 场景二：按需替换插槽组件
+## 场景二：使用模板插槽扩展内置布局与组件（`ThemeTemplateDef`）
+
+当只想在导航栏、侧边栏、文档页或全站顶部/底部插入额外内容（例如版本徽标、公告条、自定义按钮、评论区），无需重写整块组件，直接使用 `@docgeni/template` 导出的 `Layout`（`<dg-layout>`）或各内置组件，配合 `ThemeTemplateDef`（`<ng-template dgName="...">`）即可。
+
+`<dg-layout>` 与每个内置 outlet 组件使用**完全一致的插槽名和写法**：
+
+- **全局注入**：在自定义 `layout` 中包裹 `<dg-layout>`，通过 `<ng-template dgName="...">` 声明的模板会自动沿 Angular DI 树穿透 `<dg-theme-outlet>` 与 `<router-outlet>`，注入到目标内置组件中。
+- **局部注入**：在自定义 `outlets.*` 中包裹对应内置组件（如 `<dg-navbar>`、`<dg-doc-page>`），直接传入 `<ng-template dgName="...">`；当与 `<dg-layout>` 存在同名插槽时，**局部插槽优先**，未覆盖的插槽继续继承 `<dg-layout>`。
+
+### 在 `<dg-layout>` 中全局注入插槽
+
+`.docgeni/theme/brand-layout.component.ts`：
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Layout, ThemeTemplateDef } from '@docgeni/template';
+
+@Component({
+    selector: 'brand-layout',
+    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [Layout, ThemeTemplateDef],
+    template: `
+        <dg-layout>
+            <ng-template dgName="layout-top">
+                <div class="brand-announcement">Docgeni 3.0 is out!</div>
+            </ng-template>
+            <ng-template dgName="navbar-brand-after">
+                <span class="version-badge">v3</span>
+            </ng-template>
+            <ng-template dgName="doc-after">
+                <div class="doc-feedback">Helpful? Let us know.</div>
+            </ng-template>
+        </dg-layout>
+    `,
+})
+export class BrandLayout {}
+```
+
+### 在单个内置组件中局部注入插槽
+
+例如仅在导航栏操作区插入自定义按钮（无需自定义 `layout`）：
+
+`.docgeni/theme/brand-navbar.component.ts`：
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Navbar, ThemeTemplateDef } from '@docgeni/template';
+
+@Component({
+    selector: 'brand-navbar',
+    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [Navbar, ThemeTemplateDef],
+    host: {
+        style: 'display: contents',
+    },
+    template: `
+        <dg-navbar>
+            <ng-template dgName="navbar-actions-before">
+                <button type="button" class="action-icon action-icon-item">Feedback</button>
+            </ng-template>
+        </dg-navbar>
+    `,
+})
+export class BrandNavbar {}
+```
+
+### 支持的模板插槽清单（`DocgeniThemeTemplateName`）
+
+| 归属组件 | 插槽名（`dgName`） | 位置说明 |
+| --- | --- | --- |
+| `Layout` (`<dg-layout>`) | `layout-top` / `layout-bottom` | 整页顶部 / 底部 |
+| `Navbar` (`<dg-navbar>`) | `navbar-brand-before` / `navbar-brand-after` | 品牌区域（Logo 与标题）前后 |
+| | `navbar-nav-before` / `navbar-nav-after` | 频道导航列表前后 |
+| | `navbar-actions-before` / `navbar-actions-after` | 右侧操作图标区首尾 |
+| `Sidebar` (`<dg-sidebar>`) | `sidebar-menu-before` / `sidebar-menu-after` | 侧边栏菜单列表前后 |
+| `Home` (`<dg-home>`) | `home-hero-before` / `home-hero-after` / `home-hero-actions-after` | 首页 Hero 前后、Hero 按钮组末尾 |
+| | `home-features-before` / `home-features-after` | 首页 Features 区域前后 |
+| `DocPage` (`<dg-doc-page>`) | `doc-top` / `doc-before` / `doc-after` / `doc-bottom` | 文档标题前、正文前、正文后、元信息后 |
+| `TableOfContents` (`<dg-toc>`) | `toc-before` / `toc-after` | 目录列表前后（支持在 `<dg-doc-page>` 或 `<dg-layout>` 中透传） |
+| `ComponentViewer` (`<dg-component-viewer>`) | `component-header-before` / `component-header-after` / `component-bottom` | 组件页标题前后、页面底部 |
+
+## 场景三：按需替换插槽组件（`outlets`）
 
 自定义主题可以通过 `outlets` 替换单个或多个页面区域。**未提供的插槽会自动回退到父主题及 Docgeni 内置的默认组件**。
 
@@ -196,9 +279,9 @@ export default defineTheme({
 
 <alert type="info">若替换 `componentPage` 插槽，请务必在模板中保留 `<router-outlet></router-outlet>`，以承接组件文档的概览、示例和 API 子路由。</alert>
 
-## 场景三：替换整页 Layout
+## 场景四：完全替换整页 Layout
 
-当需要彻底调整页面骨架（如增加全站公告条、三栏结构或自定义页壳）时，可以通过 `layout` 替换默认根布局组件。
+当需要彻底调整页面骨架（如三栏结构或完全自定义页壳）而不复用 `<dg-layout>` 时，可以通过 `layout` 替换默认根布局组件。
 
 在自定义 Layout 中只需放置 `<router-outlet></router-outlet>`，所有文档正文、组件示例（含实时预览与 API 页）以及 OpenAPI 接口文档页面仍由 Docgeni 现有路由组件正常渲染。同时你也可以通过 `<dg-theme-outlet name="navbar" />` / `<dg-theme-outlet name="sidebar" />` 复用当前主题的插槽组件。
 
@@ -307,7 +390,7 @@ export default {
 
 ## 常用公开 API（`@docgeni/template`）
 
-- **主题定义**：`defineTheme`、`ThemeOutlet`、`DocgeniThemeDefinition`、`DocgeniThemeOutletName`、`DocgeniThemeOutlets`
+- **主题定义与插槽**：`defineTheme`、`Layout`、`ThemeOutlet`、`ThemeTemplateDef`、`DocgeniThemeDefinition`、`DocgeniThemeOutletName`、`DocgeniThemeOutlets`、`DocgeniThemeTemplateName`
 - **响应式视图上下文**：`injectViewContext()`（返回 `DocgeniViewContext`）
 - **可复用基础组件**：`Navbar`、`Sidebar`、`Footer`、`Logo`、`Search`、`LocalesSelector`、`AppearanceSwitcher`、`Home`、`DocPage`、`ComponentViewer`、`ContentViewer`、`TableOfContents`、`DocHeader`、`DocMeta`、`DocPagesLinks`
 

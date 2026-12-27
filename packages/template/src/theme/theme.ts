@@ -20,7 +20,7 @@ export interface DocgeniThemeDefinition {
     extends?: string;
     /** Default themeConfig values contributed by this theme. */
     themeConfig?: Partial<DocgeniThemeConfig>;
-    /** Optional root layout component replacing ActualRoot. */
+    /** Optional root layout component replacing Layout. */
     layout?: Type<unknown>;
     /** Optional outlet component overrides. */
     outlets?: Partial<DocgeniThemeOutlets>;

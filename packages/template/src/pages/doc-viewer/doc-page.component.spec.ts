@@ -1,25 +1,33 @@
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { createComponentFactory } from '@ngneat/spectator';
 import { ComponentDocItem, NavigationItem } from '../../interfaces/public-api';
 import { CONFIG_TOKEN, GlobalContext } from '../../services/global-context';
 import { NavigationService } from '../../services/navigation.service';
+import { TocService } from '../../services/toc.service';
+import { Navbar } from '../../shared/navbar/navbar.component';
 import { Sidebar } from '../../shared/sidebar/sidebar.component';
+import { THEME_OUTLETS } from '../../theme/theme';
+import { ThemeTemplateDef } from '../../theme/theme-template-def';
 import { ComponentViewer } from '../component-viewer/component-viewer.component';
 import { Home } from '../home/home.component';
+import { Layout } from '../root/root.component';
 import { DocPage } from './doc-page.component';
 
 @Component({
     selector: 'test-doc-page-host',
-    imports: [DocPage],
+    imports: [DocPage, ThemeTemplateDef],
     template: `
         <dg-doc-page>
-            <div class="slot-top" dgDocTop>top banner</div>
-            <div class="slot-before" dgDocBefore>before content</div>
-            <div class="slot-after" dgDocAfter>after content</div>
-            <div class="slot-bottom" dgDocBottom>comments</div>
+            <ng-template dgName="doc-top"><div class="slot-top">top banner</div></ng-template>
+            <ng-template dgName="doc-before"><div class="slot-before">before content</div></ng-template>
+            <ng-template dgName="doc-after"><div class="slot-after">after content</div></ng-template>
+            <ng-template dgName="doc-bottom"><div class="slot-bottom">comments</div></ng-template>
+            <ng-template dgName="toc-before"><div class="slot-toc-before">toc top</div></ng-template>
+            <ng-template dgName="toc-after"><div class="slot-toc-after">toc bottom</div></ng-template>
         </dg-doc-page>
     `,
 })
@@ -27,12 +35,14 @@ class TestDocPageHost {}
 
 @Component({
     selector: 'test-home-host',
-    imports: [Home],
+    imports: [Home, ThemeTemplateDef],
     template: `
         <dg-home>
-            <div class="slot-hero-before" dgHomeHeroBefore>hero before</div>
-            <div class="slot-hero-after" dgHomeHeroAfter>hero after</div>
-            <div class="slot-features-after" dgHomeFeaturesAfter>features after</div>
+            <ng-template dgName="home-hero-before"><div class="slot-hero-before">hero before</div></ng-template>
+            <ng-template dgName="home-hero-actions-after"><span class="slot-hero-actions-after">extra action</span></ng-template>
+            <ng-template dgName="home-hero-after"><div class="slot-hero-after">hero after</div></ng-template>
+            <ng-template dgName="home-features-before"><div class="slot-features-before">features before</div></ng-template>
+            <ng-template dgName="home-features-after"><div class="slot-features-after">features after</div></ng-template>
         </dg-home>
     `,
 })
@@ -40,11 +50,11 @@ class TestHomeHost {}
 
 @Component({
     selector: 'test-sidebar-host',
-    imports: [Sidebar],
+    imports: [Sidebar, ThemeTemplateDef],
     template: `
         <dg-sidebar>
-            <div class="slot-sidebar-before" dgSidebarNavBefore>sidebar top</div>
-            <div class="slot-sidebar-after" dgSidebarNavAfter>sidebar bottom</div>
+            <ng-template dgName="sidebar-menu-before"><div class="slot-sidebar-before">sidebar top</div></ng-template>
+            <ng-template dgName="sidebar-menu-after"><div class="slot-sidebar-after">sidebar bottom</div></ng-template>
         </dg-sidebar>
     `,
 })
@@ -52,18 +62,48 @@ class TestSidebarHost {}
 
 @Component({
     selector: 'test-component-viewer-host',
-    imports: [ComponentViewer],
+    imports: [ComponentViewer, ThemeTemplateDef],
     template: `
         <dg-component-viewer>
-            <div class="slot-comp-before" dgComponentHeaderBefore>header before</div>
-            <div class="slot-comp-after" dgComponentHeaderAfter>header after</div>
-            <div class="slot-comp-bottom" dgComponentBottom>comp bottom</div>
+            <ng-template dgName="component-header-before"><div class="slot-comp-before">header before</div></ng-template>
+            <ng-template dgName="component-header-after"><div class="slot-comp-after">header after</div></ng-template>
+            <ng-template dgName="component-bottom"><div class="slot-comp-bottom">comp bottom</div></ng-template>
         </dg-component-viewer>
     `,
 })
 class TestComponentViewerHost {}
 
-describe('#theme-slots-and-zero-input-outlets', () => {
+@Component({
+    selector: 'test-local-override-navbar',
+    imports: [Navbar, ThemeTemplateDef],
+    template: `
+        <dg-navbar>
+            <ng-template dgName="navbar-actions-after">
+                <span class="local-navbar-action">local action</span>
+            </ng-template>
+        </dg-navbar>
+    `,
+})
+class TestLocalOverrideNavbar {}
+
+@Component({
+    selector: 'test-layout-host',
+    imports: [Layout, ThemeTemplateDef],
+    template: `
+        <ng-template name="user-unrelated-template">ignored</ng-template>
+        <dg-layout>
+            <ng-template dgName="layout-top"><div class="slot-layout-top">announcement</div></ng-template>
+            <ng-template dgName="layout-bottom"><div class="slot-layout-bottom">global footer bar</div></ng-template>
+            <ng-template dgName="navbar-brand-after"><span class="global-brand-after">v3</span></ng-template>
+            <ng-template dgName="navbar-actions-after"><span class="global-navbar-action">global action</span></ng-template>
+            <ng-template dgName="sidebar-menu-before"><div class="global-sidebar-before">sidebar banner</div></ng-template>
+            <ng-template dgName="doc-after"><div class="global-doc-after">global feedback</div></ng-template>
+        </dg-layout>
+    `,
+})
+class TestLayoutHost {}
+
+describe('#theme-template-defs-and-zero-input-outlets', () => {
     const commonProviders = [
         {
             provide: CONFIG_TOKEN,
@@ -71,6 +111,12 @@ describe('#theme-slots-and-zero-input-outlets', () => {
                 title: 'Docgeni',
                 mode: 'full',
                 defaultLocale: 'zh-cn',
+                themeConfig: {
+                    layout: 'site',
+                    nav: { channel: true, action: true },
+                    toc: 'content',
+                    search: { disable: true, provider: 'local' },
+                },
             },
         },
         provideHttpClient(withXhr(), withInterceptorsFromDi()),
@@ -98,28 +144,34 @@ describe('#theme-slots-and-zero-input-outlets', () => {
         providers: commonProviders,
     });
 
-    it('should render DocPage from view context and project doc slots', () => {
+    it('should render DocPage from view context and project doc and inherited toc templates', () => {
         const spectator = createDocPageHost();
         const navigation = spectator.inject(NavigationService);
+        const tocService = spectator.inject(TocService);
         const httpTestingController = spectator.inject(HttpTestingController);
 
         navigation.docItem.set({
             id: 'intro',
             path: 'guides/intro',
             title: 'Introduction',
-            content: '<p>Hello Docgeni</p>',
+            content: '<h2 id="overview">Overview</h2><p>Hello Docgeni</p>',
+            toc: 'content',
         } as NavigationItem);
+        spectator.detectChanges();
+        tocService.generateToc(spectator.query('.dg-doc-content')!);
         spectator.detectChanges();
         httpTestingController.verify();
 
-        expect(spectator.query('.dg-doc-content')?.innerHTML).toBe('<p>Hello Docgeni</p>');
+        expect(spectator.query('.dg-doc-content')?.textContent).toContain('Hello Docgeni');
         expect(spectator.query('.slot-top')?.textContent).toBe('top banner');
         expect(spectator.query('.slot-before')?.textContent).toBe('before content');
         expect(spectator.query('.slot-after')?.textContent).toBe('after content');
         expect(spectator.query('.slot-bottom')?.textContent).toBe('comments');
+        expect(spectator.query('.slot-toc-before')?.textContent).toBe('toc top');
+        expect(spectator.query('.slot-toc-after')?.textContent).toBe('toc bottom');
     });
 
-    it('should render Home with dg-home host class and project home slots', () => {
+    it('should render Home with dg-home host class and project home templates', () => {
         const spectator = createHomeHost();
         const global = spectator.inject(GlobalContext);
 
@@ -139,11 +191,13 @@ describe('#theme-slots-and-zero-input-outlets', () => {
         expect(spectator.query('dg-home')?.classList.contains('dg-home')).toBe(true);
         expect(spectator.query('.dg-launch-title')?.textContent).toBe('Docgeni Hero');
         expect(spectator.query('.slot-hero-before')?.textContent).toBe('hero before');
+        expect(spectator.query('.slot-hero-actions-after')?.textContent).toBe('extra action');
         expect(spectator.query('.slot-hero-after')?.textContent).toBe('hero after');
+        expect(spectator.query('.slot-features-before')?.textContent).toBe('features before');
         expect(spectator.query('.slot-features-after')?.textContent).toBe('features after');
     });
 
-    it('should render Sidebar without menus input using NavigationService.sidebarMenus and project slots', () => {
+    it('should render Sidebar without menus input using NavigationService.sidebarMenus and project templates', () => {
         const spectator = createSidebarHost();
         const global = spectator.inject(GlobalContext);
         const navigation = spectator.inject(NavigationService);
@@ -172,7 +226,7 @@ describe('#theme-slots-and-zero-input-outlets', () => {
         expect(spectator.query('.slot-sidebar-after')?.textContent).toBe('sidebar bottom');
     });
 
-    it('should render ComponentViewer without docItem input using NavigationService.componentDocItem and project slots', () => {
+    it('should render ComponentViewer without docItem input using NavigationService.componentDocItem and project templates', () => {
         const spectator = createComponentViewerHost();
         const navigation = spectator.inject(NavigationService);
 
@@ -192,5 +246,111 @@ describe('#theme-slots-and-zero-input-outlets', () => {
         expect(spectator.query('.slot-comp-before')?.textContent).toBe('header before');
         expect(spectator.query('.slot-comp-after')?.textContent).toBe('header after');
         expect(spectator.query('.slot-comp-bottom')?.textContent).toBe('comp bottom');
+    });
+
+    it('should propagate Layout templates across theme outlets and router outlet, with local override precedence', async () => {
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+            imports: [TestLayoutHost],
+            providers: [
+                {
+                    provide: CONFIG_TOKEN,
+                    useValue: {
+                        title: 'Docgeni',
+                        mode: 'full',
+                        defaultLocale: 'zh-cn',
+                        themeConfig: {
+                            layout: 'site',
+                            nav: { channel: true, action: true },
+                            toc: 'content',
+                            search: { disable: true, provider: 'local' },
+                        },
+                    },
+                },
+                {
+                    provide: THEME_OUTLETS,
+                    useValue: {
+                        navbar: TestLocalOverrideNavbar,
+                    },
+                },
+                provideHttpClient(withXhr(), withInterceptorsFromDi()),
+                provideHttpClientTesting(),
+                provideRouter([{ path: 'doc', component: DocPage }]),
+            ],
+        });
+
+        const global = TestBed.inject(GlobalContext);
+        const navigation = TestBed.inject(NavigationService);
+        const router = TestBed.inject(Router);
+
+        global.navs = [
+            {
+                id: 'guides',
+                path: 'guides',
+                title: 'Guides',
+                items: [{ id: 'intro', path: 'intro', channelPath: 'guides', title: 'Quick Start' }],
+            } as NavigationItem,
+        ];
+        global.docItems = global.sortDocItems(global.navs);
+        navigation.selectChannelByPath('guides/intro');
+        navigation.docItem.set({
+            id: 'intro',
+            path: 'guides/intro',
+            title: 'Introduction',
+            content: '<p>Routed Doc</p>',
+        } as NavigationItem);
+
+        const fixture = TestBed.createComponent(TestLayoutHost);
+        fixture.detectChanges();
+        await router.navigateByUrl('/doc');
+        fixture.detectChanges();
+
+        const root: HTMLElement = fixture.nativeElement;
+        expect(root.querySelector('.slot-layout-top')?.textContent).toBe('announcement');
+        expect(root.querySelector('.slot-layout-bottom')?.textContent).toBe('global footer bar');
+        // Unoverridden navbar template inherits from <dg-layout>
+        expect(root.querySelector('.global-brand-after')?.textContent).toBe('v3');
+        // Overridden navbar template uses local outlet definition instead of <dg-layout>
+        expect(root.querySelector('.local-navbar-action')?.textContent).toBe('local action');
+        expect(root.querySelector('.global-navbar-action')).toBeNull();
+        // Sidebar & routed DocPage inherit global templates from <dg-layout>
+        expect(root.querySelector('.global-sidebar-before')?.textContent).toBe('sidebar banner');
+        expect(root.querySelector('.global-doc-after')?.textContent).toBe('global feedback');
+    });
+
+    it('should render layout-top and layout-bottom around dg-layout-container in sidebar layout', () => {
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+            imports: [TestLayoutHost],
+            providers: [
+                {
+                    provide: CONFIG_TOKEN,
+                    useValue: {
+                        title: 'Docgeni',
+                        mode: 'lite',
+                        defaultLocale: 'zh-cn',
+                        themeConfig: {
+                            layout: 'sidebar',
+                            nav: { channel: false, action: true },
+                            toc: 'content',
+                            search: { disable: true, provider: 'local' },
+                        },
+                    },
+                },
+                provideHttpClient(withXhr(), withInterceptorsFromDi()),
+                provideHttpClientTesting(),
+                provideRouter([]),
+            ],
+        });
+
+        const fixture = TestBed.createComponent(TestLayoutHost);
+        fixture.detectChanges();
+
+        const layoutEl = fixture.nativeElement.querySelector('dg-layout') as HTMLElement;
+        expect(layoutEl).toBeTruthy();
+        const children = Array.from(layoutEl.children);
+        expect(children[0]?.classList.contains('slot-layout-top')).toBe(true);
+        expect(children[1]?.classList.contains('dg-layout-container')).toBe(true);
+        expect(children[2]?.classList.contains('slot-layout-bottom')).toBe(true);
     });
 });

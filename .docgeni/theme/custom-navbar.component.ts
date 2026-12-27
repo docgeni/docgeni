@@ -1,18 +1,20 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { Navbar } from '@docgeni/template';
+import { Navbar, ThemeTemplateDef } from '@docgeni/template';
 import { SiteThemeSwitcher } from './site-theme-switcher.component';
 
 @Component({
     selector: 'docgeni-custom-navbar',
     standalone: true,
-    imports: [Navbar, SiteThemeSwitcher],
+    imports: [Navbar, ThemeTemplateDef, SiteThemeSwitcher],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         style: 'display: contents',
     },
     template: `
         <dg-navbar>
-            <docgeni-site-theme-switcher dgNavbarActions class="action-icon-item" />
+            <ng-template dgName="navbar-actions-before">
+                <docgeni-site-theme-switcher class="action-icon-item" />
+            </ng-template>
         </dg-navbar>
     `,
 })
