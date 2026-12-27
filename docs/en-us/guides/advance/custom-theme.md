@@ -160,10 +160,10 @@ import {
                 }
             </nav>
             <div class="brand-nav-actions">
-                @if (!view.searchDisabled()) {
+                @if (view.searchEnabled()) {
                     <dg-search />
                 }
-                @if (view.locales.length > 1) {
+                @if (view.showLocales) {
                     <dg-locales-selector />
                 }
                 @if (view.appearanceEnabled) {
