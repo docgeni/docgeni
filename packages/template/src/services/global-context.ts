@@ -112,6 +112,8 @@ export class GlobalContext {
 
     private themeChain = inject(DOCGENI_THEME_CHAIN, { optional: true });
 
+    private initialThemeName = 'default';
+
     get theme(): string {
         return this._theme();
     }
@@ -223,7 +225,8 @@ export class GlobalContext {
         }
 
         this._themeConfig.set(this.buildThemeConfig());
-        this._theme.set(this.sanitizeThemeName(this.themeDefinition?.name || this.config.theme));
+        this.initialThemeName = this.sanitizeThemeName(this.themeDefinition?.name || this.config.theme);
+        this._theme.set(this.initialThemeName);
 
         if (this.document.body) {
             this.document.body.classList.add(`dg-mode-${this.config.mode}`);
@@ -283,7 +286,22 @@ export class GlobalContext {
         const sanitized = this.sanitizeThemeName(theme);
         this.config.theme = theme;
         this._theme.set(sanitized);
-        this.syncBodyThemeClasses([sanitized]);
+        const chain = this.resolveThemeChainFor(sanitized);
+        this.syncBodyThemeClasses(this.resolveBodyThemeClasses(sanitized, chain));
+    }
+
+    private resolveThemeChainFor(sanitizedTheme: string): readonly string[] | undefined {
+        if (!this.themeChain?.length) {
+            return undefined;
+        }
+        if (sanitizedTheme === this.initialThemeName) {
+            return this.themeChain;
+        }
+        const index = this.themeChain.findIndex((item) => this.sanitizeThemeName(item) === sanitizedTheme);
+        if (index >= 0) {
+            return this.themeChain.slice(0, index + 1);
+        }
+        return undefined;
     }
 
     public setThemeConfig(patch: DocgeniThemeConfig) {
@@ -307,16 +325,54 @@ export class GlobalContext {
     }
 
     public getLocalKeyFromUrl() {
+        const currentPath = this.location.path();
         const localeFromUrl = (this.config.locales || []).find((locale) => {
-            return this.location.path().startsWith(`/${locale.key}`);
+            const prefix = `/${locale.key}`;
+            return currentPath === prefix || currentPath.startsWith(`${prefix}/`) || currentPath.startsWith(`${prefix}?`);
         });
         return localeFromUrl && localeFromUrl.key;
+    }
+
+    public resolveLocalePath(locale: string): string {
+        const currentPath = this.location.path();
+        const localeKeyFromUrl = this.getLocalKeyFromUrl();
+        const basePath = localeKeyFromUrl ? currentPath.slice(`/${localeKeyFromUrl}`.length) : currentPath;
+        let normalizedBase = '';
+        if (basePath && basePath !== '/') {
+            normalizedBase = basePath.startsWith('/') || basePath.startsWith('?') ? basePath : `/${basePath}`;
+        }
+        if (locale === this.config.defaultLocale) {
+            if (!normalizedBase) {
+                return '/';
+            }
+            return normalizedBase.startsWith('?') ? `/${normalizedBase}` : normalizedBase;
+        }
+        return `/${locale}${normalizedBase}`;
     }
 
     public setLocale(locale: string) {
         this._locale.set(locale);
         if (this.isBrowser) {
             window.localStorage.setItem(DOCGENI_LOCALE_KEY, locale);
+        }
+    }
+
+    public switchLocale(locale: string, options?: { reload?: boolean }): string {
+        const nextPath = this.resolveLocalePath(locale);
+        this.setLocale(locale);
+        if (nextPath !== this.location.path()) {
+            this.location.go(nextPath);
+        }
+        if (this.isBrowser && options?.reload !== false) {
+            this.reloadPage();
+        }
+        return nextPath;
+    }
+
+    public reloadPage() {
+        const win = this.document.defaultView;
+        if (win?.location) {
+            win.location.href = win.location.href;
         }
     }
 

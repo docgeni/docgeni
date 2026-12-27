@@ -1,1 +1,6 @@
+<ng-container [ngTemplateOutlet]="templates.resolve('footer-before')" />
+@if (safeFooterHtml(); as html) {
+  <div class="dg-footer-content" [innerHTML]="html"></div>
+}
 <ng-content></ng-content>
+<ng-container [ngTemplateOutlet]="templates.resolve('footer-after')" />

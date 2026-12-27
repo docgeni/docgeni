@@ -1,6 +1,7 @@
 import { Type, inject, Injectable } from '@angular/core';
 import { Navbar } from '../shared/navbar/navbar.component';
 import { Sidebar } from '../shared/sidebar/sidebar.component';
+import { Footer } from '../shared/footer/footer.component';
 import { Home } from '../pages/home/home.component';
 import { DocPage } from '../pages/doc-viewer/doc-page.component';
 import { ComponentViewer } from '../pages/component-viewer/component-viewer.component';
@@ -11,6 +12,7 @@ export { THEME_OUTLETS, type DocgeniThemeOutletName, type DocgeniThemeOutlets };
 export const DEFAULT_THEME_OUTLETS: DocgeniThemeOutlets = {
     navbar: Navbar,
     sidebar: Sidebar,
+    footer: Footer,
     home: Home,
     docPage: DocPage,
     componentPage: ComponentViewer,

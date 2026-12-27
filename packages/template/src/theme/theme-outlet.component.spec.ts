@@ -27,6 +27,12 @@ class StubNavbar {}
 class StubSidebar {}
 
 @Component({
+    selector: 'stub-footer',
+    template: '<footer class="stub-footer">custom-footer</footer>',
+})
+class StubFooter {}
+
+@Component({
     selector: 'stub-home',
     template: '<div class="stub-home">custom-home</div>',
 })
@@ -64,6 +70,7 @@ describe('ThemeOutletRegistry', () => {
         const registry = TestBed.inject(ThemeOutletRegistry);
         expect(registry.resolve('navbar')).toBe(DEFAULT_THEME_OUTLETS.navbar);
         expect(registry.resolve('sidebar')).toBe(DEFAULT_THEME_OUTLETS.sidebar);
+        expect(registry.resolve('footer')).toBe(DEFAULT_THEME_OUTLETS.footer);
         expect(registry.resolve('home')).toBe(DEFAULT_THEME_OUTLETS.home);
         expect(registry.resolve('docPage')).toBe(DEFAULT_THEME_OUTLETS.docPage);
         expect(registry.resolve('componentPage')).toBe(DEFAULT_THEME_OUTLETS.componentPage);
@@ -156,6 +163,7 @@ describe('provideDocgeniTheme', () => {
             extends: 'parent-theme',
             outlets: {
                 home: StubHome,
+                footer: StubFooter,
             },
         });
 
@@ -167,6 +175,7 @@ describe('provideDocgeniTheme', () => {
         const registry = TestBed.inject(ThemeOutletRegistry);
         expect(registry.resolve('navbar')).toBe(StubNavbar);
         expect(registry.resolve('sidebar')).toBe(StubSidebar);
+        expect(registry.resolve('footer')).toBe(StubFooter);
         expect(registry.resolve('home')).toBe(StubHome);
         expect(registry.resolve('docPage')).toBe(DEFAULT_THEME_OUTLETS.docPage);
         expect(registry.resolve('componentPage')).toBe(DEFAULT_THEME_OUTLETS.componentPage);
@@ -179,6 +188,7 @@ describe('provideDocgeniTheme', () => {
             layout: StubLayout,
             outlets: {
                 navbar: StubNavbar,
+                footer: StubFooter,
                 home: StubHome,
                 docPage: StubDocPage,
             },
@@ -269,5 +279,6 @@ describe('provideDocgeniTheme', () => {
         expect(fixture.nativeElement.querySelector('.standalone-flag')?.textContent?.trim()).toBe('false');
         expect(fixture.nativeElement.querySelector('.sidebar-count')?.textContent?.trim()).toBe('1');
         expect(fixture.nativeElement.querySelector('.stub-doc-page')?.textContent?.trim()).toBe('Introduction');
+        expect(fixture.nativeElement.querySelector('.stub-footer')?.textContent?.trim()).toBe('custom-footer');
     });
 });

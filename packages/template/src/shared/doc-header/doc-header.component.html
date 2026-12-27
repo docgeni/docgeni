@@ -3,11 +3,11 @@
     <a class="sidebar-toggler" href="javascript:;" (click)="toggleSidebar($event)"><dg-icon iconName="list"></dg-icon></a>
   }
 
-  @if (version) {
+  @if (resolvedVersion(); as version) {
     <span class="dg-openapi-version">{{ version }}</span>
   }
-  <span class="title">{{ title }}</span>
-  @if (subtitle) {
+  <span class="title">{{ resolvedTitle() }}</span>
+  @if (resolvedSubtitle(); as subtitle) {
     <span class="subtitle">{{ subtitle }}</span>
   }
 </header>

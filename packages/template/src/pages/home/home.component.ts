@@ -4,11 +4,12 @@ import { NavigationService } from '../../services/navigation.service';
 import { Router } from '@angular/router';
 import { PageTitleService } from '../../services/page-title.service';
 import { translateByLocale } from '../../shared/pipes/translate.pipe';
-import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { NgClass, NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import { ContentViewer } from '../../shared/content-viewer/content-viewer.component';
 import { Footer } from '../../shared/footer/footer.component';
 import { AssetsContentPathPipe } from '../../shared/pipes/assets-content-path.pipe';
 import { HeroActionClassPipe } from '../../shared/pipes/hero.pipe';
+import { THEME_OUTLETS } from '../../theme/theme';
 import { ThemeTemplateDef, ThemeTemplateRegistry } from '../../theme/theme-template-def';
 
 @Component({
@@ -18,7 +19,7 @@ import { ThemeTemplateDef, ThemeTemplateRegistry } from '../../theme/theme-templ
         class: 'dg-home',
     },
     providers: [ThemeTemplateRegistry],
-    imports: [NgClass, NgTemplateOutlet, ContentViewer, Footer, AssetsContentPathPipe, HeroActionClassPipe],
+    imports: [NgClass, NgComponentOutlet, NgTemplateOutlet, ContentViewer, AssetsContentPathPipe, HeroActionClassPipe],
 })
 export class Home {
     public global = inject(GlobalContext);
@@ -27,6 +28,8 @@ export class Home {
     pageTitle = inject(PageTitleService);
     protected readonly templates = inject(ThemeTemplateRegistry);
     private readonly templateDefs = contentChildren(ThemeTemplateDef);
+    private readonly themeOutlets = inject(THEME_OUTLETS, { optional: true });
+    protected readonly footerComponent = this.themeOutlets?.footer ?? Footer;
     hasHome = false;
 
     get bannerImgSrc() {

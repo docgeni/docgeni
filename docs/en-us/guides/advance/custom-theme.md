@@ -5,7 +5,7 @@ order: 15
 toc: content
 ---
 
-Besides the built-in `default`, `angular`, and `vue` themes, Docgeni supports custom themes authored in a local directory, a single file, or an npm package. You can extend a built-in theme (or another custom theme), override styles only, replace individual page outlets, or swap the entire root layout while keeping existing document pages, component examples, and OpenAPI pages rendered by Docgeni's routes.
+Besides the built-in `default`, `angular`, and `vue` themes, Docgeni supports custom themes authored in a local directory, a single file, or an npm package. You can extend a built-in theme (or another custom theme), override styles only, inject UI via template slots, replace individual page outlets, or swap the entire root layout while keeping existing document pages, component examples, and OpenAPI pages rendered by Docgeni's routes.
 
 ## Configuration
 
@@ -52,6 +52,7 @@ export default defineTheme({
     outlets: {
         // navbar: BrandNavbar,
         // sidebar: BrandSidebar,
+        // footer: BrandFooter,
         // home: BrandHome,
         // docPage: BrandDocPage,
         // componentPage: BrandComponentPage,
@@ -173,13 +174,15 @@ import { Navbar, ThemeTemplateDef } from '@docgeni/template';
     template: `
         <dg-navbar>
             <ng-template dgName="navbar-actions-before">
-                <button type="button" class="action-icon action-icon-item">Feedback</button>
+                <a class="brand-feedback-link" href="https://github.com/docgeni/docgeni/issues" target="_blank">Feedback</a>
             </ng-template>
         </dg-navbar>
     `,
 })
 export class BrandNavbar {}
 ```
+
+<alert type="info">When wrapping a built-in component (such as `<dg-navbar>`, `<dg-sidebar>`, or `<dg-footer>`) inside a custom `outlets.*` component, add `host: { style: 'display: contents' }` so the wrapper host element does not interfere with `<dg-layout>` flex/grid layout or CSS selectors. Use a custom class for text buttons instead of `.action-icon`, which is sized for 32×32 icon buttons.</alert>
 
 ### Available Template Slots (`DocgeniThemeTemplateName`)
 
@@ -189,12 +192,19 @@ export class BrandNavbar {}
 | `Navbar` (`<dg-navbar>`) | `navbar-brand-before` / `navbar-brand-after` | Before / after brand logo & title |
 | | `navbar-nav-before` / `navbar-nav-after` | Before / after channel navigation links |
 | | `navbar-actions-before` / `navbar-actions-after` | Start / end of right-side action icons |
-| `Sidebar` (`<dg-sidebar>`) | `sidebar-menu-before` / `sidebar-menu-after` | Before / after sidebar menu items |
+| `Sidebar` (`<dg-sidebar>`) | `sidebar-header-before` / `sidebar-header-after` | Before / after sidebar header (logo & title) |
+| | `sidebar-menu-before` / `sidebar-menu-after` | Before / after sidebar menu items |
+| `Footer` (`<dg-footer>`) | `footer-before` / `footer-after` | Before / after footer HTML (renders even when `themeConfig.footer` is empty) |
 | `Home` (`<dg-home>`) | `home-hero-before` / `home-hero-after` / `home-hero-actions-after` | Before / after hero section, end of hero actions |
 | | `home-features-before` / `home-features-after` | Before / after features grid |
 | `DocPage` (`<dg-doc-page>`) | `doc-top` / `doc-before` / `doc-after` / `doc-bottom` | Before header, before content, after content, after metadata |
 | `TableOfContents` (`<dg-toc>`) | `toc-before` / `toc-after` | Before / after TOC list (can also be provided via `<dg-doc-page>` or `<dg-layout>`) |
 | `ComponentViewer` (`<dg-component-viewer>`) | `component-header-before` / `component-header-after` / `component-bottom` | Before / after component header, bottom of component page |
+
+> **Rendering prerequisites**:
+> - `navbar-brand-*` renders in `layout: 'site'` or on standalone pages (such as the homepage). In `layout: 'sidebar'`, doc pages render the brand inside the sidebar header—use `sidebar-header-*` there.
+> - `navbar-nav-*` renders only when channel navigation is visible (`nav.channel: true` or standalone pages); `navbar-actions-*` renders only when navbar actions are visible.
+> - `toc-before` / `toc-after` render only when the active document has TOC headings and TOC is not hidden.
 
 ## Scenario 3: Replace Individual Outlets (`outlets`)
 
@@ -206,11 +216,12 @@ Supported outlets:
 | --- | --- | --- |
 | `navbar` | `Navbar` | Top navigation bar |
 | `sidebar` | `Sidebar` | Left sidebar menu |
+| `footer` | `Footer` | Footer on document pages and homepage |
 | `home` | `Home` | Homepage (when `hero` or `features` is configured) |
 | `docPage` | `DocPage` | Document page body (header, content, TOC, prev/next links) |
 | `componentPage` | `ComponentViewer` | Component doc page body (Overview / Examples / API tabs and `<router-outlet>`) |
 
-Inside custom outlet components, call `injectViewContext()` to access reactive signals for site config, channels, sidebar menus, active document, TOC links, locale, and appearance, and reuse public building blocks from `@docgeni/template` (`Logo`, `Search`, `LocalesSelector`, `AppearanceSwitcher`, `Footer`, `ContentViewer`, `TableOfContents`, `DocHeader`, `DocMeta`, `DocPagesLinks`, etc.).
+Inside custom outlet components, call `injectViewContext()` to access reactive signals for site config, channels, sidebar menus, active document, TOC links, locale, and appearance, and reuse public building blocks from `@docgeni/template` (`Logo`, `Search`, `LocalesSelector`, `AppearanceSwitcher`, `Footer`, `ContentViewer`, `TableOfContents`, `DocHeader`, `DocMeta`, `DocPagesLinks`, `TranslatePipe`, etc.).
 
 Example: replace only the navbar while keeping every other `vue` outlet as default:
 
@@ -283,7 +294,7 @@ export default defineTheme({
 
 When you need a completely bespoke page shell (such as a three-column layout) without wrapping `<dg-layout>`, set `layout` in your theme definition.
 
-Include `<router-outlet></router-outlet>` in your layout component—document content, component examples (live previews and API pages), and OpenAPI pages continue to be rendered by Docgeni's existing route components. You can also embed `<dg-theme-outlet name="navbar" />` or `<dg-theme-outlet name="sidebar" />` to reuse outlets from the active theme chain.
+Include `<router-outlet></router-outlet>` in your layout component—document content, component examples (live previews and API pages), and OpenAPI pages continue to be rendered by Docgeni's existing route components. You can also embed `<dg-theme-outlet name="navbar" />`, `<dg-theme-outlet name="sidebar" />`, or `<dg-theme-outlet name="footer" />` to reuse outlets from the active theme chain.
 
 `.docgeni/theme/brand-layout.component.ts`:
 
@@ -390,8 +401,40 @@ Stylesheets are loaded in order: generated site built-in styles (`src/styles.scs
 
 ## Public APIs (`@docgeni/template`)
 
-- **Theme authoring & slots**: `defineTheme`, `Layout`, `ThemeOutlet`, `ThemeTemplateDef`, `DocgeniThemeDefinition`, `DocgeniThemeOutletName`, `DocgeniThemeOutlets`, `DocgeniThemeTemplateName`
-- **Reactive view context**: `injectViewContext()` (`DocgeniViewContext`)
-- **Reusable components**: `Navbar`, `Sidebar`, `Footer`, `Logo`, `Search`, `LocalesSelector`, `AppearanceSwitcher`, `Home`, `DocPage`, `ComponentViewer`, `ContentViewer`, `TableOfContents`, `DocHeader`, `DocMeta`, `DocPagesLinks`
+### View Context (`injectViewContext()` → `DocgeniViewContext`)
+
+| Member | Type | Description |
+| --- | --- | --- |
+| `config` / `locales` / `showLocales` / `appearanceEnabled` | Readonly properties | Site config, configured locales, whether locale switcher is shown, whether appearance switching is enabled |
+| `theme` / `themeConfig` / `layout` | `Signal` | Active theme name, resolved `themeConfig`, active layout (`'site' \| 'sidebar'`) |
+| `channelNav` / `actionNav` / `searchEnabled` / `footerHtml` | `Signal` | Channel nav flag, navbar action bar flag, search enabled flag, footer HTML string |
+| `locale` / `isDefaultLocale` / `appearance` / `isDark` | `Signal` | Active locale key, default-locale flag, appearance mode, active dark-mode flag |
+| `homeMeta` | `Signal<HomeDocMeta \| undefined>` | Homepage metadata (`hero`, `features`, `contentPath`) |
+| `navs` / `channels` / `docItems` / `channel` / `sidebarMenus` | `Signal` | Full nav tree, top-level channels, flattened doc items, active channel, sidebar menu items |
+| `docItem` / `componentDocItem` / `docPages` | `Signal` | Active doc item, active component doc item, previous/next doc links |
+| `isStandalonePage` / `hasContentToc` / `showSidebar` | `Signal<boolean>` | Standalone page flag, inline TOC availability, responsive sidebar drawer state |
+| `tocLinks` / `activeTocLink` | `Signal` | Active document TOC links and scroll-spy active link |
+| `setAppearance(mode)` / `setTheme(name)` / `setThemeConfig(patch)` | Methods | Update appearance, theme (preserving inherited body classes for chained themes), and layout config at runtime |
+| `setLocale(locale, options?)` | Method | Switch locale, rewrite the URL locale prefix, and reload site navigation (pass `{ reload: false }` to skip reload) |
+| `toggleSidebar()` / `closeSidebar()` / `scrollToAnchor(id)` | Methods | Toggle/close responsive sidebar drawer, scroll active document to heading anchor `id` |
+| `getAssetsContentPath(path)` | Method | Resolve a relative path under `assets/content/` |
+
+### Reusable Building-Block Components & Pipe
+
+| Export | Selector / Pipe | Inputs & Notes |
+| --- | --- | --- |
+| `DocHeader` | `<dg-doc-header>` | Optional `title` / `subtitle` / `version`; defaults to active `docItem` |
+| `ContentViewer` | `<dg-content-viewer>` | Optional `docItem` / `url` / `content`; defaults to active `docItem` |
+| `DocPagesLinks` | `<dg-doc-pages-links>` | Optional `docPages`; defaults to active `docPages()` and updates reactively on navigation |
+| `DocMeta` | `<dg-doc-meta>` | Optional `docItem`; defaults to active `docItem` to show GitHub contributors and last updated date |
+| `TableOfContents` | `<dg-toc>` | Optional `container` (defaults to `'.dg-scroll-container'`), supports `toc-before` / `toc-after` |
+| `Footer` | `<dg-footer>` | Reactively renders `themeConfig.footer`, supports `footer-before` / `footer-after` |
+| `Logo` / `Search` / `LocalesSelector` / `AppearanceSwitcher` | `<dg-logo>` / `<dg-search>` / `<dg-locales-selector>` / `<dg-appearance-switcher>` | Zero-input building blocks wired to site context |
+| `Navbar` / `Sidebar` / `Home` / `DocPage` / `ComponentViewer` / `Layout` | `<dg-navbar>`, etc. | Default outlets and root layout; all support zero-input usage and `ThemeTemplateDef` slots |
+| `TranslatePipe` | `dgTranslate` | Built-in UI translation pipe (e.g. `'PRE_PAGE' \| dgTranslate`) |
+
+### Theme Authoring & Type Exports
+
+`defineTheme`, `ThemeOutlet`, `ThemeTemplateDef`, `DocgeniThemeDefinition`, `DocgeniThemeOutletName`, `DocgeniThemeOutlets`, `DocgeniThemeTemplateName`, `DocgeniViewContext`, `DocgeniDocPages`, `TocLink`.
 
 See [Global Configuration](/en-us/configuration/global#theme) for full site configuration options.

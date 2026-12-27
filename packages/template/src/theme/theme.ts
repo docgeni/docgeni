@@ -1,11 +1,12 @@
 import { EnvironmentProviders, InjectionToken, Provider, Type } from '@angular/core';
 import { DocgeniBuiltinTheme, DocgeniThemeConfig } from '../interfaces/config';
 
-export type DocgeniThemeOutletName = 'navbar' | 'sidebar' | 'home' | 'docPage' | 'componentPage';
+export type DocgeniThemeOutletName = 'navbar' | 'sidebar' | 'footer' | 'home' | 'docPage' | 'componentPage';
 
 export interface DocgeniThemeOutlets {
     navbar: Type<unknown>;
     sidebar: Type<unknown>;
+    footer: Type<unknown>;
     home: Type<unknown>;
     docPage: Type<unknown>;
     componentPage: Type<unknown>;

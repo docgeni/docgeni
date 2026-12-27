@@ -89,12 +89,14 @@ export interface DocgeniViewContext {
     setTheme(theme: string): void;
     /** Update resolved theme configuration at runtime */
     setThemeConfig(config: DocgeniThemeConfig): void;
-    /** Update the active locale key */
-    setLocale(locale: string): void;
+    /** Switch the active locale, updating the locale URL prefix and reloading navigation (pass `{ reload: false }` to skip page reload) */
+    setLocale(locale: string, options?: { reload?: boolean }): void;
     /** Toggle the responsive sidebar drawer */
     toggleSidebar(): void;
     /** Close the responsive sidebar drawer */
     closeSidebar(): void;
+    /** Scroll the active document container to the given heading anchor id */
+    scrollToAnchor(id: string): void;
     /** Resolve a relative path under assets/content/ */
     getAssetsContentPath(path: string): string;
 }
@@ -166,8 +168,8 @@ class DocgeniViewContextStore implements DocgeniViewContext {
         this.global.setThemeConfig(config);
     }
 
-    setLocale(locale: string): void {
-        this.global.setLocale(locale);
+    setLocale(locale: string, options?: { reload?: boolean }): void {
+        this.global.switchLocale(locale, options);
     }
 
     toggleSidebar(): void {
@@ -176,6 +178,10 @@ class DocgeniViewContextStore implements DocgeniViewContext {
 
     closeSidebar(): void {
         this.navigation.resetShowSidebar();
+    }
+
+    scrollToAnchor(id: string): void {
+        this.toc.scrollToAnchor(id);
     }
 
     getAssetsContentPath(path: string): string {

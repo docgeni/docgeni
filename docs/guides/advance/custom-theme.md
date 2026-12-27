@@ -5,7 +5,7 @@ order: 15
 toc: content
 ---
 
-除内置的 `default`、`angular`、`vue` 主题外，Docgeni 支持通过本地目录、单文件或 npm 包编写自定义主题。你可以继承内置主题（或其他自定义主题），按需覆盖样式、替换单个页面插槽，或接管整页布局，同时复用现有的文档正文、组件示例与 OpenAPI 路由页面。
+除内置的 `default`、`angular`、`vue` 主题外，Docgeni 支持通过本地目录、单文件或 npm 包编写自定义主题。你可以继承内置主题（或其他自定义主题），按需覆盖样式、通过模板插槽插入局部内容、替换单个区域出口，或接管整页布局，同时复用现有的文档正文、组件示例与 OpenAPI 路由页面。
 
 ## 配置入口
 
@@ -52,6 +52,7 @@ export default defineTheme({
     outlets: {
         // navbar: BrandNavbar,
         // sidebar: BrandSidebar,
+        // footer: BrandFooter,
         // home: BrandHome,
         // docPage: BrandDocPage,
         // componentPage: BrandComponentPage,
@@ -67,7 +68,7 @@ export default defineTheme({
 | `extends` | `string` | 继承的父主题，可以是内置主题名（`'default'` / `'angular'` / `'vue'`）、相对路径或 npm 包名，支持多层继承 |
 | `styles` | `string \| string[]` | 样式文件路径（相对入口文件或主题根目录）。样式会按继承链顺序追加到生成站点的全局样式之后，确保覆盖内置样式 |
 | `themeConfig` | `Partial<DocgeniThemeConfig>` | 该主题提供的默认布局、导航、目录、页脚与搜索配置 |
-| `outlets` | `Partial<DocgeniThemeOutlets>` | 按插槽名替换的 Angular Standalone 组件 |
+| `outlets` | `Partial<DocgeniThemeOutlets>` | 按区域出口名替换的 Angular Standalone 组件 |
 | `layout` | `Type<unknown>` | 替换整页根布局的 Angular Standalone 组件 |
 | `providers` | `Array<Provider \| EnvironmentProviders>` | 主题附加的 Angular providers |
 
@@ -173,13 +174,15 @@ import { Navbar, ThemeTemplateDef } from '@docgeni/template';
     template: `
         <dg-navbar>
             <ng-template dgName="navbar-actions-before">
-                <button type="button" class="action-icon action-icon-item">Feedback</button>
+                <a class="brand-feedback-link" href="https://github.com/docgeni/docgeni/issues" target="_blank">Feedback</a>
             </ng-template>
         </dg-navbar>
     `,
 })
 export class BrandNavbar {}
 ```
+
+<alert type="info">在自定义 `outlets.*` 中包裹内置组件（如 `<dg-navbar>`、`<dg-sidebar>`、`<dg-footer>`）时，建议为包裹组件添加 `host: { style: 'display: contents' }`，避免外层自定义宿主元素破坏 `<dg-layout>` 现有的 Flex / Grid 布局与样式选择器。如果插入文本按钮，请使用自定义样式类，不要复用固定 32×32 尺寸的 `.action-icon`。</alert>
 
 ### 支持的模板插槽清单（`DocgeniThemeTemplateName`）
 
@@ -189,30 +192,38 @@ export class BrandNavbar {}
 | `Navbar` (`<dg-navbar>`) | `navbar-brand-before` / `navbar-brand-after` | 品牌区域（Logo 与标题）前后 |
 | | `navbar-nav-before` / `navbar-nav-after` | 频道导航列表前后 |
 | | `navbar-actions-before` / `navbar-actions-after` | 右侧操作图标区首尾 |
-| `Sidebar` (`<dg-sidebar>`) | `sidebar-menu-before` / `sidebar-menu-after` | 侧边栏菜单列表前后 |
+| `Sidebar` (`<dg-sidebar>`) | `sidebar-header-before` / `sidebar-header-after` | 侧边栏头部（Logo 与标题）前后 |
+| | `sidebar-menu-before` / `sidebar-menu-after` | 侧边栏菜单列表前后 |
+| `Footer` (`<dg-footer>`) | `footer-before` / `footer-after` | 页脚内容前后（即使未配置 `themeConfig.footer` 也会显示页脚） |
 | `Home` (`<dg-home>`) | `home-hero-before` / `home-hero-after` / `home-hero-actions-after` | 首页 Hero 前后、Hero 按钮组末尾 |
 | | `home-features-before` / `home-features-after` | 首页 Features 区域前后 |
 | `DocPage` (`<dg-doc-page>`) | `doc-top` / `doc-before` / `doc-after` / `doc-bottom` | 文档标题前、正文前、正文后、元信息后 |
 | `TableOfContents` (`<dg-toc>`) | `toc-before` / `toc-after` | 目录列表前后（支持在 `<dg-doc-page>` 或 `<dg-layout>` 中透传） |
 | `ComponentViewer` (`<dg-component-viewer>`) | `component-header-before` / `component-header-after` / `component-bottom` | 组件页标题前后、页面底部 |
 
-## 场景三：按需替换插槽组件（`outlets`）
+> **渲染前提说明**：
+> - `navbar-brand-*` 在 `layout: 'site'` 或独立页面（如首页）渲染；`layout: 'sidebar'` 的普通文档页品牌区在侧栏头部，请使用 `sidebar-header-*`。
+> - `navbar-nav-*` 仅在 `nav.channel: true`（或独立页）显示频道导航时渲染；`navbar-actions-*` 仅在导航栏操作区可见时渲染。
+> - `toc-before` / `toc-after` 仅在当前页面存在目录链接且未隐藏目录时渲染。
 
-自定义主题可以通过 `outlets` 替换单个或多个页面区域。**未提供的插槽会自动回退到父主题及 Docgeni 内置的默认组件**。
+## 场景三：按需替换区域出口组件（`outlets`）
 
-支持的 5 个插槽：
+自定义主题可以通过 `outlets` 替换单个或多个页面区域。**未提供的区域出口会自动回退到父主题及 Docgeni 内置的默认组件**。
 
-| 插槽名 | 默认组件 | 作用区域 |
+支持的 6 个区域出口：
+
+| 区域出口名 | 默认组件 | 作用区域 |
 | --- | --- | --- |
 | `navbar` | `Navbar` | 顶部导航栏 |
 | `sidebar` | `Sidebar` | 左侧菜单栏 |
+| `footer` | `Footer` | 文档页与首页底部页脚 |
 | `home` | `Home` | 首页（配置了 `hero` 或 `features` 时） |
 | `docPage` | `DocPage` | 普通文档页主体（含标题、正文、目录、上下页） |
 | `componentPage` | `ComponentViewer` | 组件文档页主体（含概览 / 示例 / API Tab 与 `<router-outlet>`） |
 
-在自定义插槽组件中，可通过 `injectViewContext()` 获取站点配置、频道、菜单、当前文档、目录、语言、外观模式等响应式 Signal，也可直接复用 `@docgeni/template` 导出的基础组件（如 `Logo`、`Search`、`LocalesSelector`、`AppearanceSwitcher`、`Footer`、`ContentViewer`、`TableOfContents`、`DocHeader`、`DocMeta`、`DocPagesLinks` 等）。
+在自定义区域出口组件中，可通过 `injectViewContext()` 获取站点配置、频道、菜单、当前文档、目录、语言、外观模式等响应式 Signal，也可直接复用 `@docgeni/template` 导出的基础组件（如 `Logo`、`Search`、`LocalesSelector`、`AppearanceSwitcher`、`Footer`、`ContentViewer`、`TableOfContents`、`DocHeader`、`DocMeta`、`DocPagesLinks` 以及 `TranslatePipe` 等）。
 
-例如，只替换顶部导航栏，其余插槽继续沿用 `vue` 主题默认实现：
+例如，只替换顶部导航栏，其余区域出口继续沿用 `vue` 主题默认实现：
 
 `.docgeni/theme/brand-navbar.component.ts`：
 
@@ -277,13 +288,13 @@ export default defineTheme({
 });
 ```
 
-<alert type="info">若替换 `componentPage` 插槽，请务必在模板中保留 `<router-outlet></router-outlet>`，以承接组件文档的概览、示例和 API 子路由。</alert>
+<alert type="info">若替换 `componentPage` 区域出口，请务必在模板中保留 `<router-outlet></router-outlet>`，以承接组件文档的概览、示例和 API 子路由。</alert>
 
 ## 场景四：完全替换整页 Layout
 
 当需要彻底调整页面骨架（如三栏结构或完全自定义页壳）而不复用 `<dg-layout>` 时，可以通过 `layout` 替换默认根布局组件。
 
-在自定义 Layout 中只需放置 `<router-outlet></router-outlet>`，所有文档正文、组件示例（含实时预览与 API 页）以及 OpenAPI 接口文档页面仍由 Docgeni 现有路由组件正常渲染。同时你也可以通过 `<dg-theme-outlet name="navbar" />` / `<dg-theme-outlet name="sidebar" />` 复用当前主题的插槽组件。
+在自定义 Layout 中只需放置 `<router-outlet></router-outlet>`，所有文档正文、组件示例（含实时预览与 API 页）以及 OpenAPI 接口文档页面仍由 Docgeni 现有路由组件正常渲染。同时你也可以通过 `<dg-theme-outlet name="navbar" />` / `<dg-theme-outlet name="sidebar" />` / `<dg-theme-outlet name="footer" />` 复用当前主题的区域出口组件。
 
 `.docgeni/theme/brand-layout.component.ts`：
 
@@ -390,8 +401,40 @@ export default {
 
 ## 常用公开 API（`@docgeni/template`）
 
-- **主题定义与插槽**：`defineTheme`、`Layout`、`ThemeOutlet`、`ThemeTemplateDef`、`DocgeniThemeDefinition`、`DocgeniThemeOutletName`、`DocgeniThemeOutlets`、`DocgeniThemeTemplateName`
-- **响应式视图上下文**：`injectViewContext()`（返回 `DocgeniViewContext`）
-- **可复用基础组件**：`Navbar`、`Sidebar`、`Footer`、`Logo`、`Search`、`LocalesSelector`、`AppearanceSwitcher`、`Home`、`DocPage`、`ComponentViewer`、`ContentViewer`、`TableOfContents`、`DocHeader`、`DocMeta`、`DocPagesLinks`
+### 视图上下文（`injectViewContext()` → `DocgeniViewContext`）
+
+| 成员 | 类型 | 说明 |
+| --- | --- | --- |
+| `config` / `locales` / `showLocales` / `appearanceEnabled` | 静态只读属性 | 站点配置、多语言列表、是否显示语言切换、是否启用外观切换 |
+| `theme` / `themeConfig` / `layout` | `Signal` | 当前主题名、解析后的 `themeConfig`、当前布局（`'site' \| 'sidebar'`） |
+| `channelNav` / `actionNav` / `searchEnabled` / `footerHtml` | `Signal` | 频道导航开关、顶栏操作区开关、搜索开关、页脚 HTML |
+| `locale` / `isDefaultLocale` / `appearance` / `isDark` | `Signal` | 当前语言、是否默认语言、外观模式与暗色状态 |
+| `homeMeta` | `Signal<HomeDocMeta \| undefined>` | 首页元数据（`hero`、`features`、`contentPath`） |
+| `navs` / `channels` / `docItems` / `channel` / `sidebarMenus` | `Signal` | 导航树、一级频道、扁平文档列表、当前频道、侧栏菜单 |
+| `docItem` / `componentDocItem` / `docPages` | `Signal` | 当前文档项、当前组件文档项、上一篇 / 下一篇链接 |
+| `isStandalonePage` / `hasContentToc` / `showSidebar` | `Signal<boolean>` | 是否独立页、是否有正文目录、移动端侧栏抽屉状态 |
+| `tocLinks` / `activeTocLink` | `Signal` | 当前文档目录列表与滚动高亮项 |
+| `setAppearance(mode)` / `setTheme(name)` / `setThemeConfig(patch)` | 方法 | 运行时切换外观、主题（切回继承链内主题时保留父主题类名）与布局配置 |
+| `setLocale(locale, options?)` | 方法 | 切换语言并同步 URL 前缀与刷新站点导航（传入 `{ reload: false }` 可跳过刷新） |
+| `toggleSidebar()` / `closeSidebar()` / `scrollToAnchor(id)` | 方法 | 切换/关闭移动端侧栏抽屉、滚动至指定标题锚点 |
+| `getAssetsContentPath(path)` | 方法 | 将文档相对路径解析为 `assets/content/...` URL |
+
+### 可复用基础组件与管道
+
+| 导出符号 | 选择器 / 管道名 | 输入与说明 |
+| --- | --- | --- |
+| `DocHeader` | `<dg-doc-header>` | 可选 `title` / `subtitle` / `version`，缺省自动读取当前 `docItem` |
+| `ContentViewer` | `<dg-content-viewer>` | 可选 `docItem` / `url` / `content`，缺省自动渲染当前 `docItem` |
+| `DocPagesLinks` | `<dg-doc-pages-links>` | 可选 `docPages`，缺省自动读取当前 `docPages()` 并响应路由变化 |
+| `DocMeta` | `<dg-doc-meta>` | 可选 `docItem`，缺省自动读取当前 `docItem` 并展示 GitHub 贡献者与更新时间 |
+| `TableOfContents` | `<dg-toc>` | 可选 `container`（默认 `'.dg-scroll-container'`），支持 `toc-before` / `toc-after` |
+| `Footer` | `<dg-footer>` | 响应式渲染 `themeConfig.footer`，支持 `footer-before` / `footer-after` |
+| `Logo` / `Search` / `LocalesSelector` / `AppearanceSwitcher` | `<dg-logo>` / `<dg-search>` / `<dg-locales-selector>` / `<dg-appearance-switcher>` | 零输入基础积木，直接读取站点上下文 |
+| `Navbar` / `Sidebar` / `Home` / `DocPage` / `ComponentViewer` / `Layout` | `<dg-navbar>` 等 | 默认区域出口与根布局组件，均支持零输入与 `ThemeTemplateDef` 模板插槽 |
+| `TranslatePipe` | `dgTranslate` | 内置多语言文案翻译管道（如 `'PRE_PAGE' \| dgTranslate`） |
+
+### 主题定义与类型导出
+
+`defineTheme`、`ThemeOutlet`、`ThemeTemplateDef`、`DocgeniThemeDefinition`、`DocgeniThemeOutletName`、`DocgeniThemeOutlets`、`DocgeniThemeTemplateName`、`DocgeniViewContext`、`DocgeniDocPages`、`TocLink`。
 
 如需了解更多全局配置项，请参考 [全局配置](/configuration/global#theme)。

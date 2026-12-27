@@ -10,6 +10,10 @@ import { NavigationService } from '../../services/navigation.service';
 import { TocService } from '../../services/toc.service';
 import { Navbar } from '../../shared/navbar/navbar.component';
 import { Sidebar } from '../../shared/sidebar/sidebar.component';
+import { DocHeader } from '../../shared/doc-header/doc-header.component';
+import { DocMeta } from '../../shared/doc-meta/doc-meta.component';
+import { DocPagesLinks } from '../../shared/doc-pages-links/doc-pages-links.component';
+import { Footer } from '../../shared/footer/footer.component';
 import { THEME_OUTLETS } from '../../theme/theme';
 import { ThemeTemplateDef } from '../../theme/theme-template-def';
 import { ComponentViewer } from '../component-viewer/component-viewer.component';
@@ -53,12 +57,25 @@ class TestHomeHost {}
     imports: [Sidebar, ThemeTemplateDef],
     template: `
         <dg-sidebar>
+            <ng-template dgName="sidebar-header-before"><span class="slot-sidebar-header-before">hdr before</span></ng-template>
+            <ng-template dgName="sidebar-header-after"><span class="slot-sidebar-header-after">hdr after</span></ng-template>
             <ng-template dgName="sidebar-menu-before"><div class="slot-sidebar-before">sidebar top</div></ng-template>
             <ng-template dgName="sidebar-menu-after"><div class="slot-sidebar-after">sidebar bottom</div></ng-template>
         </dg-sidebar>
     `,
 })
 class TestSidebarHost {}
+
+@Component({
+    selector: 'test-zero-input-building-blocks',
+    imports: [DocHeader, DocPagesLinks, DocMeta],
+    template: `
+        <dg-doc-header />
+        <dg-doc-pages-links />
+        <dg-doc-meta />
+    `,
+})
+class TestZeroInputBuildingBlocks {}
 
 @Component({
     selector: 'test-component-viewer-host',
@@ -98,6 +115,7 @@ class TestLocalOverrideNavbar {}
             <ng-template dgName="navbar-actions-after"><span class="global-navbar-action">global action</span></ng-template>
             <ng-template dgName="sidebar-menu-before"><div class="global-sidebar-before">sidebar banner</div></ng-template>
             <ng-template dgName="doc-after"><div class="global-doc-after">global feedback</div></ng-template>
+            <ng-template dgName="footer-after"><div class="global-footer-after">global footer note</div></ng-template>
         </dg-layout>
     `,
 })
@@ -197,6 +215,40 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
         expect(spectator.query('.slot-features-after')?.textContent).toBe('features after');
     });
 
+    it('should render custom footer outlet inside default Home', () => {
+        @Component({
+            selector: 'test-home-custom-footer',
+            template: '<footer class="home-custom-footer">Home Custom Footer</footer>',
+        })
+        class TestHomeCustomFooter {}
+
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+            imports: [TestHomeHost],
+            providers: [
+                ...commonProviders,
+                {
+                    provide: THEME_OUTLETS,
+                    useValue: {
+                        footer: TestHomeCustomFooter,
+                    },
+                },
+            ],
+        });
+
+        const global = TestBed.inject(GlobalContext);
+        global.homeMeta = {
+            title: 'Docgeni',
+            hero: { title: 'Docgeni Hero', description: 'Docs', banner: '', actions: [] },
+            features: [],
+            contentPath: '',
+        };
+
+        const fixture = TestBed.createComponent(TestHomeHost);
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.home-custom-footer')?.textContent).toBe('Home Custom Footer');
+    });
+
     it('should render Sidebar without menus input using NavigationService.sidebarMenus and project templates', () => {
         const spectator = createSidebarHost();
         const global = spectator.inject(GlobalContext);
@@ -224,6 +276,70 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
         expect(spectator.query('.dg-menu-body')?.textContent).toContain('Quick Start');
         expect(spectator.query('.slot-sidebar-before')?.textContent).toBe('sidebar top');
         expect(spectator.query('.slot-sidebar-after')?.textContent).toBe('sidebar bottom');
+
+        global.setThemeConfig({ layout: 'sidebar' });
+        spectator.detectChanges();
+        const headerChildren = Array.from(spectator.query('.dg-sidebar-header')!.children);
+        expect(headerChildren[0]?.classList.contains('slot-sidebar-header-before')).toBe(true);
+        expect(headerChildren[headerChildren.length - 1]?.classList.contains('slot-sidebar-header-after')).toBe(true);
+    });
+
+    it('should render DocHeader, DocPagesLinks, and DocMeta with zero inputs and react to navigation changes', () => {
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+            imports: [TestZeroInputBuildingBlocks],
+            providers: commonProviders,
+        });
+
+        const navigation = TestBed.inject(NavigationService);
+        const fixture = TestBed.createComponent(TestZeroInputBuildingBlocks);
+
+        navigation.docItem.set({
+            id: 'intro',
+            path: 'guides/intro',
+            title: 'Intro Title',
+            subtitle: 'Intro Sub',
+            version: 'v1',
+        } as NavigationItem);
+        navigation.docPages.set({
+            pre: { id: 'prev', path: 'guides/prev', title: 'Previous Doc' } as NavigationItem,
+            next: { id: 'next', path: 'guides/next', title: 'Next Doc' } as NavigationItem,
+        });
+        fixture.detectChanges();
+
+        const root: HTMLElement = fixture.nativeElement;
+        expect(root.querySelector('dg-doc-header .title')?.textContent).toBe('Intro Title');
+        expect(root.querySelector('dg-doc-header .subtitle')?.textContent).toBe('Intro Sub');
+        expect(root.querySelector('dg-doc-header .dg-openapi-version')?.textContent).toBe('v1');
+        const linksBefore = Array.from(root.querySelectorAll('dg-doc-pages-links a')).map((a) => ({
+            href: a.getAttribute('href'),
+            title: a.querySelector('.dg-page-link-title')?.textContent?.trim(),
+        }));
+        expect(linksBefore).toEqual([
+            { href: '/guides/prev', title: 'Previous Doc' },
+            { href: '/guides/next', title: 'Next Doc' },
+        ]);
+        expect(root.querySelector('dg-doc-meta')?.classList.contains('dg-d-none')).toBe(true);
+
+        // Reactively update when navigating to another doc
+        navigation.docItem.set({
+            id: 'advanced',
+            path: 'guides/advanced',
+            title: 'Advanced Title',
+        } as NavigationItem);
+        navigation.docPages.set({
+            pre: { id: 'intro', path: 'guides/intro', title: 'Intro Title' } as NavigationItem,
+        });
+        fixture.detectChanges();
+
+        expect(root.querySelector('dg-doc-header .title')?.textContent).toBe('Advanced Title');
+        expect(root.querySelector('dg-doc-header .subtitle')).toBeNull();
+        expect(root.querySelector('dg-doc-header .dg-openapi-version')).toBeNull();
+        const linksAfter = Array.from(root.querySelectorAll('dg-doc-pages-links a')).map((a) => ({
+            href: a.getAttribute('href'),
+            title: a.querySelector('.dg-page-link-title')?.textContent?.trim(),
+        }));
+        expect(linksAfter).toEqual([{ href: '/guides/intro', title: 'Intro Title' }]);
     });
 
     it('should render ComponentViewer without docItem input using NavigationService.componentDocItem and project templates', () => {
@@ -275,7 +391,10 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
                 },
                 provideHttpClient(withXhr(), withInterceptorsFromDi()),
                 provideHttpClientTesting(),
-                provideRouter([{ path: 'doc', component: DocPage }]),
+                provideRouter([
+                    { path: 'doc', component: DocPage },
+                    { path: 'footer', component: Footer },
+                ]),
             ],
         });
 
@@ -316,6 +435,10 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
         // Sidebar & routed DocPage inherit global templates from <dg-layout>
         expect(root.querySelector('.global-sidebar-before')?.textContent).toBe('sidebar banner');
         expect(root.querySelector('.global-doc-after')?.textContent).toBe('global feedback');
+
+        await router.navigateByUrl('/footer');
+        fixture.detectChanges();
+        expect(root.querySelector('.global-footer-after')?.textContent).toBe('global footer note');
     });
 
     it('should render layout-top and layout-bottom around dg-layout-container in sidebar layout', () => {

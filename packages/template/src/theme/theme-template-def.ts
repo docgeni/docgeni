@@ -12,8 +12,13 @@ export type DocgeniThemeTemplateName =
     | 'navbar-actions-before'
     | 'navbar-actions-after'
     // Sidebar
+    | 'sidebar-header-before'
+    | 'sidebar-header-after'
     | 'sidebar-menu-before'
     | 'sidebar-menu-after'
+    // Footer
+    | 'footer-before'
+    | 'footer-after'
     // Home
     | 'home-hero-before'
     | 'home-hero-after'
