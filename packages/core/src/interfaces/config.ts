@@ -155,11 +155,17 @@ export interface DocgeniBuildBudgets {
     anyComponentStyle?: DocgeniBuildBudget;
 }
 
+export type DocgeniStyleLanguage = 'css' | 'scss' | 'sass' | 'less';
+
 export interface DocgeniBuildConfig {
     /** Extra static assets published by the generated site **/
     assets?: DocgeniBuildAsset[];
-    /** Sass include paths relative to the repository root **/
+    /** Additional global stylesheets (.css, .scss, .sass, .less), relative to the repository root or npm package paths **/
+    styles?: string[];
+    /** Style preprocessor (Sass / Less) include paths relative to the repository root **/
     styleIncludePaths?: string[];
+    /** Language used for inline component styles (`@Component({ styles: [...] })`) **/
+    inlineStyleLanguage?: DocgeniStyleLanguage;
     /** Additional CommonJS dependencies appended to the built-in allowlist **/
     allowedCommonJsDependencies?: string[];
     /** Production bundle budgets of the generated site **/

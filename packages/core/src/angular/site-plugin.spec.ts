@@ -279,6 +279,9 @@ describe('#site-plugin', () => {
             expect(files).toEqual([
                 `${PUBLIC_PATH}/assets`,
                 `${PUBLIC_PATH}/styles.scss`,
+                `${PUBLIC_PATH}/styles.sass`,
+                `${PUBLIC_PATH}/styles.less`,
+                `${PUBLIC_PATH}/styles.css`,
                 `${PUBLIC_PATH}/index.html`,
                 `${PUBLIC_PATH}/favicon.ico`,
                 `${PUBLIC_PATH}/.browserslistrc`,
@@ -648,6 +651,153 @@ describe('#site-plugin', () => {
 
             const tsconfig = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/tsconfig.app.json`));
             expect(tsconfig.include).toEqual(['src/**/*.ts', 'src/extra.ts', '../../my-theme.ts']);
+        });
+    });
+
+    describe('less and extra styles', () => {
+        it('should register publicDir styles.less after default styles.scss when less package is installed', async () => {
+            await writeFilesToHost(context.host, {
+                [`${DEFAULT_TEST_ROOT_PATH}/node_modules/less/package.json`]: `{"name": "less", "version": "4.2.0"}`,
+                [`${PUBLIC_PATH}/styles.less`]: `@primary: #348fe4;\nbody { color: @primary; }`,
+            });
+
+            await context.hooks.beforeRun.promise();
+
+            const angularJson = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/angular.json`));
+            expect(angularJson.projects.site.architect.build.options.styles).toEqual(['src/styles.scss', 'src/styles.less']);
+            expect(await context.host.readFile(`${DEFAULT_SITE_PATH}/src/styles.less`)).toEqual(
+                `@primary: #348fe4;\nbody { color: @primary; }`,
+            );
+        });
+
+        it('should sync angular.json styles when publicDir styles.less is created or deleted in watch mode', async () => {
+            const watchAggregated$ = new Subject<fs.HostWatchEvent[]>();
+            await writeFilesToHost(context.host, {
+                [`${DEFAULT_TEST_ROOT_PATH}/node_modules/less/package.json`]: `{"name": "less", "version": "4.2.0"}`,
+                [`${PUBLIC_PATH}/assets/placeholder.txt`]: 'ok',
+            });
+            updateContext(context, { watch: true });
+            spyOn(context.host, 'watchAggregated').and.returnValue(watchAggregated$.asObservable());
+
+            await context.hooks.beforeRun.promise();
+            let angularJson = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/angular.json`));
+            expect(angularJson.projects.site.architect.build.options.styles).toEqual(['src/styles.scss']);
+
+            await writeFilesToHost(context.host, {
+                [`${PUBLIC_PATH}/styles.less`]: `@color: #111; body { color: @color; }`,
+            });
+            watchAggregated$.next([
+                {
+                    type: toolkit.fs.HostWatchEventType.Created,
+                    path: toolkit.path.normalize(`${PUBLIC_PATH}/styles.less`),
+                    time: new Date(),
+                },
+            ]);
+            await toolkit.utils.wait(200);
+
+            angularJson = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/angular.json`));
+            expect(angularJson.projects.site.architect.build.options.styles).toEqual(['src/styles.scss', 'src/styles.less']);
+            expect(await context.host.exists(`${DEFAULT_SITE_PATH}/src/styles.less`)).toBeTruthy();
+
+            await context.host.delete(`${PUBLIC_PATH}/styles.less`);
+            watchAggregated$.next([
+                {
+                    type: toolkit.fs.HostWatchEventType.Deleted,
+                    path: toolkit.path.normalize(`${PUBLIC_PATH}/styles.less`),
+                    time: new Date(),
+                },
+            ]);
+            await toolkit.utils.wait(200);
+
+            angularJson = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/angular.json`));
+            expect(angularJson.projects.site.architect.build.options.styles).toEqual(['src/styles.scss']);
+            expect(await context.host.exists(`${DEFAULT_SITE_PATH}/src/styles.less`)).toBeFalsy();
+        });
+
+        it('should support build.styles (relative and node_modules) and build.inlineStyleLanguage', async () => {
+            await writeFilesToHost(context.host, {
+                [`${DEFAULT_TEST_ROOT_PATH}/node_modules/less/package.json`]: `{"name": "less", "version": "4.2.0"}`,
+                [`${DEFAULT_TEST_ROOT_PATH}/src/styles/app.less`]: `@bg: #fff;`,
+                [`${DEFAULT_TEST_ROOT_PATH}/node_modules/@my-org/ui/styles/index.less`]: `@import './tokens.less';`,
+            });
+            updateContextConfig(context, {
+                build: {
+                    styles: ['src/styles/app.less', '@my-org/ui/styles/index.less'],
+                    inlineStyleLanguage: 'less',
+                },
+            });
+
+            await context.hooks.beforeRun.promise();
+
+            const angularJson = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/angular.json`));
+            const buildOptions = angularJson.projects.site.architect.build.options;
+            expect(buildOptions.styles).toEqual([
+                'src/styles.scss',
+                '../../src/styles/app.less',
+                '../../node_modules/@my-org/ui/styles/index.less',
+            ]);
+            expect(buildOptions.inlineStyleLanguage).toBe('less');
+        });
+
+        it('should throw when build.styles or build.inlineStyleLanguage is invalid', async () => {
+            updateContextConfig(context, {
+                build: {
+                    styles: ['src/styles/missing.less'],
+                },
+            });
+            await expectAsync(context.hooks.beforeRun.promise()).toBeRejectedWithError(
+                'build style(src/styles/missing.less) does not exist',
+            );
+
+            updateContextConfig(context, {
+                build: {
+                    styles: ['src/styles/app.styl'],
+                },
+            });
+            await expectAsync(context.hooks.beforeRun.promise()).toBeRejectedWithError(
+                'build style(src/styles/app.styl) must end with .css, .scss, .sass, or .less',
+            );
+
+            updateContextConfig(context, {
+                build: {
+                    inlineStyleLanguage: 'stylus' as any,
+                },
+            });
+            await expectAsync(context.hooks.beforeRun.promise()).toBeRejectedWithError(
+                'build.inlineStyleLanguage must be css, scss, sass, less, current is stylus',
+            );
+        });
+
+        it('should throw helpful error when less is configured but less package is not installed', async () => {
+            await writeFilesToHost(context.host, {
+                [`${PUBLIC_PATH}/styles.less`]: `@primary: #348fe4;`,
+            });
+
+            await expectAsync(context.hooks.beforeRun.promise()).toBeRejectedWithError(
+                'Less stylesheets are configured, but the "less" package is not installed. Please install it first (e.g. npm install -D less).',
+            );
+        });
+
+        it('should support local theme with less styles when less package is installed', async () => {
+            await writeFilesToHost(context.host, {
+                [`${DEFAULT_TEST_ROOT_PATH}/node_modules/less/package.json`]: `{"name": "less", "version": "4.2.0"}`,
+                [`${DEFAULT_TEST_ROOT_PATH}/my-less-theme/index.ts`]: `
+                    export default {
+                        name: 'my-less-theme',
+                        extends: 'default',
+                    };
+                `,
+                [`${DEFAULT_TEST_ROOT_PATH}/my-less-theme/styles.less`]: `@brand: #ff6600; body { color: @brand; }`,
+            });
+            updateContextConfig(context, { theme: './my-less-theme' });
+
+            await context.hooks.beforeRun.promise();
+
+            const angularJson = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/angular.json`));
+            expect(angularJson.projects.site.architect.build.options.styles).toEqual([
+                'src/styles.scss',
+                '../../my-less-theme/styles.less',
+            ]);
         });
     });
 });

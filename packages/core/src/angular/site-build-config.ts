@@ -1,8 +1,14 @@
+import { existsSync } from 'fs';
+import { createRequire } from 'module';
+import * as systemPath from 'path';
 import { toolkit } from '@docgeni/toolkit';
 import { BUILTIN_ALLOWED_COMMONJS_DEPENDENCIES } from '../constants';
-import { NormalizedDocgeniBuildConfig, normalizeBuildConfig } from '../defaults';
+import { ALLOWED_STYLE_LANGUAGES, NormalizedDocgeniBuildConfig, normalizeBuildConfig } from '../defaults';
 import { DocgeniContext } from '../docgeni.interface';
 import { ValidationError } from '../errors';
+import { DocgeniStyleLanguage } from '../interfaces';
+
+const SUPPORTED_STYLE_EXT_PATTERN = /\.(?:css|scss|sass|less)$/i;
 
 export interface GeneratedSiteAsset {
     glob: string;
@@ -13,16 +19,25 @@ export interface GeneratedSiteAsset {
 
 export interface GeneratedSiteBuildOptions {
     assets: GeneratedSiteAsset[];
+    styles: string[];
     styleIncludePaths: string[];
+    inlineStyleLanguage?: DocgeniStyleLanguage;
     allowedCommonJsDependencies: string[];
     budgets: NormalizedDocgeniBuildConfig['budgets'];
 }
 
 export async function resolveGeneratedSiteBuildOptions(docgeni: DocgeniContext, siteRoot: string): Promise<GeneratedSiteBuildOptions> {
     const build = normalizeBuildConfig(docgeni.config.build);
+    if (build.inlineStyleLanguage !== undefined && !ALLOWED_STYLE_LANGUAGES.includes(build.inlineStyleLanguage)) {
+        throw new ValidationError(
+            `build.inlineStyleLanguage must be ${ALLOWED_STYLE_LANGUAGES.join(', ')}, current is ${build.inlineStyleLanguage}`,
+        );
+    }
     return {
         assets: await resolveAssets(docgeni, siteRoot, build),
+        styles: await resolveStyles(docgeni, siteRoot, build),
         styleIncludePaths: await resolveStyleIncludePaths(docgeni, siteRoot, build),
+        inlineStyleLanguage: build.inlineStyleLanguage,
         allowedCommonJsDependencies: unique([...BUILTIN_ALLOWED_COMMONJS_DEPENDENCIES, ...(build.allowedCommonJsDependencies || [])]),
         budgets: build.budgets,
     };
@@ -56,6 +71,67 @@ async function resolveAssets(
         assets.push(resolved);
     }
     return assets;
+}
+
+async function resolveStyles(docgeni: DocgeniContext, siteRoot: string, build: NormalizedDocgeniBuildConfig): Promise<string[]> {
+    const styles: string[] = [];
+    for (const [index, rawStyle] of (build.styles || []).entries()) {
+        if (typeof rawStyle !== 'string' || !rawStyle.trim()) {
+            throw new ValidationError(`build.styles[${index}] must be a non-empty string`);
+        }
+        const style = rawStyle.trim();
+        if (!SUPPORTED_STYLE_EXT_PATTERN.test(style)) {
+            throw new ValidationError(`build style(${style}) must end with .css, .scss, .sass, or .less`);
+        }
+
+        const absStyle = docgeni.paths.getAbsPath(style);
+        if (await docgeni.host.exists(absStyle)) {
+            styles.push(toSiteRelativePath(siteRoot, absStyle));
+            continue;
+        }
+
+        if (isExplicitFilePath(style)) {
+            throw new ValidationError(`build style(${style}) does not exist`);
+        }
+
+        const absNodeModuleStyle = docgeni.paths.getAbsPath(`node_modules/${style}`);
+        if (await docgeni.host.exists(absNodeModuleStyle)) {
+            styles.push(toSiteRelativePath(siteRoot, absNodeModuleStyle));
+            continue;
+        }
+
+        if (canResolvePackageStyle(docgeni.paths.cwd, style)) {
+            styles.push(style);
+            continue;
+        }
+
+        throw new ValidationError(`build style(${style}) does not exist`);
+    }
+    return unique(styles);
+}
+
+function isExplicitFilePath(specifier: string): boolean {
+    return (
+        specifier.startsWith('./') ||
+        specifier.startsWith('../') ||
+        specifier.startsWith('/') ||
+        specifier.startsWith('node_modules/') ||
+        /^[a-zA-Z]:[\\/]/.test(specifier)
+    );
+}
+
+function canResolvePackageStyle(cwd: string, specifier: string): boolean {
+    try {
+        const sysCwd = toolkit.path.getSystemPath(cwd);
+        if (!existsSync(sysCwd)) {
+            return false;
+        }
+        const req = createRequire(systemPath.join(sysCwd, 'package.json'));
+        req.resolve(specifier, { paths: [sysCwd] });
+        return true;
+    } catch {
+        return false;
+    }
 }
 
 async function resolveStyleIncludePaths(docgeni: DocgeniContext, siteRoot: string, build: NormalizedDocgeniBuildConfig): Promise<string[]> {

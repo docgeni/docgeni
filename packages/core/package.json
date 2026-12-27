@@ -23,6 +23,14 @@
   "bugs": {
     "url": "https://github.com/docgeni/docgeni/issues"
   },
+  "peerDependencies": {
+    "less": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "less": {
+      "optional": true
+    }
+  },
   "dependencies": {
     "@angular-devkit/core": "^21.0.4",
     "@angular-devkit/schematics": "^21.0.4",

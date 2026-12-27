@@ -26,7 +26,7 @@ export default {
 } satisfies DocgeniConfig;
 ```
 
-- **本地目录**：优先读取目录下的 `package.json`（`docgeni.theme` → `exports` → `fesm2022` / `esm2022` / `module` / `main`），未配置时自动查找 `index.ts`、`index.mts`、`index.js`、`index.mjs`。若目录内存在 `styles.scss` 或 `styles.css` 且主题定义未显式指定 `styles`，会自动加载该样式文件。
+- **本地目录**：优先读取目录下的 `package.json`（`docgeni.theme` → `exports` → `fesm2022` / `esm2022` / `module` / `main`），未配置时自动查找 `index.ts`、`index.mts`、`index.js`、`index.mjs`。若目录内存在 `styles.scss`、`styles.less`、`styles.sass` 或 `styles.css` 且主题定义未显式指定 `styles`，会自动加载该样式文件。
 - **本地单文件**：直接指向 `.ts` / `.mts` / `.js` / `.mjs`（可省略扩展名），例如 `./.docgeni/theme/index.ts`。
 - **npm 包**：从 `node_modules` 解析包入口（支持 `package.json` 的 `docgeni.theme`、`exports`、`fesm2022`、`esm2022`、`module`、`main` 以及根目录 `index.*`），并支持通过 `package.json` 的 `docgeni.styles` 或 `style` 声明主题样式。
 
@@ -385,7 +385,7 @@ export default {
 };
 ```
 
-> 若在 `defineTheme({ styles: [...] })` 中显式声明了 `styles`，会优先使用 `defineTheme` 中的配置；未声明时按顺序回退到 `package.json` 的 `docgeni.styles`、`style`，以及主题根目录下的 `styles.scss` / `styles.css`。
+> 若在 `defineTheme({ styles: [...] })` 中显式声明了 `styles`，会优先使用 `defineTheme` 中的配置；未声明时按顺序回退到 `package.json` 的 `docgeni.styles`、`style`，以及主题根目录下的 `styles.scss` / `styles.less` / `styles.sass` / `styles.css`。
 
 ## 配置优先级说明
 
@@ -397,7 +397,7 @@ export default {
 4. 继承链上父主题的 `themeConfig`
 5. Docgeni 默认值
 
-样式加载顺序为：内置站点样式（`src/styles.scss`）→ 继承链中从父主题到子主题的 `styles`，保证子主题样式优先级高于父主题与内置样式。
+样式加载顺序为：内置站点样式（`src/styles.scss`）→ `publicDir` 额外样式（如 `styles.less`）→ `build.styles` → 继承链中从父主题到子主题的 `styles`，保证子主题样式优先级高于父主题与内置样式。
 
 ## 常用公开 API（`@docgeni/template`）
 
