@@ -29,7 +29,7 @@ export interface HomeDocMeta {
 
 export type DocgeniMode = 'full' | 'lite';
 
-export type DocgeniBuiltinTheme = 'default' | 'angular' | 'vue';
+export type DocgeniBuiltinTheme = 'default' | 'angular' | 'vue' | 'react';
 
 export type DocgeniThemeSpecifier = DocgeniBuiltinTheme | (string & {});
 
@@ -179,7 +179,7 @@ export interface DocgeniConfig {
     description?: string;
     /** Compatibility preset. `lite` maps to sidebar layout, `full` maps to site layout and channel navigation. **/
     mode?: DocgeniMode;
-    /** Theme name ('default', 'angular', 'vue'), local path, or npm package name **/
+    /** Theme name ('default', 'angular', 'vue', 'react'), local path, or npm package name **/
     theme?: DocgeniThemeSpecifier;
     /** Theme layout, navigation, toc, footer and search. Overrides the defaults derived from `mode`. **/
     themeConfig?: DocgeniThemeConfig;
@@ -248,7 +248,7 @@ export interface DocgeniSiteConfig {
     description?: string;
     /** Compatibility preset. `lite` maps to sidebar layout, `full` maps to site layout and channel navigation. **/
     mode?: 'full' | 'lite';
-    /** Theme name ('default', 'angular', 'vue'), local path, or npm package name **/
+    /** Theme name ('default', 'angular', 'vue', 'react'), local path, or npm package name **/
     theme?: DocgeniThemeSpecifier;
     /** Resolved theme layout, navigation, toc, footer and search. **/
     themeConfig?: ResolvedDocgeniThemeConfig;

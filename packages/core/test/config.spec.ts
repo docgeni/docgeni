@@ -271,6 +271,39 @@ describe('#config', () => {
             });
         });
 
+        it('should apply built-in react theme defaults and allow mode/themeConfig overrides', () => {
+            const reactOnly = new Docgeni({
+                config: {
+                    theme: 'react',
+                },
+            });
+            expect(reactOnly.config.themeConfig).toEqual({
+                layout: 'site',
+                nav: { channel: true, action: true },
+                toc: 'content',
+                footer: undefined,
+                search: { disable: false, provider: 'local' },
+            });
+
+            const reactWithOverride = new Docgeni({
+                config: {
+                    theme: 'react',
+                    themeConfig: {
+                        layout: 'sidebar',
+                        nav: { action: false },
+                        toc: 'menu',
+                    },
+                },
+            });
+            expect(reactWithOverride.config.themeConfig).toEqual({
+                layout: 'sidebar',
+                nav: { channel: true, action: false },
+                toc: 'menu',
+                footer: undefined,
+                search: { disable: false, provider: 'local' },
+            });
+        });
+
         it('should merge external theme defaults, explicit mode defaults, and user themeConfig in order', async () => {
             const cwd = process.cwd();
             docgeniHost.writeFile(

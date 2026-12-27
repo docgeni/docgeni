@@ -175,7 +175,7 @@
     },
     "theme": {
       "type": "string",
-      "description": "Theme name ('default', 'angular', 'vue'), local path, or npm package name"
+      "description": "Theme name ('default', 'angular', 'vue', 'react'), local path, or npm package name"
     },
     "baseHref": {
       "type": "string",

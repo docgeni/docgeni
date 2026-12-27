@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 import { DocgeniThemeConfig, injectViewContext } from '@docgeni/template';
 
-export type DocgeniSiteThemeName = 'default' | 'angular' | 'vue';
+export type DocgeniSiteThemeName = 'default' | 'angular' | 'vue' | 'react';
 
 interface SiteThemeOption {
     key: DocgeniSiteThemeName;
@@ -46,10 +46,16 @@ const SITE_THEME_OPTIONS: SiteThemeOption[] = [
         swatch: '#42b883',
         themeConfig: { layout: 'sidebar', nav: { channel: true, action: true } },
     },
+    {
+        key: 'react',
+        label: 'React',
+        swatch: '#087ea4',
+        themeConfig: { layout: 'site', nav: { channel: true, action: true } },
+    },
 ];
 
 function isSiteThemeName(value: string | null | undefined): value is DocgeniSiteThemeName {
-    return value === 'default' || value === 'angular' || value === 'vue';
+    return value === 'default' || value === 'angular' || value === 'vue' || value === 'react';
 }
 
 function getCachedSiteTheme(): DocgeniSiteThemeName | null {

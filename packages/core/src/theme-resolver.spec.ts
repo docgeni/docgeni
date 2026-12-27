@@ -13,7 +13,7 @@ describe('#theme-resolver', () => {
         });
     });
 
-    it('should resolve built-in default, angular, and vue themes', async () => {
+    it('should resolve built-in default, angular, vue, and react themes', async () => {
         const host = createTestDocgeniFsHost({});
         const resolver = new ThemeResolver(host, cwd);
 
@@ -35,6 +35,16 @@ describe('#theme-resolver', () => {
         expect(vueTheme.chain.map((layer) => layer.name)).toEqual(['default', 'vue']);
         expect(vueTheme.defaults).toEqual({
             layout: 'sidebar',
+            nav: { channel: true, action: true },
+            toc: 'content',
+        });
+
+        const reactTheme = await resolver.resolve('react');
+        expect(reactTheme.kind).toBe('builtin');
+        expect(reactTheme.name).toBe('react');
+        expect(reactTheme.chain.map((layer) => layer.name)).toEqual(['default', 'react']);
+        expect(reactTheme.defaults).toEqual({
+            layout: 'site',
             nav: { channel: true, action: true },
             toc: 'content',
         });
