@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.1.0-next.1](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.1) (2026-12-27)
+
+
+### Features
+
+* add built-in react theme ([#832](https://github.com/docgeni/docgeni/issues/832)) ([46fd6f9](https://github.com/docgeni/docgeni/commit/46fd6f9ecbb56786c0170bcc653e5e0634d7d61c))
+* replace mode with theme and layout in init command ([#835](https://github.com/docgeni/docgeni/issues/835)) ([aa6dc38](https://github.com/docgeni/docgeni/commit/aa6dc38613aad53e992c8793c954f6d273094f78))
+
 # [3.1.0-next.0](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.0) (2026-12-27)
 
 
