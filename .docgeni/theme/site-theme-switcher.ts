@@ -1,5 +1,19 @@
-import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    ElementRef,
+    EnvironmentProviders,
+    HostListener,
+    Injector,
+    OnInit,
+    PLATFORM_ID,
+    afterNextRender,
+    computed,
+    inject,
+    provideAppInitializer,
+    signal,
+} from '@angular/core';
 import { DocgeniThemeConfig, injectViewContext } from '@docgeni/template';
 
 export type DocgeniSiteThemeName = 'default' | 'angular' | 'vue';
@@ -12,6 +26,7 @@ interface SiteThemeOption {
 }
 
 const SITE_THEME_STORAGE_KEY = 'docgeni-site-theme';
+const SITE_THEME_HYDRATING_CLASS = 'dg-theme-hydrating';
 const SITE_THEME_OPTIONS: SiteThemeOption[] = [
     {
         key: 'default',
@@ -35,6 +50,41 @@ const SITE_THEME_OPTIONS: SiteThemeOption[] = [
 
 function isSiteThemeName(value: string | null | undefined): value is DocgeniSiteThemeName {
     return value === 'default' || value === 'angular' || value === 'vue';
+}
+
+function getCachedSiteTheme(): DocgeniSiteThemeName | null {
+    try {
+        const cached = window.localStorage.getItem(SITE_THEME_STORAGE_KEY);
+        return isSiteThemeName(cached) ? cached : null;
+    } catch {
+        return null;
+    }
+}
+
+export function provideSiteThemeRestore(): EnvironmentProviders {
+    return provideAppInitializer(() => {
+        const platformId = inject(PLATFORM_ID);
+        if (!isPlatformBrowser(platformId)) {
+            return;
+        }
+        const view = injectViewContext();
+        const doc = inject(DOCUMENT);
+        const injector = inject(Injector);
+        const cached = getCachedSiteTheme();
+        if (cached) {
+            const option = SITE_THEME_OPTIONS.find((item) => item.key === cached);
+            view.setTheme(cached);
+            if (option) {
+                view.setThemeConfig(option.themeConfig);
+            }
+        }
+        afterNextRender(
+            () => {
+                doc.documentElement.classList.remove(SITE_THEME_HYDRATING_CLASS);
+            },
+            { injector },
+        );
+    });
 }
 
 @Component({
@@ -122,8 +172,8 @@ export class SiteThemeSwitcher implements OnInit {
 
     ngOnInit(): void {
         if (this.isBrowser) {
-            const cached = window.localStorage.getItem(SITE_THEME_STORAGE_KEY);
-            if (isSiteThemeName(cached) && cached !== this.view.theme()) {
+            const cached = getCachedSiteTheme();
+            if (cached && cached !== this.view.theme()) {
                 this.applyTheme(cached);
             }
         }
@@ -138,7 +188,11 @@ export class SiteThemeSwitcher implements OnInit {
         event.stopPropagation();
         this.applyTheme(theme);
         if (this.isBrowser) {
-            window.localStorage.setItem(SITE_THEME_STORAGE_KEY, theme);
+            try {
+                window.localStorage.setItem(SITE_THEME_STORAGE_KEY, theme);
+            } catch {
+                // ignore storage write errors
+            }
         }
         this.isOpen.set(false);
     }

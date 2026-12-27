@@ -57,7 +57,17 @@ export class Sidebar implements OnInit {
 
     readonly menus = input<NavigationItem[] | undefined>(undefined);
 
-    readonly resolvedMenus = computed(() => this.menus() ?? this.navigationService.sidebarMenus());
+    readonly resolvedMenus = computed(() => {
+        const explicitMenus = this.menus();
+        if (explicitMenus !== undefined) {
+            return explicitMenus;
+        }
+        const menus = this.navigationService.sidebarMenus();
+        if (menus.length > 0 || !this.global.isSidebarLayout || this.navigationService.channel()) {
+            return menus;
+        }
+        return this.navigationService.navs();
+    });
 
     menuDisplayMap = new Map<CategoryItem, boolean>();
 

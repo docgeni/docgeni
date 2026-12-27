@@ -39,7 +39,7 @@ export class Layout {
         if (this.navigationService.standalonePage()) {
             return true;
         }
-        return this.global.channelNav || this.global.actionNav;
+        return this.global.isSiteLayout || this.global.channelNav || this.global.actionNav;
     });
 
     constructor() {

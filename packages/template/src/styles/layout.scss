@@ -53,6 +53,10 @@
         }
     }
 
+    &:has(.dg-sidebar) .dg-not-found {
+        margin-left: 300px;
+    }
+
     .dg-doc-viewer-backdrop {
         position: absolute;
         transition:
@@ -93,6 +97,11 @@
             margin-left: 0px;
             padding: 20px 15px;
             position: relative;
+        }
+
+        &:has(.dg-sidebar) .dg-not-found,
+        .dg-not-found {
+            margin-left: 0;
         }
     }
 }
@@ -142,7 +151,9 @@
 
         .dg-doc-viewer,
         .dg-doc-viewer--single,
-        .dg-home {
+        .dg-home,
+        &:has(.dg-sidebar) .dg-not-found,
+        .dg-not-found {
             margin-left: 0;
         }
     }
@@ -159,6 +170,11 @@
         flex: 1 1 auto;
         min-height: 0;
         overflow: auto;
+
+        &:has(> .dg-not-found) {
+            display: flex;
+            flex-direction: column;
+        }
     }
 
     .dg-navbar {

@@ -7,7 +7,6 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 @Component({
     selector: 'dg-not-found',
     templateUrl: './not-found.component.html',
-    styleUrls: ['./not-found.component.scss'],
     imports: [RouterLink, TranslatePipe],
     host: {
         class: 'dg-not-found',
@@ -15,6 +14,13 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 })
 export class NotFound {
     public global = inject(GlobalContext);
+
+    get homeLink(): string[] {
+        if (this.global.locale && !this.global.isDefaultLocale) {
+            return ['/', this.global.locale];
+        }
+        return ['/'];
+    }
 
     constructor() {
         const pageTitle = inject(PageTitleService);
