@@ -42,12 +42,12 @@ In the example below, `guides` is a top-level nav, `intro` is a category, and `g
 
 Docgeni builds navigation, menus, and routes from the `docs` directory structure and Front Matter:
 
-- **`themeConfig.nav.channel: true`**: first-level folders under `docs` → top-level nav
-- **`themeConfig.nav.channel: true`**: deeper folders → categories (sidebar groups, no route)
-- **`themeConfig.nav.channel: false`**: all folders → categories (sidebar groups)
+- **`themeConfig.navbar.nav: true`**: first-level folders under `docs` → top-level nav
+- **`themeConfig.navbar.nav: true`**: deeper folders → categories (sidebar groups, no route)
+- **`themeConfig.navbar.nav: false`**: all folders → categories (sidebar groups)
 - **Every `.md` file** → a doc page
 
-When `themeConfig.nav.channel` is omitted, `mode: 'full'` means `true` and `mode: 'lite'` means `false`.
+When `themeConfig.navbar` is omitted, `mode: 'full'` means `nav: true` and `mode: 'lite'` means `nav: false`.
 
 ### Default route rules
 
@@ -61,7 +61,7 @@ When `themeConfig.nav.channel` is omitted, `mode: 'full'` means `true` and `mode
 
 ### Path examples
 
-| File path | `channel: true` | `channel: false` |
+| File path | `navbar.nav: true` | `navbar.nav: false` |
 | --- | --- | --- |
 | `/docs/index.md` | Home `/` when the home page is configured, otherwise doc page `/` | Home `/` when the home page is configured, otherwise doc page `/` |
 | `/docs/getting-started.md` | Page `/getting-started` | Page `/getting-started` |

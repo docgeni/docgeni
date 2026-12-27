@@ -160,7 +160,7 @@ describe('#not-found in layout', () => {
             themeConfig: {
                 ...baseThemeConfig,
                 layout: 'site',
-                nav: { channel: true, action: true },
+                navbar: { nav: true, actions: true },
             },
         });
 
@@ -180,7 +180,7 @@ describe('#not-found in layout', () => {
             themeConfig: {
                 ...baseThemeConfig,
                 layout: 'site',
-                nav: { channel: false, action: false },
+                navbar: { nav: false, actions: false },
             },
         });
 
@@ -198,7 +198,7 @@ describe('#not-found in layout', () => {
             themeConfig: {
                 ...baseThemeConfig,
                 layout: 'sidebar',
-                nav: { channel: false, action: false },
+                navbar: { nav: false, actions: false },
             },
         });
 
@@ -218,7 +218,7 @@ describe('#not-found in layout', () => {
             themeConfig: {
                 ...baseThemeConfig,
                 layout: 'sidebar',
-                nav: { channel: true, action: true },
+                navbar: { nav: true, actions: true },
             },
         });
 

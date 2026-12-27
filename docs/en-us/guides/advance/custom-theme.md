@@ -43,9 +43,9 @@ export default defineTheme({
     styles: ['./styles.scss'],
     themeConfig: {
         layout: 'sidebar',
-        nav: {
-            channel: true,
-            action: true,
+        navbar: {
+            nav: true,
+            actions: true,
         },
         toc: 'content',
     },
@@ -203,7 +203,7 @@ export class BrandNavbar {}
 
 > **Rendering prerequisites**:
 > - `navbar-brand-*` renders in `layout: 'site'` or on standalone pages (such as the homepage). In `layout: 'sidebar'`, doc pages render the brand inside the sidebar header—use `sidebar-header-*` there.
-> - `navbar-nav-*` renders only when channel navigation is visible (`nav.channel: true` or standalone pages); `navbar-actions-*` renders only when navbar actions are visible.
+> - `navbar-nav-*` renders only when channel navigation is visible (`navbar.nav: true` or standalone pages); `navbar-actions-*` renders only when navbar actions are visible.
 > - `toc-before` / `toc-after` render only when the active document has TOC headings and TOC is not hidden.
 
 ## Scenario 3: Replace Individual Outlets (`outlets`)
@@ -392,7 +392,7 @@ export default {
 When base themes, child themes, and `.docgenirc.ts` all declare `themeConfig`, values are resolved in the following order (highest to lowest):
 
 1. Explicit `themeConfig` (and top-level `toc` / `footer`) in `.docgenirc.ts`
-2. Explicit `mode` in `.docgenirc.ts` (for `layout` and `nav.channel` only)
+2. Explicit `mode` in `.docgenirc.ts` (for `layout` and `navbar.nav` only)
 3. Active custom theme's `themeConfig`
 4. Inherited base theme's `themeConfig`
 5. Docgeni defaults

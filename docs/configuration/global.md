@@ -12,8 +12,8 @@ toc: menu
 
 兼容旧配置的布局预设。未设置 `themeConfig` 时：
 
-- `lite`：`themeConfig.layout` 为 `sidebar`，`themeConfig.nav.channel` 为 `false`
-- `full`：`themeConfig.layout` 为 `site`，`themeConfig.nav.channel` 为 `true`
+- `lite`：`themeConfig.layout` 为 `sidebar`，`themeConfig.navbar.nav` 为 `false`
+- `full`：`themeConfig.layout` 为 `site`，`themeConfig.navbar.nav` 为 `true`
 
 首页是否展示取决于 `docs/index.md` 是否配置了 `hero` 或 `features`。
 
@@ -26,8 +26,8 @@ toc: menu
 
 - `default`：默认主题，导航背景为白色，页面沿用现有侧栏、目录和正文样式
 - `angular`：Angular 官网文档风格，顶部导航、左侧菜单、目录、代码段、Tabs、提示块和标题链接均采用接近 Angular 官网文档页的视觉样式；代码字体内置 `DM Mono`，shell 命令前自动显示 `$`，`code-group` 与示例源码使用渐变高亮 Tab
-- `vue`：VitePress / Vue 官方文档风格，采用 Vue 绿色品牌体系并内置浅色与深色模式，提供左侧独立侧栏、标题悬停 `#` 锚点、VitePress 风格代码组与提示块，以及适配的组件文档和 OpenAPI 样式；默认 `themeConfig` 为 `layout: 'sidebar'`、`nav: { channel: true, action: true }`、`toc: 'content'`（可通过 `themeConfig` 覆盖）
-- `react`：React 官方文档（react.dev）风格，采用青蓝品牌色与浅色/深色双模式，提供半透明毛玻璃顶栏与胶囊搜索、右圆角侧栏菜单与无边框目录高亮、悬浮大圆角代码卡片与 Note / Pitfall 风格提示块，以及适配的组件文档和 OpenAPI 样式；默认 `themeConfig` 为 `layout: 'site'`、`nav: { channel: true, action: true }`、`toc: 'content'`（可通过 `themeConfig` 覆盖）
+- `vue`：VitePress / Vue 官方文档风格，采用 Vue 绿色品牌体系并内置浅色与深色模式，提供左侧独立侧栏、标题悬停 `#` 锚点、VitePress 风格代码组与提示块，以及适配的组件文档和 OpenAPI 样式；默认 `themeConfig` 为 `layout: 'sidebar'`、`navbar: { nav: true, actions: true }`、`toc: 'content'`（可通过 `themeConfig` 覆盖）
+- `react`：React 官方文档（react.dev）风格，采用青蓝品牌色与浅色/深色双模式，提供半透明毛玻璃顶栏与胶囊搜索、右圆角侧栏菜单与无边框目录高亮、悬浮大圆角代码卡片与 Note / Pitfall 风格提示块，以及适配的组件文档和 OpenAPI 样式；默认 `themeConfig` 为 `layout: 'site'`、`navbar: { nav: true, actions: true }`、`toc: 'content'`（可通过 `themeConfig` 覆盖）
 - 本地路径（如 `'./.docgeni/theme'`）或 npm 包名（如 `'@my-org/docgeni-theme'`）：加载自定义主题，支持继承内置主题并覆写样式、通过 `<dg-layout>` 与 `ThemeTemplateDef` 注入模板插槽、替换区域出口（`outlets`）或接管整页布局。详见 [自定义主题](/guides/advance/custom-theme)
 
 ## themeConfig
@@ -38,8 +38,9 @@ toc: menu
 export default {
     themeConfig: {
         layout: 'sidebar',
-        nav: {
-            channel: false,
+        navbar: {
+            nav: false,
+            actions: true,
         },
         toc: 'content',
         footer: 'Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode',
@@ -56,28 +57,28 @@ export default {
 - 类型：`sidebar`｜`site`
 - 默认：`lite` 为 `sidebar`，`full` 为 `site`
 
-- `sidebar`：左右结构。文档页的 Logo 和标题在左侧，右侧上方显示导航栏；`channel` 和 `action` 都为 `false` 时文档页隐藏导航栏。搜索、语言切换和外观切换默认在导航栏右侧。首页等没有侧栏菜单的独立页面隐藏左侧栏，并在导航栏显示 Logo 和标题
+- `sidebar`：左右结构。文档页的 Logo 和标题在左侧，右侧上方显示导航栏；`navbar: false`（或 `navbar.nav` 与 `navbar.actions` 都为 `false`）时文档页隐藏导航栏。搜索、语言切换和外观切换默认在导航栏右侧。首页等没有侧栏菜单的独立页面隐藏左侧栏，并在导航栏显示 Logo 和标题
 - `site`：顶栏壳。Logo、标题、搜索和语言切换在顶部
 
-### themeConfig.nav.channel
+### themeConfig.navbar
 
-- 类型：`boolean`
-- 默认：`lite` 为 `false`，`full` 为 `true`
+- 类型：`boolean | { nav?: boolean; actions?: boolean }`
+- 默认：`lite` 为 `{ nav: false, actions: true }`，`full` 为 `{ nav: true, actions: true }`
 
-- `true`：一级导航显示在顶部，左侧只展示当前频道的菜单
-- `false`：一级目录作为类别显示在左侧
+控制顶部导航栏中一级导航与操作区的展示，支持布尔简写或对象细粒度配置：
 
-### themeConfig.nav.action
+- `false`：等价于 `{ nav: false, actions: false }`
+- `true`：等价于 `{ nav: true, actions: true }`
+- `navbar.nav`（默认：`lite` 为 `false`，`full` 为 `true`）：
+  - `true`：一级导航显示在顶部，左侧只展示当前频道的菜单
+  - `false`：一级目录作为类别显示在左侧
+- `navbar.actions`（默认：`true`）：
+  - `true`：搜索、语言切换、外观切换和仓库链接显示在导航栏右侧
+  - `false`：文档页导航栏隐藏这些操作。左侧栏显示搜索，语言切换、外观切换和仓库链接三个图标排在菜单末尾同一行，滚动到菜单底部时显示
 
-- 类型：`boolean`
-- 默认：`true`
+`navbar: false`（或 `navbar.nav` 与 `navbar.actions` 都为 `false`）时，文档页隐藏整个导航栏。首页不受这两项配置影响，始终显示一级导航和操作按钮。
 
-- `true`：搜索、语言切换、外观切换和仓库链接显示在导航栏右侧
-- `false`：文档页导航栏隐藏这些操作。左侧栏显示搜索，语言切换、外观切换和仓库链接三个图标排在菜单末尾同一行，滚动到菜单底部时显示
-
-`channel` 和 `action` 都为 `false` 时，文档页隐藏整个导航栏。首页不受这两项配置影响，始终显示一级导航和操作按钮。
-
-`layout: 'sidebar'` 时，文档页左侧栏占满屏幕高度，右侧上方显示导航栏。首页这类没有子菜单的独立页面会隐藏左侧栏，导航栏显示 Logo 和标题。后续关于、下载等独立页面也使用同一套布局。`channel: true` 时，一级导航显示在这条导航栏里。`channel` 和 `action` 都为 `false` 时，文档页不显示这条导航栏。
+`layout: 'sidebar'` 时，文档页左侧栏占满屏幕高度，右侧上方显示导航栏。首页这类没有子菜单的独立页面会隐藏左侧栏，导航栏显示 Logo 和标题。后续关于、下载等独立页面也使用同一套布局。`navbar.nav: true` 时，一级导航显示在这条导航栏里。`navbar: false`（或 `navbar.nav` 与 `navbar.actions` 都为 `false`）时，文档页不显示这条导航栏。
 
 ### themeConfig.toc <label>1.1.0+</label>
 

@@ -48,7 +48,7 @@ export class GlobalContext {
 
     private readonly _themeConfig = signal<ResolvedDocgeniThemeConfig>({
         layout: 'sidebar',
-        nav: { channel: false, action: true },
+        navbar: { nav: false, actions: true },
         toc: 'content',
         footer: undefined,
         search: { disable: false, provider: 'local' },
@@ -133,15 +133,23 @@ export class GlobalContext {
         return (raw || 'default').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'default';
     }
 
+    private resolveNavbarPatch(navbar?: DocgeniThemeConfig['navbar']): { nav?: boolean; actions?: boolean } | undefined {
+        if (typeof navbar === 'boolean') {
+            return { nav: navbar, actions: navbar };
+        }
+        return navbar && typeof navbar === 'object' ? navbar : undefined;
+    }
+
     private buildThemeConfig(): ResolvedDocgeniThemeConfig {
         const mode = this.config.mode;
         const algolia = this.config.algolia;
         const hasAlgolia = !!(algolia && algolia.apiKey && algolia.indexName);
+        const navbar = this.resolveNavbarPatch(this.config.themeConfig?.navbar);
         return {
             layout: this.config.themeConfig?.layout ?? (mode === 'full' ? 'site' : 'sidebar'),
-            nav: {
-                channel: this.config.themeConfig?.nav?.channel ?? mode === 'full',
-                action: this.config.themeConfig?.nav?.action ?? true,
+            navbar: {
+                nav: navbar?.nav ?? mode === 'full',
+                actions: navbar?.actions ?? true,
             },
             toc: this.config.themeConfig?.toc ?? this.config.toc ?? 'content',
             footer: this.config.themeConfig?.footer ?? this.config.footer,
@@ -220,7 +228,7 @@ export class GlobalContext {
             this.config.themeConfig = {
                 ...baseConfig,
                 layout: cacheMode === 'full' ? 'site' : 'sidebar',
-                nav: { channel: cacheMode === 'full', action: baseConfig.nav.action },
+                navbar: { nav: cacheMode === 'full', actions: baseConfig.navbar.actions },
             };
         }
 
@@ -247,11 +255,11 @@ export class GlobalContext {
     }
 
     get channelNav(): boolean {
-        return this.resolveThemeConfig().nav.channel;
+        return this.resolveThemeConfig().navbar.nav;
     }
 
     get actionNav(): boolean {
-        return this.resolveThemeConfig().nav.action;
+        return this.resolveThemeConfig().navbar.actions;
     }
 
     get searchDisabled(): boolean {
@@ -306,11 +314,12 @@ export class GlobalContext {
 
     public setThemeConfig(patch: DocgeniThemeConfig) {
         const current = this._themeConfig();
+        const navbarPatch = this.resolveNavbarPatch(patch.navbar);
         const next: ResolvedDocgeniThemeConfig = {
             layout: patch.layout ?? current.layout,
-            nav: {
-                channel: patch.nav?.channel ?? current.nav.channel,
-                action: patch.nav?.action ?? current.nav.action,
+            navbar: {
+                nav: navbarPatch?.nav ?? current.navbar.nav,
+                actions: navbarPatch?.actions ?? current.navbar.actions,
             },
             toc: patch.toc ?? current.toc,
             footer: 'footer' in patch ? patch.footer : current.footer,

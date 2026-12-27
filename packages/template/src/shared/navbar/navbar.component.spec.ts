@@ -59,7 +59,7 @@ describe('Navbar & NavbarService', () => {
                         repoUrl: 'https://github.com/docgeni/docgeni',
                         themeConfig: {
                             layout: 'site',
-                            nav: { channel: true, action: true },
+                            navbar: { nav: true, actions: true },
                             toc: 'content',
                             search: { disable: true, provider: 'local' },
                         },
@@ -154,7 +154,7 @@ describe('Navbar & NavbarService', () => {
             ],
             themeConfig: {
                 layout: 'sidebar',
-                nav: { channel: true, action: true },
+                navbar: { nav: true, actions: true },
                 toc: 'content',
                 search: { disable: false, provider: 'local' },
             },
@@ -190,7 +190,7 @@ describe('Navbar & NavbarService', () => {
             theme: 'vue',
             themeConfig: {
                 layout: 'site',
-                nav: { channel: false, action: true },
+                navbar: { nav: false, actions: true },
                 toc: 'menu',
                 search: { disable: false, provider: 'local' },
             },

@@ -4,6 +4,8 @@ import {
     DocgeniMode,
     DocgeniSearchProvider,
     DocgeniThemeConfig,
+    DocgeniThemeNavbarConfig,
+    DocgeniThemeNavbarObjectConfig,
     DocItemToc,
     HomeDocMeta,
     ResolvedDocgeniThemeConfig,
@@ -27,9 +29,20 @@ export function channelFromMode(mode?: DocgeniMode): boolean {
     return mode === 'full';
 }
 
+export function normalizeThemeNavbarInput(navbar?: DocgeniThemeNavbarConfig): DocgeniThemeNavbarObjectConfig | undefined {
+    if (typeof navbar === 'boolean') {
+        return { nav: navbar, actions: navbar };
+    }
+    if (navbar && typeof navbar === 'object') {
+        return navbar;
+    }
+    return undefined;
+}
+
 export function isChannelNavEnabled(config: Pick<DocgeniConfig, 'mode' | 'themeConfig'>): boolean {
-    if (typeof config.themeConfig?.nav?.channel === 'boolean') {
-        return config.themeConfig.nav.channel;
+    const navbar = normalizeThemeNavbarInput(config.themeConfig?.navbar);
+    if (typeof navbar?.nav === 'boolean') {
+        return navbar.nav;
     }
     return channelFromMode(config.mode);
 }
@@ -44,22 +57,24 @@ export function isHomepageConfigured(meta?: Pick<HomeDocMeta, 'hero' | 'features
 export function normalizeThemeConfig(config: DocgeniConfig, options: NormalizeThemeConfigOptions = {}): ResolvedDocgeniThemeConfig {
     const themeDefaults = options.themeDefaults;
     const modeLayout = options.explicitMode ? layoutFromMode(config.mode) : undefined;
-    const modeChannel = options.explicitMode ? channelFromMode(config.mode) : undefined;
+    const modeNavbarNav = options.explicitMode ? channelFromMode(config.mode) : undefined;
+    const userNavbar = normalizeThemeNavbarInput(config.themeConfig?.navbar);
+    const defaultNavbar = normalizeThemeNavbarInput(themeDefaults?.navbar);
 
     const layout = config.themeConfig?.layout ?? modeLayout ?? themeDefaults?.layout ?? layoutFromMode(config.mode);
-    const channel =
-        typeof config.themeConfig?.nav?.channel === 'boolean'
-            ? config.themeConfig.nav.channel
-            : typeof modeChannel === 'boolean'
-              ? modeChannel
-              : typeof themeDefaults?.nav?.channel === 'boolean'
-                ? themeDefaults.nav.channel
+    const nav =
+        typeof userNavbar?.nav === 'boolean'
+            ? userNavbar.nav
+            : typeof modeNavbarNav === 'boolean'
+              ? modeNavbarNav
+              : typeof defaultNavbar?.nav === 'boolean'
+                ? defaultNavbar.nav
                 : channelFromMode(config.mode);
-    const action =
-        typeof config.themeConfig?.nav?.action === 'boolean'
-            ? config.themeConfig.nav.action
-            : typeof themeDefaults?.nav?.action === 'boolean'
-              ? themeDefaults.nav.action
+    const actions =
+        typeof userNavbar?.actions === 'boolean'
+            ? userNavbar.actions
+            : typeof defaultNavbar?.actions === 'boolean'
+              ? defaultNavbar.actions
               : true;
     const toc = (config.themeConfig?.toc ?? config.toc ?? themeDefaults?.toc ?? 'content') as DocItemToc;
     const footer = config.themeConfig?.footer ?? config.footer ?? themeDefaults?.footer;
@@ -75,7 +90,7 @@ export function normalizeThemeConfig(config: DocgeniConfig, options: NormalizeTh
     };
     return {
         layout,
-        nav: { channel, action },
+        navbar: { nav, actions },
         toc,
         footer,
         search,

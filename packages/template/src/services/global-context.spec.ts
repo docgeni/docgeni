@@ -329,7 +329,7 @@ describe('GlobalContext', () => {
                 defaultLocale: 'zh-cn',
                 themeConfig: {
                     layout: 'sidebar',
-                    nav: { channel: false, action: true },
+                    navbar: { nav: false, actions: true },
                     toc: 'content',
                     search: {
                         disable: true,
@@ -404,7 +404,7 @@ describe('GlobalContext', () => {
 
             context.setThemeConfig({
                 layout: 'sidebar',
-                nav: { channel: false, action: false },
+                navbar: { nav: false, actions: false },
                 search: { disable: true },
                 footer: '<p>Updated</p>',
             });
@@ -415,6 +415,16 @@ describe('GlobalContext', () => {
             expect(context.footerHtml).toBe('<p>Updated</p>');
             expect(document.body.classList.contains('dg-layout-site')).toBe(false);
             expect(document.body.classList.contains('dg-layout-sidebar')).toBe(true);
+            expect(document.body.classList.contains('dg-has-topbar')).toBe(false);
+
+            context.setThemeConfig({ navbar: true });
+            expect(context.channelNav).toBe(true);
+            expect(context.actionNav).toBe(true);
+            expect(document.body.classList.contains('dg-has-topbar')).toBe(true);
+
+            context.setThemeConfig({ navbar: false });
+            expect(context.channelNav).toBe(false);
+            expect(context.actionNav).toBe(false);
             expect(document.body.classList.contains('dg-has-topbar')).toBe(false);
 
             context.setThemeConfig({ footer: undefined });

@@ -35,7 +35,7 @@ describe('#theme-resolver', () => {
         expect(vueTheme.chain.map((layer) => layer.name)).toEqual(['default', 'vue']);
         expect(vueTheme.defaults).toEqual({
             layout: 'sidebar',
-            nav: { channel: true, action: true },
+            navbar: { nav: true, actions: true },
             toc: 'content',
         });
 
@@ -45,7 +45,7 @@ describe('#theme-resolver', () => {
         expect(reactTheme.chain.map((layer) => layer.name)).toEqual(['default', 'react']);
         expect(reactTheme.defaults).toEqual({
             layout: 'site',
-            nav: { channel: true, action: true },
+            navbar: { nav: true, actions: true },
             toc: 'content',
         });
     });
@@ -60,7 +60,7 @@ describe('#theme-resolver', () => {
                     name: 'brand',
                     extends: 'vue',
                     themeConfig: {
-                        nav: { action: false },
+                        navbar: { actions: false },
                         toc: 'menu',
                     },
                     outlets: {
@@ -80,7 +80,7 @@ describe('#theme-resolver', () => {
         expect(resolved.chain.map((layer) => layer.name)).toEqual(['default', 'vue', 'brand']);
         expect(resolved.defaults).toEqual({
             layout: 'sidebar',
-            nav: { channel: true, action: false },
+            navbar: { nav: true, actions: false },
             toc: 'menu',
         });
         expect(resolved.styles).toEqual([`${cwd}/themes/brand/styles/theme.scss`]);
@@ -164,7 +164,7 @@ describe('#theme-resolver', () => {
                     name: 'base-pkg',
                     themeConfig: {
                         layout: 'site',
-                        nav: { channel: true },
+                        navbar: { nav: true },
                     },
                     styles: '../styles/base.css',
                 };
@@ -200,7 +200,7 @@ describe('#theme-resolver', () => {
         expect(resolved.chain.map((layer) => layer.name)).toEqual(['base-pkg', 'acme-pro']);
         expect(resolved.defaults).toEqual({
             layout: 'site',
-            nav: { channel: true },
+            navbar: { nav: true },
             toc: 'hidden',
         });
         expect(resolved.styles).toEqual([

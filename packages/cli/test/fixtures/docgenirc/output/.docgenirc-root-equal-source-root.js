@@ -5,9 +5,9 @@ module.exports = {
     theme: 'default',
     themeConfig: {
         layout: 'sidebar',
-        nav: {
-            channel: false,
-            action: false
+        navbar: {
+            nav: false,
+            actions: false
         }
     },
     title: 'test-workspace',

@@ -42,12 +42,12 @@ Docgeni 的导航由一棵 `NavigationItem` 树描述，同一套数据驱动顶
 
 Docgeni 会根据 `docs` 目录结构和 Front Matter 自动生成导航、菜单与路由：
 
-- **`themeConfig.nav.channel: true`**：`docs` 下一级目录 → 一级导航（顶部）
-- **`themeConfig.nav.channel: true`**：更深层目录 → 类别（左侧分组，无路由）
-- **`themeConfig.nav.channel: false`**：所有目录 → 类别（左侧分组）
+- **`themeConfig.navbar.nav: true`**：`docs` 下一级目录 → 一级导航（顶部）
+- **`themeConfig.navbar.nav: true`**：更深层目录 → 类别（左侧分组，无路由）
+- **`themeConfig.navbar.nav: false`**：所有目录 → 类别（左侧分组）
 - **所有 `.md` 文件** → 文档页
 
-未设置 `themeConfig.nav.channel` 时，`mode: 'full'` 等同于 `true`，`mode: 'lite'` 等同于 `false`。
+未设置 `themeConfig.navbar` 时，`mode: 'full'` 等同于 `nav: true`，`mode: 'lite'` 等同于 `nav: false`。
 
 ### 默认路由规则
 
@@ -61,7 +61,7 @@ Docgeni 会根据 `docs` 目录结构和 Front Matter 自动生成导航、菜�
 
 ### 路径示例
 
-| 文件路径 | `channel: true` | `channel: false` |
+| 文件路径 | `navbar.nav: true` | `navbar.nav: false` |
 | --- | --- | --- |
 | `/docs/index.md` | 配置了首页时为 `/`，否则为文档页 `/` | 配置了首页时为 `/`，否则为文档页 `/` |
 | `/docs/getting-started.md` | 页面 `/getting-started` | 页面 `/getting-started` |

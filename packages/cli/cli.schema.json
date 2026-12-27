@@ -326,25 +326,33 @@
     },
     "themeConfig": {
       "type": "object",
-      "description": "Theme layout, channel navigation, toc, footer and search",
+      "description": "Theme layout, navbar, toc, footer and search",
       "properties": {
         "layout": {
           "type": "string",
           "enum": ["sidebar", "site"],
           "description": "sidebar is the left-right layout, site uses the top navbar shell"
         },
-        "nav": {
-          "type": "object",
-          "properties": {
-            "channel": {
+        "navbar": {
+          "oneOf": [
+            {
               "type": "boolean",
-              "description": "Show first-level items as top channels when true, or as sidebar categories when false"
+              "description": "Shorthand to enable or disable both navbar.nav and navbar.actions"
             },
-            "action": {
-              "type": "boolean",
-              "description": "Show search, locale, appearance and repo actions in the navbar. Default true. Homepage always shows them"
+            {
+              "type": "object",
+              "properties": {
+                "nav": {
+                  "type": "boolean",
+                  "description": "Show first-level items in the top navbar when true, or as sidebar categories when false"
+                },
+                "actions": {
+                  "type": "boolean",
+                  "description": "Show search, locale, appearance and repo actions in the navbar. Default true. Homepage always shows them"
+                }
+              }
             }
-          }
+          ]
         },
         "toc": {
           "type": ["string", "boolean"],
