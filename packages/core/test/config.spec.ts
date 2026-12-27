@@ -508,6 +508,20 @@ describe('#config', () => {
             }, `renderMode must be csr, ssg or ssr, current is isr`);
         });
 
+        it('should throw error when build.inlineStyleLanguage is not match', async () => {
+            await expectThrowAsync(async () => {
+                const docgeni = new Docgeni({
+                    config: {
+                        build: {
+                            inlineStyleLanguage: 'stylus' as any,
+                        },
+                    },
+                    host: docgeniHost,
+                });
+                await docgeni.verifyConfig();
+            }, `build.inlineStyleLanguage must be css, scss, sass, less, current is stylus`);
+        });
+
         it('should throw error when themeConfig.search is invalid', () => {
             expect(
                 () =>

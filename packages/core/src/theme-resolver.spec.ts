@@ -92,6 +92,33 @@ describe('#theme-resolver', () => {
         expect(resolved.styles).toEqual([`${cwd}/.docgeni/my-theme/styles.scss`]);
     });
 
+    it('should auto-discover convention styles.less and support explicit less styles in a local directory theme', async () => {
+        const host = createTestDocgeniFsHost({
+            [`${cwd}/.docgeni/less-theme/index.ts`]: `
+                export default {
+                    extends: 'default',
+                };
+            `,
+            [`${cwd}/.docgeni/less-theme/styles.less`]: `@brand: #348fe4; body { color: @brand; }`,
+            [`${cwd}/.docgeni/explicit-less-theme/index.ts`]: `
+                export default {
+                    extends: 'default',
+                    styles: ['./theme.less'],
+                };
+            `,
+            [`${cwd}/.docgeni/explicit-less-theme/theme.less`]: `@accent: #52c41a; .accent { color: @accent; }`,
+        });
+
+        const resolver = new ThemeResolver(host, cwd);
+        const autoResolved = await resolver.resolve('./.docgeni/less-theme');
+        expect(autoResolved.name).toBe('less-theme');
+        expect(autoResolved.styles).toEqual([`${cwd}/.docgeni/less-theme/styles.less`]);
+
+        const explicitResolved = await resolver.resolve('./.docgeni/explicit-less-theme');
+        expect(explicitResolved.name).toBe('explicit-less-theme');
+        expect(explicitResolved.styles).toEqual([`${cwd}/.docgeni/explicit-less-theme/theme.less`]);
+    });
+
     it('should resolve a local single-file theme with or without extension and variable reference', async () => {
         const host = createTestDocgeniFsHost({
             [`${cwd}/custom-theme.ts`]: `

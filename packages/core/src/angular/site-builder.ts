@@ -1,10 +1,13 @@
 import { DocgeniContext } from '../docgeni.interface';
+import { existsSync } from 'fs';
+import { createRequire } from 'module';
 import * as path from 'path';
 import { toolkit } from '@docgeni/toolkit';
 import { AngularCommandOptions, SiteProject } from './types';
 import Handlebars from 'handlebars';
 import { createNgSourceFile, ts } from '@docgeni/ngdoc';
 import { ValidationError } from '../errors';
+import { DocgeniStyleLanguage } from '../interfaces';
 import semver from 'semver';
 import { spawn } from 'child_process';
 import { SITE_ASSETS_RELATIVE_PATH } from '../constants';
@@ -24,11 +27,28 @@ const SITE_TEMPLATE_SERVER_FILES = ['**/main.server.ts', '**/app.config.server.t
 /** 仅 SSR 需要的模板文件 */
 const SITE_TEMPLATE_SSR_ONLY_FILES = ['**/server.ts'];
 
+/** publicDir 中除默认 styles.scss 之外支持自动注册的额外全局样式入口 */
+const PUBLIC_EXTRA_STYLE_FILES: CopyFile[] = [
+    {
+        from: 'styles.sass',
+        to: 'src/styles.sass',
+    },
+    {
+        from: 'styles.less',
+        to: 'src/styles.less',
+    },
+    {
+        from: 'styles.css',
+        to: 'src/styles.css',
+    },
+];
+
 const COPY_FILES: CopyFile[] = [
     {
         from: 'styles.scss',
         to: 'src/styles.scss',
     },
+    ...PUBLIC_EXTRA_STYLE_FILES,
     {
         from: 'index.html',
         to: 'src/index.html',
@@ -208,10 +228,14 @@ export class SiteBuilder {
         const build = angularJson.projects.site.architect.build;
         const buildOptions = await resolveGeneratedSiteBuildOptions(this.docgeni, this.siteProject.root);
         build.options.assets.push(...buildOptions.assets);
+        const publicExtraStyles = await this.getPublicExtraStyles();
         const themeStyles = this.getResolvedThemeStyles();
-        if (themeStyles.length > 0) {
-            build.options.styles = [...new Set([...(build.options.styles || []), ...themeStyles])];
+        const styles = [...new Set([...(build.options.styles || []), ...publicExtraStyles, ...buildOptions.styles, ...themeStyles])];
+        build.options.styles = styles;
+        if (buildOptions.inlineStyleLanguage) {
+            build.options.inlineStyleLanguage = buildOptions.inlineStyleLanguage;
         }
+        await this.verifyLessPreprocessor(styles, buildOptions.inlineStyleLanguage);
         build.options.allowedCommonJsDependencies = buildOptions.allowedCommonJsDependencies;
         build.options.stylePreprocessorOptions = {
             includePaths: buildOptions.styleIncludePaths,
@@ -280,6 +304,67 @@ export class SiteBuilder {
     private getResolvedThemeStyles(): string[] {
         const styles = this.docgeni.resolvedTheme?.styles || [];
         return styles.map((stylePath) => toolkit.path.normalize(toolkit.path.relative(this.siteProject.root, stylePath)));
+    }
+
+    private async getPublicExtraStyles(): Promise<string[]> {
+        if (!(await this.publicDirExists())) {
+            return [];
+        }
+        const styles: string[] = [];
+        for (const styleFile of PUBLIC_EXTRA_STYLE_FILES) {
+            const fromPath = toolkit.path.resolve(this.publicDirPath, styleFile.from);
+            if (await this.docgeni.host.pathExists(fromPath)) {
+                styles.push(styleFile.to);
+            }
+        }
+        return styles;
+    }
+
+    private async verifyLessPreprocessor(styles: string[], inlineStyleLanguage?: DocgeniStyleLanguage): Promise<void> {
+        const needsLess = inlineStyleLanguage === 'less' || styles.some((style) => /\.less$/i.test(style));
+        if (!needsLess) {
+            return;
+        }
+        if (await this.isLessPackageInstalled()) {
+            return;
+        }
+        throw new ValidationError(
+            'Less stylesheets are configured, but the "less" package is not installed. Please install it first (e.g. npm install -D less).',
+        );
+    }
+
+    private async isLessPackageInstalled(): Promise<boolean> {
+        let currentDir = this.docgeni.paths.cwd;
+        while (currentDir) {
+            const lessPkgPath = toolkit.path.resolve(currentDir, 'node_modules/less/package.json');
+            if (await this.docgeni.host.exists(lessPkgPath)) {
+                return true;
+            }
+            const parentDir = path.posix.dirname(currentDir);
+            if (!parentDir || parentDir === currentDir) {
+                break;
+            }
+            currentDir = parentDir;
+        }
+
+        try {
+            const sysCwd = toolkit.path.getSystemPath(this.docgeni.paths.cwd);
+            if (!existsSync(sysCwd)) {
+                return false;
+            }
+            const req = createRequire(path.join(sysCwd, 'package.json'));
+            try {
+                req.resolve('less/package.json', { paths: [sysCwd] });
+                return true;
+            } catch {
+                // Also check @angular/build's own resolution scope (e.g. pnpm peer/hoisted dependencies)
+                const angularBuildPkg = req.resolve('@angular/build/package.json', { paths: [sysCwd] });
+                req.resolve('less/package.json', { paths: [path.dirname(angularBuildPkg)] });
+                return true;
+            }
+        } catch {
+            return false;
+        }
     }
 
     private getLocalThemeTsconfigGlobs(): { includes: string[]; excludes: string[] } {
@@ -443,6 +528,9 @@ export class SiteBuilder {
             const assetsPath = toolkit.path.resolve(this.publicDirPath, 'assets');
 
             const fromToMap = new Map<string, string>();
+            const publicExtraStylePaths = new Set<string>(
+                PUBLIC_EXTRA_STYLE_FILES.map((styleFile) => toolkit.path.resolve(this.publicDirPath, styleFile.from)),
+            );
             const watchFilePaths: string[] = [];
             COPY_FILES.forEach((copyFile) => {
                 const fromPath = toolkit.path.resolve(this.publicDirPath, copyFile.from);
@@ -451,6 +539,7 @@ export class SiteBuilder {
                 watchFilePaths.push(fromPath);
             });
             this.docgeni.host.watchAggregated([assetsPath, ...watchFilePaths]).subscribe(async (events) => {
+                let shouldUpdateAngularConfig = false;
                 for (const event of events) {
                     let distPath: string;
                     if (fromToMap.get(event.path)) {
@@ -466,6 +555,15 @@ export class SiteBuilder {
                     if (event.path === toolkit.path.resolve(this.publicDirPath, 'tsconfig.json')) {
                         await this.ensureLocalThemeInTsconfig();
                     }
+                    if (
+                        publicExtraStylePaths.has(event.path) &&
+                        (event.type === toolkit.fs.HostWatchEventType.Created || event.type === toolkit.fs.HostWatchEventType.Deleted)
+                    ) {
+                        shouldUpdateAngularConfig = true;
+                    }
+                }
+                if (shouldUpdateAngularConfig) {
+                    await this.writeSiteAngularConfig();
                 }
                 const isStackBlitzDir = events.some(
                     (event) => !toolkit.path.relative(toolkit.path.resolve(assetsPath, 'stack-blitz'), event.path).startsWith('..'),

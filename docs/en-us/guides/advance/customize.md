@@ -48,11 +48,12 @@ Customize the generated site by **overwriting files with the same path**. Files 
 | `index.html` | Entry HTML; keep **`<dg-root></dg-root>`** in `body` |
 | `assets/` | Static files; reference as `assets/...` in docs. Avoid `assets/content` (build output) |
 | `favicon.ico` | Site icon |
-| `styles.scss` | Global styles; must include `@import '@docgeni/template/styles/index.scss';` |
+| `styles.scss` | Global stylesheet entry; when overriding the default file, keep `@import '@docgeni/template/styles/index.scss';` |
+| `styles.less` / `styles.sass` / `styles.css` | Extra global stylesheet entries automatically registered after the built-in `styles.scss` (no need to re-import built-in styles); install `less` as a dev dependency (e.g. `npm install -D less`) when using `.less` |
 | `.browserslistrc` | Browser targets; see [browserslist](https://github.com/browserslist/browserslist) |
 | `tsconfig.json` | Overwrites `tsconfig.app.json`; often used for `compilerOptions.paths` |
 
-Shared SCSS under `publicDir/styles` can be referenced from examples with `@use`. When that directory exists, Docgeni adds it to the generated site's Sass include paths. Static assets from `node_modules` that need a stable URL should be published with [`build.assets`](/en-us/configuration/global#buildassets) instead of being copied into `publicDir`.
+Shared SCSS / Less under `publicDir/styles` can be referenced from examples with `@use` or `@import`. When that directory exists, Docgeni adds it to the generated site's Sass / Less include paths. To append repository or `node_modules` global stylesheets (such as `.less` theme packages), configure [`build.styles`](/en-us/configuration/global#buildstyles). Static assets from `node_modules` that need a stable URL should be published with [`build.assets`](/en-us/configuration/global#buildassets) instead of being copied into `publicDir`.
 
 Example layout:
 

@@ -188,7 +188,9 @@ module.exports = {
                 output: 'assets/icons'
             }
         ],
+        styles: ['src/styles/app.less', 'ng-zorro-antd/ng-zorro-antd.less'],
         styleIncludePaths: ['src/styles'],
+        inlineStyleLanguage: 'less',
         allowedCommonJsDependencies: ['some-cjs-lib'],
         budgets: {
             initial: {
@@ -207,12 +209,26 @@ module.exports = {
 
 Publishes a static directory from the repository into the generated site. `input` is relative to the repository root. `output` is the site URL path, for example `assets/icons`. `glob` defaults to `**/*`. Use this for files that must keep their original names, such as packages under `node_modules`, instead of copying them into `publicDir` first.
 
+### build.styles
+
+- Type: `string[]`
+- Default: `[]`
+
+Appends global stylesheets to the generated site. Supports `.css`, `.scss`, `.sass`, and `.less`. Entries can be repository-relative file paths (such as `src/styles/app.less`) or package stylesheet paths under `node_modules` (such as `ng-zorro-antd/ng-zorro-antd.less`). When using `.less` stylesheets, install `less` as a dev dependency first (e.g. `npm install -D less`).
+
 ### build.styleIncludePaths
 
 - Type: `string[]`
 - Default: `[]`
 
-Additional Sass include paths, written relative to the repository root. Docgeni converts them to paths relative to the generated site directory before writing `angular.json`. If `publicDir` or `publicDir/styles` exists, it is added automatically so examples can use `@use 'variables.scss'`.
+Additional Sass / Less include paths, written relative to the repository root. Docgeni converts them to paths relative to the generated site directory before writing `angular.json`. If `publicDir` or `publicDir/styles` exists, it is added automatically so examples can use `@use 'variables.scss'` or `@import 'variables.less'`.
+
+### build.inlineStyleLanguage
+
+- Type: `css`｜`scss`｜`sass`｜`less`
+- Default: unset (uses Angular's default)
+
+Sets the stylesheet language for inline component `styles: [...]` by writing `inlineStyleLanguage` to the generated site's `angular.json`. Installing `less` as a dev dependency is required when set to `'less'`.
 
 ### build.allowedCommonJsDependencies
 
@@ -252,7 +268,7 @@ module.exports = {
 - Type: `string`
 - Default: `.docgeni/public`
 
-The directory for custom site assets. Docgeni copies `index.html`, `favicon.ico`, `styles.scss`, `assets`, `.browserslistrc`, and `tsconfig.json` from this directory into the site directory to customize the site appearance and configuration. See [Customize Site](/en-us/guides/advance/customize) for details.
+The directory for custom site assets. Docgeni copies `index.html`, `favicon.ico`, `styles.scss`, `styles.less`, `styles.sass`, `styles.css`, `assets`, `.browserslistrc`, and `tsconfig.json` from this directory into the site directory to customize the site appearance and configuration. See [Customize Site](/en-us/guides/advance/customize) for details.
 
 ## componentsDir <label>1.1.0+</label>
 

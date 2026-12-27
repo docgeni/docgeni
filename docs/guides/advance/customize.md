@@ -48,11 +48,12 @@ Docgeni 会在构建时自动生成文档站点（默认输出到 `.docgeni/site
 | `index.html` | 站点入口 HTML，可配置 `title`、额外 `<head>`、`scripts` 等；**`body` 内须保留 `<dg-root></dg-root>`** |
 | `assets/` | 静态资源，文档中通过 `assets/xxx.png` 引用；勿占用 `assets/content`（构建产物目录） |
 | `favicon.ico` | 站点图标（也可放在 `assets` 中并在 `index.html` 引用） |
-| `styles.scss` | 全局样式入口，**须保留** `@import '@docgeni/template/styles/index.scss';`，否则内置样式不加载 |
+| `styles.scss` | 全局样式入口，覆盖默认样式文件时**须保留** `@import '@docgeni/template/styles/index.scss';`，否则内置样式不加载 |
+| `styles.less` / `styles.sass` / `styles.css` | 额外全局样式入口，会自动注册到站点样式列表且默认保留内置 `styles.scss`（无需手动引入内置样式）；使用 `.less` 需先安装 `less` 开发依赖（如 `npm install -D less`） |
 | `.browserslistrc` | 浏览器兼容范围，见 [browserslist](https://github.com/browserslist/browserslist) |
 | `tsconfig.json` | 覆盖站点的 `tsconfig.app.json`，常用于配置 `compilerOptions.paths`，便于示例中 `import 'mylib'` |
 
-`publicDir/styles` 中的共享 SCSS 可供示例通过 `@use` 引用。Docgeni 会在该目录存在时，自动把它加入生成站点的 Sass 查找路径。来自 `node_modules`、且需要固定访问路径的静态资源，使用 [`build.assets`](/configuration/global#buildassets) 发布，不必先拷贝到 `publicDir`。
+`publicDir/styles` 中的共享 SCSS / Less 可供示例通过 `@use` 或 `@import` 引用。Docgeni 会在该目录存在时，自动把它加入生成站点的 Sass / Less 查找路径。如需追加仓库内或 `node_modules` 中的第三方全局样式（如 `.less` 主题包），可配置 [`build.styles`](/configuration/global#buildstyles)；来自 `node_modules`、且需要固定访问路径的静态资源，使用 [`build.assets`](/configuration/global#buildassets) 发布，不必先拷贝到 `publicDir`。
 
 `publicDir` 示例结构：
 

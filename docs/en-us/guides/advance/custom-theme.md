@@ -26,7 +26,7 @@ export default {
 } satisfies DocgeniConfig;
 ```
 
-- **Local directory**: Resolves `package.json` first (`docgeni.theme` → `exports` → `fesm2022` / `esm2022` / `module` / `main`), then falls back to `index.ts`, `index.mts`, `index.js`, or `index.mjs`. When `styles` is not explicitly declared in the theme definition, a convention `styles.scss` or `styles.css` in the theme root is loaded automatically.
+- **Local directory**: Resolves `package.json` first (`docgeni.theme` → `exports` → `fesm2022` / `esm2022` / `module` / `main`), then falls back to `index.ts`, `index.mts`, `index.js`, or `index.mjs`. When `styles` is not explicitly declared in the theme definition, a convention `styles.scss`, `styles.less`, `styles.sass`, or `styles.css` in the theme root is loaded automatically.
 - **Local single file**: Point directly to a `.ts` / `.mts` / `.js` / `.mjs` file (extension optional), such as `./.docgeni/theme/index.ts`.
 - **npm package**: Resolved from `node_modules` via `docgeni.theme`, `exports`, `fesm2022`, `esm2022`, `module`, `main`, or root `index.*`. Theme stylesheets can also be declared in `package.json` via `docgeni.styles` or `style`.
 
@@ -385,7 +385,7 @@ export default {
 };
 ```
 
-> If `styles` is explicitly declared in `defineTheme({ styles: [...] })`, it takes precedence over `package.json`. Otherwise Docgeni falls back to `package.json`'s `docgeni.styles`, then `style`, and finally convention `styles.scss` / `styles.css` in the theme root directory.
+> If `styles` is explicitly declared in `defineTheme({ styles: [...] })`, it takes precedence over `package.json`. Otherwise Docgeni falls back to `package.json`'s `docgeni.styles`, then `style`, and finally convention `styles.scss` / `styles.less` / `styles.sass` / `styles.css` in the theme root directory.
 
 ## Configuration Precedence
 
@@ -397,7 +397,7 @@ When base themes, child themes, and `.docgenirc.ts` all declare `themeConfig`, v
 4. Inherited base theme's `themeConfig`
 5. Docgeni defaults
 
-Stylesheets are loaded in order: generated site built-in styles (`src/styles.scss`) → inherited base theme styles → active custom theme styles, ensuring child theme styles override base and built-in styles.
+Stylesheets are loaded in order: generated site built-in styles (`src/styles.scss`) → extra `publicDir` styles (such as `styles.less`) → `build.styles` → inherited base theme styles → active custom theme styles, ensuring child theme styles override base and built-in styles.
 
 ## Public APIs (`@docgeni/template`)
 

@@ -1,8 +1,12 @@
-import { DocgeniBuildAsset, DocgeniBuildConfig, DocgeniConfig } from './interfaces';
+import { DocgeniBuildAsset, DocgeniBuildConfig, DocgeniConfig, DocgeniStyleLanguage } from './interfaces';
+
+export const ALLOWED_STYLE_LANGUAGES: readonly DocgeniStyleLanguage[] = ['css', 'scss', 'sass', 'less'];
 
 export interface NormalizedDocgeniBuildConfig {
     assets: DocgeniBuildAsset[];
+    styles: string[];
     styleIncludePaths: string[];
+    inlineStyleLanguage?: DocgeniStyleLanguage;
     allowedCommonJsDependencies: string[];
     budgets: {
         initial: {
@@ -18,6 +22,7 @@ export interface NormalizedDocgeniBuildConfig {
 
 export const DEFAULT_BUILD_CONFIG: NormalizedDocgeniBuildConfig = {
     assets: [],
+    styles: [],
     styleIncludePaths: [],
     allowedCommonJsDependencies: [],
     budgets: {
@@ -52,8 +57,9 @@ export const DEFAULT_CONFIG: Partial<DocgeniConfig> = {
 };
 
 export function normalizeBuildConfig(build?: DocgeniBuildConfig): NormalizedDocgeniBuildConfig {
-    return {
+    const normalized: NormalizedDocgeniBuildConfig = {
         assets: build?.assets ?? DEFAULT_BUILD_CONFIG.assets,
+        styles: build?.styles ?? DEFAULT_BUILD_CONFIG.styles,
         styleIncludePaths: build?.styleIncludePaths ?? DEFAULT_BUILD_CONFIG.styleIncludePaths,
         allowedCommonJsDependencies: build?.allowedCommonJsDependencies ?? DEFAULT_BUILD_CONFIG.allowedCommonJsDependencies,
         budgets: {
@@ -69,4 +75,8 @@ export function normalizeBuildConfig(build?: DocgeniBuildConfig): NormalizedDocg
             },
         },
     };
+    if (build?.inlineStyleLanguage !== undefined) {
+        normalized.inlineStyleLanguage = build.inlineStyleLanguage;
+    }
+    return normalized;
 }

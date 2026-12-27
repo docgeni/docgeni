@@ -18,7 +18,7 @@ const ALLOWED_SEARCH_KEYS = new Set(['disable', 'provider']);
 
 const ENTRY_EXTENSIONS = ['.ts', '.mts', '.js', '.mjs'];
 const DIRECTORY_ENTRY_FILES = ['index.ts', 'index.mts', 'index.js', 'index.mjs'];
-const CONVENTION_STYLE_FILES = ['styles.scss', 'styles.css'];
+const CONVENTION_STYLE_FILES = ['styles.scss', 'styles.less', 'styles.sass', 'styles.css'];
 
 export type DocgeniThemeKind = 'builtin' | 'local' | 'package';
 

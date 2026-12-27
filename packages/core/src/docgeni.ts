@@ -6,7 +6,7 @@ import path from 'path';
 import { toolkit, fs, debug } from '@docgeni/toolkit';
 
 import { DocgeniContext, DocgeniHooks, DocgeniOptions } from './docgeni.interface';
-import { DEFAULT_CONFIG, normalizeBuildConfig } from './defaults';
+import { ALLOWED_STYLE_LANGUAGES, DEFAULT_CONFIG, normalizeBuildConfig } from './defaults';
 import { isDocgeniLayout, isDocgeniSearchProvider, isDocItemToc, normalizeThemeConfig } from './theme-config';
 import {
     getBuiltinThemeDefaults,
@@ -190,6 +190,15 @@ export class Docgeni implements DocgeniContext {
 
         if (!['csr', 'ssg', 'ssr'].includes(this.config.renderMode!)) {
             throw new ValidationError(`renderMode must be csr, ssg or ssr, current is ${this.config.renderMode}`);
+        }
+
+        if (
+            this.config.build?.inlineStyleLanguage !== undefined &&
+            !ALLOWED_STYLE_LANGUAGES.includes(this.config.build.inlineStyleLanguage)
+        ) {
+            throw new ValidationError(
+                `build.inlineStyleLanguage must be ${ALLOWED_STYLE_LANGUAGES.join(', ')}, current is ${this.config.build.inlineStyleLanguage}`,
+            );
         }
 
         await this.resolveTheme();

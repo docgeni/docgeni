@@ -188,7 +188,9 @@ module.exports = {
                 output: 'assets/icons'
             }
         ],
+        styles: ['src/styles/app.less', 'ng-zorro-antd/ng-zorro-antd.less'],
         styleIncludePaths: ['src/styles'],
+        inlineStyleLanguage: 'less',
         allowedCommonJsDependencies: ['some-cjs-lib'],
         budgets: {
             initial: {
@@ -207,12 +209,26 @@ module.exports = {
 
 把仓库中的静态目录发布到生成站点。`input` 相对仓库根目录，`output` 是站点 URL 路径，例如 `assets/icons`。`glob` 默认为 `**/*`。适合发布 `node_modules` 中需要固定文件名的资源，不必先拷贝到 `publicDir`。
 
+### build.styles
+
+- 类型：`string[]`
+- 默认：`[]`
+
+追加到生成站点的全局样式文件列表，支持 `.css`、`.scss`、`.sass` 和 `.less`。可以填写相对仓库根目录的文件路径（如 `src/styles/app.less`），也可以填写 `node_modules` 中的包样式路径（如 `ng-zorro-antd/ng-zorro-antd.less`）。使用 `.less` 样式时，需先在项目中安装 `less` 开发依赖（如 `npm install -D less`）。
+
 ### build.styleIncludePaths
 
 - 类型：`string[]`
 - 默认：`[]`
 
-Sass 额外查找路径，按仓库根目录填写。Docgeni 写入站点 `angular.json` 时会换算成相对站点目录的路径。若 `publicDir` 或 `publicDir/styles` 存在，会自动加入查找路径，便于示例使用 `@use 'variables.scss'`。
+Sass / Less 额外查找路径，按仓库根目录填写。Docgeni 写入站点 `angular.json` 时会换算成相对站点目录的路径。若 `publicDir` 或 `publicDir/styles` 存在，会自动加入查找路径，便于示例使用 `@use 'variables.scss'` 或 `@import 'variables.less'`。
+
+### build.inlineStyleLanguage
+
+- 类型：`css`｜`scss`｜`sass`｜`less`
+- 默认：未设置（沿用 Angular 默认行为）
+
+设置组件内联 `styles: [...]` 的默认样式语言，写入生成站点 `angular.json` 的 `inlineStyleLanguage`。设为 `'less'` 时需在项目中安装 `less` 开发依赖。
 
 ### build.allowedCommonJsDependencies
 
@@ -252,7 +268,7 @@ module.exports = {
 - 类型：`string`
 - 默认：`.docgeni/public`
 
-自定义站点资源的配置目录。Docgeni 会将该目录下的 `index.html`、`favicon.ico`、`styles.scss`、`assets`、`.browserslistrc` 和 `tsconfig.json` 拷贝并覆盖到站点目录，用于自定义站点外观与配置。详见 [自定义站点](/guides/advance/customize)。
+自定义站点资源的配置目录。Docgeni 会将该目录下的 `index.html`、`favicon.ico`、`styles.scss`、`styles.less`、`styles.sass`、`styles.css`、`assets`、`.browserslistrc` 和 `tsconfig.json` 拷贝并同步到站点目录，用于自定义站点外观与配置。详见 [自定义站点](/guides/advance/customize)。
 
 ## componentsDir <label>1.1.0+</label>
 
