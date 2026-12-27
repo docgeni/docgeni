@@ -5,16 +5,33 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { DocgeniSiteConfig } from '../../interfaces/config';
 import { CONFIG_TOKEN, GlobalContext, NavigationService } from '../../services/public-api';
+import { ThemeTemplateDef } from '../../theme/theme-template-def';
 import { Navbar } from './navbar.component';
 import { NavbarService } from './navbar.service';
 
 @Component({
     selector: 'dg-test-custom-navbar',
-    imports: [Navbar],
+    imports: [Navbar, ThemeTemplateDef],
     template: `
         <dg-navbar>
-            <button dgNavbarActions type="button" class="custom-action-btn">Theme</button>
-            <button dgNavbarActionsEnd type="button" class="custom-action-end-btn">End</button>
+            <ng-template dgName="navbar-brand-before">
+                <span class="custom-brand-before">BrandBefore</span>
+            </ng-template>
+            <ng-template dgName="navbar-brand-after">
+                <span class="custom-brand-after">BrandAfter</span>
+            </ng-template>
+            <ng-template dgName="navbar-nav-before">
+                <span class="custom-nav-before">NavBefore</span>
+            </ng-template>
+            <ng-template dgName="navbar-nav-after">
+                <span class="custom-nav-after">NavAfter</span>
+            </ng-template>
+            <ng-template dgName="navbar-actions-before">
+                <button type="button" class="custom-action-before-btn">Before</button>
+            </ng-template>
+            <ng-template dgName="navbar-actions-after">
+                <button type="button" class="custom-action-after-btn">After</button>
+            </ng-template>
         </dg-navbar>
     `,
 })
@@ -73,7 +90,7 @@ describe('Navbar & NavbarService', () => {
         expect(navbarService.showNav()).toBe(true);
     });
 
-    it('should render NavbarNav and project custom navbar actions in order', () => {
+    it('should render NavbarNav and project all six navbar template slots in order', () => {
         setup();
         const global = TestBed.inject(GlobalContext);
         global.navs = [
@@ -90,23 +107,41 @@ describe('Navbar & NavbarService', () => {
         fixture.detectChanges();
 
         const root: HTMLElement = fixture.nativeElement;
+
+        const brandEl = root.querySelector('.navbar-brand');
+        expect(brandEl).toBeTruthy();
+        const brandChildren = Array.from(brandEl!.children);
+        const brandBeforeIdx = brandChildren.findIndex((el) => el.classList.contains('custom-brand-before'));
+        const titleIdx = brandChildren.findIndex((el) => el.classList.contains('title'));
+        const brandAfterIdx = brandChildren.findIndex((el) => el.classList.contains('custom-brand-after'));
+        expect(brandBeforeIdx).toBe(0);
+        expect(titleIdx).toBeGreaterThan(brandBeforeIdx);
+        expect(brandAfterIdx).toBeGreaterThan(titleIdx);
+
         const navEl = root.querySelector('dg-navbar-nav.nav');
         expect(navEl).toBeTruthy();
         expect(navEl?.textContent).toContain('Guides');
         expect(navEl?.textContent).toContain('More');
+        const navChildren = Array.from(navEl!.children);
+        const navBeforeIdx = navChildren.findIndex((el) => el.classList.contains('custom-nav-before'));
+        const guidesIdx = navChildren.findIndex((el) => el.tagName.toLowerCase() === 'a');
+        const navAfterIdx = navChildren.findIndex((el) => el.classList.contains('custom-nav-after'));
+        expect(navBeforeIdx).toBe(0);
+        expect(guidesIdx).toBeGreaterThan(navBeforeIdx);
+        expect(navAfterIdx).toBeGreaterThan(guidesIdx);
 
         const actionItems = root.querySelector('.action-items');
         expect(actionItems).toBeTruthy();
         const children = Array.from(actionItems!.children);
+        const customBeforeIdx = children.findIndex((el) => el.classList.contains('custom-action-before-btn'));
         const appearanceIdx = children.findIndex((el) => el.tagName.toLowerCase() === 'dg-appearance-switcher');
-        const customActionIdx = children.findIndex((el) => el.classList.contains('custom-action-btn'));
         const githubIdx = children.findIndex((el) => el.tagName.toLowerCase() === 'a');
-        const customEndIdx = children.findIndex((el) => el.classList.contains('custom-action-end-btn'));
+        const customAfterIdx = children.findIndex((el) => el.classList.contains('custom-action-after-btn'));
 
-        expect(appearanceIdx).toBeGreaterThanOrEqual(0);
-        expect(customActionIdx).toBeGreaterThan(appearanceIdx);
-        expect(githubIdx).toBeGreaterThan(customActionIdx);
-        expect(customEndIdx).toBeGreaterThan(githubIdx);
+        expect(customBeforeIdx).toBe(0);
+        expect(appearanceIdx).toBeGreaterThan(customBeforeIdx);
+        expect(githubIdx).toBeGreaterThan(appearanceIdx);
+        expect(customAfterIdx).toBeGreaterThan(githubIdx);
         expect(root.querySelector('.navbar-search')).toBeNull();
     });
 

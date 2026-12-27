@@ -1,6 +1,8 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NavigationItem } from '../../interfaces/public-api';
+import { ThemeTemplateRegistry } from '../../theme/theme-template-def';
 import { DropdownDirective } from '../dropdown/dropdown.directive';
 import { DropdownMenu } from '../dropdown/dropdown-menu.component';
 import { Icon } from '../icon/icon.component';
@@ -8,11 +10,12 @@ import { NavbarService } from './navbar.service';
 
 @Component({
     selector: 'dg-navbar-nav',
-    imports: [RouterLink, RouterLinkActive, Icon, DropdownDirective, DropdownMenu],
+    imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, Icon, DropdownDirective, DropdownMenu],
     host: {
         class: 'nav',
     },
     template: `
+        <ng-container [ngTemplateOutlet]="templates?.resolve('navbar-nav-before') ?? null" />
         @for (channel of items(); track channel) {
             @if (channel.isExternal) {
                 <a href="{{ channel.path }}" target="_blank">{{ channel.title }} <dg-icon iconName="external"></dg-icon></a>
@@ -38,10 +41,12 @@ import { NavbarService } from './navbar.service';
                 <a [routerLink]="channel.path" routerLinkActive="active">{{ channel.title }}</a>
             }
         }
+        <ng-container [ngTemplateOutlet]="templates?.resolve('navbar-nav-after') ?? null" />
     `,
 })
 export class NavbarNav {
     readonly navbar = inject(NavbarService);
+    protected readonly templates = inject(ThemeTemplateRegistry, { optional: true });
     readonly navs = input<NavigationItem[]>();
     readonly items = computed(() => this.navs() ?? this.navbar.navs());
 }

@@ -113,7 +113,90 @@ body.dg-theme-brand {
 
 When extending a built-in theme, Docgeni preserves both the inherited theme class and the child theme class on `<body>` (for example `dg-theme-vue dg-theme-brand`). All built-in light and dark rules from the base theme remain active, so you only need to write incremental overrides under `body.dg-theme-brand`.
 
-## Scenario 2: Replace Individual Outlets
+## Scenario 2: Extend Built-in Layout and Components with Template Slots (`ThemeTemplateDef`)
+
+When you only want to inject extra UI around existing regions (such as a site banner, version badge, custom navbar action, or doc feedback widget), you do not need to rewrite whole components. Wrap `Layout` (`<dg-layout>`) or any built-in outlet component and pass `<ng-template dgName="...">` using `ThemeTemplateDef`.
+
+`<dg-layout>` and every built-in outlet component share the **exact same slot names and syntax**:
+
+- **Global injection**: Wrap `<dg-layout>` in a custom `layout` component. Templates declared on `<dg-layout>` automatically propagate down the Angular DI tree across `<dg-theme-outlet>` and `<router-outlet>` to the matching built-in components.
+- **Local injection**: Wrap an individual built-in component (such as `<dg-navbar>` or `<dg-doc-page>`) inside a custom `outlets.*` component using the same `<ng-template dgName="...">` directive. When both `<dg-layout>` and a local component define the same slot name, **the local definition takes precedence** while unoverridden slots continue inheriting from `<dg-layout>`.
+
+### Inject Slots Globally via `<dg-layout>`
+
+`.docgeni/theme/brand-layout.component.ts`:
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Layout, ThemeTemplateDef } from '@docgeni/template';
+
+@Component({
+    selector: 'brand-layout',
+    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [Layout, ThemeTemplateDef],
+    template: `
+        <dg-layout>
+            <ng-template dgName="layout-top">
+                <div class="brand-announcement">Docgeni 3.0 is out!</div>
+            </ng-template>
+            <ng-template dgName="navbar-brand-after">
+                <span class="version-badge">v3</span>
+            </ng-template>
+            <ng-template dgName="doc-after">
+                <div class="doc-feedback">Helpful? Let us know.</div>
+            </ng-template>
+        </dg-layout>
+    `,
+})
+export class BrandLayout {}
+```
+
+### Inject Slots Locally on a Built-in Outlet Component
+
+For example, adding a custom button to the navbar action bar without defining a custom `layout`:
+
+`.docgeni/theme/brand-navbar.component.ts`:
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Navbar, ThemeTemplateDef } from '@docgeni/template';
+
+@Component({
+    selector: 'brand-navbar',
+    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [Navbar, ThemeTemplateDef],
+    host: {
+        style: 'display: contents',
+    },
+    template: `
+        <dg-navbar>
+            <ng-template dgName="navbar-actions-before">
+                <button type="button" class="action-icon action-icon-item">Feedback</button>
+            </ng-template>
+        </dg-navbar>
+    `,
+})
+export class BrandNavbar {}
+```
+
+### Available Template Slots (`DocgeniThemeTemplateName`)
+
+| Component | Slot Name (`dgName`) | Position |
+| --- | --- | --- |
+| `Layout` (`<dg-layout>`) | `layout-top` / `layout-bottom` | Top / bottom of the page shell |
+| `Navbar` (`<dg-navbar>`) | `navbar-brand-before` / `navbar-brand-after` | Before / after brand logo & title |
+| | `navbar-nav-before` / `navbar-nav-after` | Before / after channel navigation links |
+| | `navbar-actions-before` / `navbar-actions-after` | Start / end of right-side action icons |
+| `Sidebar` (`<dg-sidebar>`) | `sidebar-menu-before` / `sidebar-menu-after` | Before / after sidebar menu items |
+| `Home` (`<dg-home>`) | `home-hero-before` / `home-hero-after` / `home-hero-actions-after` | Before / after hero section, end of hero actions |
+| | `home-features-before` / `home-features-after` | Before / after features grid |
+| `DocPage` (`<dg-doc-page>`) | `doc-top` / `doc-before` / `doc-after` / `doc-bottom` | Before header, before content, after content, after metadata |
+| `TableOfContents` (`<dg-toc>`) | `toc-before` / `toc-after` | Before / after TOC list (can also be provided via `<dg-doc-page>` or `<dg-layout>`) |
+| `ComponentViewer` (`<dg-component-viewer>`) | `component-header-before` / `component-header-after` / `component-bottom` | Before / after component header, bottom of component page |
+
+## Scenario 3: Replace Individual Outlets (`outlets`)
 
 Use `outlets` to replace one or more page regions. **Any outlet you do not provide continues using the inherited theme's default component.**
 
@@ -196,9 +279,9 @@ export default defineTheme({
 
 <alert type="info">When replacing the `componentPage` outlet, keep a `<router-outlet></router-outlet>` in your template so the Overview, Examples, and API child routes render properly.</alert>
 
-## Scenario 3: Replace the Full Page Layout
+## Scenario 4: Replace the Full Page Layout
 
-When you need a completely custom page shell (for example adding a site-wide banner or a bespoke multi-column layout), set `layout` in your theme definition.
+When you need a completely bespoke page shell (such as a three-column layout) without wrapping `<dg-layout>`, set `layout` in your theme definition.
 
 Include `<router-outlet></router-outlet>` in your layout component—document content, component examples (live previews and API pages), and OpenAPI pages continue to be rendered by Docgeni's existing route components. You can also embed `<dg-theme-outlet name="navbar" />` or `<dg-theme-outlet name="sidebar" />` to reuse outlets from the active theme chain.
 
@@ -307,7 +390,7 @@ Stylesheets are loaded in order: generated site built-in styles (`src/styles.scs
 
 ## Public APIs (`@docgeni/template`)
 
-- **Theme authoring**: `defineTheme`, `ThemeOutlet`, `DocgeniThemeDefinition`, `DocgeniThemeOutletName`, `DocgeniThemeOutlets`
+- **Theme authoring & slots**: `defineTheme`, `Layout`, `ThemeOutlet`, `ThemeTemplateDef`, `DocgeniThemeDefinition`, `DocgeniThemeOutletName`, `DocgeniThemeOutlets`, `DocgeniThemeTemplateName`
 - **Reactive view context**: `injectViewContext()` (`DocgeniViewContext`)
 - **Reusable components**: `Navbar`, `Sidebar`, `Footer`, `Logo`, `Search`, `LocalesSelector`, `AppearanceSwitcher`, `Home`, `DocPage`, `ComponentViewer`, `ContentViewer`, `TableOfContents`, `DocHeader`, `DocMeta`, `DocPagesLinks`
 

@@ -6,7 +6,7 @@
 export { DocgeniTemplateModule } from './module';
 export { DOCGENI_INITIALIZER_PROVIDERS } from './initializer';
 export { CONFIG_TOKEN } from './services/global-context';
-export { Root, RootComponent } from './pages/root/root.component';
+export { Layout, Root, RootComponent } from './pages/root/root.component';
 
 // Built-in Components Extensibility
 export { DocgeniBuiltInComponent, type BuiltInComponentDef } from './built-in/built-in-component';
@@ -15,6 +15,7 @@ export { addBuiltInComponents } from './built-in/built-in-components';
 // Theme System
 export { defineTheme, type DocgeniThemeDefinition, type DocgeniThemeOutletName, type DocgeniThemeOutlets } from './theme/theme';
 export { ThemeOutlet } from './theme/theme-outlet.component';
+export { ThemeTemplateDef, type DocgeniThemeTemplateName } from './theme/theme-template-def';
 
 // Public Components
 export { Navbar } from './shared/navbar/navbar.component';

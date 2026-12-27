@@ -8,7 +8,7 @@ import { ComponentOverview } from '../pages/component-viewer/overview/component-
 import { ComponentApi, ComponentEmpty, ComponentExamples } from '../pages/component-viewer';
 import { Home } from '../pages/home/home.component';
 import { ExampleIsolatedViewer } from '../pages/example/example.component';
-import { ActualRoot } from '../pages/root/root.component';
+import { Layout } from '../pages/root/root.component';
 import { THEME_LAYOUT, THEME_OUTLETS } from '../theme/theme';
 
 const componentChildrenRoutes: Routes = [
@@ -50,7 +50,7 @@ export class RouterResetService {
 
     resetRoutes() {
         const config = this.router.config;
-        const rootLayout = this.themeLayout ?? ActualRoot;
+        const rootLayout = this.themeLayout ?? Layout;
         const homeComponent = this.themeOutlets?.home ?? Home;
         const routes: Routes = [
             {

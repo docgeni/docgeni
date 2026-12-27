@@ -1,13 +1,15 @@
 import { NavigationService } from './../../services/navigation.service';
-import { Component, computed, effect, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, contentChildren, effect, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, merge, of } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { GlobalContext } from '../../services/public-api';
 import { ThemeOutlet } from '../../theme/theme-outlet.component';
+import { ThemeTemplateDef, ThemeTemplateRegistry } from '../../theme/theme-template-def';
 
 @Component({
-    selector: 'dg-root-actual',
+    selector: 'dg-layout',
     templateUrl: './root.component.html',
     host: {
         class: 'dg-main dg-layout',
@@ -15,11 +17,14 @@ import { ThemeOutlet } from '../../theme/theme-outlet.component';
         '[class.dg-sidebar-show]': 'navigationService.showSidebar()',
         '[class.dg-navbar-hidden]': '!showNavbar()',
     },
-    imports: [ThemeOutlet, RouterOutlet],
+    providers: [ThemeTemplateRegistry],
+    imports: [NgTemplateOutlet, ThemeOutlet, RouterOutlet],
 })
-export class ActualRoot {
+export class Layout {
     public global = inject(GlobalContext);
     public navigationService = inject(NavigationService);
+    protected readonly templates = inject(ThemeTemplateRegistry);
+    private readonly templateDefs = contentChildren(ThemeTemplateDef);
 
     readonly sidebarMenus = this.navigationService.sidebarMenus;
 
@@ -36,6 +41,10 @@ export class ActualRoot {
         }
         return this.global.channelNav || this.global.actionNav;
     });
+
+    constructor() {
+        this.templates.bind(this.templateDefs);
+    }
 }
 
 @Component({

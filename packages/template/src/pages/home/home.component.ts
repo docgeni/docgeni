@@ -1,14 +1,15 @@
-import { Component, inject } from '@angular/core';
+import { Component, contentChildren, inject } from '@angular/core';
 import { GlobalContext } from '../../services/global-context';
 import { NavigationService } from '../../services/navigation.service';
 import { Router } from '@angular/router';
 import { PageTitleService } from '../../services/page-title.service';
 import { translateByLocale } from '../../shared/pipes/translate.pipe';
-import { NgClass } from '@angular/common';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { ContentViewer } from '../../shared/content-viewer/content-viewer.component';
 import { Footer } from '../../shared/footer/footer.component';
 import { AssetsContentPathPipe } from '../../shared/pipes/assets-content-path.pipe';
 import { HeroActionClassPipe } from '../../shared/pipes/hero.pipe';
+import { ThemeTemplateDef, ThemeTemplateRegistry } from '../../theme/theme-template-def';
 
 @Component({
     selector: 'dg-home',
@@ -16,13 +17,16 @@ import { HeroActionClassPipe } from '../../shared/pipes/hero.pipe';
     host: {
         class: 'dg-home',
     },
-    imports: [NgClass, ContentViewer, Footer, AssetsContentPathPipe, HeroActionClassPipe],
+    providers: [ThemeTemplateRegistry],
+    imports: [NgClass, NgTemplateOutlet, ContentViewer, Footer, AssetsContentPathPipe, HeroActionClassPipe],
 })
 export class Home {
     public global = inject(GlobalContext);
     router = inject(Router);
     navigationService = inject(NavigationService);
     pageTitle = inject(PageTitleService);
+    protected readonly templates = inject(ThemeTemplateRegistry);
+    private readonly templateDefs = contentChildren(ThemeTemplateDef);
     hasHome = false;
 
     get bannerImgSrc() {
@@ -56,6 +60,7 @@ export class Home {
     }
 
     constructor() {
+        this.templates.bind(this.templateDefs);
         if (!this.global.homeMeta) {
             if (this.global.channelNav) {
                 const channels = this.navigationService.channels();
