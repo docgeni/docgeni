@@ -111,7 +111,8 @@ describe('#site-plugin', () => {
         const serverRoutes = await context.host.readFile(`${DEFAULT_SITE_PATH}/src/app/app.routes.server.ts`);
         expect(serverRoutes).toContain(`path: '~examples/:name'`);
         expect(serverRoutes).toContain('RenderMode.Client');
-        expect(serverRoutes).toContain('RenderMode.Prerender');
+        expect(serverRoutes).toContain('RenderMode.Server');
+        expect(serverRoutes).not.toContain('__WILDCARD_RENDER_MODE__');
     });
 
     it('should remove stale server template files when renderMode changes', async () => {
@@ -371,7 +372,9 @@ describe('#site-plugin', () => {
                 shell: process.platform === 'win32',
             });
             calledSpawn = true;
-            return new EventEmitter();
+            const emitter = new EventEmitter();
+            process.nextTick(() => emitter.emit('exit', 0, null));
+            return emitter;
         } as any;
         expect(calledSpawn).toEqual(false);
         await context.hooks.done.promise();
@@ -393,11 +396,29 @@ describe('#site-plugin', () => {
                 shell: process.platform === 'win32',
             });
             calledSpawn = true;
-            return new EventEmitter();
+            const emitter = new EventEmitter();
+            process.nextTick(() => emitter.emit('exit', 0, null));
+            return emitter;
         } as any;
         expect(calledSpawn).toEqual(false);
         await context.hooks.done.promise();
         expect(calledSpawn).toEqual(true);
+    });
+
+    it('should emit static 404.html from prerendered 404 route after build', async () => {
+        const outputPath = `${DEFAULT_TEST_ROOT_PATH}/dist/docgeni-site`;
+        await context.hooks.beforeRun.promise();
+        await writeFilesToHost(context.host, {
+            [`${outputPath}/404/index.html`]: '<html><title>404</title></html>',
+            [`${outputPath}/index.csr.html`]: '<html>csr</html>',
+        });
+        ngSitePlugin.siteBuilder.spawn = function () {
+            const emitter = new EventEmitter();
+            process.nextTick(() => emitter.emit('exit', 0, null));
+            return emitter;
+        } as any;
+        await context.hooks.done.promise();
+        expect(await context.host.readFile(`${outputPath}/404.html`)).toEqual('<html><title>404</title></html>');
     });
 
     describe('src/app', () => {

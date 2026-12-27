@@ -88,6 +88,9 @@ export class SiteBuilder {
     public async runNgCommand(cmdOptions: AngularCommandOptions) {
         const argv = this.parseCommandOptionsToArgs(cmdOptions);
         await this.execAngularCommand(this.docgeni.watch ? 'serve' : 'build', argv);
+        if (!this.docgeni.watch) {
+            await this.emitStaticNotFoundPage();
+        }
     }
 
     private async detect() {
@@ -164,6 +167,22 @@ export class SiteBuilder {
             await this.removeExcludedSiteTemplateFiles(sitePath, exclude);
         }
         await this.docgeni.host.copy(siteTemplatePath, sitePath, exclude ? { exclude } : undefined);
+        if (this.getRenderMode() !== 'csr') {
+            await this.writeServerRoutesFile(sitePath);
+        }
+    }
+
+    private async writeServerRoutesFile(sitePath: string) {
+        const serverRoutesPath = toolkit.path.resolve(sitePath, 'src/app/app.routes.server.ts');
+        if (!(await this.docgeni.host.exists(serverRoutesPath))) {
+            return;
+        }
+        const content = await this.docgeni.host.readFile(serverRoutesPath);
+        const wildcardRenderMode = this.getRenderMode() === 'ssr' ? 'Server' : 'Prerender';
+        await this.docgeni.host.writeFile(
+            serverRoutesPath,
+            content.replace('RenderMode.__WILDCARD_RENDER_MODE__', `RenderMode.${wildcardRenderMode}`),
+        );
     }
 
     private getSiteRenderModeOptions() {
@@ -475,33 +494,63 @@ export class SiteBuilder {
         }
     }
 
-    private async execAngularCommand(command: string, args: Array<string> = []) {
-        try {
-            const commandArgs = [command, this.siteProject.name, ...args];
-            const commandCwd = this.siteProject.custom ? undefined : toolkit.path.getSystemPath(this.docgeni.paths.absSitePath);
-            this.docgeni.logger.fancy(`\nStart run ${toolkit.print.colors.blueBright(`ng ${commandArgs.join(' ')}`)} for site...`);
-            const child = this.spawn('ng', commandArgs, {
-                stdio: 'inherit',
-                cwd: commandCwd,
-                shell: process.platform === 'win32', // 仅在当前运行环境为 Windows 时，才使用 shell
-            });
-            child.on('data', (data) => {
-                this.docgeni.logger.info(data);
-            });
-            child.on('error', (error) => {
-                console.error(error);
-            });
-            child.on('exit', (code, signal) => {
-                if (code) {
-                    throw new Error(`Child exited with code ${code}`);
-                }
-                if (signal) {
-                    throw new Error(`Child was killed with signal ${signal}`);
-                }
-            });
-        } catch (error) {
-            this.docgeni.logger.error(error);
+    private execAngularCommand(command: string, args: Array<string> = []): Promise<void> {
+        return new Promise((resolve, reject) => {
+            try {
+                const commandArgs = [command, this.siteProject.name, ...args];
+                const commandCwd = this.siteProject.custom ? undefined : toolkit.path.getSystemPath(this.docgeni.paths.absSitePath);
+                this.docgeni.logger.fancy(`\nStart run ${toolkit.print.colors.blueBright(`ng ${commandArgs.join(' ')}`)} for site...`);
+                const child = this.spawn('ng', commandArgs, {
+                    stdio: 'inherit',
+                    cwd: commandCwd,
+                    shell: process.platform === 'win32', // 仅在当前运行环境为 Windows 时，才使用 shell
+                });
+                child.on('data', (data) => {
+                    this.docgeni.logger.info(data);
+                });
+                child.on('error', (error) => {
+                    this.docgeni.logger.error(error);
+                    reject(error);
+                });
+                child.on('exit', (code, signal) => {
+                    if (code) {
+                        reject(new Error(`Child exited with code ${code}`));
+                        return;
+                    }
+                    if (signal) {
+                        reject(new Error(`Child was killed with signal ${signal}`));
+                        return;
+                    }
+                    resolve();
+                });
+            } catch (error) {
+                this.docgeni.logger.error(error);
+                reject(error);
+            }
+        });
+    }
+
+    private async emitStaticNotFoundPage() {
+        if (this.getRenderMode() === 'ssr') {
+            return;
         }
+        const outputRoot = toolkit.path.resolve(this.docgeni.paths.cwd, this.docgeni.config.outputDir);
+        const notFoundHtml = toolkit.path.resolve(outputRoot, '404/index.html');
+        const csrShellHtml = toolkit.path.resolve(outputRoot, 'index.csr.html');
+        const indexHtml = toolkit.path.resolve(outputRoot, 'index.html');
+        let sourcePath: ReturnType<typeof toolkit.path.resolve> | undefined;
+        if (await this.docgeni.host.pathExists(notFoundHtml)) {
+            sourcePath = notFoundHtml;
+        } else if (await this.docgeni.host.pathExists(csrShellHtml)) {
+            sourcePath = csrShellHtml;
+        } else if (this.getRenderMode() === 'csr' && (await this.docgeni.host.pathExists(indexHtml))) {
+            sourcePath = indexHtml;
+        }
+        if (!sourcePath) {
+            return;
+        }
+        const content = await this.docgeni.host.readFile(sourcePath);
+        await this.docgeni.host.writeFile(toolkit.path.resolve(outputRoot, '404.html'), content);
     }
 
     private parseCommandOptionsToArgs(cmdOptions: AngularCommandOptions) {

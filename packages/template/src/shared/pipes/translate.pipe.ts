@@ -13,6 +13,9 @@ const TRANSLATES: Record<string, Record<string, string>> = {
         APPEARANCE_LIGHT: '浅色',
         APPEARANCE_DARK: '深色',
         APPEARANCE_SYSTEM: '跟随系统',
+        PAGE_NOT_FOUND: '页面不存在',
+        PAGE_NOT_FOUND_DESCRIPTION: '你访问的页面不存在，或已被移动。',
+        BACK_TO_HOME: '返回首页',
     },
     'en-us': {
         OVERVIEW: 'Overview',
@@ -25,6 +28,9 @@ const TRANSLATES: Record<string, Record<string, string>> = {
         APPEARANCE_LIGHT: 'Light',
         APPEARANCE_DARK: 'Dark',
         APPEARANCE_SYSTEM: 'System',
+        PAGE_NOT_FOUND: 'Page not found',
+        PAGE_NOT_FOUND_DESCRIPTION: "The page you're looking for doesn't exist or has been moved.",
+        BACK_TO_HOME: 'Back to home',
     },
 };
 

@@ -3,6 +3,7 @@ import { Router, RouterModule, Routes } from '@angular/router';
 import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
 import { DocgeniSiteConfig, NavigationItem } from '../interfaces';
 import { Home } from '../pages/home/home.component';
+import { NotFound } from '../pages/not-found/not-found.component';
 import { THEME_LAYOUT, THEME_OUTLETS } from '../theme/theme';
 import { GlobalContext } from './global-context';
 import { NavigationService } from './navigation.service';
@@ -128,6 +129,17 @@ describe('router-reset.service', () => {
         expect(libRoute!.children!.map((route) => route.path)).toEqual(['', 'overview', 'api', 'examples', 'empty', '**']);
         const channelRoute = routes.find((route) => route.path === 'components');
         expect(channelRoute!.redirectTo).toEqual('components/button');
+    });
+
+    it('should render standalone not found page for 404 and unknown routes', () => {
+        spectator = createService();
+        spectator.service.resetRoutes();
+        const routes = spectator.inject(Router).config;
+        const explicitNotFoundRoute = routes.find((route) => route.path === '404');
+        const wildcardRoute = routes.find((route) => route.path === '**');
+        expect(explicitNotFoundRoute?.component).toBe(NotFound);
+        expect(wildcardRoute?.component).toBe(NotFound);
+        expect(wildcardRoute?.redirectTo).toBeUndefined();
     });
 
     it('should use THEME_LAYOUT component when provided by a theme', () => {

@@ -33,6 +33,7 @@ export { DocPagesLinks } from './shared/doc-pages-links/doc-pages-links.componen
 export { Home } from './pages/home/home.component';
 export { DocPage } from './pages/doc-viewer/doc-page.component';
 export { ComponentViewer } from './pages/component-viewer/component-viewer.component';
+export { NotFound } from './pages/not-found/not-found.component';
 
 // Public Services & Classes
 export { injectViewContext, type DocgeniDocPages, type DocgeniViewContext } from './services/view-context';

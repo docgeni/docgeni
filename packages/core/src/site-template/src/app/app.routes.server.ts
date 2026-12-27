@@ -7,6 +7,6 @@ export const serverRoutes: ServerRoute[] = [
     },
     {
         path: '**',
-        renderMode: RenderMode.Prerender,
+        renderMode: RenderMode.__WILDCARD_RENDER_MODE__,
     },
 ];

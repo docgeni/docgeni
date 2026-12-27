@@ -139,6 +139,9 @@ export class ContentViewer extends ContentRenderer implements OnInit, OnDestroy 
         }
         const nestedLink = target.closest('a');
         if (nestedLink && !nestedLink.classList.contains('header-link')) {
+            if (this.navigateInternalLink(event, nestedLink)) {
+                return;
+            }
             return;
         }
         const heading = target.closest('h1[id], h2[id], h3[id], h4[id]');
@@ -151,6 +154,55 @@ export class ContentViewer extends ContentRenderer implements OnInit, OnDestroy 
         }
         event.preventDefault();
         this.jumpToCurrentPageAnchor(heading.id);
+    }
+
+    private navigateInternalLink(event: MouseEvent, anchor: HTMLAnchorElement): boolean {
+        const href = (anchor.getAttribute('href') || '').trim();
+        if (!href || anchor.hasAttribute('download')) {
+            return false;
+        }
+        const target = anchor.getAttribute('target');
+        if (target && target !== '_self') {
+            return false;
+        }
+        if (/^(?:[a-zA-Z][a-zA-Z\d+.-]*:|\/\/)/.test(href) || href.startsWith('?')) {
+            return false;
+        }
+        if (href.startsWith('#')) {
+            const hash = href.slice(1);
+            if (hash) {
+                event.preventDefault();
+                void this.router.navigateByUrl(`${this.currentPagePath()}#${hash}`).finally(() => {
+                    this.tocService.scrollToAnchor(hash);
+                });
+                return true;
+            }
+            return false;
+        }
+        const url = new URL(anchor.href, window.location.href);
+        if (url.origin !== window.location.origin) {
+            return false;
+        }
+        const baseHref = this.locationStrategy.getBaseHref() || '/';
+        const normalizedBaseHref = baseHref.endsWith('/') ? baseHref : `${baseHref}/`;
+        let pathname = url.pathname;
+        if (normalizedBaseHref !== '/' && pathname.startsWith(normalizedBaseHref)) {
+            pathname = `/${pathname.slice(normalizedBaseHref.length)}`;
+        } else if (normalizedBaseHref !== '/' && pathname === normalizedBaseHref.slice(0, -1)) {
+            pathname = '/';
+        }
+        if (/\/assets(?:\/|$)/.test(pathname) || /\.[a-zA-Z0-9]{1,8}$/.test(pathname)) {
+            return false;
+        }
+        event.preventDefault();
+        const routeUrl = `${pathname}${url.search}${url.hash}`;
+        const hash = url.hash ? url.hash.slice(1) : '';
+        void this.router.navigateByUrl(routeUrl).finally(() => {
+            if (hash) {
+                this.tocService.scrollToAnchor(hash);
+            }
+        });
+        return true;
     }
 
     private bindHeadingAnchors(root: HTMLElement) {
