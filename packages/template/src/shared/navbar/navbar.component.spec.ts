@@ -98,7 +98,7 @@ describe('Navbar & NavbarService', () => {
         const actionItems = root.querySelector('.action-items');
         expect(actionItems).toBeTruthy();
         const children = Array.from(actionItems!.children);
-        const appearanceIdx = children.findIndex((el) => el.tagName.toLowerCase() === 'dg-themes-selector');
+        const appearanceIdx = children.findIndex((el) => el.tagName.toLowerCase() === 'dg-appearance-switcher');
         const customActionIdx = children.findIndex((el) => el.classList.contains('custom-action-btn'));
         const githubIdx = children.findIndex((el) => el.tagName.toLowerCase() === 'a');
         const customEndIdx = children.findIndex((el) => el.classList.contains('custom-action-end-btn'));
@@ -142,7 +142,7 @@ describe('Navbar & NavbarService', () => {
         expect(searchWrapper?.querySelector('dg-search')).toBeTruthy();
         expect(actionItems?.querySelector('dg-search')).toBeNull();
         expect(actionItems?.querySelector('dg-locales-selector')).toBeTruthy();
-        expect(actionItems?.querySelector('dg-themes-selector')).toBeTruthy();
+        expect(actionItems?.querySelector('dg-appearance-switcher')).toBeTruthy();
         expect(actionItems?.querySelector('a[href="https://github.com/docgeni/docgeni"]')).toBeTruthy();
         expect(root.querySelector('.navbar-brand')).toBeNull();
         expect(root.querySelector('.sidebar-toggler')).toBeTruthy();

@@ -3,7 +3,7 @@ import * as path from 'path';
 import { toolkit } from '@docgeni/toolkit';
 import { AngularCommandOptions, SiteProject } from './types';
 import Handlebars from 'handlebars';
-import { createNgSourceFile } from '@docgeni/ngdoc';
+import { createNgSourceFile, ts } from '@docgeni/ngdoc';
 import { ValidationError } from '../errors';
 import semver from 'semver';
 import { spawn } from 'child_process';
@@ -295,6 +295,47 @@ export class SiteBuilder {
         return { includes, excludes };
     }
 
+    private async ensureLocalThemeInTsconfig() {
+        const { includes, excludes } = this.getLocalThemeTsconfigGlobs();
+        if (includes.length === 0 && excludes.length === 0) {
+            return;
+        }
+        const tsconfigAppJsonPath = toolkit.path.resolve(this.siteProject.root, './tsconfig.app.json');
+        if (!(await this.docgeni.host.pathExists(tsconfigAppJsonPath))) {
+            return;
+        }
+        const rawText = await this.docgeni.host.readFile(tsconfigAppJsonPath);
+        const parsed = ts.parseConfigFileTextToJson(tsconfigAppJsonPath, rawText);
+        if (parsed.error || !parsed.config || typeof parsed.config !== 'object') {
+            return;
+        }
+        const config = parsed.config as { include?: string[]; exclude?: string[] };
+        const currentInclude = Array.isArray(config.include) ? [...config.include] : [];
+        const currentExclude = Array.isArray(config.exclude) ? [...config.exclude] : [];
+        let changed = false;
+        for (const item of includes) {
+            if (!currentInclude.includes(item)) {
+                currentInclude.push(item);
+                changed = true;
+            }
+        }
+        for (const item of excludes) {
+            if (!currentExclude.includes(item)) {
+                currentExclude.push(item);
+                changed = true;
+            }
+        }
+        if (changed) {
+            if (currentInclude.length > 0) {
+                config.include = currentInclude;
+            }
+            if (currentExclude.length > 0) {
+                config.exclude = currentExclude;
+            }
+            await this.docgeni.host.writeFile(tsconfigAppJsonPath, `${JSON.stringify(config, null, 2)}\n`);
+        }
+    }
+
     private async publicDirExists() {
         if (this.publicDirPath) {
             const result = await this.docgeni.host.exists(this.publicDirPath);
@@ -323,6 +364,7 @@ export class SiteBuilder {
                     await this.docgeni.host.copy(fromPath, toolkit.path.resolve(this.siteProject.root, copyFile.to));
                 }
             }
+            await this.ensureLocalThemeInTsconfig();
             this.updateShareExampleBundleJson(this.publicDirPath);
         }
     }
@@ -401,6 +443,9 @@ export class SiteBuilder {
                         await this.docgeni.host.delete(distPath);
                     } else {
                         await this.docgeni.host.copy(event.path, distPath);
+                    }
+                    if (event.path === toolkit.path.resolve(this.publicDirPath, 'tsconfig.json')) {
+                        await this.ensureLocalThemeInTsconfig();
                     }
                 }
                 const isStackBlitzDir = events.some(

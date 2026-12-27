@@ -201,6 +201,28 @@ describe('#theme-resolver', () => {
         expect(content).toContain(`ɵprovideDocgeniTheme(\n    themeLayer0,\n    themeLayer1,\n)`);
     });
 
+    it('should use subpath import specifier when package.json docgeni.theme points to a dedicated theme entry', async () => {
+        const host = createTestDocgeniFsHost({
+            [`${cwd}/node_modules/@acme/ui-kit/package.json`]: JSON.stringify({
+                name: '@acme/ui-kit',
+                exports: {
+                    '.': './fesm2022/ui-kit.mjs',
+                    './theme': './fesm2022/theme.mjs',
+                },
+                docgeni: {
+                    theme: './fesm2022/theme.mjs',
+                },
+            }),
+            [`${cwd}/node_modules/@acme/ui-kit/fesm2022/ui-kit.mjs`]: `export const Button = {};`,
+            [`${cwd}/node_modules/@acme/ui-kit/fesm2022/theme.mjs`]: `export default { name: 'acme-ui-theme', extends: 'vue' };`,
+        });
+
+        const resolver = new ThemeResolver(host, cwd);
+        const resolved = await resolver.resolve('@acme/ui-kit');
+        const content = renderSiteThemeContent(resolved, `${cwd}/.docgeni/site/src/app/content`);
+        expect(content).toContain(`import themeLayer2 from '@acme/ui-kit/theme';`);
+    });
+
     it('should fail when local theme path does not exist or directory has no entry file', async () => {
         const host = createTestDocgeniFsHost({
             [`${cwd}/empty-theme/README.md`]: '# empty',

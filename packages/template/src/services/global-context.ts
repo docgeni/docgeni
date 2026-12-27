@@ -15,7 +15,7 @@ import {
 import { HttpClient } from '@angular/common/http';
 import { languageCompare } from '../utils/language-compare';
 import { Location } from '@angular/common';
-import { DOCGENI_THEME } from '../theme/theme';
+import { DOCGENI_THEME, DOCGENI_THEME_CHAIN } from '../theme/theme';
 
 export const CONFIG_TOKEN = new InjectionToken('DOC_SITE_CONFIG');
 
@@ -110,6 +110,8 @@ export class GlobalContext {
 
     private themeDefinition = inject(DOCGENI_THEME, { optional: true });
 
+    private themeChain = inject(DOCGENI_THEME_CHAIN, { optional: true });
+
     get theme(): string {
         return this._theme();
     }
@@ -158,7 +160,22 @@ export class GlobalContext {
         body.classList.toggle('dg-has-topbar', this.hasTopBar);
     }
 
-    private syncBodyThemeClass(themeName: string) {
+    private resolveBodyThemeClasses(activeName: string, chain?: readonly string[]): string[] {
+        const names: string[] = [];
+        for (const raw of [...(chain || []), activeName]) {
+            const sanitized = this.sanitizeThemeName(raw);
+            if (!names.includes(sanitized)) {
+                names.push(sanitized);
+            }
+        }
+        const hasStyledBuiltin = names.includes('angular') || names.includes('vue');
+        if (hasStyledBuiltin && names.length > 1) {
+            return names.filter((name) => name !== 'default');
+        }
+        return names;
+    }
+
+    private syncBodyThemeClasses(themeNames: string[]) {
         const body = this.document.body;
         if (!body) {
             return;
@@ -168,7 +185,9 @@ export class GlobalContext {
                 body.classList.remove(cls);
             }
         }
-        body.classList.add(`dg-theme-${themeName}`);
+        for (const themeName of themeNames) {
+            body.classList.add(`dg-theme-${themeName}`);
+        }
     }
 
     private getLocaleKey(): string {
@@ -209,7 +228,7 @@ export class GlobalContext {
         if (this.document.body) {
             this.document.body.classList.add(`dg-mode-${this.config.mode}`);
             this.syncBodyLayoutClasses();
-            this.syncBodyThemeClass(this.theme);
+            this.syncBodyThemeClasses(this.resolveBodyThemeClasses(this.theme, this.themeChain ?? undefined));
         }
         if (this.config.repoUrl) {
             const pattern = /https:\/\/github.com\/([^\/]*)\/([^\/]*)/.exec(this.config.repoUrl);
@@ -264,7 +283,7 @@ export class GlobalContext {
         const sanitized = this.sanitizeThemeName(theme);
         this.config.theme = theme;
         this._theme.set(sanitized);
-        this.syncBodyThemeClass(sanitized);
+        this.syncBodyThemeClasses([sanitized]);
     }
 
     public setThemeConfig(patch: DocgeniThemeConfig) {

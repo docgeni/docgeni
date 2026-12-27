@@ -3,7 +3,7 @@ title: Customize Site
 order: 20
 ---
 
-Docgeni generates the documentation site at build time (by default under `.docgeni/site`). You do **not** need to scaffold a full Angular app yourself. To extend the site, use three optional folders under **`.docgeni`**:
+Docgeni generates the documentation site at build time (by default under `.docgeni/site`). You do **not** need to scaffold a full Angular app yourself. To customize visual styling, replace outlets such as navbar/sidebar, or swap the full page layout, prefer [Custom Theme](/en-us/guides/advance/custom-theme). To extend static assets, built-in components, or global providers, use three optional folders under **`.docgeni`**:
 
 ```
 .docgeni/

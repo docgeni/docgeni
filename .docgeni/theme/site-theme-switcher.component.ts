@@ -106,7 +106,7 @@ function isSiteThemeName(value: string | null | undefined): value is DocgeniSite
         }
     `,
 })
-export class SiteThemeSwitcherComponent implements OnInit {
+export class SiteThemeSwitcher implements OnInit {
     private readonly view = injectViewContext();
     private readonly platformId = inject(PLATFORM_ID);
     private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);

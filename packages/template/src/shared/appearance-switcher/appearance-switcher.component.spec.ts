@@ -4,9 +4,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { DocgeniSiteConfig } from '../../interfaces/config';
 import { CONFIG_TOKEN, GlobalContext, NavigationService } from '../../services/public-api';
-import { ThemesSelector } from './themes-selector.component';
+import { AppearanceSwitcher } from './appearance-switcher.component';
 
-describe('ThemesSelector', () => {
+describe('AppearanceSwitcher', () => {
     function setup(locale: string) {
         TestBed.resetTestingModule();
         window.localStorage.clear();
@@ -21,7 +21,7 @@ describe('ThemesSelector', () => {
             appearance: true,
         };
         TestBed.configureTestingModule({
-            imports: [ThemesSelector],
+            imports: [AppearanceSwitcher],
             providers: [
                 GlobalContext,
                 NavigationService,
@@ -33,7 +33,7 @@ describe('ThemesSelector', () => {
         });
 
         TestBed.inject(GlobalContext).setLocale(locale);
-        const fixture = TestBed.createComponent(ThemesSelector);
+        const fixture = TestBed.createComponent(AppearanceSwitcher);
         fixture.detectChanges();
         return fixture;
     }

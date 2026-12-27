@@ -260,6 +260,4 @@
     }
 }
 
-.dg-theme-default {
-    @include dg-navbar-theme-default();
-}
+@include dg-navbar-theme-default();

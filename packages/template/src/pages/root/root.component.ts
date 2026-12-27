@@ -20,17 +20,6 @@ import { ThemeOutlet } from '../../theme/theme-outlet.component';
 export class ActualRoot {
     public global = inject(GlobalContext);
     public navigationService = inject(NavigationService);
-    private router = inject(Router);
-
-    private url = toSignal(
-        merge(
-            of(this.router.url),
-            this.router.events.pipe(
-                filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-                map(() => this.router.url),
-            ),
-        ),
-    );
 
     readonly sidebarMenus = this.navigationService.sidebarMenus;
 
@@ -47,17 +36,6 @@ export class ActualRoot {
         }
         return this.global.channelNav || this.global.actionNav;
     });
-
-    constructor() {
-        effect(() => {
-            const path = this.url() ?? this.router.url;
-            this.navigationService.syncStandalonePage(path);
-            if (!this.global.channelNav) {
-                return;
-            }
-            this.navigationService.selectChannelByPath(path);
-        });
-    }
 }
 
 @Component({
@@ -69,8 +47,28 @@ export class ActualRoot {
 export class Root {
     public global = inject(GlobalContext);
     public navigationService = inject(NavigationService);
+    private router = inject(Router);
 
-    constructor() {}
+    private url = toSignal(
+        merge(
+            of(this.router.url),
+            this.router.events.pipe(
+                filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+                map(() => this.router.url),
+            ),
+        ),
+    );
+
+    constructor() {
+        effect(() => {
+            const path = this.url() ?? this.router.url;
+            this.navigationService.syncStandalonePage(path);
+            if (!this.global.channelNav) {
+                return;
+            }
+            this.navigationService.selectChannelByPath(path);
+        });
+    }
 }
 
 /** @deprecated Use `Root` instead. */

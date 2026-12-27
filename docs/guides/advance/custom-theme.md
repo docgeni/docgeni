@@ -1,0 +1,314 @@
+---
+title: 自定义主题
+path: 'custom-theme'
+order: 15
+toc: content
+---
+
+除内置的 `default`、`angular`、`vue` 主题外，Docgeni 支持通过本地目录、单文件或 npm 包编写自定义主题。你可以继承内置主题（或其他自定义主题），按需覆盖样式、替换单个页面插槽，或接管整页布局，同时复用现有的文档正文、组件示例与 OpenAPI 路由页面。
+
+## 配置入口
+
+在 `.docgenirc.ts`（或 `.docgenirc.js`）中通过 `theme` 指定主题来源：
+
+```ts
+import type { DocgeniConfig } from '@docgeni/core';
+
+export default {
+    // 1. 内置主题：'default' | 'angular' | 'vue'
+    // theme: 'vue',
+
+    // 2. 本地目录或单文件（相对仓库根目录，以 ./、../ 或绝对路径开头）
+    theme: './.docgeni/theme',
+
+    // 3. npm 包名（支持 scoped 包与子路径，如 '@my-org/docgeni-theme'、'@my-org/docgeni-theme/compact'）
+    // theme: 'docgeni-theme-brand',
+} satisfies DocgeniConfig;
+```
+
+- **本地目录**：优先读取目录下的 `package.json`（`docgeni.theme` → `exports` → `fesm2022` / `esm2022` / `module` / `main`），未配置时自动查找 `index.ts`、`index.mts`、`index.js`、`index.mjs`。若目录内存在 `styles.scss` 或 `styles.css` 且主题定义未显式指定 `styles`，会自动加载该样式文件。
+- **本地单文件**：直接指向 `.ts` / `.mts` / `.js` / `.mjs`（可省略扩展名），例如 `./.docgeni/theme/index.ts`。
+- **npm 包**：从 `node_modules` 解析包入口（支持 `package.json` 的 `docgeni.theme`、`exports`、`fesm2022`、`esm2022`、`module`、`main` 以及根目录 `index.*`），并支持通过 `package.json` 的 `docgeni.styles` 或 `style` 声明主题样式。
+
+## 主题定义结构（`defineTheme`）
+
+主题入口文件必须使用 `export default` 导出一个静态主题定义对象，推荐使用 `@docgeni/template` 提供的 `defineTheme` 获得完整类型提示：
+
+```ts
+import { defineTheme } from '@docgeni/template';
+
+export default defineTheme({
+    name: 'brand',
+    extends: 'vue',
+    styles: ['./styles.scss'],
+    themeConfig: {
+        layout: 'sidebar',
+        nav: {
+            channel: true,
+            action: true,
+        },
+        toc: 'content',
+    },
+    outlets: {
+        // navbar: BrandNavbar,
+        // sidebar: BrandSidebar,
+        // home: BrandHome,
+        // docPage: BrandDocPage,
+        // componentPage: BrandComponentPage,
+    },
+    // layout: BrandLayout,
+    // providers: [],
+});
+```
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `name` | `string` | 主题名称，用于生成 `body` 上的 `dg-theme-<name>` 类名；缺省时由目录名、文件名或包名推导 |
+| `extends` | `string` | 继承的父主题，可以是内置主题名（`'default'` / `'angular'` / `'vue'`）、相对路径或 npm 包名，支持多层继承 |
+| `styles` | `string \| string[]` | 样式文件路径（相对入口文件或主题根目录）。样式会按继承链顺序追加到生成站点的全局样式之后，确保覆盖内置样式 |
+| `themeConfig` | `Partial<DocgeniThemeConfig>` | 该主题提供的默认布局、导航、目录、页脚与搜索配置 |
+| `outlets` | `Partial<DocgeniThemeOutlets>` | 按插槽名替换的 Angular Standalone 组件 |
+| `layout` | `Type<unknown>` | 替换整页根布局的 Angular Standalone 组件 |
+| `providers` | `Array<Provider \| EnvironmentProviders>` | 主题附加的 Angular providers |
+
+<alert type="info">构建阶段会静态分析入口文件的默认导出对象以解析 `extends`、`styles`、`themeConfig` 等元数据，因此这些字段请直接写成静态字面量，不要在入口中动态拼装或展开变量。</alert>
+
+## 场景一：继承内置主题，只覆盖样式
+
+最常见的方式是继承内置主题（例如 `vue` 或 `angular`），只覆盖品牌色、字体或局部样式。
+
+目录结构：
+
+```
+.docgeni/theme/
+├── index.ts
+└── styles.scss
+```
+
+`.docgeni/theme/index.ts`：
+
+```ts
+import { defineTheme } from '@docgeni/template';
+
+export default defineTheme({
+    name: 'brand',
+    extends: 'vue',
+    styles: ['./styles.scss'],
+});
+```
+
+`.docgeni/theme/styles.scss`：
+
+```scss
+body.dg-theme-brand {
+    --dg-primary: #2563eb;
+    --dg-link-color: #2563eb;
+}
+
+:root[theme='dark'] body.dg-theme-brand {
+    --dg-primary: #60a5fa;
+    --dg-link-color: #60a5fa;
+}
+```
+
+继承内置主题时，Docgeni 会自动在 `<body>` 上同时保留父主题和子主题的类名（例如 `dg-theme-vue dg-theme-brand`），因此内置 `vue` / `angular` 主题的视觉样式与深色模式规则会完整保留，你只需针对 `body.dg-theme-brand` 增量覆写即可。
+
+## 场景二：按需替换插槽组件
+
+自定义主题可以通过 `outlets` 替换单个或多个页面区域。**未提供的插槽会自动回退到父主题及 Docgeni 内置的默认组件**。
+
+支持的 5 个插槽：
+
+| 插槽名 | 默认组件 | 作用区域 |
+| --- | --- | --- |
+| `navbar` | `Navbar` | 顶部导航栏 |
+| `sidebar` | `Sidebar` | 左侧菜单栏 |
+| `home` | `Home` | 首页（配置了 `hero` 或 `features` 时） |
+| `docPage` | `DocPage` | 普通文档页主体（含标题、正文、目录、上下页） |
+| `componentPage` | `ComponentViewer` | 组件文档页主体（含概览 / 示例 / API Tab 与 `<router-outlet>`） |
+
+在自定义插槽组件中，可通过 `injectViewContext()` 获取站点配置、频道、菜单、当前文档、目录、语言、外观模式等响应式 Signal，也可直接复用 `@docgeni/template` 导出的基础组件（如 `Logo`、`Search`、`LocalesSelector`、`AppearanceSwitcher`、`Footer`、`ContentViewer`、`TableOfContents`、`DocHeader`、`DocMeta`、`DocPagesLinks` 等）。
+
+例如，只替换顶部导航栏，其余插槽继续沿用 `vue` 主题默认实现：
+
+`.docgeni/theme/brand-navbar.component.ts`：
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import {
+    injectViewContext,
+    LocalesSelector,
+    Logo,
+    Search,
+    AppearanceSwitcher,
+} from '@docgeni/template';
+
+@Component({
+    selector: 'brand-navbar',
+    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RouterLink, RouterLinkActive, Logo, Search, LocalesSelector, AppearanceSwitcher],
+    template: `
+        <header class="brand-navbar">
+            <dg-logo />
+            <nav class="brand-nav-links">
+                @for (channel of view.channels(); track channel.path) {
+                    <a [routerLink]="channel.path" routerLinkActive="active">
+                        {{ channel.title }}
+                    </a>
+                }
+            </nav>
+            <div class="brand-nav-actions">
+                @if (!view.searchDisabled()) {
+                    <dg-search />
+                }
+                @if (view.locales.length > 1) {
+                    <dg-locales-selector />
+                }
+                @if (view.appearanceEnabled) {
+                    <dg-appearance-switcher />
+                }
+            </div>
+        </header>
+    `,
+})
+export class BrandNavbar {
+    readonly view = injectViewContext();
+}
+```
+
+`.docgeni/theme/index.ts`：
+
+```ts
+import { defineTheme } from '@docgeni/template';
+import { BrandNavbar } from './brand-navbar.component';
+
+export default defineTheme({
+    name: 'brand',
+    extends: 'vue',
+    styles: ['./styles.scss'],
+    outlets: {
+        navbar: BrandNavbar,
+    },
+});
+```
+
+<alert type="info">若替换 `componentPage` 插槽，请务必在模板中保留 `<router-outlet></router-outlet>`，以承接组件文档的概览、示例和 API 子路由。</alert>
+
+## 场景三：替换整页 Layout
+
+当需要彻底调整页面骨架（如增加全站公告条、三栏结构或自定义页壳）时，可以通过 `layout` 替换默认根布局组件。
+
+在自定义 Layout 中只需放置 `<router-outlet></router-outlet>`，所有文档正文、组件示例（含实时预览与 API 页）以及 OpenAPI 接口文档页面仍由 Docgeni 现有路由组件正常渲染。同时你也可以通过 `<dg-theme-outlet name="navbar" />` / `<dg-theme-outlet name="sidebar" />` 复用当前主题的插槽组件。
+
+`.docgeni/theme/brand-layout.component.ts`：
+
+```ts
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { injectViewContext, ThemeOutlet } from '@docgeni/template';
+
+@Component({
+    selector: 'brand-layout',
+    standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RouterOutlet, ThemeOutlet],
+    template: `
+        <div class="brand-announcement">Welcome to {{ view.config.title }}</div>
+        <div class="brand-shell">
+            <dg-theme-outlet name="navbar" />
+            <div class="brand-body">
+                @if (!view.isStandalonePage() && view.sidebarMenus().length > 0) {
+                    <aside class="brand-sidebar">
+                        <dg-theme-outlet name="sidebar" />
+                    </aside>
+                }
+                <main class="brand-main dg-scroll-container">
+                    <router-outlet></router-outlet>
+                </main>
+            </div>
+        </div>
+    `,
+})
+export class BrandLayout {
+    readonly view = injectViewContext();
+}
+```
+
+`.docgeni/theme/index.ts`：
+
+```ts
+import { defineTheme } from '@docgeni/template';
+import { BrandLayout } from './brand-layout.component';
+
+export default defineTheme({
+    name: 'brand-layout',
+    extends: 'default',
+    styles: ['./styles.scss'],
+    layout: BrandLayout,
+});
+```
+
+- 给主滚动容器添加 `.dg-scroll-container` 类名，可让目录（TOC）滚动高亮绑定到该容器；若页面使用浏览器窗口滚动而未设置 `.dg-scroll-container`，目录服务会自动回退监听 `window` 滚动。
+- 即使替换了整页 `layout`，`<dg-root>` 依然会在路由切换时自动同步 `view.channel()`、`view.sidebarMenus()` 和 `view.isStandalonePage()`。
+
+## 打包与发布 npm 主题包
+
+如需在多个文档仓库之间复用自定义主题，可将其发布为 npm 包（建议使用 `ng-packagr` 编译为标准 Angular 包）：
+
+`package.json` 示例：
+
+```json
+{
+    "name": "@my-org/docgeni-theme-brand",
+    "version": "1.0.0",
+    "exports": {
+        ".": {
+            "types": "./index.d.ts",
+            "default": "./fesm2022/my-org-docgeni-theme-brand.mjs"
+        },
+        "./styles.css": "./styles.css"
+    },
+    "docgeni": {
+        "theme": "./fesm2022/my-org-docgeni-theme-brand.mjs",
+        "styles": ["./styles.css"]
+    },
+    "peerDependencies": {
+        "@angular/common": ">=19.0.0",
+        "@angular/core": ">=19.0.0",
+        "@angular/router": ">=19.0.0",
+        "@docgeni/template": ">=3.0.0"
+    }
+}
+```
+
+在业务仓库中安装后，直接在 `.docgenirc.ts` 配置包名即可：
+
+```ts
+export default {
+    theme: '@my-org/docgeni-theme-brand',
+};
+```
+
+> 若在 `defineTheme({ styles: [...] })` 中显式声明了 `styles`，会优先使用 `defineTheme` 中的配置；未声明时按顺序回退到 `package.json` 的 `docgeni.styles`、`style`，以及主题根目录下的 `styles.scss` / `styles.css`。
+
+## 配置优先级说明
+
+当父主题、子主题和站点 `.docgenirc.ts` 同时配置了 `themeConfig` 时，合并优先级从高到低为：
+
+1. 站点配置中的 `themeConfig`（以及 `toc` / `footer` 等显式顶层字段）
+2. 站点配置中显式指定的 `mode`（仅影响 `layout` 与 `nav.channel`）
+3. 当前自定义主题的 `themeConfig`
+4. 继承链上父主题的 `themeConfig`
+5. Docgeni 默认值
+
+样式加载顺序为：内置站点样式（`src/styles.scss`）→ 继承链中从父主题到子主题的 `styles`，保证子主题样式优先级高于父主题与内置样式。
+
+## 常用公开 API（`@docgeni/template`）
+
+- **主题定义**：`defineTheme`、`ThemeOutlet`、`DocgeniThemeDefinition`、`DocgeniThemeOutletName`、`DocgeniThemeOutlets`
+- **响应式视图上下文**：`injectViewContext()`（返回 `DocgeniViewContext`）
+- **可复用基础组件**：`Navbar`、`Sidebar`、`Footer`、`Logo`、`Search`、`LocalesSelector`、`AppearanceSwitcher`、`Home`、`DocPage`、`ComponentViewer`、`ContentViewer`、`TableOfContents`、`DocHeader`、`DocMeta`、`DocPagesLinks`
+
+如需了解更多全局配置项，请参考 [全局配置](/configuration/global#theme)。
