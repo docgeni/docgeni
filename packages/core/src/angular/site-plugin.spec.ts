@@ -718,11 +718,11 @@ describe('#site-plugin', () => {
             await writeFilesToHost(context.host, {
                 [`${DEFAULT_TEST_ROOT_PATH}/node_modules/less/package.json`]: `{"name": "less", "version": "4.2.0"}`,
                 [`${DEFAULT_TEST_ROOT_PATH}/src/styles/app.less`]: `@bg: #fff;`,
-                [`${DEFAULT_TEST_ROOT_PATH}/node_modules/ng-zorro-antd/ng-zorro-antd.less`]: `@import './style/index.less';`,
+                [`${DEFAULT_TEST_ROOT_PATH}/node_modules/@my-org/ui/styles/index.less`]: `@import './tokens.less';`,
             });
             updateContextConfig(context, {
                 build: {
-                    styles: ['src/styles/app.less', 'ng-zorro-antd/ng-zorro-antd.less'],
+                    styles: ['src/styles/app.less', '@my-org/ui/styles/index.less'],
                     inlineStyleLanguage: 'less',
                 },
             });
@@ -734,7 +734,7 @@ describe('#site-plugin', () => {
             expect(buildOptions.styles).toEqual([
                 'src/styles.scss',
                 '../../src/styles/app.less',
-                '../../node_modules/ng-zorro-antd/ng-zorro-antd.less',
+                '../../node_modules/@my-org/ui/styles/index.less',
             ]);
             expect(buildOptions.inlineStyleLanguage).toBe('less');
         });

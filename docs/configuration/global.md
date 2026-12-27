@@ -188,7 +188,7 @@ module.exports = {
                 output: 'assets/icons'
             }
         ],
-        styles: ['src/styles/app.less', 'ng-zorro-antd/ng-zorro-antd.less'],
+        styles: ['src/styles/app.less', '@my-org/ui/styles/index.less'],
         styleIncludePaths: ['src/styles'],
         inlineStyleLanguage: 'less',
         allowedCommonJsDependencies: ['some-cjs-lib'],
@@ -214,7 +214,7 @@ module.exports = {
 - 类型：`string[]`
 - 默认：`[]`
 
-追加到生成站点的全局样式文件列表，支持 `.css`、`.scss`、`.sass` 和 `.less`。可以填写相对仓库根目录的文件路径（如 `src/styles/app.less`），也可以填写 `node_modules` 中的包样式路径（如 `ng-zorro-antd/ng-zorro-antd.less`）。使用 `.less` 样式时，需先在项目中安装 `less` 开发依赖（如 `npm install -D less`）。
+追加到生成站点的全局样式文件列表，支持 `.css`、`.scss`、`.sass` 和 `.less`。可以填写相对仓库根目录的文件路径（如 `src/styles/app.less`），也可以填写 `node_modules` 中的包样式路径（如 `@my-org/ui/styles/index.less`）。使用 `.less` 样式时，需先在项目中安装 `less` 开发依赖（如 `npm install -D less`）。
 
 ### build.styleIncludePaths
 

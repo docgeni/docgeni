@@ -188,7 +188,7 @@ module.exports = {
                 output: 'assets/icons'
             }
         ],
-        styles: ['src/styles/app.less', 'ng-zorro-antd/ng-zorro-antd.less'],
+        styles: ['src/styles/app.less', '@my-org/ui/styles/index.less'],
         styleIncludePaths: ['src/styles'],
         inlineStyleLanguage: 'less',
         allowedCommonJsDependencies: ['some-cjs-lib'],
@@ -214,7 +214,7 @@ Publishes a static directory from the repository into the generated site. `input
 - Type: `string[]`
 - Default: `[]`
 
-Appends global stylesheets to the generated site. Supports `.css`, `.scss`, `.sass`, and `.less`. Entries can be repository-relative file paths (such as `src/styles/app.less`) or package stylesheet paths under `node_modules` (such as `ng-zorro-antd/ng-zorro-antd.less`). When using `.less` stylesheets, install `less` as a dev dependency first (e.g. `npm install -D less`).
+Appends global stylesheets to the generated site. Supports `.css`, `.scss`, `.sass`, and `.less`. Entries can be repository-relative file paths (such as `src/styles/app.less`) or package stylesheet paths under `node_modules` (such as `@my-org/ui/styles/index.less`). When using `.less` stylesheets, install `less` as a dev dependency first (e.g. `npm install -D less`).
 
 ### build.styleIncludePaths
 
