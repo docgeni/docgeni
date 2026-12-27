@@ -171,6 +171,7 @@ describe('Navbar & NavbarService', () => {
         const actionItems = root.querySelector('.action-items');
 
         expect(navbarEl).toBeTruthy();
+        expect(navbarEl?.classList.contains('vue')).toBe(false);
         expect(searchWrapper).toBeTruthy();
         expect(actionItems).toBeTruthy();
         expect(searchWrapper?.parentElement).toBe(navbarEl);

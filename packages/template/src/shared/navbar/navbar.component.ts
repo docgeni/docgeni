@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, OnInit, ElementRef, contentChildren, inject } from '@angular/core';
+import { Component, contentChildren, inject } from '@angular/core';
 import { NavigationService, GlobalContext } from '../../services/public-api';
 import { ThemeTemplateDef, ThemeTemplateRegistry } from '../../theme/theme-template-def';
 import { Logo } from '../logo/logo.component';
@@ -21,11 +21,10 @@ import { NavbarService } from './navbar.service';
         '[class.show]': 'showNav()',
     },
 })
-export class Navbar implements OnInit {
+export class Navbar {
     navbar = inject(NavbarService);
     global = inject(GlobalContext);
     navigationService = inject(NavigationService);
-    private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
     protected readonly templates = inject(ThemeTemplateRegistry);
     private readonly templateDefs = contentChildren(ThemeTemplateDef);
 
@@ -37,12 +36,6 @@ export class Navbar implements OnInit {
 
     constructor() {
         this.templates.bind(this.templateDefs);
-    }
-
-    ngOnInit(): void {
-        if (this.navbar.theme) {
-            this.elementRef.nativeElement.classList.add(this.navbar.theme);
-        }
     }
 
     toggleNavbar() {

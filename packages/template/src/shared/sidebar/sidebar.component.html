@@ -1,10 +1,12 @@
 @if (global.isSidebarLayout) {
   <div class="dg-sidebar-header">
+    <ng-container [ngTemplateOutlet]="templates.resolve('sidebar-header-before')" />
     <dg-logo></dg-logo>
     <a [routerLink]="['/']" class="title">{{ global.config.title }}</a>
     @if (global.config.description) {
       <span class="description">{{ global.config.description }}</span>
     }
+    <ng-container [ngTemplateOutlet]="templates.resolve('sidebar-header-after')" />
   </div>
 }
 @if (!global.actionNav && !global.searchDisabled) {

@@ -3,7 +3,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PageTitleService } from '../../services/page-title.service';
 import { NavigationService } from '../../services/public-api';
 import { TocService } from '../../services/toc.service';
-import { Footer } from '../../shared/footer/footer.component';
 import { IsComponentDocPipe } from '../../shared/pipes/nav.pipe';
 import { ThemeOutlet } from '../../theme/theme-outlet.component';
 
@@ -15,7 +14,7 @@ import { ThemeOutlet } from '../../theme/theme-outlet.component';
         '[class.dg-doc-viewer--single]': 'isSingle()',
         '[class.dg-doc-viewer--toc]': 'hasContentToc()',
     },
-    imports: [Footer, IsComponentDocPipe, ThemeOutlet],
+    imports: [IsComponentDocPipe, ThemeOutlet],
 })
 export class DocViewer implements OnInit {
     private route = inject(ActivatedRoute);

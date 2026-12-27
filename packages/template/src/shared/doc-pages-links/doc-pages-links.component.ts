@@ -1,6 +1,6 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { NavigationService } from '../../services/navigation.service';
 import { DocgeniDocPages } from '../../services/view-context';
-import { GlobalContext } from '../../services/global-context';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../icon/icon.component';
 import { TranslatePipe } from '../pipes/translate.pipe';
@@ -13,19 +13,23 @@ import { TranslatePipe } from '../pipes/translate.pipe';
     },
     imports: [RouterLink, Icon, TranslatePipe],
 })
-export class DocPagesLinks implements OnInit {
-    private globalContext = inject(GlobalContext);
+export class DocPagesLinks {
+    private navigationService = inject(NavigationService);
 
-    @Input() docPages!: DocgeniDocPages;
-    preRouterLink!: string;
-    nextRouterLink!: string;
+    readonly docPages = input<DocgeniDocPages | null | undefined>(undefined);
 
-    ngOnInit(): void {
-        if (this.docPages.pre) {
-            this.preRouterLink = `/${this.docPages.pre.path}`;
-        }
-        if (this.docPages.next) {
-            this.nextRouterLink = `/${this.docPages.next.path}`;
-        }
-    }
+    protected readonly resolvedDocPages = computed<DocgeniDocPages | null>(() => {
+        const explicit = this.docPages();
+        return explicit !== undefined ? explicit : this.navigationService.docPages();
+    });
+
+    protected readonly preRouterLink = computed(() => {
+        const pre = this.resolvedDocPages()?.pre;
+        return pre ? `/${pre.path}` : null;
+    });
+
+    protected readonly nextRouterLink = computed(() => {
+        const next = this.resolvedDocPages()?.next;
+        return next ? `/${next.path}` : null;
+    });
 }

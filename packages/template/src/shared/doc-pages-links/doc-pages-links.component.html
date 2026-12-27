@@ -1,34 +1,36 @@
-@if (docPages.pre && preRouterLink) {
-  <div class="dg-page-link">
-    <a [routerLink]="[preRouterLink]">
-      <div class="dg-page-link-icon">
-        <dg-icon iconName="arrowLeft"></dg-icon>
-      </div>
-      <div>
-        <div class="dg-page-link-label">
-          {{ 'PRE_PAGE' | dgTranslate }}
+@if (resolvedDocPages(); as pages) {
+  @if (pages.pre && preRouterLink(); as preLink) {
+    <div class="dg-page-link">
+      <a [routerLink]="[preLink]">
+        <div class="dg-page-link-icon">
+          <dg-icon iconName="arrowLeft"></dg-icon>
         </div>
-        <div class="dg-page-link-title">
-          {{ docPages.pre.title }}
+        <div>
+          <div class="dg-page-link-label">
+            {{ 'PRE_PAGE' | dgTranslate }}
+          </div>
+          <div class="dg-page-link-title">
+            {{ pages.pre.title }}
+          </div>
         </div>
-      </div>
-    </a>
-  </div>
-}
-@if (docPages.next && nextRouterLink) {
-  <div class="dg-page-link">
-    <a [routerLink]="[nextRouterLink]">
-      <div class="dg-page-link-icon">
-        <dg-icon iconName="arrowRight"></dg-icon>
-      </div>
-      <div>
-        <div class="dg-page-link-label">
-          {{ 'NEXT_PAGE' | dgTranslate }}
+      </a>
+    </div>
+  }
+  @if (pages.next && nextRouterLink(); as nextLink) {
+    <div class="dg-page-link">
+      <a [routerLink]="[nextLink]">
+        <div class="dg-page-link-icon">
+          <dg-icon iconName="arrowRight"></dg-icon>
         </div>
-        <div class="dg-page-link-title">
-          {{ docPages.next.title }}
+        <div>
+          <div class="dg-page-link-label">
+            {{ 'NEXT_PAGE' | dgTranslate }}
+          </div>
+          <div class="dg-page-link-title">
+            {{ pages.next.title }}
+          </div>
         </div>
-      </div>
-    </a>
-  </div>
+      </a>
+    </div>
+  }
 }

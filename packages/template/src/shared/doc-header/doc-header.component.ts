@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, OnDestroy, inject } from '@angular/core';
+import { Component, OnDestroy, computed, inject, input } from '@angular/core';
 import { GlobalContext, NavigationService } from '../../services/public-api';
 import { Icon } from '../icon/icon.component';
 
@@ -7,17 +7,21 @@ import { Icon } from '../icon/icon.component';
     templateUrl: './doc-header.component.html',
     imports: [Icon],
 })
-export class DocHeader implements OnInit, OnDestroy {
+export class DocHeader implements OnDestroy {
     navigationService = inject(NavigationService);
     global = inject(GlobalContext);
 
-    @Input() title!: string;
+    readonly title = input<string | undefined>(undefined);
 
-    @Input() subtitle!: string;
+    readonly subtitle = input<string | undefined>(undefined);
 
-    @Input() version?: string;
+    readonly version = input<string | undefined>(undefined);
 
-    ngOnInit(): void {}
+    protected readonly resolvedTitle = computed(() => this.title() ?? this.navigationService.docItem()?.title ?? '');
+
+    protected readonly resolvedSubtitle = computed(() => this.subtitle() ?? this.navigationService.docItem()?.subtitle);
+
+    protected readonly resolvedVersion = computed(() => this.version() ?? this.navigationService.docItem()?.version);
 
     toggleSidebar(event: Event) {
         this.navigationService.toggleSidebar();

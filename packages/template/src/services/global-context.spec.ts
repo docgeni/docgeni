@@ -116,6 +116,44 @@ describe('GlobalContext', () => {
             );
             expect(globalContext.locale).toBe('en-us');
         });
+
+        it(`should resolve locale paths and switch locale with URL rewriting`, () => {
+            const globalContext = createGlobalContext(
+                {
+                    defaultLocale: 'zh-cn',
+                    locales: [
+                        { key: 'zh-cn', name: '中文' },
+                        { key: 'en-us', name: 'English' },
+                        { key: 'ja-jp', name: '日本語' },
+                    ],
+                } as DocgeniSiteConfig,
+                { url: '/guides/intro' },
+            );
+            const location = TestBed.inject(Location);
+            const reloadSpy = vi.spyOn(globalContext, 'reloadPage').mockImplementation(() => undefined);
+
+            expect(globalContext.resolveLocalePath('en-us')).toBe('/en-us/guides/intro');
+            expect(globalContext.resolveLocalePath('zh-cn')).toBe('/guides/intro');
+
+            globalContext.switchLocale('en-us');
+            expect(globalContext.locale).toBe('en-us');
+            expect(location.path()).toBe('/en-us/guides/intro');
+            expect(reloadSpy).toHaveBeenCalledTimes(1);
+
+            globalContext.switchLocale('ja-jp', { reload: false });
+            expect(globalContext.locale).toBe('ja-jp');
+            expect(location.path()).toBe('/ja-jp/guides/intro');
+            expect(reloadSpy).toHaveBeenCalledTimes(1);
+
+            globalContext.switchLocale('zh-cn', { reload: false });
+            expect(globalContext.locale).toBe('zh-cn');
+            expect(location.path()).toBe('/guides/intro');
+
+            location.go('/');
+            expect(globalContext.resolveLocalePath('en-us')).toBe('/en-us');
+            location.go('/en-us');
+            expect(globalContext.resolveLocalePath('zh-cn')).toBe('/');
+        });
     });
 
     describe('mode', () => {
@@ -301,6 +339,34 @@ describe('GlobalContext', () => {
             expect(context.config.theme).toBe('@acme/vue-docs');
             expect(document.body.classList.contains('dg-theme-angular')).toBe(false);
             expect(document.body.classList.contains('dg-theme-acme-vue-docs')).toBe(true);
+        });
+
+        it('should preserve inherited body theme classes when switching back to a chained theme via setTheme', () => {
+            const vueChild = defineTheme({
+                name: 'brand-vue',
+                extends: 'vue',
+            });
+            const context = createGlobalContext(
+                {
+                    defaultLocale: 'zh-cn',
+                    theme: 'brand-vue',
+                } as DocgeniSiteConfig,
+                {
+                    providers: [...provideDocgeniTheme(BUILTIN_THEMES.default, BUILTIN_THEMES.vue, vueChild)],
+                },
+            );
+            expect(document.body.classList.contains('dg-theme-vue')).toBe(true);
+            expect(document.body.classList.contains('dg-theme-brand-vue')).toBe(true);
+
+            context.setTheme('angular');
+            expect(document.body.classList.contains('dg-theme-angular')).toBe(true);
+            expect(document.body.classList.contains('dg-theme-vue')).toBe(false);
+            expect(document.body.classList.contains('dg-theme-brand-vue')).toBe(false);
+
+            context.setTheme('brand-vue');
+            expect(document.body.classList.contains('dg-theme-vue')).toBe(true);
+            expect(document.body.classList.contains('dg-theme-brand-vue')).toBe(true);
+            expect(document.body.classList.contains('dg-theme-angular')).toBe(false);
         });
 
         it('should update themeConfig and body layout classes via setThemeConfig', () => {

@@ -55,6 +55,7 @@ describe('#theme-resolver', () => {
                     },
                     outlets: {
                         navbar: BrandNavbarComponent,
+                        footer: BrandFooterComponent,
                     },
                     styles: ['./styles/theme.scss'],
                 });

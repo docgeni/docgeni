@@ -11,7 +11,7 @@ import { isDocgeniLayout, isDocgeniSearchProvider, isDocItemToc } from './theme-
 export const BUILTIN_THEME_NAMES: readonly DocgeniBuiltinTheme[] = ['default', 'angular', 'vue'];
 
 const ALLOWED_THEME_KEYS = new Set(['name', 'extends', 'themeConfig', 'layout', 'outlets', 'providers', 'styles']);
-const ALLOWED_OUTLET_KEYS = new Set(['navbar', 'sidebar', 'home', 'docPage', 'componentPage']);
+const ALLOWED_OUTLET_KEYS = new Set(['navbar', 'sidebar', 'footer', 'home', 'docPage', 'componentPage']);
 const ALLOWED_THEME_CONFIG_KEYS = new Set(['layout', 'nav', 'toc', 'footer', 'search']);
 const ALLOWED_NAV_KEYS = new Set(['channel', 'action']);
 const ALLOWED_SEARCH_KEYS = new Set(['disable', 'provider']);

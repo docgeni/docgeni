@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -106,8 +107,11 @@ describe('#injectViewContext', () => {
     it('should expose unified reactive site, navigation, and toc state to custom components', () => {
         const spectator = createComponent();
         const global = spectator.inject(GlobalContext);
+        const location = spectator.inject(Location);
         const navigation = spectator.inject(NavigationService);
         const toc = spectator.inject(TocService);
+        const reloadSpy = vi.spyOn(global, 'reloadPage').mockImplementation(() => undefined);
+        const scrollSpy = vi.spyOn(toc, 'scrollToAnchor');
 
         const view = spectator.component.view;
 
@@ -138,10 +142,11 @@ describe('#injectViewContext', () => {
         expect(view.homeMeta()?.title).toBe('Home Title');
         expect(spectator.query('.home-title')?.textContent).toBe('Home Title');
         expect(view.locales).toHaveLength(2);
-        view.setLocale('zh-cn');
+        view.setLocale('zh-cn', { reload: false });
         spectator.detectChanges();
         expect(view.locale()).toBe('zh-cn');
         expect(view.isDefaultLocale()).toBe(true);
+        expect(reloadSpy).not.toHaveBeenCalled();
         expect(spectator.query('.locale')?.textContent).toBe('zh-cn');
         expect(spectator.query('.default-locale')?.textContent).toBe('true');
         expect(view.channels().map((item) => item.path)).toEqual(['guides', 'components']);
@@ -174,10 +179,13 @@ describe('#injectViewContext', () => {
         expect(view.isDark()).toBe(true);
         expect(spectator.query('.dark')?.textContent).toBe('true');
 
+        location.go('/guides/intro');
         view.setLocale('en-us');
         spectator.detectChanges();
         expect(view.locale()).toBe('en-us');
         expect(view.isDefaultLocale()).toBe(false);
+        expect(location.path()).toBe('/en-us/guides/intro');
+        expect(reloadSpy).toHaveBeenCalledTimes(1);
         expect(spectator.query('.locale')?.textContent).toBe('en-us');
         expect(spectator.query('.default-locale')?.textContent).toBe('false');
 
@@ -214,9 +222,11 @@ describe('#injectViewContext', () => {
         view.closeSidebar();
         expect(view.showSidebar()).toBe(false);
 
-        // TOC state
+        // TOC state & scroll helper
         expect(view.tocLinks()).toEqual([]);
         expect(view.hasContentToc()).toBe(false);
+        view.scrollToAnchor('overview');
+        expect(scrollSpy).toHaveBeenCalledWith('overview');
         expect(toc).toBeTruthy();
 
         // Singleton store across injection calls

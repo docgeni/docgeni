@@ -27,7 +27,7 @@ Sets the site theme. Accepts a built-in theme name, a local theme path, or an np
 - `default`: Default theme with a white navbar background. Sidebar, table of contents, and document styles stay as they are now
 - `angular`: Angular documentation style for the navbar, sidebar, table of contents, code blocks, tabs, alerts, and heading links. Code uses the bundled `DM Mono` font, shell commands show a `$` prompt, and `code-group` / example source tabs use gradient active indicators
 - `vue`: VitePress / Vue documentation style with Vue green brand accents, built-in light and dark appearances, hover `#` heading anchors, VitePress-style code groups and alerts, plus matching component doc and OpenAPI styles. Defaults `themeConfig` to `layout: 'sidebar'`, `nav: { channel: true, action: true }`, and `toc: 'content'` (overridable via `themeConfig`)
-- Local path (e.g. `'./.docgeni/theme'`) or npm package name (e.g. `'@my-org/docgeni-theme'`): Loads a custom theme that can extend a built-in theme and override styles, outlets, or the full page layout. See [Custom Theme](/en-us/guides/advance/custom-theme) for details
+- Local path (e.g. `'./.docgeni/theme'`) or npm package name (e.g. `'@my-org/docgeni-theme'`): Loads a custom theme that can extend a built-in theme and override styles, inject template slots via `<dg-layout>` and `ThemeTemplateDef`, replace individual `outlets`, or swap the full page layout. See [Custom Theme](/en-us/guides/advance/custom-theme) for details
 
 ## themeConfig
 
@@ -261,21 +261,21 @@ Under the dev server, unknown routes display the 404 page, but the dev server's 
 - Type: `string`
 - Default: `.docgeni/public`
 
-The directory for custom site assets. Docgeni copies `index.html`, `favicon.ico`, `styles.scss`, `assets`, `.browserslistrc`, and `tsconfig.json` from this directory into the site directory to customize the site appearance and configuration. See [Customize Site](/guides/advance/customize) for details.
+The directory for custom site assets. Docgeni copies `index.html`, `favicon.ico`, `styles.scss`, `assets`, `.browserslistrc`, and `tsconfig.json` from this directory into the site directory to customize the site appearance and configuration. See [Customize Site](/en-us/guides/advance/customize) for details.
 
 ## componentsDir <label>1.1.0+</label>
 
 - Type: `string`
 - Default: `.docgeni/components`
 
-The directory for custom built-in components. See [Custom Built-in Components](/guides/basic/built-in-components#custom-built-in-components).
+The directory for custom built-in components. See [Custom Built-in Components](/en-us/guides/basic/built-in-components#custom-built-in-components).
 
 ## siteProjectName
 
 - Type: `string`
 - Default: `null`
 
-The project name of a custom Angular site. In addition to the default documentation and examples, you can create a site project in the repository and set its name here. Docgeni will sync the generated documentation and examples into that project. See [Customize Site](/guides/advance/customize) for details.
+The project name of a custom Angular site. In addition to the default documentation and examples, you can create a site project in the repository and set its name here. Docgeni will sync the generated documentation and examples into that project. See [Customize Site](/en-us/guides/advance/customize) for details.
 
 ## defaultLocale
 

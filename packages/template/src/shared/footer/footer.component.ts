@@ -1,25 +1,35 @@
-import { Component, OnInit, HostBinding, ElementRef, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, contentChildren, inject } from '@angular/core';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { GlobalContext } from '../../services/global-context';
+import { ThemeTemplateDef, ThemeTemplateRegistry } from '../../theme/theme-template-def';
 
 @Component({
     selector: 'dg-footer',
     templateUrl: './footer.component.html',
+    providers: [ThemeTemplateRegistry],
+    imports: [NgTemplateOutlet],
     host: {
         class: 'dg-footer',
+        '[class.dg-hidden]': 'isHidden()',
     },
 })
-export class Footer implements OnInit {
+export class Footer {
     private global = inject(GlobalContext);
-    private elementRef = inject(ElementRef);
+    private sanitizer = inject(DomSanitizer);
+    protected readonly templates = inject(ThemeTemplateRegistry);
+    private readonly templateDefs = contentChildren(ThemeTemplateDef);
 
-    @HostBinding(`class.dg-hidden`) isHide = true;
+    protected readonly safeFooterHtml = computed<SafeHtml | null>(() => {
+        const html = this.global.footerHtml;
+        return html ? this.sanitizer.bypassSecurityTrustHtml(html) : null;
+    });
 
-    ngOnInit(): void {
-        if (this.global.footerHtml) {
-            this.elementRef.nativeElement.innerHTML = this.global.footerHtml;
-            this.isHide = false;
-        } else {
-            this.isHide = true;
-        }
+    protected readonly isHidden = computed(
+        () => !this.global.footerHtml && !this.templates.resolve('footer-before') && !this.templates.resolve('footer-after'),
+    );
+
+    constructor() {
+        this.templates.bind(this.templateDefs);
     }
 }
