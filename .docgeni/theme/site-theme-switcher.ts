@@ -14,7 +14,7 @@ import {
     provideAppInitializer,
     signal,
 } from '@angular/core';
-import { DocgeniThemeConfig, injectViewContext } from '@docgeni/template';
+import { injectViewContext } from '@docgeni/template';
 
 export type DocgeniSiteThemeName = 'default' | 'angular' | 'vue' | 'react';
 
@@ -22,7 +22,6 @@ interface SiteThemeOption {
     key: DocgeniSiteThemeName;
     label: string;
     swatch: string;
-    themeConfig: DocgeniThemeConfig;
 }
 
 const SITE_THEME_STORAGE_KEY = 'docgeni-site-theme';
@@ -32,25 +31,21 @@ const SITE_THEME_OPTIONS: SiteThemeOption[] = [
         key: 'default',
         label: 'Default',
         swatch: '#6698ff',
-        themeConfig: { layout: 'site', nav: { channel: true, action: true } },
     },
     {
         key: 'angular',
         label: 'Angular',
         swatch: '#dd0031',
-        themeConfig: { layout: 'site', nav: { channel: true, action: true } },
     },
     {
         key: 'vue',
         label: 'Vue',
         swatch: '#42b883',
-        themeConfig: { layout: 'sidebar', nav: { channel: true, action: true } },
     },
     {
         key: 'react',
         label: 'React',
         swatch: '#087ea4',
-        themeConfig: { layout: 'site', nav: { channel: true, action: true } },
     },
 ];
 
@@ -78,11 +73,7 @@ export function provideSiteThemeRestore(): EnvironmentProviders {
         const injector = inject(Injector);
         const cached = getCachedSiteTheme();
         if (cached) {
-            const option = SITE_THEME_OPTIONS.find((item) => item.key === cached);
             view.setTheme(cached);
-            if (option) {
-                view.setThemeConfig(option.themeConfig);
-            }
         }
         afterNextRender(
             () => {
@@ -204,11 +195,7 @@ export class SiteThemeSwitcher implements OnInit {
     }
 
     private applyTheme(theme: DocgeniSiteThemeName): void {
-        const option = this.options.find((item) => item.key === theme);
         this.view.setTheme(theme);
-        if (option) {
-            this.view.setThemeConfig(option.themeConfig);
-        }
     }
 
     @HostListener('document:click', ['$event'])
