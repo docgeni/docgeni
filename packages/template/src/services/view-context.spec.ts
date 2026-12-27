@@ -21,7 +21,7 @@ import { injectViewContext } from './view-context';
         <span class="layout">{{ view.layout() }}</span>
         <span class="channel-nav">{{ view.channelNav() }}</span>
         <span class="action-nav">{{ view.actionNav() }}</span>
-        <span class="search-disabled">{{ view.searchDisabled() }}</span>
+        <span class="search-enabled">{{ view.searchEnabled() }}</span>
         <span class="footer-html">{{ view.footerHtml() }}</span>
         <span class="home-title">{{ view.homeMeta()?.title }}</span>
         <span class="doc-title">{{ view.docItem()?.title }}</span>
@@ -131,7 +131,8 @@ describe('#injectViewContext', () => {
         expect(view.layout()).toBe('site');
         expect(view.channelNav()).toBe(true);
         expect(view.actionNav()).toBe(true);
-        expect(view.searchDisabled()).toBe(false);
+        expect(view.searchEnabled()).toBe(true);
+        expect(view.showLocales).toBe(true);
         expect(view.appearanceEnabled).toBe(true);
         expect(view.footerHtml()).toBe('<p>Footer</p>');
         expect(view.homeMeta()?.title).toBe('Home Title');
@@ -197,12 +198,12 @@ describe('#injectViewContext', () => {
         expect(view.layout()).toBe('sidebar');
         expect(view.channelNav()).toBe(false);
         expect(view.actionNav()).toBe(false);
-        expect(view.searchDisabled()).toBe(true);
+        expect(view.searchEnabled()).toBe(false);
         expect(view.footerHtml()).toBe('<p>Custom Footer</p>');
         expect(spectator.query('.layout')?.textContent).toBe('sidebar');
         expect(spectator.query('.channel-nav')?.textContent).toBe('false');
         expect(spectator.query('.action-nav')?.textContent).toBe('false');
-        expect(spectator.query('.search-disabled')?.textContent).toBe('true');
+        expect(spectator.query('.search-enabled')?.textContent).toBe('false');
         expect(spectator.query('.footer-html')?.textContent).toBe('<p>Custom Footer</p>');
         // Switching off channelNav reactively switches sidebarMenus to full navs
         expect(view.sidebarMenus()).toHaveLength(2);

@@ -25,6 +25,8 @@ export interface DocgeniViewContext {
     readonly config: DocgeniSiteConfig;
     /** Configured site locales */
     readonly locales: Locale[];
+    /** Whether locale switcher should be shown (more than one locale configured) */
+    readonly showLocales: boolean;
     /** Whether appearance switching is enabled */
     readonly appearanceEnabled: boolean;
 
@@ -46,8 +48,8 @@ export interface DocgeniViewContext {
     readonly channelNav: Signal<boolean>;
     /** Whether top navbar action bar is enabled */
     readonly actionNav: Signal<boolean>;
-    /** Whether search is disabled */
-    readonly searchDisabled: Signal<boolean>;
+    /** Whether search is enabled */
+    readonly searchEnabled: Signal<boolean>;
     /** Footer HTML string, if configured */
     readonly footerHtml: Signal<string | undefined>;
     /** Homepage metadata (hero, features, contentPath) */
@@ -114,7 +116,7 @@ class DocgeniViewContextStore implements DocgeniViewContext {
     readonly layout = computed(() => this.global.layout);
     readonly channelNav = computed(() => this.global.channelNav);
     readonly actionNav = computed(() => this.global.actionNav);
-    readonly searchDisabled = computed(() => this.global.searchDisabled);
+    readonly searchEnabled = computed(() => !this.global.searchDisabled);
     readonly footerHtml = computed(() => this.global.footerHtml);
     readonly homeMeta = computed(() => this.global.homeMeta);
 
@@ -142,6 +144,10 @@ class DocgeniViewContextStore implements DocgeniViewContext {
 
     get locales(): Locale[] {
         return this.global.config.locales ?? [];
+    }
+
+    get showLocales(): boolean {
+        return this.locales.length > 1;
     }
 
     get appearanceEnabled(): boolean {
