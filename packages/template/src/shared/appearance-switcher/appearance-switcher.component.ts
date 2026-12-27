@@ -6,14 +6,14 @@ import { Icon } from '../icon/icon.component';
 import { TranslatePipe } from '../pipes/translate.pipe';
 
 @Component({
-    selector: 'dg-themes-selector',
-    templateUrl: './themes-selector.component.html',
+    selector: 'dg-appearance-switcher',
+    templateUrl: './appearance-switcher.component.html',
     imports: [NgClass, Icon, TranslatePipe],
     host: {
-        class: 'dg-themes-selector',
+        class: 'dg-appearance-switcher',
     },
 })
-export class ThemesSelector implements OnInit {
+export class AppearanceSwitcher implements OnInit {
     global = inject(GlobalContext);
 
     navigationService = inject(NavigationService);

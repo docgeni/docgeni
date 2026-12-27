@@ -6,8 +6,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { HttpClient, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { Location } from '@angular/common';
-import { PLATFORM_ID, Provider } from '@angular/core';
-import { DOCGENI_THEME } from '../theme/theme';
+import { EnvironmentProviders, PLATFORM_ID, Provider } from '@angular/core';
+import { BUILTIN_THEMES, defineTheme, DOCGENI_THEME, provideDocgeniTheme } from '../theme/theme';
 
 describe('GlobalContext', () => {
     let spectator: SpectatorHttp<GlobalContext>;
@@ -28,7 +28,7 @@ describe('GlobalContext', () => {
         config: Partial<DocgeniSiteConfig>,
         options?: {
             url?: string;
-            providers?: Provider[];
+            providers?: Array<Provider | EnvironmentProviders>;
         },
     ) {
         TestBed.resetTestingModule();
@@ -189,6 +189,61 @@ describe('GlobalContext', () => {
             } as DocgeniSiteConfig);
             expect(sanitizedContext.theme).toBe('acme-docgeni-theme');
             expect(document.body.classList.contains('dg-theme-acme-docgeni-theme')).toBe(true);
+        });
+
+        it('should apply inherited body theme classes from DOCGENI_THEME_CHAIN', () => {
+            const vueChild = defineTheme({
+                name: 'brand-vue',
+                extends: 'vue',
+            });
+            const vueContext = createGlobalContext(
+                {
+                    defaultLocale: 'zh-cn',
+                    theme: 'brand-vue',
+                } as DocgeniSiteConfig,
+                {
+                    providers: [...provideDocgeniTheme(BUILTIN_THEMES.default, BUILTIN_THEMES.vue, vueChild)],
+                },
+            );
+            expect(vueContext.theme).toBe('brand-vue');
+            expect(document.body.classList.contains('dg-theme-vue')).toBe(true);
+            expect(document.body.classList.contains('dg-theme-brand-vue')).toBe(true);
+            expect(document.body.classList.contains('dg-theme-default')).toBe(false);
+
+            document.body.className = '';
+            const defaultChild = defineTheme({
+                name: 'brand-default',
+                extends: 'default',
+            });
+            createGlobalContext(
+                {
+                    defaultLocale: 'zh-cn',
+                    theme: 'brand-default',
+                } as DocgeniSiteConfig,
+                {
+                    providers: [...provideDocgeniTheme(BUILTIN_THEMES.default, defaultChild)],
+                },
+            );
+            expect(document.body.classList.contains('dg-theme-default')).toBe(true);
+            expect(document.body.classList.contains('dg-theme-brand-default')).toBe(true);
+
+            document.body.className = '';
+            const unnamedAngularChild = defineTheme({
+                extends: 'angular',
+            });
+            const angularContext = createGlobalContext(
+                {
+                    defaultLocale: 'zh-cn',
+                    theme: 'my-angular-theme',
+                } as DocgeniSiteConfig,
+                {
+                    providers: [...provideDocgeniTheme(BUILTIN_THEMES.default, BUILTIN_THEMES.angular, unnamedAngularChild)],
+                },
+            );
+            expect(angularContext.theme).toBe('my-angular-theme');
+            expect(document.body.classList.contains('dg-theme-angular')).toBe(true);
+            expect(document.body.classList.contains('dg-theme-my-angular-theme')).toBe(true);
+            expect(document.body.classList.contains('dg-theme-default')).toBe(false);
         });
 
         it('should resolve themeConfig.search defaults and overrides', () => {

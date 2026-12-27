@@ -554,5 +554,79 @@ describe('#site-plugin', () => {
                 '../../node_modules/docgeni-theme-demo/styles.css',
             ]);
         });
+
+        it('should preserve local theme globs when publicDir contains a commented tsconfig.json', async () => {
+            await writeFilesToHost(context.host, {
+                [`${DEFAULT_TEST_ROOT_PATH}/my-theme/index.ts`]: `
+                    export default {
+                        name: 'my-theme',
+                        extends: 'vue',
+                        styles: ['./theme.scss'],
+                    };
+                `,
+                [`${DEFAULT_TEST_ROOT_PATH}/my-theme/theme.scss`]: `.my-theme { color: green; }`,
+                [`${PUBLIC_PATH}/tsconfig.json`]: `{
+                    // custom public tsconfig with comments
+                    "extends": "./tsconfig.json",
+                    "compilerOptions": {
+                        "outDir": "./out-tsc/app",
+                        "types": []
+                    },
+                    "include": ["src/**/*.ts"],
+                    "exclude": ["src/**/*.spec.ts"]
+                }`,
+            });
+            updateContextConfig(context, { theme: './my-theme' });
+
+            await context.hooks.beforeRun.promise();
+
+            const tsconfig = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/tsconfig.app.json`));
+            expect(tsconfig.include).toEqual(['src/**/*.ts', '../../my-theme/**/*.ts']);
+            expect(tsconfig.exclude).toEqual(['src/**/*.spec.ts', '../../my-theme/**/*.spec.ts']);
+
+            const angularJson = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/angular.json`));
+            expect(angularJson.projects.site.architect.build.options.styles).toEqual(['src/styles.scss', '../../my-theme/theme.scss']);
+        });
+
+        it('should re-apply local theme globs when publicDir/tsconfig.json changes in watch mode', async () => {
+            const watchAggregated$ = new Subject<fs.HostWatchEvent[]>();
+            await writeFilesToHost(context.host, {
+                [`${DEFAULT_TEST_ROOT_PATH}/my-theme.ts`]: `
+                    export default {
+                        name: 'single-file-theme',
+                        extends: 'default',
+                    };
+                `,
+                [`${PUBLIC_PATH}/tsconfig.json`]: JSON.stringify({
+                    include: ['src/**/*.ts'],
+                    exclude: ['src/**/*.spec.ts'],
+                }),
+            });
+            updateContext(context, { watch: true });
+            updateContextConfig(context, { theme: './my-theme.ts' });
+            spyOn(context.host, 'watchAggregated').and.returnValue(watchAggregated$.asObservable());
+
+            await context.hooks.beforeRun.promise();
+
+            await writeFilesToHost(context.host, {
+                [`${PUBLIC_PATH}/tsconfig.json`]: `{
+                    /* updated in watch mode */
+                    "include": ["src/**/*.ts", "src/extra.ts"],
+                    "exclude": ["src/**/*.spec.ts"]
+                }`,
+            });
+            watchAggregated$.next([
+                {
+                    type: toolkit.fs.HostWatchEventType.Changed,
+                    path: toolkit.path.normalize(`${PUBLIC_PATH}/tsconfig.json`),
+                    time: new Date(),
+                },
+            ]);
+
+            await toolkit.utils.wait(200);
+
+            const tsconfig = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/tsconfig.app.json`));
+            expect(tsconfig.include).toEqual(['src/**/*.ts', 'src/extra.ts', '../../my-theme.ts']);
+        });
     });
 });

@@ -5,14 +5,14 @@ import { RouterLink } from '@angular/router';
 import { Icon } from '../icon/icon.component';
 import { Search } from '../search/search.component';
 import { LocalesSelector } from '../locales-selector/locales-selector.component';
-import { ThemesSelector } from '../themes-selector/themes-selector.component';
+import { AppearanceSwitcher } from '../appearance-switcher/appearance-switcher.component';
 import { NavbarNav } from './navbar-nav.component';
 import { NavbarService } from './navbar.service';
 
 @Component({
     selector: 'dg-navbar',
     templateUrl: './navbar.component.html',
-    imports: [Logo, RouterLink, Icon, NavbarNav, Search, LocalesSelector, ThemesSelector],
+    imports: [Logo, RouterLink, Icon, NavbarNav, Search, LocalesSelector, AppearanceSwitcher],
     host: {
         class: 'dg-navbar',
         '[class.show]': 'showNav()',

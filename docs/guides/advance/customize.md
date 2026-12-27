@@ -3,7 +3,7 @@ title: 自定义站点
 order: 20
 ---
 
-Docgeni 会在构建时自动生成文档站点（默认输出到 `.docgeni/site`），你**不必**从零搭建 Angular 工程。若需扩展站点能力，在 **`.docgeni`** 下准备三个可选目录即可，分别对应三类自定义：
+Docgeni 会在构建时自动生成文档站点（默认输出到 `.docgeni/site`），你**不必**从零搭建 Angular 工程。若需定制站点外观、替换导航栏/侧栏等插槽或整页布局，推荐优先使用 [自定义主题](/guides/advance/custom-theme)；若需扩展静态资源、内置组件或全局 providers，在 **`.docgeni`** 下准备三个可选目录即可，分别对应三类自定义：
 
 ```
 .docgeni/

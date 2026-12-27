@@ -1,11 +1,11 @@
 import { defineTheme } from '@docgeni/template';
-import { DocgeniCustomNavbarComponent } from './custom-navbar.component';
+import { DocgeniCustomNavbar } from './custom-navbar.component';
 
 export default defineTheme({
-    name: 'default',
+    name: 'my-custom',
     extends: 'default',
     outlets: {
-        navbar: DocgeniCustomNavbarComponent,
+        navbar: DocgeniCustomNavbar,
     },
     styles: ['./styles.scss'],
 });

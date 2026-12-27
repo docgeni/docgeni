@@ -31,6 +31,7 @@ export interface DocgeniThemeDefinition {
 }
 
 export const DOCGENI_THEME = new InjectionToken<DocgeniThemeDefinition>('DOCGENI_THEME');
+export const DOCGENI_THEME_CHAIN = new InjectionToken<readonly string[]>('DOCGENI_THEME_CHAIN');
 export const THEME_LAYOUT = new InjectionToken<Type<unknown>>('DOCGENI_THEME_LAYOUT');
 
 export function defineTheme(theme: DocgeniThemeDefinition): DocgeniThemeDefinition {
@@ -71,6 +72,8 @@ export function mergeDocgeniThemes(...themes: Array<DocgeniThemeDefinition | und
         }
         if (theme.name) {
             merged.name = theme.name;
+        } else {
+            delete merged.name;
         }
         if (theme.themeConfig) {
             merged.themeConfig = {
@@ -113,12 +116,24 @@ export function mergeDocgeniThemes(...themes: Array<DocgeniThemeDefinition | und
 
 export function provideDocgeniTheme(...themes: Array<DocgeniThemeDefinition | undefined | null>): Array<Provider | EnvironmentProviders> {
     const resolved = mergeDocgeniThemes(...themes);
+    const themeChain: string[] = [];
+    for (const theme of themes) {
+        if (theme?.name && !themeChain.includes(theme.name)) {
+            themeChain.push(theme.name);
+        }
+    }
     const result: Array<Provider | EnvironmentProviders> = [
         {
             provide: DOCGENI_THEME,
             useValue: resolved,
         },
     ];
+    if (themeChain.length > 0) {
+        result.push({
+            provide: DOCGENI_THEME_CHAIN,
+            useValue: themeChain,
+        });
+    }
     if (resolved.outlets && Object.keys(resolved.outlets).length > 0) {
         result.push({
             provide: THEME_OUTLETS,

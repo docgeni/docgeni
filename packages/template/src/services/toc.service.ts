@@ -122,7 +122,8 @@ export class TocService {
     }
 
     initializeScrollContainer(scrollContainerSelector: string) {
-        this.scrollContainer = scrollContainerSelector ? (this.document.querySelector(scrollContainerSelector) as HTMLElement) : window;
+        this.scrollContainer =
+            (scrollContainerSelector ? (this.document.querySelector(scrollContainerSelector) as HTMLElement | null) : null) ?? window;
 
         Promise.resolve().then(() => {
             if (this.scrollContainer) {

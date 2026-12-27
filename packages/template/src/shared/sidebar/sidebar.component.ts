@@ -12,12 +12,23 @@ import { Label } from '../label/label.component';
 import { TableOfContents } from '../toc/toc.component';
 import { Search } from '../search/search.component';
 import { LocalesSelector } from '../locales-selector/locales-selector.component';
-import { ThemesSelector } from '../themes-selector/themes-selector.component';
+import { AppearanceSwitcher } from '../appearance-switcher/appearance-switcher.component';
 
 @Component({
     selector: 'dg-sidebar',
     templateUrl: './sidebar.component.html',
-    imports: [Logo, RouterLink, NgTemplateOutlet, Icon, RouterLinkActive, Label, TableOfContents, Search, LocalesSelector, ThemesSelector],
+    imports: [
+        Logo,
+        RouterLink,
+        NgTemplateOutlet,
+        Icon,
+        RouterLinkActive,
+        Label,
+        TableOfContents,
+        Search,
+        LocalesSelector,
+        AppearanceSwitcher,
+    ],
 })
 export class Sidebar implements OnInit {
     global = inject(GlobalContext);

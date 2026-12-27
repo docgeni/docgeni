@@ -13,7 +13,8 @@ export { DocgeniBuiltInComponent, type BuiltInComponentDef } from './built-in/bu
 export { addBuiltInComponents } from './built-in/built-in-components';
 
 // Theme System
-export { defineTheme, type DocgeniThemeDefinition, type DocgeniThemeOutlets } from './theme/theme';
+export { defineTheme, type DocgeniThemeDefinition, type DocgeniThemeOutletName, type DocgeniThemeOutlets } from './theme/theme';
+export { ThemeOutlet } from './theme/theme-outlet.component';
 
 // Public Components
 export { Navbar } from './shared/navbar/navbar.component';
@@ -22,7 +23,7 @@ export { Footer } from './shared/footer/footer.component';
 export { Logo } from './shared/logo/logo.component';
 export { Search } from './shared/search/search.component';
 export { LocalesSelector } from './shared/locales-selector/locales-selector.component';
-export { ThemesSelector } from './shared/themes-selector/themes-selector.component';
+export { AppearanceSwitcher } from './shared/appearance-switcher/appearance-switcher.component';
 export { ContentViewer } from './shared/content-viewer/content-viewer.component';
 export { TableOfContents } from './shared/toc/toc.component';
 export { DocHeader } from './shared/doc-header/doc-header.component';

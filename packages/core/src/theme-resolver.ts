@@ -426,6 +426,7 @@ export class ThemeResolver {
 
         const baseChain = parsed.extends ? await this.resolveChain(parsed.extends, pkgDir, nextVisited) : [];
         const derivedName = parsed.name || sanitizeThemeName(pkgJson.name || pkgName);
+        const packageImportSpecifier = resolvePackageImportSpecifier(specifier, pkgName, subpath, pkgDir, pkgJson, entryPath);
 
         return [
             ...baseChain,
@@ -434,7 +435,7 @@ export class ThemeResolver {
                 kind: 'package',
                 name: derivedName,
                 entryPath,
-                packageImportSpecifier: specifier,
+                packageImportSpecifier,
                 rootDir: pkgDir,
                 themeConfig: parsed.themeConfig,
                 styles,
@@ -728,6 +729,47 @@ function parsePackageSpecifier(specifier: string): { pkgName: string; subpath: s
     const pkgName = parts[0];
     const subpath = parts.length > 1 ? `./${parts.slice(1).join('/')}` : '.';
     return { pkgName, subpath };
+}
+
+function resolvePackageImportSpecifier(
+    specifier: string,
+    pkgName: string,
+    subpath: string,
+    pkgDir: string,
+    pkgJson: PackageJsonShape,
+    entryPath: string,
+): string {
+    if (subpath !== '.' || !pkgJson.docgeni?.theme) {
+        return specifier;
+    }
+    const normalizedEntry = toolkit.path.normalize(entryPath);
+    const defaultExport = resolveExportTarget(pkgJson.exports, '.');
+    const standardEntries = [defaultExport, pkgJson.fesm2022, pkgJson.esm2022, pkgJson.module, pkgJson.main]
+        .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+        .map((item) => toolkit.path.normalize(toolkit.path.resolve(pkgDir, item)));
+
+    if (standardEntries.includes(normalizedEntry)) {
+        return specifier;
+    }
+
+    if (pkgJson.exports && typeof pkgJson.exports === 'object') {
+        const record = pkgJson.exports as Record<string, unknown>;
+        for (const [key, value] of Object.entries(record)) {
+            if (!key.startsWith('./')) {
+                continue;
+            }
+            const target = pickConditionTarget(value);
+            if (target && toolkit.path.normalize(toolkit.path.resolve(pkgDir, target)) === normalizedEntry) {
+                return `${pkgName}/${key.slice(2)}`;
+            }
+        }
+    }
+
+    const relEntry = toolkit.path.normalize(toolkit.path.relative(pkgDir, normalizedEntry));
+    if (relEntry && !relEntry.startsWith('..')) {
+        return `${pkgName}/${relEntry}`;
+    }
+    return specifier;
 }
 
 function resolveExportTarget(exportsField: unknown, subpath: string): string | undefined {

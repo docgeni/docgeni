@@ -59,6 +59,4 @@
     }
 }
 
-.dg-theme-default {
-    @include dg-locales-selector-theme(inherit, rgba($color: variables.$dg-text-color, $alpha: 0.8));
-}
+@include dg-locales-selector-theme(inherit, rgba($color: variables.$dg-text-color, $alpha: 0.8));
