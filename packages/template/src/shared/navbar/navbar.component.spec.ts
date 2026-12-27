@@ -181,8 +181,19 @@ describe('Navbar & NavbarService', () => {
         expect(actionItems?.querySelector('dg-appearance-switcher')).toBeTruthy();
         expect(actionItems?.querySelector('a[href="https://github.com/docgeni/docgeni"]')).toBeTruthy();
         expect(root.querySelector('.navbar-brand')).toBeNull();
-        expect(root.querySelector('.sidebar-toggler')).toBeTruthy();
+        const sidebarToggler = root.querySelector('.sidebar-toggler');
+        const navbarToggler = root.querySelector('.navbar-toggler');
+        expect(sidebarToggler).toBeTruthy();
+        expect(sidebarToggler?.classList.contains('dg-btn-primary')).toBe(false);
+        expect(navbarToggler).toBeTruthy();
+        expect(navbarToggler?.classList.contains('dg-btn-primary')).toBe(false);
+        expect(navbarToggler?.getAttribute('aria-expanded')).toBe('false');
         expect(root.querySelector('dg-navbar-nav.nav')).toBeTruthy();
+
+        (navbarToggler as HTMLButtonElement).click();
+        fixture.detectChanges();
+        expect(navbarEl?.classList.contains('show')).toBe(true);
+        expect(navbarToggler?.getAttribute('aria-expanded')).toBe('true');
     });
 
     it('should respect themeConfig overrides on vue theme navbar layout', () => {

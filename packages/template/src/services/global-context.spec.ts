@@ -157,24 +157,36 @@ describe('GlobalContext', () => {
     });
 
     describe('mode', () => {
-        it(`should set mode from site config`, () => {
+        beforeEach(() => {
+            document.body.className = '';
+        });
+
+        afterEach(() => {
+            document.body.className = '';
+            window.localStorage.clear();
+        });
+
+        it(`should set layout class from site config mode without adding dg-mode-* classes`, () => {
             const globalContext = createGlobalContext({
                 defaultLocale: 'zh-cn',
                 mode: 'full',
             } as DocgeniSiteConfig);
             expect(globalContext.config.mode).toBe('full');
-            expect(document.documentElement.classList.contains(`dg-mode-full`));
+            expect(document.body.classList.contains('dg-layout-site')).toBe(true);
+            expect(document.body.classList.contains('dg-mode-full')).toBe(false);
         });
 
-        it(`should set mode from cache`, () => {
+        it(`should set layout class from cached mode without adding dg-mode-* classes`, () => {
             window.localStorage.setItem('docgeni-mode', 'lite');
             const globalContext = createGlobalContext({
                 defaultLocale: 'zh-cn',
                 mode: 'full',
             } as DocgeniSiteConfig);
             expect(globalContext.config.mode).toBe('lite');
-            expect(document.documentElement.classList.contains(`dg-mode-lite`));
-            window.localStorage.clear();
+            expect(document.body.classList.contains('dg-layout-sidebar')).toBe(true);
+            expect(document.body.classList.contains('dg-layout-site')).toBe(false);
+            expect(document.body.classList.contains('dg-mode-lite')).toBe(false);
+            expect(document.body.classList.contains('dg-mode-full')).toBe(false);
         });
     });
 

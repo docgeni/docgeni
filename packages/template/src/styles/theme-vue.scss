@@ -266,14 +266,18 @@ body.dg-theme-vue {
             margin-right: 12px;
             border: 1px solid var(--vp-c-divider);
             border-radius: 8px;
-            background-color: transparent;
+            background-color: var(--vp-c-bg-soft);
             color: var(--vp-c-text-1);
 
             &:hover {
                 border-color: var(--vp-c-brand-1);
                 color: var(--vp-c-brand-1);
-                background-color: var(--vp-c-bg-soft);
+                background-color: var(--vp-c-brand-soft);
                 box-shadow: none;
+            }
+
+            &:focus-visible {
+                box-shadow: 0 0 0 2px var(--vp-c-brand-soft);
             }
         }
 
@@ -393,7 +397,6 @@ body.dg-theme-vue {
             order: 5;
             position: relative;
             flex: 0 0 auto;
-            display: flex;
             align-items: center;
             gap: 4px;
 
@@ -445,15 +448,25 @@ body.dg-theme-vue {
             margin-left: 8px;
             border: 1px solid var(--vp-c-divider);
             border-radius: 8px;
-            background-color: transparent;
+            background-color: var(--vp-c-bg-soft);
             color: var(--vp-c-text-1);
 
             &:hover {
                 border-color: var(--vp-c-brand-1);
                 color: var(--vp-c-brand-1);
-                background-color: var(--vp-c-bg-soft);
+                background-color: var(--vp-c-brand-soft);
                 box-shadow: none;
             }
+
+            &:focus-visible {
+                box-shadow: 0 0 0 2px var(--vp-c-brand-soft);
+            }
+        }
+
+        &.show .navbar-toggler {
+            border-color: var(--vp-c-brand-1);
+            color: var(--vp-c-brand-1);
+            background-color: var(--vp-c-brand-soft);
         }
 
         @include breakpoints.dg-media-breakpoint-down('md') {
@@ -465,10 +478,13 @@ body.dg-theme-vue {
                 margin-right: 12px;
             }
 
-            .navbar-search {
-                flex: 1 1 auto;
+            &:not(.show):not(:has(dg-navbar-nav)) .navbar-search {
+                order: 2;
+                flex: 1 1 96px;
                 width: auto;
+                min-width: 0;
                 max-width: 180px;
+                margin: 0;
             }
 
             &:has(dg-navbar-nav) .action-items {
@@ -481,33 +497,74 @@ body.dg-theme-vue {
             }
 
             dg-navbar-nav.nav {
-                order: 10;
+                order: 11;
+                flex: 0 0 100%;
+                width: 100%;
                 align-items: stretch;
+                gap: 2px;
+                margin: 4px 0 8px;
 
                 > a,
                 .nav-dropdown-trigger {
                     height: auto;
-                    padding: 8px 12px;
-                    border-radius: 6px;
+                    padding: 10px 12px;
+                    border-radius: 8px;
+                    justify-content: space-between;
+
+                    &:hover {
+                        background-color: var(--vp-c-bg-soft);
+                    }
+
+                    &.active {
+                        background-color: var(--vp-c-brand-soft);
+                    }
+                }
+
+                .nav-dropdown {
+                    &.active .nav-dropdown-trigger {
+                        background-color: var(--vp-c-brand-soft);
+                    }
+
+                    .dg-dropdown-menu {
+                        border: none;
+                        border-left: 1px solid var(--vp-c-divider);
+                        border-radius: 0;
+                        box-shadow: none;
+                        background-color: transparent;
+                        padding: 2px 0 4px 12px;
+                    }
                 }
             }
 
             &.show {
+                flex-wrap: wrap;
+                background-color: var(--vp-c-bg);
+                border-bottom-color: var(--vp-c-divider);
+                box-shadow: var(--vp-shadow-3);
+
                 .navbar-search {
-                    order: 9;
-                    flex-basis: 100%;
+                    order: 10;
+                    flex: 0 0 100%;
+                    width: 100%;
                     max-width: none;
-                    margin-top: 8px;
-                    margin-bottom: 4px;
+                    margin: 12px 0 6px;
                 }
 
                 .action-items {
-                    order: 11;
+                    order: 12;
+                    flex: 0 0 100%;
+                    width: 100%;
                     flex-direction: row;
                     flex-wrap: wrap;
-                    padding-top: 8px;
+                    justify-content: flex-start;
+                    gap: 8px;
+                    margin-left: 0;
+                    padding: 10px 0 2px;
                     border-top: 1px solid var(--vp-c-divider);
-                    width: 100%;
+
+                    .action-icon-item {
+                        margin-left: 0;
+                    }
                 }
             }
         }

@@ -45,9 +45,38 @@
         }
     }
 
+    .sidebar-toggler,
+    .navbar-toggler {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        flex: 0 0 auto;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        outline: none;
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease;
+
+        .dg-icon {
+            font-size: variables.$dg-font-size-lg;
+            line-height: 1;
+        }
+    }
+
+    .sidebar-toggler {
+        margin-right: 10px;
+    }
+
     .navbar-toggler {
         margin-left: 10px;
-        display: none;
     }
 
     .nav {
@@ -155,42 +184,130 @@
         flex-wrap: wrap;
         justify-content: space-between;
 
-        .navbar-toggler {
-            display: block;
+        .nav.nav-spacer {
+            display: none !important;
         }
 
-        .spacer,
-        .nav,
+        .sidebar-toggler {
+            order: 0;
+        }
+
+        .navbar-brand {
+            order: 1;
+            min-width: 0;
+        }
+
+        .spacer {
+            display: block;
+            order: 2;
+            flex: 1 1 auto;
+        }
+
+        .navbar-toggler {
+            display: inline-flex;
+            order: 3;
+        }
+
+        &:not(:has(dg-navbar-nav)):not(:has(.navbar-search)):not(:has(.action-items)) .navbar-toggler {
+            display: none;
+        }
+
+        dg-navbar-nav.nav,
         .navbar-search,
         .action-items {
             display: none;
         }
 
-        .nav {
-            flex-direction: column;
-            flex-basis: 100%;
-            margin-top: 8px;
-            margin-bottom: 6px;
-        }
-
         .navbar-search {
-            flex-basis: 100%;
+            order: 10;
+            flex: 0 0 100%;
             width: 100%;
             max-width: none;
-            margin-bottom: 10px;
+            min-width: 0;
+            margin: 12px 0 6px;
+        }
+
+        dg-navbar-nav.nav {
+            order: 11;
+            flex-direction: column;
+            align-items: stretch;
+            flex: 0 0 100%;
+            width: 100%;
+            gap: 2px;
+            margin: 6px 0 8px;
+
+            > a,
+            .nav-dropdown-trigger {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                box-sizing: border-box;
+                padding: 10px 12px;
+                margin-right: 0;
+                border-radius: 6px;
+            }
+
+            .nav-dropdown {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                margin-right: 0;
+
+                .dg-dropdown-menu {
+                    position: static;
+                    top: auto;
+                    left: auto;
+                    min-width: 0;
+                    width: 100%;
+                    margin: 4px 0 6px;
+                    padding: 4px 0 4px 12px;
+                    border: none;
+                    border-left: 2px solid variables.$dg-gray-200;
+                    border-radius: 0;
+                    box-shadow: none;
+                    background: transparent;
+                    box-sizing: border-box;
+
+                    &::before {
+                        display: none;
+                    }
+
+                    .dg-dropdown-item {
+                        padding: 8px 12px;
+                        border-radius: 6px;
+                    }
+                }
+            }
         }
 
         .action-items {
-            flex-direction: column;
-            align-items: flex-start;
+            order: 12;
+            flex: 0 0 100%;
+            width: 100%;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+            padding-top: 10px;
+            margin-top: 4px;
+            border-top: 1px solid variables.$dg-gray-200;
+
+            .action-icon-item {
+                margin-left: 0;
+            }
+
             .action-item {
-                margin-bottom: 10px;
+                margin-bottom: 0;
             }
         }
 
         &.show {
-            .spacer,
-            .nav,
+            border-bottom-color: variables.$dg-gray-200;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+
+            dg-navbar-nav.nav,
             .navbar-search,
             .action-items {
                 display: flex;
@@ -227,6 +344,29 @@
             variables.$dg-navbar-box-shadow-default,
             variables.$dg-navbar-color-default
         );
+
+        .sidebar-toggler,
+        .navbar-toggler {
+            color: variables.$dg-text-color;
+            background-color: variables.$dg-bg-color;
+            border-color: variables.$dg-gray-200;
+
+            &:hover {
+                color: variables.$dg-primary;
+                border-color: rgba(variables.$dg-primary, 0.45);
+                background-color: rgba(variables.$dg-primary, 0.08);
+            }
+
+            &:focus-visible {
+                box-shadow: 0 0 0 2px rgba(variables.$dg-primary, 0.2);
+            }
+        }
+
+        &.show .navbar-toggler {
+            color: variables.$dg-primary;
+            border-color: rgba(variables.$dg-primary, 0.45);
+            background-color: rgba(variables.$dg-primary, 0.1);
+        }
 
         .nav {
             > a,
