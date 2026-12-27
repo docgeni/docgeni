@@ -945,7 +945,7 @@ body.dg-theme-vue {
             border-top: none;
         }
 
-        h3:not(.dg-example-viewer h3) {
+        h3:not(.dg-example-viewer h3):not(.dg-openapi-subheading) {
             font-size: 20px;
             font-weight: 600;
             line-height: 1.4;
@@ -961,16 +961,16 @@ body.dg-theme-vue {
             margin: 24px 0 8px;
         }
 
-        p:not(.dg-example-viewer p),
-        .dg-paragraph:not(.dg-example-viewer .dg-paragraph) {
+        p:not(.dg-example-viewer p):not(.dg-openapi p),
+        .dg-paragraph:not(.dg-example-viewer .dg-paragraph):not(.dg-openapi .dg-paragraph) {
             font-size: 16px;
             line-height: 28px;
             margin: 0 0 16px;
             color: var(--vp-c-text-1);
         }
 
-        ul:not(.dg-example-viewer ul),
-        ol:not(.dg-example-viewer ol) {
+        ul:not(.dg-example-viewer ul):not(.dg-openapi ul),
+        ol:not(.dg-example-viewer ol):not(.dg-openapi ol) {
             margin: 16px 0;
             padding-left: 20px;
 
@@ -980,7 +980,7 @@ body.dg-theme-vue {
             }
         }
 
-        a:not(.dg-example-viewer a) {
+        a:not(.header-link):not(.dg-tab-link):not(.dg-example-viewer a) {
             color: var(--vp-c-brand-1);
             font-weight: 500;
             text-decoration: none;
@@ -1085,6 +1085,7 @@ body.dg-theme-vue {
             > .code-block-actions {
                 top: 10px;
                 right: 12px;
+                min-height: 34px;
 
                 .lang {
                     background: transparent;
@@ -1747,14 +1748,38 @@ body.dg-theme-vue {
             font-size: 14px;
             font-weight: 500;
             color: var(--vp-c-text-2);
+            border-bottom: 2px solid transparent;
             text-decoration: none;
+            transition:
+                color 0.2s ease,
+                border-color 0.2s ease;
+
+            &:visited {
+                color: var(--vp-c-text-2);
+                text-decoration: none;
+            }
 
             &:hover,
-            &.active {
+            &:focus {
+                color: var(--vp-c-text-1);
+                border-bottom-color: transparent;
+                text-decoration: none;
+            }
+
+            &.active,
+            &.active:visited,
+            &.active:hover,
+            &.active:focus {
                 color: var(--vp-c-brand-1);
                 border-bottom-color: var(--vp-c-brand-1);
                 text-decoration: none;
             }
+        }
+    }
+
+    .dg-tabs.dg-tabs-mode-simple {
+        > .dg-tab-links > .dg-tab-link {
+            padding: 10px 16px;
         }
     }
 
@@ -1854,19 +1879,53 @@ body.dg-theme-vue {
                 font-size: 0.9em;
             }
 
-            .dg-openapi-code,
             .dg-openapi-example {
-                pre {
-                    margin: 0;
+                .dg-openapi-example-title {
+                    margin-bottom: 8px;
+                    color: var(--vp-c-text-2);
+                    font-size: 13px;
+                    font-weight: 600;
+                }
+
+                & + .dg-openapi-example {
+                    margin-top: 12px;
                 }
             }
 
-            .dg-openapi-body-groups .dg-openapi-code pre {
-                border: 0;
+            .dg-openapi-code {
+                overflow: hidden;
+                border: 1px solid var(--vp-code-block-border);
+                border-radius: 8px;
+                background-color: var(--vp-code-block-bg);
+
+                .dg-openapi-code-header {
+                    padding: 8px 14px;
+                    background-color: var(--vp-c-bg-mute);
+                    border-bottom: 1px solid var(--vp-c-divider);
+                    color: var(--vp-c-text-2);
+                    font-size: 12px;
+                    font-weight: 600;
+                }
+
+                pre {
+                    margin: 0;
+                    border: 0;
+                    border-radius: 0;
+                    background-color: var(--vp-code-block-bg);
+                }
             }
 
-            .dg-openapi-samples .dg-tabs.dg-tabs-mode-code-group {
-                margin: 0;
+            .dg-openapi-samples {
+                .dg-tabs.dg-tabs-mode-code-group {
+                    margin: 0;
+                }
+
+                .dg-openapi-code {
+                    overflow: visible;
+                    border: 0;
+                    border-radius: 0;
+                    background-color: transparent;
+                }
             }
         }
     }
@@ -1904,8 +1963,20 @@ body.dg-theme-vue {
 
             .action-item {
                 color: var(--vp-c-text-2);
+                text-decoration: none;
 
-                &:hover {
+                .dg-icon,
+                .dg-icon.color-primary {
+                    color: inherit;
+                }
+
+                &:hover,
+                &:focus {
+                    color: var(--vp-c-brand-1);
+                    text-decoration: none;
+                }
+
+                &.dg-copied {
                     color: var(--vp-c-brand-1);
                 }
             }
@@ -1914,6 +1985,64 @@ body.dg-theme-vue {
         .dg-example-viewer-sources {
             border-top: 1px solid var(--vp-c-divider);
             background-color: var(--vp-code-block-bg);
+
+            > .dg-tab-links {
+                padding: 0 12px;
+                background-color: var(--vp-c-bg-mute);
+                border-bottom: 1px solid var(--vp-c-divider);
+            }
+
+            pre.dg-source-code {
+                margin: 0;
+                padding: 20px 24px;
+                border: 0;
+                border-radius: 0;
+                background-color: var(--vp-code-block-bg);
+                color: var(--vp-code-block-fg);
+
+                .dg-source-code-content {
+                    padding: 0 44px 0 0;
+                    font-size: 14px;
+                    line-height: 1.7;
+                    color: var(--vp-code-block-fg);
+                    overflow: auto;
+                }
+
+                .dg-copy {
+                    position: absolute;
+                    top: 10px;
+                    right: 12px;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 34px;
+                    height: 34px;
+                    border: 1px solid var(--vp-c-divider);
+                    border-radius: 6px;
+                    background-color: var(--vp-c-bg);
+                    color: var(--vp-c-text-2);
+                    text-decoration: none;
+                    transition:
+                        border-color 0.2s ease,
+                        color 0.2s ease;
+
+                    .dg-icon,
+                    .dg-icon.color-primary {
+                        color: inherit;
+                    }
+
+                    &:hover {
+                        border-color: var(--vp-c-border);
+                        color: var(--vp-c-text-1);
+                    }
+
+                    &.dg-copied,
+                    &.dg-copied:hover {
+                        border-color: var(--vp-c-brand-1);
+                        color: var(--vp-c-brand-1);
+                    }
+                }
+            }
         }
     }
 
