@@ -1,40 +1,232 @@
 @use '../../styles/variables.scss';
 
 .dg-not-found {
-    display: block;
-    min-height: 70vh;
+    --dg-not-found-accent: #{variables.$dg-primary};
+    --dg-not-found-accent-strong: #{variables.$dg-primary-light};
+    --dg-not-found-code-gradient: linear-gradient(135deg, #{variables.$dg-primary-light} 0%, #{variables.$dg-primary} 55%, #8fb8ff 100%);
+    --dg-not-found-glow: radial-gradient(circle at 50% 42%, rgba(102, 152, 255, 0.12), transparent 62%);
+    --dg-not-found-badge-bg: rgba(102, 152, 255, 0.1);
+    --dg-not-found-badge-border: rgba(102, 152, 255, 0.24);
+    --dg-not-found-btn-shadow: 0 6px 18px -4px rgba(36, 110, 255, 0.35);
+
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    box-sizing: border-box;
+    padding: 48px 24px;
+    background: var(--dg-not-found-glow);
 
     .dg-not-found-inner {
+        position: relative;
+        z-index: 1;
+        margin: auto;
+        width: 100%;
+        max-width: 460px;
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
-        min-height: 70vh;
-        padding: 48px 24px;
         text-align: center;
     }
 
+    .dg-not-found-illustration {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        margin-bottom: 20px;
+        border-radius: 16px;
+        background: var(--dg-not-found-badge-bg);
+        border: 1px solid var(--dg-not-found-badge-border);
+        color: var(--dg-not-found-accent-strong);
+
+        svg {
+            width: 30px;
+            height: 30px;
+        }
+    }
+
     .dg-not-found-code {
-        font-size: 96px;
-        font-weight: 700;
+        font-size: clamp(64px, 11vw, 92px);
+        font-weight: 800;
         line-height: 1;
-        color: variables.$dg-primary;
+        letter-spacing: -0.04em;
+        background: var(--dg-not-found-code-gradient);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        user-select: none;
+    }
+
+    .dg-not-found-divider {
+        width: 48px;
+        height: 2px;
+        margin: 22px 0 20px;
+        border-radius: 999px;
+        background: var(--dg-not-found-code-gradient);
+        opacity: 0.45;
     }
 
     .dg-not-found-title {
-        margin: 24px 0 12px;
-        font-size: variables.$dg-font-size-xlg;
+        margin: 0 0 10px;
+        font-size: 22px;
         font-weight: 600;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
         color: variables.$dg-text-color;
     }
 
     .dg-not-found-description {
         margin: 0 0 28px;
-        font-size: variables.$dg-font-size-md;
+        max-width: 380px;
+        font-size: 15px;
+        line-height: 1.65;
         color: variables.$dg-gray-600;
     }
 
+    .dg-not-found-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+    }
+
     .dg-not-found-home {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 24px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.5;
         text-decoration: none;
+        transition:
+            transform 0.2s ease,
+            box-shadow 0.2s ease,
+            background-color 0.2s ease,
+            border-color 0.2s ease;
+
+        &:hover,
+        &:focus {
+            text-decoration: none;
+            transform: translateY(-1px);
+            box-shadow: var(--dg-not-found-btn-shadow);
+        }
+
+        &:active {
+            transform: translateY(0);
+        }
+    }
+
+    .dg-not-found-home-icon {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 auto;
+        transition: transform 0.2s ease;
+    }
+
+    .dg-not-found-home:hover .dg-not-found-home-icon {
+        transform: translateX(-2px);
+    }
+
+    @media (max-width: 767px) {
+        padding: 32px 20px;
+
+        .dg-not-found-illustration {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+
+            svg {
+                width: 26px;
+                height: 26px;
+            }
+        }
+
+        .dg-not-found-divider {
+            margin: 18px 0 16px;
+        }
+
+        .dg-not-found-title {
+            font-size: 20px;
+        }
+
+        .dg-not-found-description {
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+    }
+}
+
+:root[theme='dark'] .dg-not-found {
+    --dg-not-found-glow: radial-gradient(circle at 50% 42%, rgba(102, 152, 255, 0.14), transparent 60%);
+    --dg-not-found-badge-bg: rgba(102, 152, 255, 0.14);
+    --dg-not-found-badge-border: rgba(102, 152, 255, 0.28);
+    --dg-not-found-accent-strong: #{variables.$dg-primary};
+}
+
+body.dg-theme-vue .dg-not-found {
+    --dg-not-found-accent: var(--vp-c-brand-2);
+    --dg-not-found-accent-strong: var(--vp-c-brand-1);
+    --dg-not-found-code-gradient: var(--vp-home-hero-name-background);
+    --dg-not-found-glow: radial-gradient(circle at 50% 42%, rgba(66, 184, 131, 0.12), transparent 62%);
+    --dg-not-found-badge-bg: var(--vp-c-brand-soft);
+    --dg-not-found-badge-border: var(--vp-c-primary-border);
+    --dg-not-found-btn-shadow: 0 6px 18px -4px rgba(51, 160, 111, 0.36);
+
+    .dg-not-found-title {
+        color: var(--vp-c-text-1);
+    }
+
+    .dg-not-found-description {
+        color: var(--vp-c-text-2);
+    }
+}
+
+body.dg-theme-angular .dg-not-found {
+    --dg-not-found-accent: var(--electric-violet);
+    --dg-not-found-accent-strong: var(--electric-violet);
+    --dg-not-found-code-gradient: linear-gradient(120deg, var(--vivid-pink) 0%, var(--electric-violet) 50%, var(--bright-blue) 100%);
+    --dg-not-found-glow: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--electric-violet) 10%, transparent), transparent 62%);
+    --dg-not-found-badge-bg: color-mix(in srgb, var(--electric-violet) 9%, transparent);
+    --dg-not-found-badge-border: color-mix(in srgb, var(--electric-violet) 26%, transparent);
+    --dg-not-found-btn-shadow: 0 6px 18px -4px color-mix(in srgb, var(--electric-violet) 38%, transparent);
+
+    .dg-not-found-title {
+        color: var(--primary-contrast);
+    }
+
+    .dg-not-found-description {
+        color: var(--quaternary-contrast);
+    }
+
+    .dg-not-found-home.dg-btn.dg-btn-primary {
+        background: var(--purple-to-blue-horizontal-gradient);
+        border-color: transparent;
+        color: #ffffff;
+
+        &:hover,
+        &:focus {
+            background: var(--purple-to-blue-horizontal-gradient);
+            border-color: transparent;
+            color: #ffffff;
+        }
+    }
+}
+
+:root[theme='dark'] body.dg-theme-angular .dg-not-found {
+    .dg-not-found-home.dg-btn.dg-btn-primary {
+        color: var(--page-background);
+        font-weight: 600;
+
+        &:hover,
+        &:focus {
+            color: var(--page-background);
+        }
     }
 }

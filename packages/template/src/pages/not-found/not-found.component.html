@@ -1,6 +1,33 @@
 <div class="dg-not-found-inner">
+  <div class="dg-not-found-illustration" aria-hidden="true">
+    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M18 10H38L48 20V50C48 52.2091 46.2091 54 44 54H18C15.7909 54 14 52.2091 14 50V14C14 11.7909 15.7909 10 18 10Z"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path d="M38 10V20H48" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M26 30L36 40M36 30L26 40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </div>
   <div class="dg-not-found-code">404</div>
+  <div class="dg-not-found-divider" aria-hidden="true"></div>
   <h1 class="dg-not-found-title">{{ 'PAGE_NOT_FOUND' | dgTranslate }}</h1>
   <p class="dg-not-found-description">{{ 'PAGE_NOT_FOUND_DESCRIPTION' | dgTranslate }}</p>
-  <a class="dg-btn dg-btn-primary dg-not-found-home" [routerLink]="['/']">{{ 'BACK_TO_HOME' | dgTranslate }}</a>
+  <div class="dg-not-found-actions">
+    <a class="dg-btn dg-btn-primary dg-not-found-home" [routerLink]="homeLink">
+      <svg class="dg-not-found-home-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path
+          d="M15.833 10H4.167M4.167 10L9.167 5M4.167 10L9.167 15"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span>{{ 'BACK_TO_HOME' | dgTranslate }}</span>
+    </a>
+  </div>
 </div>

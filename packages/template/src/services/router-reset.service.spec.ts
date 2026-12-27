@@ -90,8 +90,8 @@ describe('router-reset.service', () => {
     it('should reset route config success for full mode', () => {
         spectator = createService();
         spectator.service.resetRoutes();
-        assertRoutes(spectator.inject(Router).config, ['zh-cn', 'en-us', '', '~examples/:name', '**']);
-        assertRoutes(spectator.inject(Router).config[0].children!, ['', 'guides', 'guides/getting-started']);
+        assertRoutes(spectator.inject(Router).config, ['zh-cn', 'en-us', '~examples/:name', '']);
+        assertRoutes(spectator.inject(Router).config[0].children!, ['', 'guides', 'guides/getting-started', '404', '**']);
         expect(spectator.inject(Router).config[0].children!.find((route) => route.path === '')!.data).toEqual({ standalone: true });
     });
 
@@ -131,15 +131,22 @@ describe('router-reset.service', () => {
         expect(channelRoute!.redirectTo).toEqual('components/button');
     });
 
-    it('should render standalone not found page for 404 and unknown routes', () => {
+    it('should render not found page inside root layout for 404 and unknown routes', () => {
         spectator = createService();
         spectator.service.resetRoutes();
-        const routes = spectator.inject(Router).config;
-        const explicitNotFoundRoute = routes.find((route) => route.path === '404');
-        const wildcardRoute = routes.find((route) => route.path === '**');
-        expect(explicitNotFoundRoute?.component).toBe(NotFound);
-        expect(wildcardRoute?.component).toBe(NotFound);
-        expect(wildcardRoute?.redirectTo).toBeUndefined();
+        const config = spectator.inject(Router).config;
+        const exampleIndex = config.findIndex((route) => route.path === '~examples/:name');
+        const rootIndex = config.findIndex((route) => route.path === '');
+        expect(exampleIndex).toBeGreaterThan(-1);
+        expect(rootIndex).toBeGreaterThan(exampleIndex);
+
+        const rootRoute = config[rootIndex];
+        const zhRoute = config.find((route) => route.path === 'zh-cn');
+        expect(rootRoute.children?.find((route) => route.path === '404')?.component).toBe(NotFound);
+        expect(rootRoute.children?.find((route) => route.path === '**')?.component).toBe(NotFound);
+        expect(rootRoute.children?.find((route) => route.path === '**')?.redirectTo).toBeUndefined();
+        expect(zhRoute?.children?.find((route) => route.path === '404')?.component).toBe(NotFound);
+        expect(zhRoute?.children?.find((route) => route.path === '**')?.component).toBe(NotFound);
     });
 
     it('should use THEME_LAYOUT component when provided by a theme', () => {

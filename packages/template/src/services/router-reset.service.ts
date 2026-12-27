@@ -71,13 +71,13 @@ export class RouterResetService {
                 };
             }),
             {
+                path: '~examples/:name',
+                component: ExampleIsolatedViewer,
+            },
+            {
                 path: '',
                 component: rootLayout,
                 children: routes,
-            },
-            {
-                path: '~examples/:name',
-                component: ExampleIsolatedViewer,
             },
         ];
 
@@ -153,9 +153,7 @@ export class RouterResetService {
             }
         }
 
-        this.router.resetConfig([
-            ...config,
-            ...rootRoutes,
+        routes.push(
             {
                 path: '404',
                 component: NotFound,
@@ -164,6 +162,8 @@ export class RouterResetService {
                 path: '**',
                 component: NotFound,
             },
-        ]);
+        );
+
+        this.router.resetConfig([...config, ...rootRoutes]);
     }
 }

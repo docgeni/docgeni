@@ -8,8 +8,52 @@
     <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
     <meta name="theme-color" content="#6698ff" />
     <link rel="manifest" href="assets/manifest.json" />
+    <style>
+      html.dg-theme-hydrating dg-root {
+        visibility: hidden;
+      }
+    </style>
   </head>
   <body>
+    <script>
+      (function () {
+        try {
+          var docEl = document.documentElement;
+          var body = document.body;
+          var appearance = window.localStorage.getItem('docgeni-theme');
+          var isDark =
+            appearance === 'dark' ||
+            (appearance === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            docEl.setAttribute('theme', 'dark');
+            docEl.style.setProperty('color-scheme', 'dark');
+          }
+          var theme = window.localStorage.getItem('docgeni-site-theme');
+          if (theme === 'default' || theme === 'angular' || theme === 'vue') {
+            var currentLayout = body.classList.contains('dg-layout-sidebar')
+              ? 'sidebar'
+              : body.classList.contains('dg-layout-site')
+                ? 'site'
+                : null;
+            var targetLayout = theme === 'vue' ? 'sidebar' : 'site';
+            Array.prototype.slice.call(body.classList).forEach(function (cls) {
+              if (cls.indexOf('dg-theme-') === 0) {
+                body.classList.remove(cls);
+              }
+            });
+            body.classList.add('dg-theme-' + theme);
+            body.classList.remove('dg-layout-site', 'dg-layout-sidebar');
+            body.classList.add('dg-layout-' + targetLayout);
+            if (currentLayout && currentLayout !== targetLayout) {
+              docEl.classList.add('dg-theme-hydrating');
+              window.setTimeout(function () {
+                docEl.classList.remove('dg-theme-hydrating');
+              }, 2000);
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
     <dg-root></dg-root>
   </body>
 </html>

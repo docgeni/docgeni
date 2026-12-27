@@ -247,15 +247,6 @@ module.exports = {
 
 > After changing `renderMode`, run `docgeni build` again. Docgeni will sync the site template and Angular build configuration automatically.
 
-### 404 page
-
-Unknown routes render a standalone 404 page instead of redirecting to the home page; `/404` is also directly accessible. Behavior by render mode:
-
-- `ssr`: the server returns HTTP status 404 for unknown routes;
-- `ssg` / `csr`: a `404.html` file is generated in the build output root, which can be configured as the custom 404 page on static hosting services.
-
-Under the dev server, unknown routes display the 404 page, but the dev server's HTTP status code is not changed.
-
 ## publicDir
 
 - Type: `string`
