@@ -9,6 +9,7 @@ import { ValidationError } from '../errors';
 import { DocgeniStyleLanguage } from '../interfaces';
 
 const SUPPORTED_STYLE_EXT_PATTERN = /\.(?:css|scss|sass|less)$/i;
+const GENERATED_SITE_ASSETS_DIR = '.docgeni-assets';
 
 export interface GeneratedSiteAsset {
     glob: string;
@@ -60,9 +61,15 @@ async function resolveAssets(
         if (!(await docgeni.host.exists(absInput))) {
             throw new ValidationError(`build asset input(${asset.input}) does not exist`);
         }
+        let assetInput = absInput;
+        if (!isPathInside(siteRoot, absInput)) {
+            const targetPath = toolkit.path.resolve(toolkit.path.resolve(siteRoot, GENERATED_SITE_ASSETS_DIR), String(index));
+            await copyAssetToSite(docgeni, absInput, targetPath);
+            assetInput = targetPath;
+        }
         const resolved: GeneratedSiteAsset = {
             glob: asset.glob || '**/*',
-            input: toSiteRelativePath(siteRoot, absInput),
+            input: toSiteRelativePath(siteRoot, assetInput),
             output: normalizeAssetOutput(asset.output),
         };
         if (asset.ignore?.length) {
@@ -156,6 +163,23 @@ async function resolveStyleIncludePaths(docgeni: DocgeniContext, siteRoot: strin
     }
 
     return unique(includePaths);
+}
+
+function isPathInside(root: string, target: string): boolean {
+    const relativePath = toolkit.path.normalize(toolkit.path.relative(root, target));
+    return relativePath !== '..' && !relativePath.startsWith('../') && !systemPath.isAbsolute(relativePath);
+}
+
+async function copyAssetToSite(docgeni: DocgeniContext, sourcePath: string, targetPath: string): Promise<void> {
+    if (await docgeni.host.exists(targetPath)) {
+        if (await docgeni.host.isDirectory(targetPath)) {
+            const files = await docgeni.host.getFiles(targetPath, { recursively: true, dot: true });
+            await Promise.all(files.map((file) => docgeni.host.delete(toolkit.path.resolve(targetPath, file))));
+        } else {
+            await docgeni.host.delete(targetPath);
+        }
+    }
+    await docgeni.host.copy(sourcePath, targetPath);
 }
 
 function toSiteRelativePath(siteRoot: string, absPath: string): string {

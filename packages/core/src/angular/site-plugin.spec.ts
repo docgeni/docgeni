@@ -167,10 +167,11 @@ describe('#site-plugin', () => {
         expect(build.options.stylePreprocessorOptions.includePaths).toEqual(['../public', '../public/styles', '../../src/styles']);
         expect(build.options.assets.find((asset: { output: string }) => asset.output === '/assets/icons/')).toEqual({
             glob: '**/*',
-            input: '../../node_modules/@tethys/icons',
+            input: '.docgeni-assets/0',
             output: '/assets/icons/',
             ignore: ['**/*.map'],
         });
+        expect(await context.host.readFile(`${DEFAULT_SITE_PATH}/.docgeni-assets/0/glyphs.json`)).toEqual('{}');
         expect(build.configurations.production.budgets).toEqual([
             {
                 type: 'initial',
