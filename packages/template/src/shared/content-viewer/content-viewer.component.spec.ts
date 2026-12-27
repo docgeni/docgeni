@@ -272,6 +272,58 @@ describe('#content-viewer', () => {
         expect(spectator.element.querySelector('.dg-shell-command')).toBeNull();
     });
 
+    it('should navigate internal content links with router and ignore external or asset links', async () => {
+        const httpTestingController = spectator.inject(HttpTestingController);
+        const router = spectator.inject(Router);
+        const locationStrategy = spectator.inject(LocationStrategy);
+        vi.spyOn(locationStrategy, 'path').mockReturnValue('/guides/intro');
+        vi.spyOn(locationStrategy, 'getBaseHref').mockReturnValue('/');
+        const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+
+        spectator.setInput(
+            'content',
+            '<a href="/guides/basic/markdown">Markdown</a>' +
+                '<a href="#local-anchor">Anchor</a>' +
+                '<a href="https://example.com/book" target="_blank">External</a>' +
+                '<a href="/assets/files/guide.pdf">PDF</a>',
+        );
+        spectator.detectChanges();
+        httpTestingController.verify();
+
+        const links = Array.from(spectator.element.querySelectorAll('a'));
+        links[0].click();
+        await Promise.resolve();
+        expect(navigateSpy).toHaveBeenCalledWith('/guides/basic/markdown');
+
+        navigateSpy.mockClear();
+        links[1].click();
+        await Promise.resolve();
+        expect(navigateSpy).toHaveBeenCalledWith('/guides/intro#local-anchor');
+
+        navigateSpy.mockClear();
+        links[2].click();
+        links[3].click();
+        await Promise.resolve();
+        expect(navigateSpy).not.toHaveBeenCalled();
+    });
+
+    it('should strip baseHref when navigating internal content links', async () => {
+        const httpTestingController = spectator.inject(HttpTestingController);
+        const router = spectator.inject(Router);
+        const locationStrategy = spectator.inject(LocationStrategy);
+        vi.spyOn(locationStrategy, 'getBaseHref').mockReturnValue('/docs/');
+        const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+
+        spectator.setInput('content', '<a href="/docs/guides/intro#usage">Intro</a>');
+        spectator.detectChanges();
+        httpTestingController.verify();
+
+        const link = spectator.element.querySelector('a') as HTMLAnchorElement;
+        link.click();
+        await Promise.resolve();
+        expect(navigateSpy).toHaveBeenCalledWith('/guides/intro#usage');
+    });
+
     it('should render inline content or fetch assets contentPath when passed docItem input', () => {
         const httpTestingController = spectator.inject(HttpTestingController);
 

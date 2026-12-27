@@ -8,6 +8,7 @@ import { ComponentOverview } from '../pages/component-viewer/overview/component-
 import { ComponentApi, ComponentEmpty, ComponentExamples } from '../pages/component-viewer';
 import { Home } from '../pages/home/home.component';
 import { ExampleIsolatedViewer } from '../pages/example/example.component';
+import { NotFound } from '../pages/not-found/not-found.component';
 import { Layout } from '../pages/root/root.component';
 import { THEME_LAYOUT, THEME_OUTLETS } from '../theme/theme';
 
@@ -152,6 +153,17 @@ export class RouterResetService {
             }
         }
 
-        this.router.resetConfig([...config, ...rootRoutes, { path: '**', redirectTo: '' }]);
+        this.router.resetConfig([
+            ...config,
+            ...rootRoutes,
+            {
+                path: '404',
+                component: NotFound,
+            },
+            {
+                path: '**',
+                component: NotFound,
+            },
+        ]);
     }
 }
