@@ -52,7 +52,7 @@ describe('ng-add Schematic', () => {
         expect(packageJson.scripts['build:docs']).toEqual('docgeni build');
     });
 
-    it('should init .docgenirc.js with sidebar layout hiding nav channel and action by default', async () => {
+    it('should init .docgenirc.js with sidebar layout hiding navbar nav and actions by default', async () => {
         const theme = 'angular';
         const layout = 'sidebar';
         const docsDir = 'test-docs';
@@ -62,8 +62,9 @@ describe('ng-add Schematic', () => {
         const config = workspaceTree.read('.docgenirc.js').toString();
         expect(config).toContain(`theme: '${theme}'`);
         expect(config).toContain(`layout: 'sidebar'`);
-        expect(config).toContain(`channel: false`);
-        expect(config).toContain(`action: false`);
+        expect(config).toContain(`navbar: {`);
+        expect(config).toContain(`nav: false`);
+        expect(config).toContain(`actions: false`);
         expect(config).not.toContain(`mode:`);
         expect(config).toContain(`docsDir: '${docsDir}'`);
         expect(config).toContain(`@type {import('@docgeni/core').DocgeniConfig}`);
@@ -71,7 +72,7 @@ describe('ng-add Schematic', () => {
         expect(config).toContain(`title: '${packageJson.name}'`);
     });
 
-    it('should init .docgenirc.js with site layout and channel navigation enabled', async () => {
+    it('should init .docgenirc.js with site layout and navbar nav enabled', async () => {
         const theme = 'react';
         const layout = 'site';
         const docsDir = 'docs';
@@ -79,8 +80,9 @@ describe('ng-add Schematic', () => {
         const config = workspaceTree.read('.docgenirc.js').toString();
         expect(config).toContain(`theme: '${theme}'`);
         expect(config).toContain(`layout: 'site'`);
-        expect(config).toContain(`channel: true`);
-        expect(config).not.toContain(`action: false`);
+        expect(config).toContain(`navbar: {`);
+        expect(config).toContain(`nav: true`);
+        expect(config).not.toContain(`actions: false`);
         expect(config).not.toContain(`mode:`);
     });
 

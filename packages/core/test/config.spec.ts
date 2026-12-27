@@ -51,7 +51,7 @@ describe('#config', () => {
                 toc: 'content',
                 themeConfig: {
                     layout: 'sidebar',
-                    nav: { channel: false, action: true },
+                    navbar: { nav: false, actions: true },
                     toc: 'content',
                     footer: undefined,
                     search: { disable: false, provider: 'local' },
@@ -140,7 +140,7 @@ describe('#config', () => {
                 footer: customConfig.footer,
                 themeConfig: {
                     layout: 'site',
-                    nav: { channel: true, action: true },
+                    navbar: { nav: true, actions: true },
                     toc: 'menu',
                     footer: customConfig.footer,
                     search: { disable: false, provider: 'local' },
@@ -160,7 +160,7 @@ describe('#config', () => {
                     footer: 'legacy footer',
                     themeConfig: {
                         layout: 'site',
-                        nav: { channel: true, action: true },
+                        navbar: { nav: true, actions: true },
                         toc: 'hidden',
                         footer: 'theme footer',
                         search: { disable: true, provider: 'algolia' },
@@ -174,7 +174,7 @@ describe('#config', () => {
             expect(docgeni.config.footer).toBe('theme footer');
             expect(docgeni.config.themeConfig).toEqual({
                 layout: 'site',
-                nav: { channel: true, action: true },
+                navbar: { nav: true, actions: true },
                 toc: 'hidden',
                 footer: 'theme footer',
                 search: { disable: true, provider: 'algolia' },
@@ -212,16 +212,39 @@ describe('#config', () => {
             });
         });
 
-        it('should keep navbar actions off when themeConfig.nav.action is false', () => {
+        it('should keep navbar actions off when themeConfig.navbar.actions is false', () => {
             const docgeni = new Docgeni({
                 config: {
                     themeConfig: {
-                        nav: { action: false },
+                        navbar: { actions: false },
                     },
                 },
             });
 
-            expect(docgeni.config.themeConfig?.nav).toEqual({ channel: false, action: false });
+            expect(docgeni.config.themeConfig?.navbar).toEqual({ nav: false, actions: false });
+        });
+
+        it('should support themeConfig.navbar boolean shorthand', () => {
+            const hiddenNavbar = new Docgeni({
+                config: {
+                    mode: 'full',
+                    themeConfig: {
+                        layout: 'sidebar',
+                        navbar: false,
+                    },
+                },
+            });
+            expect(hiddenNavbar.config.themeConfig?.navbar).toEqual({ nav: false, actions: false });
+
+            const visibleNavbar = new Docgeni({
+                config: {
+                    mode: 'lite',
+                    themeConfig: {
+                        navbar: true,
+                    },
+                },
+            });
+            expect(visibleNavbar.config.themeConfig?.navbar).toEqual({ nav: true, actions: true });
         });
 
         it('should apply built-in vue theme defaults and merge in order: theme < explicit mode < user themeConfig', () => {
@@ -232,7 +255,7 @@ describe('#config', () => {
             });
             expect(vueOnly.config.themeConfig).toEqual({
                 layout: 'sidebar',
-                nav: { channel: true, action: true },
+                navbar: { nav: true, actions: true },
                 toc: 'content',
                 footer: undefined,
                 search: { disable: false, provider: 'local' },
@@ -246,7 +269,7 @@ describe('#config', () => {
             });
             expect(vueWithMode.config.themeConfig).toEqual({
                 layout: 'site',
-                nav: { channel: true, action: true },
+                navbar: { nav: true, actions: true },
                 toc: 'content',
                 footer: undefined,
                 search: { disable: false, provider: 'local' },
@@ -257,14 +280,14 @@ describe('#config', () => {
                     theme: 'vue',
                     mode: 'lite',
                     themeConfig: {
-                        nav: { channel: true, action: false },
+                        navbar: { nav: true, actions: false },
                         toc: 'menu',
                     },
                 },
             });
             expect(vueWithModeAndUser.config.themeConfig).toEqual({
                 layout: 'sidebar',
-                nav: { channel: true, action: false },
+                navbar: { nav: true, actions: false },
                 toc: 'menu',
                 footer: undefined,
                 search: { disable: false, provider: 'local' },
@@ -279,7 +302,7 @@ describe('#config', () => {
             });
             expect(reactOnly.config.themeConfig).toEqual({
                 layout: 'site',
-                nav: { channel: true, action: true },
+                navbar: { nav: true, actions: true },
                 toc: 'content',
                 footer: undefined,
                 search: { disable: false, provider: 'local' },
@@ -290,14 +313,14 @@ describe('#config', () => {
                     theme: 'react',
                     themeConfig: {
                         layout: 'sidebar',
-                        nav: { action: false },
+                        navbar: { actions: false },
                         toc: 'menu',
                     },
                 },
             });
             expect(reactWithOverride.config.themeConfig).toEqual({
                 layout: 'sidebar',
-                nav: { channel: true, action: false },
+                navbar: { nav: true, actions: false },
                 toc: 'menu',
                 footer: undefined,
                 search: { disable: false, provider: 'local' },
@@ -312,7 +335,7 @@ describe('#config', () => {
                     name: 'custom-theme',
                     themeConfig: {
                         layout: 'site',
-                        nav: { channel: true, action: false },
+                        navbar: { nav: true, actions: false },
                         toc: 'menu',
                         footer: 'theme footer',
                     },
@@ -328,7 +351,7 @@ describe('#config', () => {
             await themeOnly.resolveTheme();
             expect(themeOnly.config.themeConfig).toEqual({
                 layout: 'site',
-                nav: { channel: true, action: false },
+                navbar: { nav: true, actions: false },
                 toc: 'menu',
                 footer: 'theme footer',
                 search: { disable: false, provider: 'local' },
@@ -346,7 +369,7 @@ describe('#config', () => {
             await withExplicitMode.resolveTheme();
             expect(withExplicitMode.config.themeConfig).toEqual({
                 layout: 'sidebar',
-                nav: { channel: false, action: false },
+                navbar: { nav: false, actions: false },
                 toc: 'menu',
                 footer: 'theme footer',
                 search: { disable: false, provider: 'local' },
@@ -358,7 +381,7 @@ describe('#config', () => {
                     mode: 'lite',
                     themeConfig: {
                         layout: 'site',
-                        nav: { action: true },
+                        navbar: { actions: true },
                         toc: 'hidden',
                         footer: 'user footer',
                     },
@@ -368,7 +391,7 @@ describe('#config', () => {
             await withUserOverride.resolveTheme();
             expect(withUserOverride.config.themeConfig).toEqual({
                 layout: 'site',
-                nav: { channel: false, action: true },
+                navbar: { nav: false, actions: true },
                 toc: 'hidden',
                 footer: 'user footer',
                 search: { disable: false, provider: 'local' },
@@ -553,6 +576,48 @@ describe('#config', () => {
                 });
                 await docgeni.verifyConfig();
             }, `build.inlineStyleLanguage must be css, scss, sass, less, current is stylus`);
+        });
+
+        it('should throw error when themeConfig.navbar is invalid', () => {
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            themeConfig: {
+                                navbar: 'none' as any,
+                            },
+                        },
+                        host: docgeniHost,
+                    }),
+            ).toThrowError('themeConfig.navbar must be a boolean or an object, current is none');
+
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            themeConfig: {
+                                navbar: {
+                                    nav: 'true' as any,
+                                },
+                            },
+                        },
+                        host: docgeniHost,
+                    }),
+            ).toThrowError('themeConfig.navbar.nav must be a boolean, current is true');
+
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            themeConfig: {
+                                navbar: {
+                                    actions: 'false' as any,
+                                },
+                            },
+                        },
+                        host: docgeniHost,
+                    }),
+            ).toThrowError('themeConfig.navbar.actions must be a boolean, current is false');
         });
 
         it('should throw error when themeConfig.search is invalid', () => {

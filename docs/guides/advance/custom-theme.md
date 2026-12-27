@@ -43,9 +43,9 @@ export default defineTheme({
     styles: ['./styles.scss'],
     themeConfig: {
         layout: 'sidebar',
-        nav: {
-            channel: true,
-            action: true,
+        navbar: {
+            nav: true,
+            actions: true,
         },
         toc: 'content',
     },
@@ -203,7 +203,7 @@ export class BrandNavbar {}
 
 > **渲染前提说明**：
 > - `navbar-brand-*` 在 `layout: 'site'` 或独立页面（如首页）渲染；`layout: 'sidebar'` 的普通文档页品牌区在侧栏头部，请使用 `sidebar-header-*`。
-> - `navbar-nav-*` 仅在 `nav.channel: true`（或独立页）显示频道导航时渲染；`navbar-actions-*` 仅在导航栏操作区可见时渲染。
+> - `navbar-nav-*` 仅在 `navbar.nav: true`（或独立页）显示频道导航时渲染；`navbar-actions-*` 仅在导航栏操作区可见时渲染。
 > - `toc-before` / `toc-after` 仅在当前页面存在目录链接且未隐藏目录时渲染。
 
 ## 场景三：按需替换区域出口组件（`outlets`）
@@ -392,7 +392,7 @@ export default {
 当父主题、子主题和站点 `.docgenirc.ts` 同时配置了 `themeConfig` 时，合并优先级从高到低为：
 
 1. 站点配置中的 `themeConfig`（以及 `toc` / `footer` 等显式顶层字段）
-2. 站点配置中显式指定的 `mode`（仅影响 `layout` 与 `nav.channel`）
+2. 站点配置中显式指定的 `mode`（仅影响 `layout` 与 `navbar.nav`）
 3. 当前自定义主题的 `themeConfig`
 4. 继承链上父主题的 `themeConfig`
 5. Docgeni 默认值

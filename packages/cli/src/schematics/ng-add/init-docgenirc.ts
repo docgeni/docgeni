@@ -86,15 +86,15 @@ export class InitDocgenirc {
             layout === 'sidebar'
                 ? {
                       layout: 'sidebar',
-                      nav: {
-                          channel: false,
-                          action: false,
+                      navbar: {
+                          nav: false,
+                          actions: false,
                       },
                   }
                 : {
                       layout: 'site',
-                      nav: {
-                          channel: true,
+                      navbar: {
+                          nav: true,
                       },
                   };
 

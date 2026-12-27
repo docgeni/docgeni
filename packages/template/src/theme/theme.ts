@@ -1,5 +1,12 @@
 import { EnvironmentProviders, InjectionToken, Provider, Type } from '@angular/core';
-import { DocgeniBuiltinTheme, DocgeniThemeConfig } from '../interfaces/config';
+import { DocgeniBuiltinTheme, DocgeniThemeConfig, DocgeniThemeNavbarConfig, DocgeniThemeNavbarObjectConfig } from '../interfaces/config';
+
+function normalizeNavbarInput(navbar?: DocgeniThemeNavbarConfig): DocgeniThemeNavbarObjectConfig | undefined {
+    if (typeof navbar === 'boolean') {
+        return { nav: navbar, actions: navbar };
+    }
+    return navbar && typeof navbar === 'object' ? navbar : undefined;
+}
 
 export type DocgeniThemeOutletName = 'navbar' | 'sidebar' | 'footer' | 'home' | 'docPage' | 'componentPage';
 
@@ -52,9 +59,9 @@ export const BUILTIN_THEMES: Record<DocgeniBuiltinTheme, DocgeniThemeDefinition>
         extends: 'default',
         themeConfig: {
             layout: 'sidebar',
-            nav: {
-                channel: true,
-                action: true,
+            navbar: {
+                nav: true,
+                actions: true,
             },
             toc: 'content',
         },
@@ -64,9 +71,9 @@ export const BUILTIN_THEMES: Record<DocgeniBuiltinTheme, DocgeniThemeDefinition>
         extends: 'default',
         themeConfig: {
             layout: 'site',
-            nav: {
-                channel: true,
-                action: true,
+            navbar: {
+                nav: true,
+                actions: true,
             },
             toc: 'content',
         },
@@ -89,11 +96,12 @@ export function mergeDocgeniThemes(...themes: Array<DocgeniThemeDefinition | und
             delete merged.name;
         }
         if (theme.themeConfig) {
+            const baseNavbar = normalizeNavbarInput(merged.themeConfig?.navbar);
+            const nextNavbar = normalizeNavbarInput(theme.themeConfig.navbar);
             merged.themeConfig = {
                 ...merged.themeConfig,
                 ...theme.themeConfig,
-                nav:
-                    merged.themeConfig?.nav || theme.themeConfig.nav ? { ...merged.themeConfig?.nav, ...theme.themeConfig.nav } : undefined,
+                navbar: baseNavbar || nextNavbar ? { ...baseNavbar, ...nextNavbar } : undefined,
                 search:
                     merged.themeConfig?.search || theme.themeConfig.search
                         ? { ...merged.themeConfig?.search, ...theme.themeConfig.search }

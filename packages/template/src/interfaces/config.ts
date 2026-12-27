@@ -34,17 +34,20 @@ export type DocgeniThemeSpecifier = DocgeniBuiltinTheme | (string & {});
 
 export type DocgeniLayout = 'sidebar' | 'site';
 
-export interface DocgeniThemeNavConfig {
-    /** Show first-level items as top channels. `false` keeps them as sidebar categories. **/
-    channel?: boolean;
+export interface DocgeniThemeNavbarObjectConfig {
+    /** Show first-level items in the top navbar. `false` keeps them as sidebar categories. **/
+    nav?: boolean;
     /** Show search, locale, appearance and repo actions in the navbar. Default true. **/
-    action?: boolean;
+    actions?: boolean;
 }
+
+export type DocgeniThemeNavbarConfig = boolean | DocgeniThemeNavbarObjectConfig;
 
 export interface DocgeniThemeConfig {
     /** `sidebar` is the left-right layout. `site` uses the top navbar shell. **/
     layout?: DocgeniLayout;
-    nav?: DocgeniThemeNavConfig;
+    /** Navbar visibility and sections. `false` hides both `nav` and `actions`. **/
+    navbar?: DocgeniThemeNavbarConfig;
     /** Default toc placement. Page front matter can override it. **/
     toc?: DocItemToc;
     /** Footer HTML. **/
@@ -55,9 +58,9 @@ export interface DocgeniThemeConfig {
 
 export interface ResolvedDocgeniThemeConfig {
     layout: DocgeniLayout;
-    nav: {
-        channel: boolean;
-        action: boolean;
+    navbar: {
+        nav: boolean;
+        actions: boolean;
     };
     toc: DocItemToc;
     footer?: string;

@@ -12,8 +12,8 @@ toc: menu
 
 Compatibility preset for older configs. When `themeConfig` is omitted:
 
-- `lite`: `themeConfig.layout` is `sidebar` and `themeConfig.nav.channel` is `false`
-- `full`: `themeConfig.layout` is `site` and `themeConfig.nav.channel` is `true`
+- `lite`: `themeConfig.layout` is `sidebar` and `themeConfig.navbar.nav` is `false`
+- `full`: `themeConfig.layout` is `site` and `themeConfig.navbar.nav` is `true`
 
 The home page is shown when `docs/index.md` configures `hero` or `features`.
 
@@ -26,8 +26,8 @@ Sets the site theme. Accepts a built-in theme name, a local theme path, or an np
 
 - `default`: Default theme with a white navbar background. Sidebar, table of contents, and document styles stay as they are now
 - `angular`: Angular documentation style for the navbar, sidebar, table of contents, code blocks, tabs, alerts, and heading links. Code uses the bundled `DM Mono` font, shell commands show a `$` prompt, and `code-group` / example source tabs use gradient active indicators
-- `vue`: VitePress / Vue documentation style with Vue green brand accents, built-in light and dark appearances, hover `#` heading anchors, VitePress-style code groups and alerts, plus matching component doc and OpenAPI styles. Defaults `themeConfig` to `layout: 'sidebar'`, `nav: { channel: true, action: true }`, and `toc: 'content'` (overridable via `themeConfig`)
-- `react`: React documentation (react.dev) style with cyan-blue accents, built-in light and dark appearances, translucent blurred top bar with pill search and nav links, right-rounded sidebar pills, borderless TOC highlights, elevated rounded code cards, and Note/Pitfall callout alerts, plus matching component doc and OpenAPI styles. Defaults `themeConfig` to `layout: 'site'`, `nav: { channel: true, action: true }`, and `toc: 'content'` (overridable via `themeConfig`)
+- `vue`: VitePress / Vue documentation style with Vue green brand accents, built-in light and dark appearances, hover `#` heading anchors, VitePress-style code groups and alerts, plus matching component doc and OpenAPI styles. Defaults `themeConfig` to `layout: 'sidebar'`, `navbar: { nav: true, actions: true }`, and `toc: 'content'` (overridable via `themeConfig`)
+- `react`: React documentation (react.dev) style with cyan-blue accents, built-in light and dark appearances, translucent blurred top bar with pill search and nav links, right-rounded sidebar pills, borderless TOC highlights, elevated rounded code cards, and Note/Pitfall callout alerts, plus matching component doc and OpenAPI styles. Defaults `themeConfig` to `layout: 'site'`, `navbar: { nav: true, actions: true }`, and `toc: 'content'` (overridable via `themeConfig`)
 - Local path (e.g. `'./.docgeni/theme'`) or npm package name (e.g. `'@my-org/docgeni-theme'`): Loads a custom theme that can extend a built-in theme and override styles, inject template slots via `<dg-layout>` and `ThemeTemplateDef`, replace individual `outlets`, or swap the full page layout. See [Custom Theme](/en-us/guides/advance/custom-theme) for details
 
 ## themeConfig
@@ -38,8 +38,9 @@ Theme layout and presentation. Fields set here override the defaults derived fro
 export default {
     themeConfig: {
         layout: 'sidebar',
-        nav: {
-            channel: false,
+        navbar: {
+            nav: false,
+            actions: true,
         },
         toc: 'content',
         footer: 'Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode',
@@ -56,28 +57,28 @@ export default {
 - Type: `sidebar`｜`site`
 - Default: `sidebar` for `lite`, `site` for `full`
 
-- `sidebar`: left-right layout. On document pages, logo and title stay in the sidebar. The right column shows a navbar, with search, locale switch, and appearance switch on the right of that navbar by default. Document pages hide the navbar when both `channel` and `action` are `false`. Standalone pages such as the homepage hide the sidebar and show logo and title in the navbar
+- `sidebar`: left-right layout. On document pages, logo and title stay in the sidebar. The right column shows a navbar, with search, locale switch, and appearance switch on the right of that navbar by default. Document pages hide the navbar when `navbar` is `false` (or both `navbar.nav` and `navbar.actions` are `false`). Standalone pages such as the homepage hide the sidebar and show logo and title in the navbar
 - `site`: top navbar shell. Logo, title, search, and locale switch stay in the navbar
 
-### themeConfig.nav.channel
+### themeConfig.navbar
 
-- Type: `boolean`
-- Default: `false` for `lite`, `true` for `full`
+- Type: `boolean | { nav?: boolean; actions?: boolean }`
+- Default: `{ nav: false, actions: true }` for `lite`, `{ nav: true, actions: true }` for `full`
 
-- `true`: first-level navigation is shown at the top, and the sidebar shows only the current channel
-- `false`: first-level folders are shown as categories in the sidebar
+Controls the top-level navigation links and action items in the top navbar. Accepts a boolean shorthand or an object:
 
-### themeConfig.nav.action
+- `false`: shorthand for `{ nav: false, actions: false }`
+- `true`: shorthand for `{ nav: true, actions: true }`
+- `navbar.nav` (default: `false` for `lite`, `true` for `full`):
+  - `true`: first-level navigation is shown at the top, and the sidebar shows only the current channel
+  - `false`: first-level folders are shown as categories in the sidebar
+- `navbar.actions` (default: `true`):
+  - `true`: search, locale switch, appearance switch, and repo link stay on the right of the navbar
+  - `false`: document pages hide those actions in the navbar. The sidebar shows search, and the locale, appearance, and repo icons sit in one row after the menu, visible when the menu is scrolled to the end
 
-- Type: `boolean`
-- Default: `true`
+When `navbar` is `false` (or both `navbar.nav` and `navbar.actions` are `false`), document pages hide the whole navbar. The homepage ignores both settings and always shows first-level navigation and the action buttons.
 
-- `true`: search, locale switch, appearance switch, and repo link stay on the right of the navbar
-- `false`: document pages hide those actions in the navbar. The sidebar shows search, and the locale, appearance, and repo icons sit in one row after the menu, visible when the menu is scrolled to the end
-
-When both `channel` and `action` are `false`, document pages hide the whole navbar. The homepage ignores both settings and always shows first-level navigation and the action buttons.
-
-When `layout` is `sidebar`, document pages keep a full-height sidebar and the right column shows a navbar. Standalone pages without a submenu, such as the homepage, hide the sidebar and show logo and title in the navbar. Later pages such as About and Download use the same layout. When `channel` is `true`, first-level navigation is shown in that navbar. Document pages hide that navbar when both `channel` and `action` are `false`.
+When `layout` is `sidebar`, document pages keep a full-height sidebar and the right column shows a navbar. Standalone pages without a submenu, such as the homepage, hide the sidebar and show logo and title in the navbar. Later pages such as About and Download use the same layout. When `navbar.nav` is `true`, first-level navigation is shown in that navbar. Document pages hide that navbar when `navbar` is `false` (or both `navbar.nav` and `navbar.actions` are `false`).
 
 ### themeConfig.toc <label>1.1.0+</label>
 

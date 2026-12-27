@@ -5,15 +5,15 @@ import { ts } from '@docgeni/ngdoc';
 import { toolkit, fs as toolkitFs } from '@docgeni/toolkit';
 import { DocgeniContext } from './docgeni.interface';
 import { ValidationError } from './errors';
-import { DocgeniBuiltinTheme, DocgeniSearchConfig, DocgeniThemeConfig, DocgeniThemeNavConfig, DocItemToc } from './interfaces';
-import { isDocgeniLayout, isDocgeniSearchProvider, isDocItemToc } from './theme-config';
+import { DocgeniBuiltinTheme, DocgeniSearchConfig, DocgeniThemeConfig, DocgeniThemeNavbarObjectConfig, DocItemToc } from './interfaces';
+import { isDocgeniLayout, isDocgeniSearchProvider, isDocItemToc, normalizeThemeNavbarInput } from './theme-config';
 
 export const BUILTIN_THEME_NAMES: readonly DocgeniBuiltinTheme[] = ['default', 'angular', 'vue', 'react'];
 
 const ALLOWED_THEME_KEYS = new Set(['name', 'extends', 'themeConfig', 'layout', 'outlets', 'providers', 'styles']);
 const ALLOWED_OUTLET_KEYS = new Set(['navbar', 'sidebar', 'footer', 'home', 'docPage', 'componentPage']);
-const ALLOWED_THEME_CONFIG_KEYS = new Set(['layout', 'nav', 'toc', 'footer', 'search']);
-const ALLOWED_NAV_KEYS = new Set(['channel', 'action']);
+const ALLOWED_THEME_CONFIG_KEYS = new Set(['layout', 'navbar', 'toc', 'footer', 'search']);
+const ALLOWED_NAVBAR_KEYS = new Set(['nav', 'actions']);
 const ALLOWED_SEARCH_KEYS = new Set(['disable', 'provider']);
 
 const ENTRY_EXTENSIONS = ['.ts', '.mts', '.js', '.mjs'];
@@ -77,9 +77,9 @@ const BUILTIN_THEME_METADATA: Record<DocgeniBuiltinTheme, BuiltinThemeMetadata> 
         extends: 'default',
         themeConfig: {
             layout: 'sidebar',
-            nav: {
-                channel: true,
-                action: true,
+            navbar: {
+                nav: true,
+                actions: true,
             },
             toc: 'content',
         },
@@ -89,9 +89,9 @@ const BUILTIN_THEME_METADATA: Record<DocgeniBuiltinTheme, BuiltinThemeMetadata> 
         extends: 'default',
         themeConfig: {
             layout: 'site',
-            nav: {
-                channel: true,
-                action: true,
+            navbar: {
+                nav: true,
+                actions: true,
             },
             toc: 'content',
         },
@@ -142,10 +142,10 @@ export function mergeThemeConfigDefaults(...configs: Array<Partial<DocgeniThemeC
         if (config.layout !== undefined) {
             merged.layout = config.layout;
         }
-        if (config.nav) {
-            merged.nav = {
-                ...merged.nav,
-                ...config.nav,
+        if (config.navbar !== undefined) {
+            merged.navbar = {
+                ...normalizeThemeNavbarInput(merged.navbar),
+                ...normalizeThemeNavbarInput(config.navbar),
             };
         }
         if (config.toc !== undefined) {
@@ -1089,24 +1089,32 @@ function parseThemeConfigObject(expr: ts.Expression, specifier: string, entryPat
                 config.layout = layout;
                 break;
             }
-            case 'nav': {
+            case 'navbar': {
+                if (value.kind === ts.SyntaxKind.TrueKeyword) {
+                    config.navbar = true;
+                    break;
+                }
+                if (value.kind === ts.SyntaxKind.FalseKeyword) {
+                    config.navbar = false;
+                    break;
+                }
                 if (!ts.isObjectLiteralExpression(value)) {
-                    throw new ValidationError(`Theme "${specifier}" themeConfig.nav must be an object literal`);
+                    throw new ValidationError(`Theme "${specifier}" themeConfig.navbar must be a boolean or an object literal`);
                 }
-                const nav: DocgeniThemeNavConfig = {};
-                for (const navProp of value.properties) {
-                    const navKey = getPropertyKey(navProp, specifier, entryPath);
-                    if (!ALLOWED_NAV_KEYS.has(navKey)) {
-                        throw new ValidationError(`Theme "${specifier}" themeConfig.nav has unknown property "${navKey}"`);
+                const navbar: DocgeniThemeNavbarObjectConfig = {};
+                for (const navbarProp of value.properties) {
+                    const navbarKey = getPropertyKey(navbarProp, specifier, entryPath);
+                    if (!ALLOWED_NAVBAR_KEYS.has(navbarKey)) {
+                        throw new ValidationError(`Theme "${specifier}" themeConfig.navbar has unknown property "${navbarKey}"`);
                     }
-                    const navVal = getPropertyInitializer(navProp);
-                    if (navKey === 'channel') {
-                        nav.channel = readBooleanLiteral(navVal, 'themeConfig.nav.channel', specifier);
-                    } else if (navKey === 'action') {
-                        nav.action = readBooleanLiteral(navVal, 'themeConfig.nav.action', specifier);
+                    const navbarVal = getPropertyInitializer(navbarProp);
+                    if (navbarKey === 'nav') {
+                        navbar.nav = readBooleanLiteral(navbarVal, 'themeConfig.navbar.nav', specifier);
+                    } else if (navbarKey === 'actions') {
+                        navbar.actions = readBooleanLiteral(navbarVal, 'themeConfig.navbar.actions', specifier);
                     }
                 }
-                config.nav = nav;
+                config.navbar = navbar;
                 break;
             }
             case 'toc': {

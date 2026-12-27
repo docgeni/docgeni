@@ -197,7 +197,7 @@ describe('#injectViewContext', () => {
 
         view.setThemeConfig({
             layout: 'sidebar',
-            nav: { channel: false, action: false },
+            navbar: { nav: false, actions: false },
             search: { disable: true },
             footer: '<p>Custom Footer</p>',
         });

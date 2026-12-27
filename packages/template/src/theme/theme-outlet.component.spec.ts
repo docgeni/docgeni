@@ -214,7 +214,7 @@ describe('provideDocgeniTheme', () => {
                         theme: 'custom-layout-theme',
                         themeConfig: {
                             layout: 'site',
-                            nav: { channel: true, action: true },
+                            navbar: { nav: true, actions: true },
                             toc: 'content',
                         },
                     } as DocgeniSiteConfig,
