@@ -230,3 +230,26 @@ body.dg-theme-angular .dg-not-found {
         }
     }
 }
+
+body.dg-theme-react .dg-not-found {
+    --dg-not-found-accent: var(--react-brand);
+    --dg-not-found-accent-strong: var(--react-link);
+    --dg-not-found-code-gradient: var(--react-hero-title-gradient);
+    --dg-not-found-glow: radial-gradient(circle at 50% 42%, rgba(20, 158, 202, 0.12), transparent 62%);
+    --dg-not-found-badge-bg: var(--react-highlight-bg);
+    --dg-not-found-badge-border: var(--react-highlight-border);
+    --dg-not-found-btn-shadow: 0 6px 18px -4px rgba(8, 126, 164, 0.35);
+
+    .dg-not-found-title {
+        color: var(--react-text-primary);
+    }
+
+    .dg-not-found-description {
+        color: var(--react-text-secondary);
+    }
+}
+
+:root[theme='dark'] body.dg-theme-react .dg-not-found {
+    --dg-not-found-glow: radial-gradient(circle at 50% 42%, rgba(88, 196, 220, 0.14), transparent 62%);
+    --dg-not-found-btn-shadow: 0 6px 18px -4px rgba(88, 196, 220, 0.35);
+}

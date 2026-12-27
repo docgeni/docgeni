@@ -7,6 +7,7 @@ import { Icon } from '../icon/icon.component';
     templateUrl: './copy.component.html',
     host: {
         class: 'dg-copy',
+        '[class.dg-copied]': "icon() === 'check'",
     },
     imports: [Icon],
 })

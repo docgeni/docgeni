@@ -19,7 +19,7 @@ The home page is shown when `docs/index.md` configures `hero` or `features`.
 
 ## theme
 
-- Type: `default`｜`angular`｜`vue`｜`string`
+- Type: `default`｜`angular`｜`vue`｜`react`｜`string`
 - Default: `default`
 
 Sets the site theme. Accepts a built-in theme name, a local theme path, or an npm package name. When `themeConfig` is omitted, the active theme's default layout preset is used.
@@ -27,6 +27,7 @@ Sets the site theme. Accepts a built-in theme name, a local theme path, or an np
 - `default`: Default theme with a white navbar background. Sidebar, table of contents, and document styles stay as they are now
 - `angular`: Angular documentation style for the navbar, sidebar, table of contents, code blocks, tabs, alerts, and heading links. Code uses the bundled `DM Mono` font, shell commands show a `$` prompt, and `code-group` / example source tabs use gradient active indicators
 - `vue`: VitePress / Vue documentation style with Vue green brand accents, built-in light and dark appearances, hover `#` heading anchors, VitePress-style code groups and alerts, plus matching component doc and OpenAPI styles. Defaults `themeConfig` to `layout: 'sidebar'`, `nav: { channel: true, action: true }`, and `toc: 'content'` (overridable via `themeConfig`)
+- `react`: React documentation (react.dev) style with cyan-blue accents, built-in light and dark appearances, translucent blurred top bar with pill search and nav links, right-rounded sidebar pills, borderless TOC highlights, elevated rounded code cards, and Note/Pitfall callout alerts, plus matching component doc and OpenAPI styles. Defaults `themeConfig` to `layout: 'site'`, `nav: { channel: true, action: true }`, and `toc: 'content'` (overridable via `themeConfig`)
 - Local path (e.g. `'./.docgeni/theme'`) or npm package name (e.g. `'@my-org/docgeni-theme'`): Loads a custom theme that can extend a built-in theme and override styles, inject template slots via `<dg-layout>` and `ThemeTemplateDef`, replace individual `outlets`, or swap the full page layout. See [Custom Theme](/en-us/guides/advance/custom-theme) for details
 
 ## themeConfig

@@ -282,6 +282,25 @@ describe('GlobalContext', () => {
             expect(document.body.classList.contains('dg-theme-angular')).toBe(true);
             expect(document.body.classList.contains('dg-theme-my-angular-theme')).toBe(true);
             expect(document.body.classList.contains('dg-theme-default')).toBe(false);
+
+            document.body.className = '';
+            const reactChild = defineTheme({
+                name: 'brand-react',
+                extends: 'react',
+            });
+            const reactContext = createGlobalContext(
+                {
+                    defaultLocale: 'zh-cn',
+                    theme: 'brand-react',
+                } as DocgeniSiteConfig,
+                {
+                    providers: [...provideDocgeniTheme(BUILTIN_THEMES.default, BUILTIN_THEMES.react, reactChild)],
+                },
+            );
+            expect(reactContext.theme).toBe('brand-react');
+            expect(document.body.classList.contains('dg-theme-react')).toBe(true);
+            expect(document.body.classList.contains('dg-theme-brand-react')).toBe(true);
+            expect(document.body.classList.contains('dg-theme-default')).toBe(false);
         });
 
         it('should resolve themeConfig.search defaults and overrides', () => {

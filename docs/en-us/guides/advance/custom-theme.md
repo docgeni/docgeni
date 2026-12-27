@@ -5,7 +5,7 @@ order: 15
 toc: content
 ---
 
-Besides the built-in `default`, `angular`, and `vue` themes, Docgeni supports custom themes authored in a local directory, a single file, or an npm package. You can extend a built-in theme (or another custom theme), override styles only, inject UI via template slots, replace individual page outlets, or swap the entire root layout while keeping existing document pages, component examples, and OpenAPI pages rendered by Docgeni's routes.
+Besides the built-in `default`, `angular`, `vue`, and `react` themes, Docgeni supports custom themes authored in a local directory, a single file, or an npm package. You can extend a built-in theme (or another custom theme), override styles only, inject UI via template slots, replace individual page outlets, or swap the entire root layout while keeping existing document pages, component examples, and OpenAPI pages rendered by Docgeni's routes.
 
 ## Configuration
 
@@ -15,7 +15,7 @@ Set `theme` in `.docgenirc.ts` (or `.docgenirc.js`):
 import type { DocgeniConfig } from '@docgeni/core';
 
 export default {
-    // 1. Built-in theme: 'default' | 'angular' | 'vue'
+    // 1. Built-in theme: 'default' | 'angular' | 'vue' | 'react'
     // theme: 'vue',
 
     // 2. Local directory or single file (relative to repo root, starting with ./, ../, or absolute path)
@@ -65,7 +65,7 @@ export default defineTheme({
 | Field | Type | Description |
 | --- | --- | --- |
 | `name` | `string` | Theme identifier used for the `dg-theme-<name>` class on `<body>`. Derived from the directory, file, or package name when omitted |
-| `extends` | `string` | Base theme to extend: a built-in name (`'default'` / `'angular'` / `'vue'`), a relative path, or an npm package name. Multi-level inheritance is supported |
+| `extends` | `string` | Base theme to extend: a built-in name (`'default'` / `'angular'` / `'vue'` / `'react'`), a relative path, or an npm package name. Multi-level inheritance is supported |
 | `styles` | `string \| string[]` | Stylesheet path(s) relative to the entry file or theme root. Appended after the generated site's built-in styles in inheritance order |
 | `themeConfig` | `Partial<DocgeniThemeConfig>` | Default layout, nav, TOC, footer, and search settings contributed by this theme |
 | `outlets` | `Partial<DocgeniThemeOutlets>` | Standalone Angular components replacing specific page outlets |

@@ -170,7 +170,7 @@ export class GlobalContext {
                 names.push(sanitized);
             }
         }
-        const hasStyledBuiltin = names.includes('angular') || names.includes('vue');
+        const hasStyledBuiltin = names.includes('angular') || names.includes('vue') || names.includes('react');
         if (hasStyledBuiltin && names.length > 1) {
             return names.filter((name) => name !== 'default');
         }

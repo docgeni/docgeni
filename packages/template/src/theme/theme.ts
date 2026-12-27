@@ -59,6 +59,18 @@ export const BUILTIN_THEMES: Record<DocgeniBuiltinTheme, DocgeniThemeDefinition>
             toc: 'content',
         },
     }),
+    react: defineTheme({
+        name: 'react',
+        extends: 'default',
+        themeConfig: {
+            layout: 'site',
+            nav: {
+                channel: true,
+                action: true,
+            },
+            toc: 'content',
+        },
+    }),
 };
 
 export function mergeDocgeniThemes(...themes: Array<DocgeniThemeDefinition | undefined | null>): DocgeniThemeDefinition {
