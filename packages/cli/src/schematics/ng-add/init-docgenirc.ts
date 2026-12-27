@@ -2,7 +2,7 @@ import { apply, mergeWith, move, renameTemplateFiles, SchematicContext, template
 import { NgAddSchema } from '../types/ng-add-schema';
 import { getWorkspace } from '@schematics/angular/utility/workspace';
 import { ProjectType, WorkspaceProject } from '@schematics/angular/utility/workspace-models';
-import { DocgeniConfig, DocgeniLibrary, DocgeniNavItem } from '@docgeni/core';
+import { DocgeniConfig, DocgeniLibrary, DocgeniNavItem, DocgeniThemeConfig } from '@docgeni/core';
 import stringifyObject from 'stringify-object';
 
 export class InitDocgenirc {
@@ -80,7 +80,26 @@ export class InitDocgenirc {
     }
 
     run() {
-        this.addProperty('mode', this.options.mode);
+        const theme = this.options.theme || 'default';
+        const layout = this.options.layout || 'sidebar';
+        const themeConfig: DocgeniThemeConfig =
+            layout === 'sidebar'
+                ? {
+                      layout: 'sidebar',
+                      nav: {
+                          channel: false,
+                          action: false,
+                      },
+                  }
+                : {
+                      layout: 'site',
+                      nav: {
+                          channel: true,
+                      },
+                  };
+
+        this.addProperty('theme', theme);
+        this.addProperty('themeConfig', themeConfig);
         this.addProperty('docsDir', this.options.docsDir);
 
         return async (host: Tree, context: SchematicContext) => {

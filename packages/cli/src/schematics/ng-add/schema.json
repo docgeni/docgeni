@@ -11,21 +11,50 @@
         "$source": "projectName"
       }
     },
-    "mode": {
+    "theme": {
       "type": "string",
-      "default": "lite",
-      "description": "The mode to apply.",
+      "default": "default",
+      "description": "The theme to apply.",
+      "enum": ["default", "angular", "vue", "react"],
       "x-prompt": {
-        "message": "Choose a mode:",
+        "message": "Choose a theme:",
         "type": "list",
         "items": [
           {
-            "value": "full",
-            "label": "Full: include header's navbar, home page and all"
+            "value": "default",
+            "label": "Default: classic white navbar theme"
           },
           {
-            "value": "lite",
-            "label": "Lite: does not include navbar and home page"
+            "value": "angular",
+            "label": "Angular: angular.dev documentation style"
+          },
+          {
+            "value": "vue",
+            "label": "Vue: VitePress / Vue documentation style"
+          },
+          {
+            "value": "react",
+            "label": "React: react.dev documentation style"
+          }
+        ]
+      }
+    },
+    "layout": {
+      "type": "string",
+      "default": "sidebar",
+      "description": "The themeConfig layout to apply.",
+      "enum": ["site", "sidebar"],
+      "x-prompt": {
+        "message": "Choose a layout:",
+        "type": "list",
+        "items": [
+          {
+            "value": "site",
+            "label": "Site: top navbar shell with channel navigation"
+          },
+          {
+            "value": "sidebar",
+            "label": "Sidebar: left-right layout without top navbar"
           }
         ]
       }

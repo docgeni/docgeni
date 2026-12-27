@@ -5,18 +5,27 @@ export const initCommand: CommandModule = {
     command: ['init', '$0'],
     describe: 'Init config',
     builder: (yargs) => {
-        yargs.option('mode', {
-            alias: 'm',
-            desc: `Mode of documentation, full mode contains nav, home page, lite mode only contains menu and doc viewers`,
-            choices: ['lite', 'full'],
-        });
+        yargs
+            .option('theme', {
+                alias: 't',
+                desc: `Theme of documentation site`,
+                choices: ['default', 'angular', 'vue', 'react'],
+            })
+            .option('layout', {
+                alias: 'l',
+                desc: `Layout of documentation site, site uses top navbar shell, sidebar uses left-right layout`,
+                choices: ['site', 'sidebar'],
+            });
 
         return yargs;
     },
     handler: async (argv) => {
         const params: string[] = [];
-        if (argv.mode) {
-            params.push('--mode', `${argv.mode}`);
+        if (argv.theme) {
+            params.push('--theme', `${argv.theme}`);
+        }
+        if (argv.layout) {
+            params.push('--layout', `${argv.layout}`);
         }
         if (argv.docsDir) {
             params.push(`--docsDir`, `${argv.docsDir}`);

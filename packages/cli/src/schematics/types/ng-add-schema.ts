@@ -1,4 +1,7 @@
+import { DocgeniBuiltinTheme, DocgeniLayout } from '@docgeni/core';
+
 export interface NgAddSchema {
-    mode: 'full' | 'lite';
+    theme?: DocgeniBuiltinTheme;
+    layout?: DocgeniLayout;
     docsDir: string;
 }

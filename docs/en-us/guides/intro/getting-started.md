@@ -43,10 +43,11 @@ ng add @docgeni/cli
 
 You will typically:
 
-1. Choose site mode: `full` (home page) or `lite` (default, docs only)
-2. Set the docs folder (default `docs`)
+1. Choose a theme: `default` (default), `angular`, `vue`, or `react`
+2. Choose a layout: `site` (top navbar shell) or `sidebar` (default, left-right layout with top channel navigation and actions hidden)
+3. Set the docs folder (default `docs`)
 
-<img class="mb-2" width="90%" style="padding-left: 5%;" src="./assets/images/cli-init.png?4" />
+<img class="mb-2" width="90%" style="padding-left: 5%;" src="./assets/images/cli-init.png?5" />
 
 Then:
 
@@ -56,11 +57,11 @@ npm run start:docs
 
 Open [http://127.0.0.1:4600](http://127.0.0.1:4600).
 
-Lite mode preview:
+`sidebar` layout preview:
 
 ![](assets/images/lite-preview.png)
 
-<alert type="info">The site you are reading now (official Docgeni docs) runs in `full` mode. The screenshot above shows `lite` mode only.</alert>
+<alert type="info">The site you are reading now (official Docgeni docs) uses the `site` layout. The screenshot above shows the `sidebar` layout with top navigation and actions hidden.</alert>
 
 ## Option 2: GitHub template
 
@@ -112,7 +113,14 @@ Create a config file at the project root. Supported names include `.docgenirc.js
  * @type {import('@docgeni/core').DocgeniConfig}
  */
 module.exports = {
-    mode: 'lite',
+    theme: 'default',
+    themeConfig: {
+        layout: 'sidebar',
+        nav: {
+            channel: false,
+            action: false,
+        },
+    },
     title: 'Docgeni',
     repoUrl: 'https://github.com/docgeni/docgeni',
     navs: [

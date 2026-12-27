@@ -52,18 +52,36 @@ describe('ng-add Schematic', () => {
         expect(packageJson.scripts['build:docs']).toEqual('docgeni build');
     });
 
-    it('should init .docgenirc.js', async () => {
-        const mode = 'full';
+    it('should init .docgenirc.js with sidebar layout hiding nav channel and action by default', async () => {
+        const theme = 'angular';
+        const layout = 'sidebar';
         const docsDir = 'test-docs';
-        workspaceTree = await schematicRunner.runSchematic('ng-add', { mode, docsDir }, tree);
+        workspaceTree = await schematicRunner.runSchematic('ng-add', { theme, layout, docsDir }, tree);
         const exist = workspaceTree.exists('.docgenirc.js');
         expect(exist).toBeTruthy();
         const config = workspaceTree.read('.docgenirc.js').toString();
-        expect(config).toContain(`mode: '${mode}'`);
+        expect(config).toContain(`theme: '${theme}'`);
+        expect(config).toContain(`layout: 'sidebar'`);
+        expect(config).toContain(`channel: false`);
+        expect(config).toContain(`action: false`);
+        expect(config).not.toContain(`mode:`);
         expect(config).toContain(`docsDir: '${docsDir}'`);
         expect(config).toContain(`@type {import('@docgeni/core').DocgeniConfig}`);
         const packageJson = getJsonFileContent(workspaceTree, '/package.json');
         expect(config).toContain(`title: '${packageJson.name}'`);
+    });
+
+    it('should init .docgenirc.js with site layout and channel navigation enabled', async () => {
+        const theme = 'react';
+        const layout = 'site';
+        const docsDir = 'docs';
+        workspaceTree = await schematicRunner.runSchematic('ng-add', { theme, layout, docsDir }, tree);
+        const config = workspaceTree.read('.docgenirc.js').toString();
+        expect(config).toContain(`theme: '${theme}'`);
+        expect(config).toContain(`layout: 'site'`);
+        expect(config).toContain(`channel: true`);
+        expect(config).not.toContain(`action: false`);
+        expect(config).not.toContain(`mode:`);
     });
 
     it('should create docsDir', async () => {

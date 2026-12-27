@@ -2,7 +2,14 @@
  * @type {import('@docgeni/core').DocgeniConfig}
  */
 module.exports = {
-    mode: 'lite',
+    theme: 'default',
+    themeConfig: {
+        layout: 'sidebar',
+        nav: {
+            channel: false,
+            action: false
+        }
+    },
     title: 'test-workspace',
     description: '',
     docsDir: 'docs',

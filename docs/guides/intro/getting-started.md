@@ -43,10 +43,11 @@ ng add @docgeni/cli
 
 交互过程中一般会：
 
-1. 选择站点模式：`full`（带首页）或 `lite`（默认，直接进入文档）
-2. 指定文档目录（默认 `docs`）
+1. 选择主题：`default`（默认）、`angular`、`vue` 或 `react`
+2. 选择站点布局：`site`（顶部导航栏布局）或 `sidebar`（默认，左右侧栏布局，隐藏顶部频道导航与操作栏）
+3. 指定文档目录（默认 `docs`）
 
-<img class="mb-2" width="90%" style="padding-left: 5%;" src="./assets/images/cli-init.png?4" />
+<img class="mb-2" width="90%" style="padding-left: 5%;" src="./assets/images/cli-init.png?5" />
 
 完成后执行：
 
@@ -56,11 +57,11 @@ npm run start:docs
 
 浏览器访问 [http://127.0.0.1:4600](http://127.0.0.1:4600)。
 
-`lite` 模式预览效果：
+`sidebar` 布局预览效果：
 
 ![](assets/images/lite-preview.png)
 
-<alert type="info">你正在浏览的本站（docgeni 官方文档）使用的是 `full` 模式；上图仅为 `lite` 模式界面示意。</alert>
+<alert type="info">你正在浏览的本站（docgeni 官方文档）使用的是 `site` 布局；上图为 `sidebar` 布局（隐藏顶部导航与操作栏）的界面示意。</alert>
 
 ## 方式二：GitHub 模板
 
@@ -112,7 +113,14 @@ yarn add @docgeni/cli @docgeni/template -D
  * @type {import('@docgeni/core').DocgeniConfig}
  */
 module.exports = {
-    mode: 'lite',
+    theme: 'default',
+    themeConfig: {
+        layout: 'sidebar',
+        nav: {
+            channel: false,
+            action: false,
+        },
+    },
     title: 'Docgeni',
     repoUrl: 'https://github.com/docgeni/docgeni',
     navs: [
