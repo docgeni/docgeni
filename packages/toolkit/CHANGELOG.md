@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.1.0-next.0](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.0) (2026-12-27)
+
+
+### Features
+
+* #TINFR-4245 improve OpenAPI docs reading and operation page rendering ([#808](https://github.com/docgeni/docgeni/issues/808)) ([86e6aa3](https://github.com/docgeni/docgeni/commit/86e6aa3eebed651c278602637cbdbd49778a31bd)), closes [#TINFR-4245](https://github.com/docgeni/docgeni/issues/TINFR-4245) [#TINFR-4245](https://github.com/docgeni/docgeni/issues/TINFR-4245) [#TINFR-4245](https://github.com/docgeni/docgeni/issues/TINFR-4245) [#TINFR-4245](https://github.com/docgeni/docgeni/issues/TINFR-4245)
+
 ## [3.0.1](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.0.1) (2026-09-14)
 
 # [3.0.0](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.0.0) (2026-09-09)
