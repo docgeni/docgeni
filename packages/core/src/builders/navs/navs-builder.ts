@@ -8,6 +8,7 @@ import { ConfigNavsPreparer } from './config-navs-preparer';
 import { mergeDocsNavs } from './docs-nav-merger';
 import { LocaleNavigationArtifact } from './navigation-types';
 import { SearchIndexBuilder } from '../search-index-builder';
+import { DocLinkProcessor } from '../links/doc-link-processor';
 import * as path from 'path';
 
 function toNavigationDocItem(docItem: DocItem): DocItem {
@@ -121,6 +122,22 @@ export class NavsBuilder {
             artifact.docs = artifact.docs.concat(componentDocItems);
             this.navigationArtifact[locale.key] = artifact;
         }
+        await this.processLinks();
+    }
+
+    private async processLinks() {
+        const docFiles: DocSourceFile[] = [...(this.docgeni.docsBuilder?.getDocs() || [])];
+        (this.docgeni.librariesBuilder?.libraries || []).forEach((library) => {
+            library.components.forEach((component) => {
+                docFiles.push(...(component.getOverviewSourceFiles?.() || []));
+            });
+        });
+        if (docFiles.length === 0) {
+            return;
+        }
+        const linkProcessor = new DocLinkProcessor(this.docgeni, this.navigationArtifact);
+        await linkProcessor.initialize();
+        await linkProcessor.process(docFiles);
     }
 
     private async buildLocalNavs(dirPath: string, docItems: DocItem[], excludeDirs?: string[]) {

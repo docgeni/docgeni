@@ -170,7 +170,7 @@ Notes:
 
 In `full` mode, a **first-level** folder under `docs` can set `path: ""` in its `index.md` front matter. The build emits a top-level nav with an empty `path` and puts subfolders and pages in `items`, which the navbar renders as a dropdown.
 
-Example [`docs/reference/index.md`](../../../reference/index.md):
+Example `docs/reference/index.md`:
 
 ```markdown
 ---

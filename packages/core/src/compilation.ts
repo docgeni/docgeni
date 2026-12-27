@@ -45,21 +45,27 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
         };
         try {
             if (this.increment) {
-                if (this.increment.libraryBuilder && this.increment.libraryComponents) {
-                    await this.increment.libraryBuilder.build(this.increment.libraryComponents);
+                const hasLibraryIncrement = !!(this.increment.libraryBuilder && this.increment.libraryComponents);
+                const hasDocIncrement = !!this.increment.docs;
+                if (hasLibraryIncrement) {
+                    await this.increment.libraryBuilder!.build(this.increment.libraryComponents!);
                     this.docgeni.librariesBuilder.resetEmitted();
-                    this.emits.componentFiles = await this.docgeni.librariesBuilder.emit();
                     this.emits.components = this.increment.libraryComponents;
                 }
-                if (this.increment.docs) {
+                if (hasDocIncrement) {
                     await this.docgeni.docsBuilder.build(this.increment.docs);
-                    await this.docgeni.docsBuilder.emit();
                     this.emits.docs = this.increment.docs;
                 }
                 if (this.increment.openapi && this.docgeni.openApiBuilder) {
                     await this.docgeni.openApiBuilder.run();
                 }
                 await this.docgeni.navsBuilder.build();
+                if (hasDocIncrement) {
+                    await this.docgeni.docsBuilder.emit();
+                }
+                if (hasLibraryIncrement) {
+                    this.emits.componentFiles = await this.docgeni.librariesBuilder.emit();
+                }
                 await this.docgeni.navsBuilder.emit();
             } else {
                 await this.docgeni.docsBuilder.initialize();
@@ -68,12 +74,14 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
                 await this.docgeni.docsBuilder.build();
                 await this.docgeni.librariesBuilder.build();
 
-                await this.docgeni.docsBuilder.emit();
-                this.emits.componentFiles = await this.docgeni.librariesBuilder.emit();
                 if (this.docgeni.openApiBuilder) {
                     await this.docgeni.openApiBuilder.run();
                 }
-                await this.docgeni.navsBuilder.run();
+                await this.docgeni.navsBuilder.build();
+
+                await this.docgeni.docsBuilder.emit();
+                this.emits.componentFiles = await this.docgeni.librariesBuilder.emit();
+                await this.docgeni.navsBuilder.emit();
 
                 this.emits.components = [];
                 this.docgeni.librariesBuilder.libraries.forEach((libraryBuilder) => {

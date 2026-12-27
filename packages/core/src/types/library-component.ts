@@ -1,4 +1,5 @@
 import { ApiDeclaration, ComponentDocItem, LiveExample } from '../interfaces';
+import type { DocSourceFile } from '../builders/doc-file';
 import { EmitFiles } from './file';
 import { Library } from './library-builder';
 
@@ -15,5 +16,6 @@ export interface LibraryComponent {
     getDocItem(locale: string): ComponentDocItem;
     getApiDocs(locale: string): ApiDeclaration[];
     getOverviewContent(locale: string): string;
+    getOverviewSourceFiles?(): DocSourceFile[];
     getModuleKey(): string;
 }
