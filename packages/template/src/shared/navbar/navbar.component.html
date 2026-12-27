@@ -1,5 +1,5 @@
 @if (navbar.showSidebarToggler()) {
-  <button class="sidebar-toggler dg-btn dg-btn-primary" type="button" (click)="toggleSidebar()">
+  <button class="sidebar-toggler" type="button" aria-label="Toggle sidebar" (click)="toggleSidebar()">
     <dg-icon iconName="list"></dg-icon>
   </button>
 }
@@ -16,7 +16,9 @@
   </div>
 }
 
-<button class="navbar-toggler dg-btn dg-btn-primary" type="button" (click)="toggleNavbar()"><dg-icon iconName="list"></dg-icon></button>
+<button class="navbar-toggler" type="button" aria-label="Toggle navigation" [attr.aria-expanded]="showNav()" (click)="toggleNavbar()">
+  <dg-icon iconName="list"></dg-icon>
+</button>
 @if (showChannel()) {
   <dg-navbar-nav></dg-navbar-nav>
 }

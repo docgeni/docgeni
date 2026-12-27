@@ -237,7 +237,6 @@ export class GlobalContext {
         this._theme.set(this.initialThemeName);
 
         if (this.document.body) {
-            this.document.body.classList.add(`dg-mode-${this.config.mode}`);
             this.syncBodyLayoutClasses();
             this.syncBodyThemeClasses(this.resolveBodyThemeClasses(this.theme, this.themeChain ?? undefined));
         }

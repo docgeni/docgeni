@@ -850,6 +850,19 @@ body.dg-theme-angular {
 }
 
 body.dg-theme-angular {
+    .dg-doc-viewer .dg-doc-header .sidebar-toggler {
+        border: 1px solid var(--senary-contrast);
+        border-radius: 6px;
+        background-color: transparent;
+        color: var(--tertiary-contrast);
+
+        &:hover {
+            color: var(--primary-contrast);
+            border-color: var(--quinary-contrast);
+            background-color: var(--septenary-contrast);
+        }
+    }
+
     .dg-navbar {
         box-sizing: border-box;
         height: variables.$dg-navbar-height;
@@ -859,6 +872,32 @@ body.dg-theme-angular {
         -webkit-backdrop-filter: blur(16px);
         box-shadow: none;
         border-bottom: 1px solid var(--senary-contrast);
+
+        .sidebar-toggler,
+        .navbar-toggler {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            border: 1px solid var(--senary-contrast);
+            background-color: transparent;
+            color: var(--tertiary-contrast);
+
+            &:hover {
+                color: var(--primary-contrast);
+                border-color: var(--quinary-contrast);
+                background-color: var(--septenary-contrast);
+            }
+
+            &:focus-visible {
+                box-shadow: 0 0 0 2px color-mix(in srgb, var(--electric-violet) 28%, transparent);
+            }
+        }
+
+        &.show .navbar-toggler {
+            color: var(--electric-violet);
+            border-color: color-mix(in srgb, var(--electric-violet) 45%, transparent);
+            background-color: color-mix(in srgb, var(--electric-violet) 10%, transparent);
+        }
 
         .navbar-brand {
             .title {
@@ -966,13 +1005,76 @@ body.dg-theme-angular {
             padding: 0.719rem 1.25rem;
 
             .nav:not(.nav-spacer) {
+                align-self: auto;
+                align-items: stretch;
+
                 > a,
                 .nav-dropdown-trigger {
-                    justify-content: flex-start;
+                    justify-content: space-between;
                     min-width: 0;
                     height: auto;
-                    padding: 8px 12px;
+                    padding: 10px 12px;
+                    margin-right: 0;
+                    border-radius: 6px;
+
+                    &::after {
+                        display: none;
+                    }
+
+                    &:hover {
+                        background-color: var(--septenary-contrast);
+                    }
+
+                    &.active {
+                        border-radius: 6px;
+                        background-color: color-mix(in srgb, var(--electric-violet) 10%, transparent);
+                        color: var(--primary-contrast);
+                        font-weight: 600;
+
+                        &::before {
+                            content: '';
+                            position: absolute;
+                            top: 6px;
+                            bottom: 6px;
+                            left: 0;
+                            width: 2px;
+                            border-radius: 2px;
+                            background: var(--pink-to-purple-vertical-gradient);
+                        }
+                    }
                 }
+
+                .nav-dropdown {
+                    display: flex;
+                    flex-direction: column;
+                    width: 100%;
+
+                    &.active .nav-dropdown-trigger {
+                        border-radius: 6px;
+                        background-color: color-mix(in srgb, var(--electric-violet) 10%, transparent);
+                        color: var(--primary-contrast);
+                        font-weight: 600;
+                    }
+
+                    .dg-dropdown-menu {
+                        background: transparent;
+                        border: none;
+                        border-left: 1px solid var(--senary-contrast);
+                        border-radius: 0;
+                        box-shadow: none;
+                    }
+                }
+            }
+
+            .action-items {
+                border-top-color: var(--senary-contrast);
+            }
+
+            &.show {
+                flex-wrap: wrap;
+                background-color: color-mix(in srgb, var(--page-background) 96%, transparent);
+                border-bottom-color: var(--senary-contrast);
+                box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
             }
         }
     }

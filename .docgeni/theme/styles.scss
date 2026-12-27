@@ -72,3 +72,10 @@
         flex: 0 0 auto;
     }
 }
+
+@media (max-width: 767.98px) {
+    .dg-navbar.show .action-items .dg-site-theme-switcher .site-theme-dropdown {
+        left: 0;
+        right: auto;
+    }
+}
