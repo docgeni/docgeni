@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.1.0-next.0](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.0) (2026-12-27)
+
+
+### Features
+
+* #TINFR-4248 support multiple OpenAPI specs and switch the library config to lib ([7b7ae8e](https://github.com/docgeni/docgeni/commit/7b7ae8e90387dffd7500c687184d5ce492dd138b)), closes [#TINFR-4248](https://github.com/docgeni/docgeni/issues/TINFR-4248)
+* #TINFR-4252 add search config and increase search dropdown height ([#812](https://github.com/docgeni/docgeni/issues/812)) ([e2cc640](https://github.com/docgeni/docgeni/commit/e2cc64030b9329ef535f96b042a585de9618bbb4)), closes [#TINFR-4252](https://github.com/docgeni/docgeni/issues/TINFR-4252) [#TINFR-4252](https://github.com/docgeni/docgeni/issues/TINFR-4252) [#TINFR-4252](https://github.com/docgeni/docgeni/issues/TINFR-4252) [#TINFR-4252](https://github.com/docgeni/docgeni/issues/TINFR-4252)
+* #TINFR-4255 support theme resolver, loader, and online theme switcher ([#820](https://github.com/docgeni/docgeni/issues/820)) ([c78c2f5](https://github.com/docgeni/docgeni/commit/c78c2f58cde252c2a9dec0f5b117ed59a62e43e3)), closes [#TINFR-4255](https://github.com/docgeni/docgeni/issues/TINFR-4255)
+* **core:** support generated site build configuration ([97b4f70](https://github.com/docgeni/docgeni/commit/97b4f70bc4781895849e8e9bc68707b816140b30))
+* move search config into themeConfig and switch fulltext to provider ([2411669](https://github.com/docgeni/docgeni/commit/2411669234fabad8c9f74b47a70147617799bd90))
+* support themeConfig layout, channel navigation and appearance ([#815](https://github.com/docgeni/docgeni/issues/815)) ([8f2f7b1](https://github.com/docgeni/docgeni/commit/8f2f7b142c06b9a90f9bb210026d1c9438f65d7c))
+
 ## [3.0.1](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.0.1) (2026-09-14)
 
 # [3.0.0](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.0.0) (2026-09-09)

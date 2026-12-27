@@ -3,6 +3,39 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.1.0-next.0](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.0) (2026-12-27)
+
+
+### Bug Fixes
+
+* it ([f3e111c](https://github.com/docgeni/docgeni/commit/f3e111c298904916e9d1d0b922d81672190a0f12))
+* **template:** pin the code block copy button and animate copy success ([c50b2f2](https://github.com/docgeni/docgeni/commit/c50b2f29385f4073a17df658c4a55fcfdf645eed))
+* **template:** scroll to the heading anchor on the current page ([5c0b852](https://github.com/docgeni/docgeni/commit/5c0b8523e67606cd5d62a22cd89b714f31fd4959))
+
+
+### Features
+
+* #TINFR-4230 add built-in local full-text search and DocSearch v5 ([#804](https://github.com/docgeni/docgeni/issues/804)) ([05e5ef1](https://github.com/docgeni/docgeni/commit/05e5ef121a52116b0fc20c7c4ec0827c561d56b6)), closes [#TINFR-4230](https://github.com/docgeni/docgeni/issues/TINFR-4230) [#TINFR-4230](https://github.com/docgeni/docgeni/issues/TINFR-4230) [#TINFR-4230](https://github.com/docgeni/docgeni/issues/TINFR-4230)
+* #TINFR-4245 improve OpenAPI docs reading and operation page rendering ([#808](https://github.com/docgeni/docgeni/issues/808)) ([86e6aa3](https://github.com/docgeni/docgeni/commit/86e6aa3eebed651c278602637cbdbd49778a31bd)), closes [#TINFR-4245](https://github.com/docgeni/docgeni/issues/TINFR-4245) [#TINFR-4245](https://github.com/docgeni/docgeni/issues/TINFR-4245) [#TINFR-4245](https://github.com/docgeni/docgeni/issues/TINFR-4245) [#TINFR-4245](https://github.com/docgeni/docgeni/issues/TINFR-4245)
+* #TINFR-4245 OpenAPI docs phase one: operation reading, menus and publishing ([#807](https://github.com/docgeni/docgeni/issues/807)) ([6fdb433](https://github.com/docgeni/docgeni/commit/6fdb433e80cd55770b8d09d6db19547811bb03d9)), closes [#TINFR-4245](https://github.com/docgeni/docgeni/issues/TINFR-4245) [#TINFR-4245](https://github.com/docgeni/docgeni/issues/TINFR-4245) [#TINFR-4245](https://github.com/docgeni/docgeni/issues/TINFR-4245) [#TINFR-4245](https://github.com/docgeni/docgeni/issues/TINFR-4245) [#TINFR-4245](https://github.com/docgeni/docgeni/issues/TINFR-4245) [#TINFR-4245](https://github.com/docgeni/docgeni/issues/TINFR-4245) [#TINFR-4245](https://github.com/docgeni/docgeni/issues/TINFR-4245)
+* #TINFR-4248 support multiple OpenAPI specs and switch the library config to lib ([7b7ae8e](https://github.com/docgeni/docgeni/commit/7b7ae8e90387dffd7500c687184d5ce492dd138b)), closes [#TINFR-4248](https://github.com/docgeni/docgeni/issues/TINFR-4248)
+* #TINFR-4250 support webhooks, callbacks and localized spec descriptions ([c4cb1c5](https://github.com/docgeni/docgeni/commit/c4cb1c5e63e287b7547c9293c80b2878b4ea4305)), closes [#TINFR-4250](https://github.com/docgeni/docgeni/issues/TINFR-4250)
+* #TINFR-4252 add search config and increase search dropdown height ([#812](https://github.com/docgeni/docgeni/issues/812)) ([e2cc640](https://github.com/docgeni/docgeni/commit/e2cc64030b9329ef535f96b042a585de9618bbb4)), closes [#TINFR-4252](https://github.com/docgeni/docgeni/issues/TINFR-4252) [#TINFR-4252](https://github.com/docgeni/docgeni/issues/TINFR-4252) [#TINFR-4252](https://github.com/docgeni/docgeni/issues/TINFR-4252) [#TINFR-4252](https://github.com/docgeni/docgeni/issues/TINFR-4252)
+* #TINFR-4254 extract theme layout outlet and polish Angular theme and OpenAPI rendering ([#817](https://github.com/docgeni/docgeni/issues/817)) ([91118a0](https://github.com/docgeni/docgeni/commit/91118a0f392502d5ccdf0175269780c592dde369)), closes [#TINFR-4254](https://github.com/docgeni/docgeni/issues/TINFR-4254)
+* #TINFR-4255 support theme resolver, loader, and online theme switcher ([#820](https://github.com/docgeni/docgeni/issues/820)) ([c78c2f5](https://github.com/docgeni/docgeni/commit/c78c2f58cde252c2a9dec0f5b117ed59a62e43e3)), closes [#TINFR-4255](https://github.com/docgeni/docgeni/issues/TINFR-4255)
+* #TINFR-4257 support custom themes, layout overrides, and theme docs ([789bac5](https://github.com/docgeni/docgeni/commit/789bac53cee80cce57f75774d73b3ad739946a65)), closes [#TINFR-4257](https://github.com/docgeni/docgeni/issues/TINFR-4257)
+* #TINFR-4259 polish theme outlets, building blocks, and custom theme docs ([41a09b1](https://github.com/docgeni/docgeni/commit/41a09b1ca999a6382a0bde8e1cf2de8d988c9811)), closes [#TINFR-4259](https://github.com/docgeni/docgeni/issues/TINFR-4259)
+* **core:** #TINFR-4234 heading permalinks, stable anchors and custom anchors ([4366dde](https://github.com/docgeni/docgeni/commit/4366ddecf391541fc24a56c8298501b5d9234c0a)), closes [#TINFR-4234](https://github.com/docgeni/docgeni/issues/TINFR-4234)
+* **core:** support generated site build configuration ([97b4f70](https://github.com/docgeni/docgeni/commit/97b4f70bc4781895849e8e9bc68707b816140b30))
+* move search config into themeConfig and switch fulltext to provider ([2411669](https://github.com/docgeni/docgeni/commit/2411669234fabad8c9f74b47a70147617799bd90))
+* render 404 inside layout, polish 404 page, and prevent theme flicker ([22143d9](https://github.com/docgeni/docgeni/commit/22143d924ae95c28b2cab91739e60883779ebd48))
+* support less stylesheets and global style configuration ([#830](https://github.com/docgeni/docgeni/issues/830)) ([7d17847](https://github.com/docgeni/docgeni/commit/7d17847e6bd62537d2d485c3c7f07841dfd86015))
+* support themeConfig layout, channel navigation and appearance ([#815](https://github.com/docgeni/docgeni/issues/815)) ([8f2f7b1](https://github.com/docgeni/docgeni/commit/8f2f7b142c06b9a90f9bb210026d1c9438f65d7c))
+* **template:** #TINFR-4235 add standalone 404 page and render unknown routes ([5596524](https://github.com/docgeni/docgeni/commit/559652432471d0236c315e0ea692c784911eb77e)), closes [#TINFR-4235](https://github.com/docgeni/docgeni/issues/TINFR-4235)
+* **template:** #TINFR-4258 export Layout and unify ThemeTemplateDef template slots ([766a685](https://github.com/docgeni/docgeni/commit/766a68517be8bd36ef5d65c2280c31d4214c4f93)), closes [#TINFR-4258](https://github.com/docgeni/docgeni/issues/TINFR-4258)
+* **template:** add reactive injectViewContext, zero-input outlets, and component projection slots ([#822](https://github.com/docgeni/docgeni/issues/822)) ([b25ae3a](https://github.com/docgeni/docgeni/commit/b25ae3a9110e7b27f45dd18d5ee60fe32921849b))
+* **template:** implement built-in vue theme ([#823](https://github.com/docgeni/docgeni/issues/823)) ([3d58bf4](https://github.com/docgeni/docgeni/commit/3d58bf477a93e21c86dad7105dc9e696994d1082))
+
 ## [3.0.1](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.0.1) (2026-09-14)
 
 
