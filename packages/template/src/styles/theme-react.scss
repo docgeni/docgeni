@@ -231,8 +231,6 @@ body.dg-theme-react {
                 top: var(--react-nav-height);
                 width: var(--react-sidebar-width);
                 padding-top: 16px;
-                background-color: var(--react-bg);
-                border-right: none;
             }
 
             &.dg-navbar-hidden .dg-sidebar {
@@ -254,7 +252,6 @@ body.dg-theme-react {
             @include breakpoints.dg-media-breakpoint-down('md') {
                 .dg-sidebar {
                     left: calc(var(--react-sidebar-width) * -1);
-                    border-right: 1px solid var(--react-border);
                 }
 
                 &.dg-sidebar-show .dg-sidebar {
@@ -276,8 +273,6 @@ body.dg-theme-react {
             .dg-sidebar {
                 width: var(--react-sidebar-width);
                 padding-top: 0;
-                background-color: var(--react-bg);
-                border-right: 1px solid var(--react-border);
             }
 
             .dg-body {
@@ -729,6 +724,11 @@ body.dg-theme-react {
     // -------------------------------------------------------------------------
     .dg-sidebar {
         background-color: var(--react-bg);
+        border-right: none;
+
+        @include breakpoints.dg-media-breakpoint-down('md') {
+            border-right: 1px solid var(--react-border);
+        }
 
         .dg-sidebar-header {
             position: relative;
