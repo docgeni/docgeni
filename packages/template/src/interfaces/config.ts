@@ -179,6 +179,8 @@ export interface DocgeniConfig {
     publicDir?: string;
     /** Repo url*/
     repoUrl?: string;
+    /** Branch used to generate the edit link for documentation pages, default is 'master' **/
+    editBranch?: string;
     /** Docs dir, default is 'docs' **/
     docsDir?: string;
     /** Site default dir .docgeni/site **/

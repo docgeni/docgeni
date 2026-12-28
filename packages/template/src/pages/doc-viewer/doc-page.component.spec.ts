@@ -354,6 +354,45 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
         expect(linksAfter).toEqual([{ href: '/guides/intro', title: 'Intro Title' }]);
     });
 
+    it('should render build-time doc meta and edit link without GitHub API requests', () => {
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+            imports: [TestZeroInputBuildingBlocks],
+            providers: commonProviders,
+        });
+
+        const navigation = TestBed.inject(NavigationService);
+        const httpTestingController = TestBed.inject(HttpTestingController);
+        const fixture = TestBed.createComponent(TestZeroInputBuildingBlocks);
+        navigation.docItem.set({
+            id: 'intro',
+            path: 'guides/intro',
+            title: 'Intro Title',
+            originPath: 'docs/guides/intro.md',
+            lastUpdatedTime: new Date(2026, 0, 2).getTime(),
+            contributors: [
+                { name: 'Alice', avatarUrl: 'https://github.com/alice.png' },
+                { name: 'Bob', avatarUrl: 'https://github.com/bob.png' },
+                { name: 'Carol', avatarUrl: 'https://github.com/carol.png' },
+                { name: 'Dave', avatarUrl: 'https://github.com/dave.png' },
+            ],
+            editLink: 'https://github.com/docgeni/docgeni/edit/master/docs/guides/intro.md',
+        } as NavigationItem);
+        fixture.detectChanges();
+
+        const root: HTMLElement = fixture.nativeElement;
+        const meta = root.querySelector('dg-doc-meta') as HTMLElement;
+        expect(meta.classList.contains('dg-d-none')).toBe(false);
+        expect(root.querySelectorAll('.dg-contributor-avatar').length).toEqual(4);
+        expect(root.querySelector('.dg-contributor-avatar img')?.getAttribute('src')).toEqual('https://github.com/alice.png');
+        expect(root.querySelector('.dg-contributor-other')?.textContent?.trim()).toEqual('1');
+        expect(root.querySelector('.dg-contribution-last-time')?.textContent).toContain('2026/01/02');
+        expect(root.querySelector('.dg-edit-link')?.getAttribute('href')).toEqual(
+            'https://github.com/docgeni/docgeni/edit/master/docs/guides/intro.md',
+        );
+        httpTestingController.verify();
+    });
+
     it('should render ComponentPage without docItem input using NavigationService.componentDocItem and project templates', () => {
         const spectator = createComponentPageHost();
         const navigation = spectator.inject(NavigationService);

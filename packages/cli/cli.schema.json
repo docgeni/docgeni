@@ -191,7 +191,11 @@
     },
     "repoUrl": {
       "type": "string",
-      "description": "Repo url"
+      "description": "Repository URL. Contributors and the edit-this-page link are shown only when this is set"
+    },
+    "editBranch": {
+      "type": "string",
+      "description": "Branch used to generate the edit link for documentation pages, default is master"
     },
     "docsDir": {
       "type": "string",

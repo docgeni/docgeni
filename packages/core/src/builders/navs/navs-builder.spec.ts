@@ -1,6 +1,13 @@
 import { createTestDocgeniFsHost } from '../../../../toolkit/src/testing';
 import { DocgeniContext } from '../../docgeni.interface';
-import { createTestDocgeniContext, DEFAULT_TEST_ROOT_PATH, FixtureResult, loadFixture, updateContext } from '../../testing';
+import {
+    createTestDocgeniContext,
+    DEFAULT_TEST_ROOT_PATH,
+    FixtureResult,
+    loadFixture,
+    updateContext,
+    updateContextConfig,
+} from '../../testing';
 import { NavsBuilder } from './navs-builder';
 import { toolkit } from '@docgeni/toolkit';
 
@@ -128,6 +135,53 @@ describe('#navs-builder', () => {
                         },
                     ],
                 });
+            });
+
+            it('should attach git metadata and edit link to doc items', async () => {
+                spyOn(toolkit.fs, 'globSync').and.callFake(() => {
+                    return Object.keys(initialFiles);
+                });
+                spyOn(toolkit.git, 'fileInfo').and.callFake(() => ({
+                    lastUpdatedTime: 1700000000000,
+                    contributors: [{ name: 'Alice', login: 'alice' }, { name: 'Bob' }],
+                }));
+                updateContextConfig(context, {
+                    repoUrl: 'https://github.com/docgeni/docgeni.git',
+                    editBranch: 'main',
+                });
+                await context.docsBuilder.run();
+                const navsBuilder = new NavsBuilder(context);
+                await navsBuilder.run();
+
+                const enJSONStr = await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/navigations-en-us.json`);
+                const enData = JSON.parse(enJSONStr);
+                const docItem = enData.docs.find((doc: any) => doc.id === 'intro');
+                expect(docItem.lastUpdatedTime).toEqual(1700000000000);
+                expect(docItem.contributors).toEqual([
+                    { name: 'Alice', avatarUrl: 'https://github.com/alice.png' },
+                    { name: 'Bob', avatarUrl: 'https://github.com/Bob.png' },
+                ]);
+                expect(docItem.editLink).toEqual(`https://github.com/docgeni/docgeni/edit/main/docs/${dir}guides/intro.md`);
+            });
+
+            it('should omit contributors and edit link when repoUrl is not configured', async () => {
+                spyOn(toolkit.fs, 'globSync').and.callFake(() => {
+                    return Object.keys(initialFiles);
+                });
+                spyOn(toolkit.git, 'fileInfo').and.callFake(() => ({
+                    lastUpdatedTime: 1700000000000,
+                    contributors: [{ name: 'Alice', login: 'alice' }],
+                }));
+                await context.docsBuilder.run();
+                const navsBuilder = new NavsBuilder(context);
+                await navsBuilder.run();
+
+                const enJSONStr = await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/navigations-en-us.json`);
+                const enData = JSON.parse(enJSONStr);
+                const docItem = enData.docs.find((doc: any) => doc.id === 'intro');
+                expect(docItem.lastUpdatedTime).toEqual(1700000000000);
+                expect(docItem.contributors).toBeUndefined();
+                expect(docItem.editLink).toBeUndefined();
             });
 
             it('should build success with one locale', async () => {

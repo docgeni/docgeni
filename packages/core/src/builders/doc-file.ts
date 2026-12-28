@@ -1,4 +1,4 @@
-import { toolkit, fs } from '@docgeni/toolkit';
+import { toolkit, fs, git } from '@docgeni/toolkit';
 import path from 'path';
 import { DocMeta } from '../types';
 import { DocType } from '../enums';
@@ -27,6 +27,10 @@ export class DocSourceFile<TMeta extends DocMeta = DocMeta> {
     public meta?: TMeta;
     public output: string = '';
     public headings: HeadingLink[] = [];
+    /** Last commit timestamp (milliseconds) of the source file from local Git history */
+    public lastUpdatedTime?: number;
+    /** Contributors of the source file from local Git history */
+    public contributors?: git.GitContributor[];
     /**
      * @example "docs/guide/getting-started.md" when base is cwd and path=/../docs/guide/getting-started.md
      */
@@ -95,6 +99,11 @@ export class DocSourceFile<TMeta extends DocMeta = DocMeta> {
         this.meta = result.meta;
         this.output = result.html;
         this.headings = result.headings;
+        // `this.path` is a devkit Path (for example `/D:/...` on Windows), so it must not be
+        // resolved with Node's `path.resolve`; `this.relative` is already relative to `cwd` in POSIX form.
+        const gitInfo = toolkit.git.fileInfo(this.relative, this.cwd);
+        this.lastUpdatedTime = gitInfo.lastUpdatedTime;
+        this.contributors = gitInfo.contributors;
     }
 
     public async rewrite(content: string) {
@@ -121,6 +130,8 @@ export class DocSourceFile<TMeta extends DocMeta = DocMeta> {
             this.output = '';
             this.meta = null;
             this.headings = [];
+            this.lastUpdatedTime = undefined;
+            this.contributors = undefined;
         }
     }
 

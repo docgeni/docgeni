@@ -70,3 +70,50 @@ export function getSummaryStr(...details: [string]): string {
         })
         .join(' ');
 }
+
+const GITHUB_LOGIN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
+
+export function createDocContributors(
+    repoUrl: string | undefined,
+    contributors: Array<{ name: string; login?: string }> | undefined,
+): Array<{ name: string; avatarUrl?: string }> | undefined {
+    if (!repoUrl || !contributors?.length) {
+        return undefined;
+    }
+    const githubRepo = /github\.com/i.test(repoUrl);
+    return contributors.map((contributor) => {
+        const login = contributor.login || (githubRepo && GITHUB_LOGIN.test(contributor.name) ? contributor.name : undefined);
+        return {
+            name: contributor.name,
+            ...(githubRepo && login ? { avatarUrl: `https://github.com/${login}.png` } : {}),
+        };
+    });
+}
+
+export function createEditLink(repoUrl: string | undefined, originPath: string | undefined, branch = 'master'): string | undefined {
+    if (!repoUrl || !originPath) {
+        return undefined;
+    }
+    let base = repoUrl
+        .trim()
+        .replace(/\.git$/, '')
+        .replace(/\/+$/, '');
+    const sshMatch = /^git@([^:]+):(.+)$/.exec(base);
+    if (sshMatch) {
+        base = `https://${sshMatch[1]}/${sshMatch[2]}`;
+    }
+    if (!/^https?:\/\//i.test(base)) {
+        return undefined;
+    }
+    const normalizedPath = originPath
+        .replace(/\\/g, '/')
+        .replace(/^\.?\/+/, '')
+        .split('/')
+        .map((segment) => encodeURIComponent(segment))
+        .join('/');
+    const normalizedBranch = encodeURIComponent(branch || 'master');
+    if (/^https?:\/\/gitlab\.com\//i.test(base)) {
+        return `${base}/-/edit/${normalizedBranch}/${normalizedPath}`;
+    }
+    return `${base}/edit/${normalizedBranch}/${normalizedPath}`;
+}

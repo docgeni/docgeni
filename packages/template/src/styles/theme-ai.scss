@@ -928,7 +928,7 @@ body.dg-theme-ai {
             flex: 1 1 auto;
             min-width: 0;
             width: auto;
-            max-width: 840px;
+            max-width: 100%;
         }
 
         &--toc .dg-doc-viewer-inner-content {
@@ -1682,6 +1682,11 @@ body.dg-theme-ai {
             color: var(--ai-text-dim);
             font-size: 13px;
         }
+
+        .dg-edit-link:hover,
+        .dg-edit-link:focus {
+            color: color-mix(in srgb, var(--ai-link) 75%, #fff);
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -1886,6 +1891,11 @@ body.dg-theme-ai {
             min-width: 0;
             width: auto;
             max-width: 820px;
+        }
+
+        .dg-component-overview:not(:has(.dg-toc:not(.dg-d-none))) > .dg-doc-viewer-inner-content,
+        .dg-component-api:not(:has(.dg-toc:not(.dg-d-none))) > .dg-component-api-content {
+            max-width: 100%;
         }
 
         .dg-component-overview > .dg-doc-content {
