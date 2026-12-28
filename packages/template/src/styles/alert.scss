@@ -23,6 +23,11 @@ $dg-alert-bg-alpha: 0.05;
         width: 3px;
         border-radius: 1px;
     }
+
+    .dg-alert-title {
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
 }
 
 @each $name, $color in variables.$dg-theme-colors {

@@ -5,6 +5,7 @@ import { highlight } from '../utils';
 import { embed } from './embed';
 import { codeGroup } from './code-group';
 import { tabs } from './tabs';
+import { containers } from './containers';
 import { DocgeniMarkdownOptions, HeadingLink } from '../interfaces';
 
 export interface MarkdownParseResult<TAttributes = unknown> {
@@ -23,7 +24,7 @@ export class Markdown {
             gfm: true,
             breaks: false,
             pedantic: false,
-            extensions: [embed, codeGroup, tabs],
+            extensions: [embed, containers, codeGroup, tabs],
         });
 
         options?.config?.(marked);
