@@ -1,19 +1,19 @@
 @if (docItem(); as docItem) {
   <div class="dg-doc-viewer-inner">
     <div class="dg-doc-viewer-inner-content">
-      <ng-container [ngTemplateOutlet]="templates.resolve('doc-top')" />
+      <ng-container [ngTemplateOutlet]="templates.resolve('doc-header-before')" />
       <dg-doc-header [title]="docItem.title!" [subtitle]="docItem.subtitle!" [version]="docItem.version!"></dg-doc-header>
-      <ng-container [ngTemplateOutlet]="templates.resolve('doc-before')" />
+      <ng-container [ngTemplateOutlet]="templates.resolve('doc-content-before')" />
       <dg-content-viewer [docItem]="docItem"></dg-content-viewer>
-      <ng-container [ngTemplateOutlet]="templates.resolve('doc-after')" />
+      <ng-container [ngTemplateOutlet]="templates.resolve('doc-content-after')" />
       @if (docPages(); as docPages) {
         <dg-doc-pages-links [docPages]="docPages"></dg-doc-pages-links>
       }
       <dg-doc-meta class="dg-mt-4" [docItem]="docItem"></dg-doc-meta>
-      <ng-container [ngTemplateOutlet]="templates.resolve('doc-bottom')" />
+      <ng-container [ngTemplateOutlet]="templates.resolve('doc-after')" />
     </div>
     @if (hasContentToc()) {
-      <dg-toc></dg-toc>
+      <dg-toc-outlet />
     }
   </div>
 }

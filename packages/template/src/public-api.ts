@@ -32,7 +32,7 @@ export { DocMeta } from './shared/doc-meta/doc-meta.component';
 export { DocPagesLinks } from './shared/doc-pages-links/doc-pages-links.component';
 export { Home } from './pages/home/home.component';
 export { DocPage } from './pages/doc-viewer/doc-page.component';
-export { ComponentViewer } from './pages/component-viewer/component-viewer.component';
+export { ComponentPage } from './pages/component-page/component-page.component';
 export { NotFound } from './pages/not-found/not-found.component';
 export { TranslatePipe } from './shared/pipes/translate.pipe';
 

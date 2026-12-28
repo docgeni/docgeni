@@ -5,6 +5,7 @@
       <h1 class="dg-launch-title">{{ global.homeMeta.hero.title }}</h1>
       <p class="dg-launch-description">{{ global.homeMeta.hero.description }}</p>
       <div class="dg-launch-actions">
+        <ng-container [ngTemplateOutlet]="templates.resolve('home-hero-actions-before')" />
         @for (item of global.homeMeta.hero.actions; track item.text) {
           <a class="dg-launch-action dg-btn" [ngClass]="item | dgHeroActionClass" [href]="item.link">
             {{ item.text }}
@@ -37,10 +38,12 @@
   </div>
 }
 <ng-container [ngTemplateOutlet]="templates.resolve('home-features-after')" />
+<ng-container [ngTemplateOutlet]="templates.resolve('home-content-before')" />
 @if (global.homeMeta?.contentPath) {
   <div class="dg-extra-content">
     <dg-content-viewer [url]="global.homeMeta.contentPath | dgAssetsContentPath"></dg-content-viewer>
   </div>
 }
+<ng-container [ngTemplateOutlet]="templates.resolve('home-content-after')" />
 
 <ng-container [ngComponentOutlet]="footerComponent" />

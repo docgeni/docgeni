@@ -27,6 +27,12 @@ class StubNavbar {}
 class StubSidebar {}
 
 @Component({
+    selector: 'stub-toc',
+    template: '<aside class="stub-toc">custom-toc</aside>',
+})
+class StubToc {}
+
+@Component({
     selector: 'stub-footer',
     template: '<footer class="stub-footer">custom-footer</footer>',
 })
@@ -72,6 +78,7 @@ describe('ThemeOutletRegistry', () => {
         expect(registry.resolve('sidebar')).toBe(DEFAULT_THEME_OUTLETS.sidebar);
         expect(registry.resolve('footer')).toBe(DEFAULT_THEME_OUTLETS.footer);
         expect(registry.resolve('home')).toBe(DEFAULT_THEME_OUTLETS.home);
+        expect(registry.resolve('toc')).toBe(DEFAULT_THEME_OUTLETS.toc);
         expect(registry.resolve('docPage')).toBe(DEFAULT_THEME_OUTLETS.docPage);
         expect(registry.resolve('componentPage')).toBe(DEFAULT_THEME_OUTLETS.componentPage);
     });
@@ -131,6 +138,7 @@ describe('provideDocgeniTheme', () => {
             layout: StubLayout,
             outlets: {
                 navbar: StubNavbar,
+                toc: StubToc,
             },
             providers: [{ provide: EXTRA_TOKEN, useValue: 'hello' }],
         });
@@ -145,6 +153,7 @@ describe('provideDocgeniTheme', () => {
         expect(resolvedTheme.name).toBe('custom');
         expect(TestBed.inject(DOCGENI_THEME_CHAIN)).toEqual(['default', 'vue', 'custom']);
         expect(registry.resolve('navbar')).toBe(StubNavbar);
+        expect(registry.resolve('toc')).toBe(StubToc);
         expect(registry.resolve('sidebar')).toBe(DEFAULT_THEME_OUTLETS.sidebar);
         expect(TestBed.inject(THEME_LAYOUT)).toBe(StubLayout);
         expect(TestBed.inject(EXTRA_TOKEN)).toBe('hello');

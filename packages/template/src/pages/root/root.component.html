@@ -1,4 +1,4 @@
-<ng-container [ngTemplateOutlet]="templates.resolve('layout-top')" />
+<ng-container [ngTemplateOutlet]="templates.resolve('layout-before')" />
 @if (global.isSidebarLayout) {
   <div class="dg-layout-container">
     @if (showSidebar()) {
@@ -22,4 +22,4 @@
   }
   <router-outlet></router-outlet>
 }
-<ng-container [ngTemplateOutlet]="templates.resolve('layout-bottom')" />
+<ng-container [ngTemplateOutlet]="templates.resolve('layout-after')" />

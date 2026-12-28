@@ -2,8 +2,8 @@ import { Directive, Injectable, Signal, TemplateRef, computed, inject, input, si
 
 export type DocgeniThemeTemplateName =
     // Layout
-    | 'layout-top'
-    | 'layout-bottom'
+    | 'layout-before'
+    | 'layout-after'
     // Navbar
     | 'navbar-brand-before'
     | 'navbar-brand-after'
@@ -16,27 +16,34 @@ export type DocgeniThemeTemplateName =
     | 'sidebar-header-after'
     | 'sidebar-menu-before'
     | 'sidebar-menu-after'
+    | 'sidebar-actions-before'
+    | 'sidebar-actions-after'
     // Footer
     | 'footer-before'
     | 'footer-after'
     // Home
     | 'home-hero-before'
     | 'home-hero-after'
+    | 'home-hero-actions-before'
     | 'home-hero-actions-after'
     | 'home-features-before'
     | 'home-features-after'
+    | 'home-content-before'
+    | 'home-content-after'
     // DocPage
-    | 'doc-top'
-    | 'doc-before'
+    | 'doc-header-before'
+    | 'doc-content-before'
+    | 'doc-content-after'
     | 'doc-after'
-    | 'doc-bottom'
     // TableOfContents
     | 'toc-before'
     | 'toc-after'
-    // ComponentViewer
+    // ComponentPage
     | 'component-header-before'
     | 'component-header-after'
-    | 'component-bottom';
+    | 'component-content-before'
+    | 'component-content-after'
+    | 'component-after';
 
 @Directive({
     selector: 'ng-template[dgName]',

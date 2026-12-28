@@ -14,8 +14,10 @@
     }
   </div>
 }
+<ng-container [ngTemplateOutlet]="templates.resolve('component-content-before')" />
 <router-outlet></router-outlet>
+<ng-container [ngTemplateOutlet]="templates.resolve('component-content-after')" />
 @if (resolvedDocItem(); as item) {
   <dg-doc-meta [docItem]="item"></dg-doc-meta>
 }
-<ng-container [ngTemplateOutlet]="templates.resolve('component-bottom')" />
+<ng-container [ngTemplateOutlet]="templates.resolve('component-after')" />

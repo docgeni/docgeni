@@ -21,27 +21,16 @@ import { Logo } from '../logo/logo.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { Icon } from '../icon/icon.component';
 import { Label } from '../label/label.component';
-import { TableOfContents } from '../toc/toc.component';
 import { Search } from '../search/search.component';
 import { LocalesSelector } from '../locales-selector/locales-selector.component';
 import { AppearanceSwitcher } from '../appearance-switcher/appearance-switcher.component';
+import { TocOutlet } from '../toc/toc-outlet.component';
 
 @Component({
     selector: 'dg-sidebar',
     templateUrl: './sidebar.component.html',
     providers: [ThemeTemplateRegistry],
-    imports: [
-        Logo,
-        RouterLink,
-        NgTemplateOutlet,
-        Icon,
-        RouterLinkActive,
-        Label,
-        TableOfContents,
-        Search,
-        LocalesSelector,
-        AppearanceSwitcher,
-    ],
+    imports: [Logo, RouterLink, NgTemplateOutlet, Icon, RouterLinkActive, Label, Search, LocalesSelector, AppearanceSwitcher, TocOutlet],
 })
 export class Sidebar implements OnInit {
     global = inject(GlobalContext);

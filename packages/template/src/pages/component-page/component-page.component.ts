@@ -9,15 +9,15 @@ import { DocMeta } from '../../shared/doc-meta/doc-meta.component';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
-    selector: 'dg-component-viewer',
-    templateUrl: './component-viewer.component.html',
+    selector: 'dg-component-page',
+    templateUrl: './component-page.component.html',
     host: {
-        class: 'dg-component-viewer',
+        class: 'dg-component-page',
     },
     providers: [ThemeTemplateRegistry],
     imports: [NgTemplateOutlet, DocHeader, RouterLinkActive, RouterLink, RouterOutlet, DocMeta, TranslatePipe],
 })
-export class ComponentViewer implements OnInit {
+export class ComponentPage implements OnInit {
     private navigationService = inject(NavigationService);
     protected readonly templates = inject(ThemeTemplateRegistry);
     private readonly templateDefs = contentChildren(ThemeTemplateDef);
