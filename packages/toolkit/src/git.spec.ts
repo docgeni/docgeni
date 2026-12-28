@@ -80,4 +80,66 @@ describe('git.fileInfo', () => {
         const result = require('./git').fileInfo(file, dir);
         expect(result).toEqual({});
     });
+
+    it('should pass a posix relative path to git so it works on Windows', () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'docgeni-git-'));
+        const file = path.join(dir, 'docs', 'guide', 'intro.md');
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, 'content');
+        const spawnSpy = spyOn(shell, 'spawnSync').and.returnValue({
+            status: 0,
+            stdout: Buffer.from('1700000000\tAlice\n'),
+        } as any);
+
+        const result = require('./git').fileInfo(file, dir);
+
+        expect(spawnSpy).toHaveBeenCalledWith(
+            'git',
+            ['log', '--pretty=format:%at%x09%an', '--', 'docs/guide/intro.md'],
+            jasmine.objectContaining({ cwd: dir, stdio: 'pipe' }),
+        );
+        expect(result).toEqual({
+            lastUpdatedTime: 1700000000000,
+            contributors: ['Alice'],
+        });
+    });
+
+    it('should read lastUpdatedTime and contributors from a real local git repository', () => {
+        if (shell.spawnSync('git', ['--version'], { stdio: 'pipe' }).status !== 0) {
+            pending('git is not available');
+            return;
+        }
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'docgeni-git-repo-'));
+        try {
+            const file = path.join(dir, 'docs', 'guide.md');
+            fs.mkdirSync(path.dirname(file), { recursive: true });
+            fs.writeFileSync(file, 'content');
+            expect(shell.spawnSync('git', ['init', '-q'], { cwd: dir, stdio: 'pipe' }).status).toBe(0);
+            expect(shell.spawnSync('git', ['add', 'docs/guide.md'], { cwd: dir, stdio: 'pipe' }).status).toBe(0);
+            expect(
+                shell.spawnSync(
+                    'git',
+                    [
+                        '-c',
+                        'user.name=Docgeni Tester',
+                        '-c',
+                        'user.email=tester@example.com',
+                        '-c',
+                        'commit.gpgsign=false',
+                        'commit',
+                        '-q',
+                        '-m',
+                        'docs: init',
+                    ],
+                    { cwd: dir, stdio: 'pipe' },
+                ).status,
+            ).toBe(0);
+
+            const result = require('./git').fileInfo(file, dir);
+            expect(result.lastUpdatedTime).toEqual(jasmine.any(Number));
+            expect(result.contributors).toEqual(['Docgeni Tester']);
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
 });

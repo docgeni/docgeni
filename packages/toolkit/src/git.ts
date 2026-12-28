@@ -34,12 +34,15 @@ export interface GitFileInfo {
  * Returns an empty object when the file is not tracked by Git or Git is unavailable.
  */
 export function fileInfo(filePath: string, cwd?: string): GitFileInfo {
-    const target = cwd ? path.resolve(cwd, filePath) : filePath;
+    const baseDir = cwd || process.cwd();
+    const target = path.resolve(baseDir, filePath);
     if (!existsSync(target)) {
         return {};
     }
+    // Git pathspecs use forward slashes; pass a path relative to cwd so it works on Windows too.
+    const pathspec = path.relative(baseDir, target).replace(/\\/g, '/');
     try {
-        const result = shell.spawnSync('git', ['log', '--pretty=format:%at%x09%an', '--', filePath], {
+        const result = shell.spawnSync('git', ['log', '--pretty=format:%at%x09%an', '--', pathspec], {
             cwd,
             stdio: 'pipe',
         });
