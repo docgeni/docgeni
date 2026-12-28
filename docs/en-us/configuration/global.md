@@ -9,13 +9,14 @@ toc: menu
 
 - Type: `lite`｜`full`
 - Default: `lite`
+- Deprecated: use `themeConfig` to configure layout and navbar instead
 
-Compatibility preset for older configs. When `themeConfig` is omitted:
+Compatibility preset for older configs. It is equivalent to:
 
-- `lite`: `themeConfig.layout` is `sidebar` and `themeConfig.navbar.nav` is `false`
-- `full`: `themeConfig.layout` is `site` and `themeConfig.navbar.nav` is `true`
+- `lite`: `themeConfig.layout` is `sidebar` and `themeConfig.navbar` is `false`
+- `full`: `themeConfig.layout` is `site` and `themeConfig.navbar` is `true`
 
-The home page is shown when `docs/index.md` configures `hero` or `features`.
+An explicitly configured `themeConfig` takes precedence over `mode`. The home page is shown when `docs/index.md` configures `hero` or `features`.
 
 ## theme
 
@@ -63,7 +64,7 @@ export default {
 ### themeConfig.navbar
 
 - Type: `boolean | { nav?: boolean; actions?: boolean }`
-- Default: `{ nav: false, actions: true }` for `lite`, `{ nav: true, actions: true }` for `full`
+- Default: `{ nav: false, actions: false }` for `lite`, `{ nav: true, actions: true }` for `full` (themes can provide their own defaults via `themeConfig`)
 
 Controls the top-level navigation links and action items in the top navbar. Accepts a boolean shorthand or an object:
 
@@ -72,7 +73,7 @@ Controls the top-level navigation links and action items in the top navbar. Acce
 - `navbar.nav` (default: `false` for `lite`, `true` for `full`):
   - `true`: first-level navigation is shown at the top, and the sidebar shows only the current channel
   - `false`: first-level folders are shown as categories in the sidebar
-- `navbar.actions` (default: `true`):
+- `navbar.actions` (default: `false` for `lite`, `true` for `full`):
   - `true`: search, locale switch, appearance switch, and repo link stay on the right of the navbar
   - `false`: document pages hide those actions in the navbar. The sidebar shows search, and the locale, appearance, and repo icons sit in one row after the menu, visible when the menu is scrolled to the end
 

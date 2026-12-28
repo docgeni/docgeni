@@ -29,6 +29,10 @@ export function channelFromMode(mode?: DocgeniMode): boolean {
     return mode === 'full';
 }
 
+export function navbarFromMode(mode?: DocgeniMode): boolean {
+    return mode === 'full';
+}
+
 export function normalizeThemeNavbarInput(navbar?: DocgeniThemeNavbarConfig): DocgeniThemeNavbarObjectConfig | undefined {
     if (typeof navbar === 'boolean') {
         return { nav: navbar, actions: navbar };
@@ -57,7 +61,8 @@ export function isHomepageConfigured(meta?: Pick<HomeDocMeta, 'hero' | 'features
 export function normalizeThemeConfig(config: DocgeniConfig, options: NormalizeThemeConfigOptions = {}): ResolvedDocgeniThemeConfig {
     const themeDefaults = options.themeDefaults;
     const modeLayout = options.explicitMode ? layoutFromMode(config.mode) : undefined;
-    const modeNavbarNav = options.explicitMode ? channelFromMode(config.mode) : undefined;
+    const modeNavbar = options.explicitMode ? navbarFromMode(config.mode) : undefined;
+    const fallbackNavbar = navbarFromMode(config.mode);
     const userNavbar = normalizeThemeNavbarInput(config.themeConfig?.navbar);
     const defaultNavbar = normalizeThemeNavbarInput(themeDefaults?.navbar);
 
@@ -65,17 +70,19 @@ export function normalizeThemeConfig(config: DocgeniConfig, options: NormalizeTh
     const nav =
         typeof userNavbar?.nav === 'boolean'
             ? userNavbar.nav
-            : typeof modeNavbarNav === 'boolean'
-              ? modeNavbarNav
+            : typeof modeNavbar === 'boolean'
+              ? modeNavbar
               : typeof defaultNavbar?.nav === 'boolean'
                 ? defaultNavbar.nav
-                : channelFromMode(config.mode);
+                : fallbackNavbar;
     const actions =
         typeof userNavbar?.actions === 'boolean'
             ? userNavbar.actions
-            : typeof defaultNavbar?.actions === 'boolean'
-              ? defaultNavbar.actions
-              : true;
+            : typeof modeNavbar === 'boolean'
+              ? modeNavbar
+              : typeof defaultNavbar?.actions === 'boolean'
+                ? defaultNavbar.actions
+                : fallbackNavbar;
     const toc = (config.themeConfig?.toc ?? config.toc ?? themeDefaults?.toc ?? 'content') as DocItemToc;
     const footer = config.themeConfig?.footer ?? config.footer ?? themeDefaults?.footer;
     const hasAlgolia = !!(config.algolia && config.algolia.apiKey && config.algolia.indexName);

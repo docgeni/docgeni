@@ -9,13 +9,14 @@ toc: menu
 
 - 类型：`lite`｜`full`
 - 默认：`lite`
+- 已废弃：请使用 `themeConfig` 配置布局与导航栏
 
-兼容旧配置的布局预设。未设置 `themeConfig` 时：
+兼容旧配置的布局预设，等价于：
 
-- `lite`：`themeConfig.layout` 为 `sidebar`，`themeConfig.navbar.nav` 为 `false`
-- `full`：`themeConfig.layout` 为 `site`，`themeConfig.navbar.nav` 为 `true`
+- `lite`：`themeConfig.layout` 为 `sidebar`，`themeConfig.navbar` 为 `false`
+- `full`：`themeConfig.layout` 为 `site`，`themeConfig.navbar` 为 `true`
 
-首页是否展示取决于 `docs/index.md` 是否配置了 `hero` 或 `features`。
+已显式配置的 `themeConfig` 优先级高于 `mode`。首页是否展示取决于 `docs/index.md` 是否配置了 `hero` 或 `features`。
 
 ## theme
 
@@ -63,7 +64,7 @@ export default {
 ### themeConfig.navbar
 
 - 类型：`boolean | { nav?: boolean; actions?: boolean }`
-- 默认：`lite` 为 `{ nav: false, actions: true }`，`full` 为 `{ nav: true, actions: true }`
+- 默认：`lite` 为 `{ nav: false, actions: false }`，`full` 为 `{ nav: true, actions: true }`（主题可通过 `themeConfig` 提供自己的默认值）
 
 控制顶部导航栏中一级导航与操作区的展示，支持布尔简写或对象细粒度配置：
 
@@ -72,7 +73,7 @@ export default {
 - `navbar.nav`（默认：`lite` 为 `false`，`full` 为 `true`）：
   - `true`：一级导航显示在顶部，左侧只展示当前频道的菜单
   - `false`：一级目录作为类别显示在左侧
-- `navbar.actions`（默认：`true`）：
+- `navbar.actions`（默认：`lite` 为 `false`，`full` 为 `true`）：
   - `true`：搜索、语言切换、外观切换和仓库链接显示在导航栏右侧
   - `false`：文档页导航栏隐藏这些操作。左侧栏显示搜索，语言切换、外观切换和仓库链接三个图标排在菜单末尾同一行，滚动到菜单底部时显示
 

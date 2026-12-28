@@ -149,6 +149,11 @@ body.dg-theme-angular {
         font-family: var(--code-font);
     }
 
+    .dg-sidebar {
+        box-sizing: border-box;
+        border-right: 1px solid var(--senary-contrast);
+    }
+
     .dg-menu {
         margin-left: 16px;
         padding-left: 0;

@@ -51,7 +51,7 @@ describe('#config', () => {
                 toc: 'content',
                 themeConfig: {
                     layout: 'sidebar',
-                    navbar: { nav: false, actions: true },
+                    navbar: { nav: false, actions: false },
                     toc: 'content',
                     footer: undefined,
                     search: { disable: false, provider: 'local' },
@@ -270,6 +270,20 @@ describe('#config', () => {
             expect(vueWithMode.config.themeConfig).toEqual({
                 layout: 'site',
                 navbar: { nav: true, actions: true },
+                toc: 'content',
+                footer: undefined,
+                search: { disable: false, provider: 'local' },
+            });
+
+            const vueWithLite = new Docgeni({
+                config: {
+                    theme: 'vue',
+                    mode: 'lite',
+                },
+            });
+            expect(vueWithLite.config.themeConfig).toEqual({
+                layout: 'sidebar',
+                navbar: { nav: false, actions: false },
                 toc: 'content',
                 footer: undefined,
                 search: { disable: false, provider: 'local' },

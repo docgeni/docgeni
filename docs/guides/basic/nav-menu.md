@@ -47,7 +47,7 @@ Docgeni 会根据 `docs` 目录结构和 Front Matter 自动生成导航、菜�
 - **`themeConfig.navbar.nav: false`**：所有目录 → 类别（左侧分组）
 - **所有 `.md` 文件** → 文档页
 
-未设置 `themeConfig.navbar` 时，`mode: 'full'` 等同于 `nav: true`，`mode: 'lite'` 等同于 `nav: false`。
+未设置 `themeConfig.navbar` 时，`mode: 'full'` 等同于 `navbar: true`，`mode: 'lite'` 等同于 `navbar: false`（`mode` 已废弃，推荐直接配置 `themeConfig.navbar`）。
 
 ### 默认路由规则
 
