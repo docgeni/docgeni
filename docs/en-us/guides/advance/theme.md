@@ -1,13 +1,305 @@
 ---
-title: Custom Theme
-path: 'custom-theme'
-order: 15
+title: Theme
+path: 'theme'
+order: 5
 toc: content
 ---
 
-Besides the built-in `default`, `angular`, `vue`, `react`, and `ai` themes, Docgeni supports custom themes authored in a local directory, a single file, or an npm package. You can extend a built-in theme (or another custom theme), override styles only, inject UI via template slots, replace individual page outlets, or swap the entire root layout while keeping existing document pages, component examples, and OpenAPI pages rendered by Docgeni's routes.
+The Docgeni theme system is built around three options: `theme`, `themeConfig`, and `appearance`:
 
-## Configuration
+- `theme`: selects the site theme. Built-in themes are `default`, `angular`, `vue`, `react`, and `ai`; local paths and npm theme packages are also supported
+- `themeConfig`: configures the site layout (`layout`), navbar (`navbar`), table of contents (`toc`), footer (`footer`), and search (`search`)
+- `appearance`: enables light / dark / system appearance switching
+
+## Quick Start
+
+Configure `theme` and `themeConfig` in `.docgenirc.ts` (or `.docgenirc.js`):
+
+```ts
+import type { DocgeniConfig } from '@docgeni/core';
+
+export default {
+    theme: 'vue',
+    appearance: true,
+    themeConfig: {
+        layout: 'sidebar',
+        navbar: {
+            nav: true,
+            actions: true,
+        },
+        toc: 'content',
+        search: {
+            provider: 'local',
+        },
+    },
+} satisfies DocgeniConfig;
+```
+
+## Choose a Theme with `theme`
+
+`theme` defaults to `'default'` and supports the following built-in themes:
+
+| Theme | Style | Default `themeConfig` |
+| --- | --- | --- |
+| `default` | Classic default theme with a white navbar and clean sidebar, TOC, and content styles | Inherits from `mode` / `themeConfig` |
+| `angular` | Angular documentation style with Angular brand colors, DM Mono code font, gradient active tabs, and heading links | Inherits from `mode` / `themeConfig` |
+| `vue` | VitePress / Vue documentation style with Vue green accents and light / dark appearances | `layout: 'sidebar'`, `navbar: { nav: true, actions: true }`, `toc: 'content'` |
+| `react` | React documentation (react.dev) style with cyan-blue accents, pill search, and rounded cards | `layout: 'site'`, `navbar: { nav: true, actions: true }`, `toc: 'content'` |
+| `ai` | Cinematic dark AI theme with purple / pink neon gradients, glass panels, serif headings, and light / dark appearances | `layout: 'site'`, `navbar: { nav: true, actions: true }`, `toc: 'content'` |
+
+Switching themes only requires changing `theme`:
+
+```ts
+export default {
+    theme: 'react',
+};
+```
+
+`vue`, `react`, and `ai` ship their own default layout configuration; any explicit `themeConfig` in `.docgenirc.ts` overrides those theme defaults. See [Global Configuration](/en-us/configuration/global#theme) for the full description of each built-in theme.
+
+### Theme Previews
+
+The screenshots below are taken from the Docgeni documentation site started locally (the actual local address is `http://localhost:4600`). For presentation, the browser address bar in the screenshots uses `docgeni.com`:
+
+<tabs mode="simple">
+  <tab label="Default">
+
+**Default**: classic default theme with a white navbar and clean sidebar, TOC, and content styles.
+
+![](assets/images/themes/theme-default.jpg)
+
+  </tab>
+  <tab label="Angular">
+
+**Angular**: Angular documentation style with Angular brand colors, DM Mono code font, and gradient active interactions.
+
+![](assets/images/themes/theme-angular.jpg)
+
+  </tab>
+  <tab label="Vue">
+
+**Vue**: VitePress / Vue documentation style with Vue green accents and light / dark appearances.
+
+![](assets/images/themes/theme-vue.jpg)
+
+  </tab>
+  <tab label="React">
+
+**React**: React documentation (react.dev) style with cyan-blue accents, pill search, and rounded cards.
+
+![](assets/images/themes/theme-react.jpg)
+
+  </tab>
+  <tab label="AI">
+
+**AI**: cinematic dark AI theme with purple / pink neon gradients, glass panels, and serif headings (dark appearance).
+
+![](assets/images/themes/theme-ai.jpg)
+
+  </tab>
+</tabs>
+
+> The custom navbar and theme switcher in the screenshots are demo features of the documentation site itself; set `theme` to the corresponding theme name in your site to get the same theme style.
+
+## Configure the Site with `themeConfig`
+
+`themeConfig` is the unified configuration entry for layout and presentation. It supports `layout`, `navbar`, `toc`, `footer`, and `search`. Every field is optional; omitted fields use the defaults provided by the active theme:
+
+```ts
+export default {
+    theme: 'angular',
+    themeConfig: {
+        layout: 'site',
+        navbar: {
+            nav: true,
+            actions: true,
+        },
+        toc: 'content',
+        footer: 'Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode',
+        search: {
+            disable: false,
+            provider: 'local',
+        },
+    },
+};
+```
+
+### themeConfig.layout
+
+- Type: `sidebar` | `site`
+- Controls the overall site layout
+
+| Value | Effect |
+| --- | --- |
+| `site` | Top navbar layout. Logo, title, search, navigation, and actions live in the top navbar; the sidebar lists the active channel's menu |
+| `sidebar` | Left-right layout. Document pages show logo, title, and menu in the left sidebar with a navbar above the right column; standalone pages such as the homepage hide the sidebar |
+
+```ts
+export default {
+    themeConfig: {
+        layout: 'sidebar',
+    },
+};
+```
+
+### themeConfig.navbar
+
+- Type: `boolean | { nav?: boolean; actions?: boolean }`
+- Controls top-level navigation links and the actions area in the navbar
+
+| Option | Effect |
+| --- | --- |
+| `navbar: false` | Shorthand for `{ nav: false, actions: false }`; hides the whole navbar on document pages |
+| `navbar: true` | Shorthand for `{ nav: true, actions: true }` |
+| `navbar.nav` | When `true`, first-level channel navigation appears in the top navbar; when `false`, first-level folders appear as categories in the sidebar |
+| `navbar.actions` | When `true`, search, locale, appearance, and repo link appear on the right of the navbar; when `false`, they move to the bottom of the sidebar and the navbar actions area is hidden (the homepage is unaffected) |
+
+```ts
+export default {
+    themeConfig: {
+        // Show first-level nav on top and actions on the right
+        navbar: {
+            nav: true,
+            actions: true,
+        },
+        // Hide the entire navbar on document pages
+        // navbar: false,
+    },
+};
+```
+
+### themeConfig.toc
+
+- Type: `content` | `menu` | `false` | `hidden`
+- Default: `content`
+- Controls where the document table of contents is shown. Page front matter `toc` overrides this value
+
+- `content`: shown on the right side of the content area
+- `menu`: shown in the left menu, under the active document entry
+- `false` / `hidden`: TOC is hidden
+
+### themeConfig.footer
+
+- Type: `string`
+- Default: `null`
+- Footer HTML content
+
+```ts
+export default {
+    themeConfig: {
+        footer: 'Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode',
+    },
+};
+```
+
+### themeConfig.search
+
+- Type: `DocgeniSearchConfig`
+- Default: `{ disable: false, provider: 'local' }`
+- Search behavior configuration
+
+- `disable`: set to `true` to hide the search box and disable search
+- `provider`: `'local'` uses the built-in local full-text search (default); `'algolia'` uses Algolia DocSearch. When omitted, a valid `algolia` config is used if present; otherwise it falls back to local search
+
+```ts
+export default {
+    themeConfig: {
+        search: {
+            disable: false,
+            provider: 'local',
+        },
+    },
+};
+```
+
+## Appearance Mode
+
+- `appearance`: `boolean`, default `false`
+- When enabled, an appearance switcher appears in the navbar with light, dark, and system options; the choice is stored in browser local storage
+- The legacy `switchTheme` option still works but is deprecated; `appearance` wins when both are set
+
+```ts
+export default {
+    theme: 'ai',
+    appearance: true,
+};
+```
+
+With appearance enabled, the root element toggles a `theme` attribute between light and dark; themes can style both appearances via `body.dg-theme-<name>` and `:root[theme='dark'] body.dg-theme-<name>`. See [Global Configuration](/en-us/configuration/global#theme) for all options.
+
+## Color Variables
+
+Docgeni centralizes its base colors as CSS custom properties in `theme.scss` from `@docgeni/template` (`packages/template/src/styles/theme.scss` in the repository): light defaults live under `:root`, and dark appearance values live under `:root[theme='dark']`. Component styles reference them through `var(--dg-*)`, so you can override colors at runtime in global styles or custom themes without recompiling Sass.
+
+Common variables:
+
+| Variable | Description |
+| --- | --- |
+| `--dg-primary` / `--dg-primary-light` | System primary color / primary highlight or hover color (used across buttons, links, active states, and other interactions) |
+| `--dg-brand-primary` | Optional brand primary color; falls back to `--dg-primary` when unset and is used for brand-related styles when configured |
+| `--dg-link-color` | Link color, matching the primary color by default |
+| `--dg-success` / `--dg-info` / `--dg-warning` / `--dg-danger` | Semantic status colors |
+| `--dg-gray-10` ~ `--dg-gray-800` | Neutral color scale |
+| `--dg-bg-default` ~ `--dg-bg-quinary`, `--dg-bg-color` | Background scale and main background |
+| `--dg-text-color` | Primary text color |
+| `--dg-white` / `--dg-black` | Pure white / pure black |
+| `--dg-hero-banner-bg-color` / `--dg-hero-launch-title-color` | Homepage banner and title colors |
+| `--dg-navbar-box-shadow` / `--dg-dropdown-box-shadow` | Navbar and dropdown shadows |
+
+Site-wide overrides can be declared directly in global styles:
+
+```scss
+:root {
+    --dg-primary: #2563eb;
+    --dg-link-color: #2563eb;
+    // Optional: configure only when the brand color differs from the system primary color
+    --dg-brand-primary: #7c3aed;
+}
+
+:root[theme='dark'] {
+    --dg-primary: #60a5fa;
+    --dg-link-color: #60a5fa;
+    --dg-brand-primary: #a78bfa;
+}
+```
+
+You can also scope overrides to the active custom theme with `body.dg-theme-<name>`, where `<name>` is the `name` passed to `defineTheme`. For a theme named `my-custom`:
+
+```scss
+body.dg-theme-my-custom {
+    --dg-primary: #2563eb;
+    --dg-brand-primary: #7c3aed;
+    --dg-success: #16a34a;
+    --dg-link-color: #2563eb;
+}
+
+:root[theme='dark'] body.dg-theme-my-custom {
+    --dg-primary: #60a5fa;
+    --dg-brand-primary: #a78bfa;
+    --dg-success: #4ade80;
+    --dg-link-color: #60a5fa;
+}
+```
+
+- Global overrides use `:root` (or `body`) and affect the whole site; overrides inside a custom theme use `body.dg-theme-<name>` and only apply to that theme, which fits multi-theme coexistence and inheritance.
+- For dark mode, use `:root[theme='dark']` and `:root[theme='dark'] body.dg-theme-<name>` respectively; their selectors have higher specificity than light rules.
+- `--dg-primary` is the system-wide interaction primary color. Configure `--dg-brand-primary` only when the brand color needs to differ from it; when unset it automatically falls back to `--dg-primary`.
+- The `default` theme consumes these variables directly; `vue` / `react` / `angular` / `ai` also maintain their own design tokens (such as `--vp-*` and `--react-*`), so overriding those themes requires overriding their brand tokens as well.
+
+## Configuration Precedence
+
+When site config, theme defaults, and the legacy `mode` are all present, precedence from highest to lowest is:
+
+1. Explicit `themeConfig` (and top-level `toc` / `footer`) in site config
+2. Explicit `mode` in site config (affects only `layout` and `navbar.nav`; `mode` is deprecated, prefer `themeConfig` or theme defaults)
+3. Active theme default `themeConfig`
+4. Docgeni defaults
+
+## Custom Themes
+
+Besides using built-in themes directly, Docgeni supports custom themes authored in a local directory, a single file, or an npm package. You can extend a built-in theme (or another custom theme), override styles only, inject UI via template slots, replace individual page outlets, or swap the entire root layout while keeping existing document pages, component examples, and OpenAPI pages rendered by Docgeni's routes.
+
+### Specify a Custom Theme
 
 Set `theme` in `.docgenirc.ts` (or `.docgenirc.js`):
 
@@ -30,7 +322,7 @@ export default {
 - **Local single file**: Point directly to a `.ts` / `.mts` / `.js` / `.mjs` file (extension optional), such as `./.docgeni/theme/index.ts`.
 - **npm package**: Resolved from `node_modules` via `docgeni.theme`, `exports`, `fesm2022`, `esm2022`, `module`, `main`, or root `index.*`. Theme stylesheets can also be declared in `package.json` via `docgeni.styles` or `style`.
 
-## Theme Definition (`defineTheme`)
+### Theme Definition (`defineTheme`)
 
 A theme entry file must export a static theme definition object as its `default` export. Use `defineTheme` from `@docgeni/template` for full TypeScript type checking:
 
@@ -38,7 +330,7 @@ A theme entry file must export a static theme definition object as its `default`
 import { defineTheme } from '@docgeni/template';
 
 export default defineTheme({
-    name: 'brand',
+    name: 'my-custom',
     extends: 'vue',
     styles: ['./styles.scss'],
     themeConfig: {
@@ -74,9 +366,9 @@ export default defineTheme({
 
 <alert type="info">Docgeni statically parses the default export object at build time to resolve `extends`, `styles`, and `themeConfig`. Keep these metadata fields as static literals rather than dynamically constructed expressions.</alert>
 
-## Scenario 1: Extend a Built-in Theme and Override Styles Only
+### Extend a Built-in Theme and Override Styles Only
 
-The lightest customization is extending a built-in theme (such as `vue` or `angular`) and overriding brand variables or CSS rules.
+The lightest customization is extending the `default` theme and overriding brand colors, semantic colors, fonts, or local styles:
 
 Directory layout:
 
@@ -92,8 +384,8 @@ Directory layout:
 import { defineTheme } from '@docgeni/template';
 
 export default defineTheme({
-    name: 'brand',
-    extends: 'vue',
+    name: 'my-custom',
+    extends: 'default',
     styles: ['./styles.scss'],
 });
 ```
@@ -101,20 +393,28 @@ export default defineTheme({
 `.docgeni/theme/styles.scss`:
 
 ```scss
-body.dg-theme-brand {
+body.dg-theme-my-custom {
     --dg-primary: #2563eb;
+    --dg-primary-light: #1d4ed8;
+    --dg-brand-primary: #7c3aed;
     --dg-link-color: #2563eb;
+    --dg-success: #16a34a;
 }
 
-:root[theme='dark'] body.dg-theme-brand {
+:root[theme='dark'] body.dg-theme-my-custom {
     --dg-primary: #60a5fa;
+    --dg-primary-light: #93c5fd;
+    --dg-brand-primary: #a78bfa;
     --dg-link-color: #60a5fa;
+    --dg-success: #4ade80;
 }
 ```
 
-When extending a built-in theme, Docgeni preserves both the inherited theme class and the child theme class on `<body>` (for example `dg-theme-vue dg-theme-brand`). All built-in light and dark rules from the base theme remain active, so you only need to write incremental overrides under `body.dg-theme-brand`.
+`name: 'my-custom'` in the theme definition generates the `dg-theme-my-custom` class on `<body>`, so the example styles use `body.dg-theme-my-custom` to target only this theme. To apply variables globally across all themes, override them on `:root` or `body` in global styles instead.
 
-## Scenario 2: Extend Built-in Layout and Components with Template Slots (`ThemeTemplateDef`)
+When extending a built-in theme, Docgeni preserves both the inherited theme class and the child theme class on `<body>`. All built-in light and dark rules from the base theme remain active, so you only need to write incremental overrides for `body.dg-theme-my-custom` in your custom theme styles. When extending `vue` / `react` / `angular` / `ai`, also override their design tokens as needed (such as `--vp-c-brand-1` or `--react-link`) in addition to `--dg-*`.
+
+### Extend Built-in Layout and Components with Template Slots (`ThemeTemplateDef`)
 
 When you only want to inject extra UI around existing regions (such as a site banner, version badge, custom navbar action, or doc feedback widget), you do not need to rewrite whole components. Wrap `Layout` (`<dg-layout>`) or any built-in outlet component and pass `<ng-template dgName="...">` using `ThemeTemplateDef`.
 
@@ -123,7 +423,7 @@ When you only want to inject extra UI around existing regions (such as a site ba
 - **Global injection**: Wrap `<dg-layout>` in a custom `layout` component. Templates declared on `<dg-layout>` automatically propagate down the Angular DI tree across `<dg-theme-outlet>` and `<router-outlet>` to the matching built-in components.
 - **Local injection**: Wrap an individual built-in component (such as `<dg-navbar>` or `<dg-doc-page>`) inside a custom `outlets.*` component using the same `<ng-template dgName="...">` directive. When both `<dg-layout>` and a local component define the same slot name, **the local definition takes precedence** while unoverridden slots continue inheriting from `<dg-layout>`.
 
-### Inject Slots Globally via `<dg-layout>`
+#### Inject Slots Globally via `<dg-layout>`
 
 `.docgeni/theme/brand-layout.component.ts`:
 
@@ -153,7 +453,11 @@ import { Layout, ThemeTemplateDef } from '@docgeni/template';
 export class BrandLayout {}
 ```
 
-### Inject Slots Locally on a Built-in Outlet Component
+The screenshot below shows a running example that overrides theme color variables and injects an announcement bar, version badge, and document feedback through the `layout-before`, `navbar-brand-after`, and `doc-content-after` slots (captured from the documentation site started locally; the browser address bar displays `docgeni.com`):
+
+![](assets/images/themes/custom-theme-preview.jpg)
+
+#### Inject Slots Locally on a Built-in Outlet Component
 
 For example, adding a custom button to the navbar action bar without defining a custom `layout`:
 
@@ -184,7 +488,7 @@ export class BrandNavbar {}
 
 <alert type="info">When wrapping a built-in component (such as `<dg-navbar>`, `<dg-sidebar>`, or `<dg-footer>`) inside a custom `outlets.*` component, add `host: { style: 'display: contents' }` so the wrapper host element does not interfere with `<dg-layout>` flex/grid layout or CSS selectors. Use a custom class for text buttons instead of `.action-icon`, which is sized for 32×32 icon buttons.</alert>
 
-### Available Template Slots (`DocgeniThemeTemplateName`)
+#### Available Template Slots (`DocgeniThemeTemplateName`)
 
 | Component | Slot Name (`dgName`) | Position |
 | --- | --- | --- |
@@ -214,7 +518,7 @@ export class BrandNavbar {}
 > - `component-header-*` renders only when a component doc item resolves; `component-content-*` wraps `<router-outlet>`; `component-after` always renders.
 > - `toc-before` / `toc-after` render only when the active document has TOC headings and TOC is not hidden, and apply only to the default `TableOfContents`; if you replace the TOC via `outlets.toc`, provide content inside your custom component.
 
-## Scenario 3: Replace Individual Outlets (`outlets`)
+### Replace Individual Outlets (`outlets`)
 
 Use `outlets` to replace one or more page regions. **Any outlet you do not provide continues using the inherited theme's default component.**
 
@@ -288,7 +592,7 @@ import { defineTheme } from '@docgeni/template';
 import { BrandNavbar } from './brand-navbar.component';
 
 export default defineTheme({
-    name: 'brand',
+    name: 'my-custom',
     extends: 'vue',
     styles: ['./styles.scss'],
     outlets: {
@@ -299,7 +603,7 @@ export default defineTheme({
 
 <alert type="info">When replacing the `componentPage` outlet, keep a `<router-outlet></router-outlet>` in your template so the Overview, Examples, and API child routes render properly.</alert>
 
-## Scenario 4: Replace the Full Page Layout
+### Replace the Full Page Layout
 
 When you need a completely bespoke page shell (such as a three-column layout) without wrapping `<dg-layout>`, set `layout` in your theme definition.
 
@@ -356,7 +660,7 @@ export default defineTheme({
 - Adding the `.dg-scroll-container` class to your main scroll container binds TOC scroll-spy to that element. If your custom layout scrolls on the browser window without `.dg-scroll-container`, `TocService` automatically falls back to `window`.
 - Even with a custom `layout`, `<dg-root>` keeps `view.channel()`, `view.sidebarMenus()`, and `view.isStandalonePage()` synchronized on route changes.
 
-## Publishing an npm Theme Package
+### Publishing an npm Theme Package
 
 To share a custom theme across repositories, publish it as an npm package (building with `ng-packagr` is recommended for Angular component libraries):
 
@@ -396,7 +700,7 @@ export default {
 
 > If `styles` is explicitly declared in `defineTheme({ styles: [...] })`, it takes precedence over `package.json`. Otherwise Docgeni falls back to `package.json`'s `docgeni.styles`, then `style`, and finally convention `styles.scss` / `styles.less` / `styles.sass` / `styles.css` in the theme root directory.
 
-## Configuration Precedence
+### Custom Theme Configuration Precedence and Style Order
 
 When base themes, child themes, and `.docgenirc.ts` all declare `themeConfig`, values are resolved in the following order (highest to lowest):
 
@@ -408,9 +712,9 @@ When base themes, child themes, and `.docgenirc.ts` all declare `themeConfig`, v
 
 Stylesheets are loaded in order: generated site built-in styles (`src/styles.scss`) → extra `publicDir` styles (such as `styles.less`) → `build.styles` → inherited base theme styles → active custom theme styles, ensuring child theme styles override base and built-in styles.
 
-## Public APIs (`@docgeni/template`)
+### Public APIs (`@docgeni/template`)
 
-### View Context (`injectViewContext()` → `DocgeniViewContext`)
+#### View Context (`injectViewContext()` → `DocgeniViewContext`)
 
 | Member | Type | Description |
 | --- | --- | --- |
@@ -428,7 +732,7 @@ Stylesheets are loaded in order: generated site built-in styles (`src/styles.scs
 | `toggleSidebar()` / `closeSidebar()` / `scrollToAnchor(id)` | Methods | Toggle/close responsive sidebar drawer, scroll active document to heading anchor `id` |
 | `getAssetsContentPath(path)` | Method | Resolve a relative path under `assets/content/` |
 
-### Reusable Building-Block Components & Pipe
+#### Reusable Building-Block Components & Pipe
 
 | Export | Selector / Pipe | Inputs & Notes |
 | --- | --- | --- |
@@ -442,7 +746,7 @@ Stylesheets are loaded in order: generated site built-in styles (`src/styles.scs
 | `Navbar` / `Sidebar` / `Footer` / `TableOfContents` / `Home` / `DocPage` / `ComponentPage` / `Layout` | `<dg-navbar>`, etc. | Default outlets and root layout; all support zero-input usage and `ThemeTemplateDef` slots |
 | `TranslatePipe` | `dgTranslate` | Built-in UI translation pipe (e.g. `'PRE_PAGE' \| dgTranslate`) |
 
-### Theme Authoring & Type Exports
+#### Theme Authoring & Type Exports
 
 `defineTheme`, `ThemeOutlet`, `ThemeTemplateDef`, `DocgeniThemeDefinition`, `DocgeniThemeOutletName`, `DocgeniThemeOutlets`, `DocgeniThemeTemplateName`, `DocgeniViewContext`, `DocgeniDocPages`, `TocLink`.
 

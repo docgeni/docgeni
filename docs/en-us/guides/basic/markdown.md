@@ -145,17 +145,11 @@ Internally this becomes `<tabs mode="code-group">`, same as [built-in components
 
 ## Embed
 
-The `<embed>` tag inlines another Markdown file relative to the current file:
+The `<embed>` tag inlines another file relative to the current Markdown file. It supports Markdown files as well as source code snippets.
 
-```html
-<embed src="../../../guides/basic/foo.md"></embed>
-```
+### Embed Markdown
 
-Example:
-
-<embed src="../../../guides/basic/foo.md"></embed>
-
-You can import line ranges:
+By default the whole Markdown file is rendered. You can also select content by line range, heading, or region:
 
 ```html
 <!-- Full file -->
@@ -166,11 +160,59 @@ You can import line ranges:
 
 <!-- Lines 5–10 -->
 <embed src="../../../guides/basic/foo.md#L5-L10"></embed>
+
+<!-- By heading (includes the heading and its child headings until the next heading of the same or higher level) -->
+<embed src="../../../guides/basic/foo.md#install"></embed>
+
+<!-- By Markdown region -->
+<embed src="../../../guides/basic/foo.md#tips"></embed>
 ```
 
-<alert type="info">You cannot embed the current file. If the target is missing, the page shows a path resolution error.</alert>
+Markdown regions are delimited with HTML comments. Marker lines are excluded from the embedded output:
 
-Front Matter in the embedded file is stripped; only the body is rendered.
+```markdown
+<!-- #region tips -->
+Content to embed.
+<!-- #endregion tips -->
+```
+
+A heading can be matched by its rendered anchor ID (for example `install`) or its heading text (for example `Install`); both ATX and Setext headings are supported. Regions can be selected with `#tips` or explicitly with `#region:tips`; headings also support the explicit `#heading:Install` form. When a heading and a region share the same name, Markdown resolves regions first; use the explicit syntax to disambiguate. Only HTML comment markers are treated as Markdown regions; regular Markdown headings (even those starting with Region) are never parsed as region markers.
+
+Example:
+
+<embed src="../../../guides/basic/foo.md"></embed>
+
+### Embed Source Files
+
+Non-Markdown files are rendered as highlighted code blocks, with the language inferred from the file extension. You can embed the whole file, a line range, or a named region:
+
+```html
+<!-- Whole source file -->
+<embed src="./snippet.ts"></embed>
+
+<!-- Line 2 only -->
+<embed src="./snippet.ts#L2"></embed>
+
+<!-- Lines 2–8 -->
+<embed src="./snippet.ts#L2-L8"></embed>
+
+<!-- Source region -->
+<embed src="./snippet.ts#demo"></embed>
+```
+
+Source regions use the comment syntax of the source language, for example in TypeScript / JavaScript:
+
+```ts
+// #region demo
+export const demo = 'demo';
+// #endregion demo
+```
+
+Common comment forms such as `/* #region demo */`, `<!-- #region demo -->`, and `# #region demo` are supported as well. Only the lines inside the region are kept; the start and end marker lines are removed. Region names are matched exactly by default, or you can use the explicit `#region:demo` form. End markers of nested regions must match the most recently opened region name; mismatched names show a resolution error.
+
+<alert type="info">You cannot embed the current file. If the target file, heading, or region is missing, the page shows a resolution error.</alert>
+
+Front Matter in embedded Markdown files is stripped; only the body is rendered.
 
 ## Custom Markdown extensions
 

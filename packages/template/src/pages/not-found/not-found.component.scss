@@ -1,9 +1,14 @@
 @use '../../styles/variables.scss';
 
 .dg-not-found {
-    --dg-not-found-accent: #{variables.$dg-primary};
+    --dg-not-found-accent: #{variables.$dg-brand-primary};
     --dg-not-found-accent-strong: #{variables.$dg-primary-light};
-    --dg-not-found-code-gradient: linear-gradient(135deg, #{variables.$dg-primary-light} 0%, #{variables.$dg-primary} 55%, #8fb8ff 100%);
+    --dg-not-found-code-gradient: linear-gradient(
+        135deg,
+        #{variables.$dg-primary-light} 0%,
+        #{variables.$dg-brand-primary} 55%,
+        #8fb8ff 100%
+    );
     --dg-not-found-glow: radial-gradient(circle at 50% 42%, rgba(102, 152, 255, 0.12), transparent 62%);
     --dg-not-found-badge-bg: rgba(102, 152, 255, 0.1);
     --dg-not-found-badge-border: rgba(102, 152, 255, 0.24);

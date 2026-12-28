@@ -153,17 +153,11 @@ pnpm add -D @docgeni/cli
 
 ## Embed 内嵌文件
 
-使用 `<embed>` 标签可将同目录或相对路径下的另一个 Markdown 文件内容嵌入当前页面：
+使用 `<embed>` 标签可将同目录或相对路径下的其他文件内容嵌入当前页面，路径相对于当前 Markdown 文件所在目录解析。
 
-```html
-<embed src="./foo.md"></embed>
-```
+### 嵌入 Markdown
 
-效果示例：
-
-<embed src="./foo.md"></embed>
-
-路径相对于当前 Markdown 文件所在目录解析。还支持按行号引入部分内容：
+嵌入另一个 Markdown 文件时，默认渲染全部内容，也支持按行号、标题或 region 引入片段：
 
 ```html
 <!-- 引入全部内容 -->
@@ -174,11 +168,59 @@ pnpm add -D @docgeni/cli
 
 <!-- 第 5–10 行 -->
 <embed src="./foo.md#L5-L10"></embed>
+
+<!-- 按标题引入（包含该标题及其子标题内容，直到下一个同级或更高级标题） -->
+<embed src="./foo.md#install"></embed>
+
+<!-- 按 region 引入 Markdown 片段 -->
+<embed src="./foo.md#tips"></embed>
 ```
 
-<alert type="info">不能嵌入当前文件自身；目标文件不存在时，页面会显示路径解析错误提示。</alert>
+Markdown region 使用 HTML 注释标记，开始和结束标记本身不会出现在结果中：
 
-被嵌入文件中的 Front Matter 会被剥离，只渲染正文部分。
+```markdown
+<!-- #region tips -->
+这里是要被引入的内容。
+<!-- #endregion tips -->
+```
+
+标题可以使用渲染后的锚点 ID（如 `install`）或标题文本（如 `Install`），支持 ATX 与 Setext 标题。按 region 引入时可使用 `#tips`，也可以使用显式语法 `#region:tips`；标题同样支持 `#heading:Install`。如果标题与 region 同名，Markdown 中默认优先按 region 解析，可以使用显式语法消除歧义。Markdown region 仅识别 HTML 注释标记，普通 Markdown 标题（即使以 Region 开头）不会被当作 region 标记。
+
+效果示例：
+
+<embed src="./foo.md"></embed>
+
+### 嵌入源文件
+
+非 Markdown 文件会按代码块渲染，并根据文件扩展名自动识别语言与高亮。支持引入整个文件、按行号引入，或按 region 引入片段：
+
+```html
+<!-- 引入整个源文件 -->
+<embed src="./snippet.ts"></embed>
+
+<!-- 仅第 2 行 -->
+<embed src="./snippet.ts#L2"></embed>
+
+<!-- 第 2–8 行 -->
+<embed src="./snippet.ts#L2-L8"></embed>
+
+<!-- 按 region 引入代码片段 -->
+<embed src="./snippet.ts#demo"></embed>
+```
+
+源文件中的 region 使用所在语言支持的注释标记，例如 TypeScript / JavaScript：
+
+```ts
+// #region demo
+export const demo = 'demo';
+// #endregion demo
+```
+
+也支持 `/* #region demo */`、`<!-- #region demo -->`、`# #region demo` 等常见注释形式；引入时只保留 region 内的代码，开始和结束标记行会被移除。region 名称默认精确匹配，也可以使用 `#region:demo` 显式指定。嵌套 region 的结束标记名称必须与最近开始的 region 匹配，名称不匹配时页面会显示解析错误提示。
+
+<alert type="info">不能嵌入当前文件自身；目标文件或指定的标题 / region 不存在时，页面会显示对应的解析错误提示。</alert>
+
+被嵌入 Markdown 文件的 Front Matter 会被剥离，只渲染正文部分。
 
 ## Markdown 自定义扩展
 

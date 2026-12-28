@@ -1,4 +1,17 @@
 :root {
+    // brand & semantic
+    --dg-primary: #6698ff;
+    --dg-primary-light: #246eff;
+    // Optional brand accent; leave unset (`initial`) to fall back to --dg-primary.
+    --dg-brand-primary: initial;
+    --dg-success: #73d897;
+    --dg-info: #5dcfff;
+    --dg-warning: #ffcd5d;
+    --dg-danger: #ff7575;
+    --dg-link-color: #6698ff;
+    --dg-white: #fff;
+    --dg-black: #000;
+
     --dg-gray-10: #fff;
     --dg-gray-80: #f3f3f3;
     --dg-gray-90: #f3f5f7;
@@ -30,6 +43,17 @@
 }
 
 :root[theme='dark'] {
+    // brand & semantic
+    --dg-primary: #6698ff;
+    --dg-primary-light: #246eff;
+    --dg-success: #73d897;
+    --dg-info: #5dcfff;
+    --dg-warning: #ffcd5d;
+    --dg-danger: #ff7575;
+    --dg-link-color: #6698ff;
+    --dg-white: #fff;
+    --dg-black: #000;
+
     --dg-gray-10: #2a2e34;
     --dg-gray-80: #393e46;
     --dg-gray-90: #3c414a;

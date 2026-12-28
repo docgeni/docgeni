@@ -973,7 +973,7 @@ details[open] > summary .dg-openapi-arrow {
 
     &:hover {
         border-color: variables.$dg-primary;
-        box-shadow: 0 2px 8px rgba(variables.$dg-primary, 0.08);
+        box-shadow: 0 2px 8px color-mix(in srgb, variables.$dg-primary 8%, transparent);
         text-decoration: none !important;
     }
 
@@ -1012,7 +1012,7 @@ details[open] > summary .dg-openapi-arrow {
 
     &:hover {
         border-color: variables.$dg-primary;
-        box-shadow: 0 2px 8px rgba(variables.$dg-primary, 0.08);
+        box-shadow: 0 2px 8px color-mix(in srgb, variables.$dg-primary 8%, transparent);
         text-decoration: none !important;
     }
 
