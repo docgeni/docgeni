@@ -43,7 +43,7 @@ ng add @docgeni/cli
 
 You will typically:
 
-1. Choose a theme: `default` (default), `angular`, `vue`, or `react`
+1. Choose a theme: `default` (default), `angular`, `vue`, `react`, or `ai`
 2. Choose a layout: `site` (top navbar shell) or `sidebar` (default, left-right layout with top channel navigation and actions hidden)
 3. Set the docs folder (default `docs`)
 

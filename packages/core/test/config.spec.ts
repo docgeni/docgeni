@@ -341,6 +341,39 @@ describe('#config', () => {
             });
         });
 
+        it('should apply built-in ai theme defaults and allow themeConfig overrides', () => {
+            const aiOnly = new Docgeni({
+                config: {
+                    theme: 'ai',
+                },
+            });
+            expect(aiOnly.config.themeConfig).toEqual({
+                layout: 'site',
+                navbar: { nav: true, actions: true },
+                toc: 'content',
+                footer: undefined,
+                search: { disable: false, provider: 'local' },
+            });
+
+            const aiWithOverride = new Docgeni({
+                config: {
+                    theme: 'ai',
+                    themeConfig: {
+                        layout: 'sidebar',
+                        navbar: { actions: false },
+                        toc: 'menu',
+                    },
+                },
+            });
+            expect(aiWithOverride.config.themeConfig).toEqual({
+                layout: 'sidebar',
+                navbar: { nav: true, actions: false },
+                toc: 'menu',
+                footer: undefined,
+                search: { disable: false, provider: 'local' },
+            });
+        });
+
         it('should merge external theme defaults, explicit mode defaults, and user themeConfig in order', async () => {
             const cwd = process.cwd();
             docgeniHost.writeFile(

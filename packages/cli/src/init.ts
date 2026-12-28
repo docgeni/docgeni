@@ -9,7 +9,7 @@ export const initCommand: CommandModule = {
             .option('theme', {
                 alias: 't',
                 desc: `Theme of documentation site`,
-                choices: ['default', 'angular', 'vue', 'react'],
+                choices: ['default', 'angular', 'vue', 'react', 'ai'],
             })
             .option('layout', {
                 alias: 'l',

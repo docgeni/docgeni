@@ -15,7 +15,7 @@
       "type": "string",
       "default": "default",
       "description": "The theme to apply.",
-      "enum": ["default", "angular", "vue", "react"],
+      "enum": ["default", "angular", "vue", "react", "ai"],
       "x-prompt": {
         "message": "Choose a theme:",
         "type": "list",
@@ -35,6 +35,10 @@
           {
             "value": "react",
             "label": "React: react.dev documentation style"
+          },
+          {
+            "value": "ai",
+            "label": "AI: cinematic dark theme with neon gradients"
           }
         ]
       }

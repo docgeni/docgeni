@@ -8,7 +8,7 @@ import { ValidationError } from './errors';
 import { DocgeniBuiltinTheme, DocgeniSearchConfig, DocgeniThemeConfig, DocgeniThemeNavbarObjectConfig, DocItemToc } from './interfaces';
 import { isDocgeniLayout, isDocgeniSearchProvider, isDocItemToc, normalizeThemeNavbarInput } from './theme-config';
 
-export const BUILTIN_THEME_NAMES: readonly DocgeniBuiltinTheme[] = ['default', 'angular', 'vue', 'react'];
+export const BUILTIN_THEME_NAMES: readonly DocgeniBuiltinTheme[] = ['default', 'angular', 'vue', 'react', 'ai'];
 
 const ALLOWED_THEME_KEYS = new Set(['name', 'extends', 'themeConfig', 'layout', 'outlets', 'providers', 'styles']);
 const ALLOWED_OUTLET_KEYS = new Set(['navbar', 'sidebar', 'footer', 'home', 'docPage', 'componentPage']);
@@ -86,6 +86,18 @@ const BUILTIN_THEME_METADATA: Record<DocgeniBuiltinTheme, BuiltinThemeMetadata> 
     },
     react: {
         name: 'react',
+        extends: 'default',
+        themeConfig: {
+            layout: 'site',
+            navbar: {
+                nav: true,
+                actions: true,
+            },
+            toc: 'content',
+        },
+    },
+    ai: {
+        name: 'ai',
         extends: 'default',
         themeConfig: {
             layout: 'site',
