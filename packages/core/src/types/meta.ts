@@ -24,6 +24,7 @@ export interface CategoryDocMeta {
 
 export interface GeneralDocMeta {
     title: string;
+    description?: string;
     path?: string;
     order?: number;
     hidden?: boolean;

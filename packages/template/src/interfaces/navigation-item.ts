@@ -13,6 +13,8 @@ export interface DocItem {
     title: string;
     subtitle?: string;
     summary?: string;
+    /** Page-level description used for meta description and Open Graph tags **/
+    description?: string;
     path: string;
     channelPath?: string;
     contentPath?: string;

@@ -409,9 +409,12 @@ paths: {}
             expect(operationMenuItems.map((item) => item.title)).not.toContain('概览');
             expect(operationMenuItems.map((item) => item.title)).not.toContain('/pets');
 
+            expect(docs.find((doc) => doc.path === 'api')?.description).toBe('A sample Pet API.');
             const listPets = docs.find((doc) => doc.title === 'List pets')!;
             const contents = context.openApiBuilder.getContents('en-us')!;
             const listPetsHtml = contents[listPets.id];
+            expect(listPets.description).toBe('List all pets in the store.');
+            expect(docs.find((doc) => doc.path === 'api/models/Pet')?.description).toBe('Pet model');
             expect(listPets.path).toBe('api/operations/listPets');
             expect(listPets.content).toBeUndefined();
             expect(listPets.contentPath).toBe('openapi/en-us/api/operation/listPets.html');

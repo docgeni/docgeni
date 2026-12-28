@@ -141,6 +141,27 @@ export default {
 
 文档站点标题，通常为组件库名称，例如 `Docgeni`。
 
+## description
+
+- 类型：`string`
+- 默认：空字符串
+
+站点级描述，作为页面未单独设置描述时的默认值，用于生成 `<meta name="description">` 与 `og:description`。
+
+## titleTemplate
+
+- 类型：`string | false`
+- 默认：`:title - :siteTitle`
+
+页面标题模板，支持 `:title`（页面标题）与 `:siteTitle`（站点标题）占位符。例如配置 `':title | :siteTitle'` 会生成 `Intro | Docgeni`；设为 `false` 时直接使用页面标题，不再拼接站点标题。
+
+## siteUrl
+
+- 类型：`string`
+- 默认：回退到 `sitemap.host`
+
+站点访问地址（例如 `https://example.com`），用于生成 canonical 链接与 `og:url`。未配置时使用 `sitemap.host`；两者都未配置且运行在浏览器端时回退到当前页面来源。
+
 ## logoUrl
 
 - 类型：`string`

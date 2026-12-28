@@ -20,6 +20,13 @@ The title of a top-level nav item, category, page, or component. If omitted, Doc
 
 The subtitle of a top-level nav item, category, page, or component. It is shown after the title.
 
+## description
+
+- Type: `string`
+- Default: falls back to the site `description`
+
+Page-level description used for `<meta name="description">` and `og:description`. It overrides the site-level `description` and applies to Markdown docs and component overview docs.
+
 ## order
 
 - Type: `number`

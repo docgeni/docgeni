@@ -173,6 +173,7 @@ export class NavsBuilder {
                     channelPath: parentIsActualChannel ? parentItem.channelPath : fullRoutePath,
                     title: getDocTitle(entryFile && entryFile.meta.title, dirname),
                     subtitle: entryFile && entryFile.meta.subtitle,
+                    description: entryFile && entryFile.meta.description,
                     hidden: entryFile && entryFile.meta.hidden,
                     items: [],
                     order: entryFile && toolkit.utils.isNumber(entryFile.meta.order) ? entryFile.meta.order : Number.MAX_SAFE_INTEGER,
@@ -221,6 +222,7 @@ export class NavsBuilder {
             channelPath: parentItem ? parentItem.channelPath : '',
             title: getDocTitle(docFile.meta.title, docFile.name),
             subtitle: docFile.meta.subtitle,
+            description: docFile.meta.description,
             order: toolkit.utils.isNumber(docFile.meta.order) ? docFile.meta.order : Number.MAX_SAFE_INTEGER,
             hidden: docFile.meta.hidden,
             toc: toolkit.utils.isUndefinedOrNull(docFile.meta.toc)

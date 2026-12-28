@@ -233,6 +233,25 @@ describe('#navs-builder', () => {
                     docs: [],
                 });
             });
+
+            it('should keep front matter description on doc items', async () => {
+                initialFiles[`${DEFAULT_TEST_ROOT_PATH}/docs/${dir}guides/intro.md`] =
+                    `---\ntitle: Introduce\norder: 10\ndescription: Introduce description\n---\n\nHello Docgeni!`;
+                spyOn(toolkit.fs, 'globSync').and.callFake((pattern, options) => {
+                    expect(pattern).toEqual(`/**/*.md`);
+                    return Object.keys(initialFiles);
+                });
+                const host = createTestDocgeniFsHost(initialFiles);
+                updateContext(context, { host: host });
+                await context.docsBuilder.run();
+                const navsBuilder = new NavsBuilder(context);
+                await navsBuilder.run();
+
+                const enJSONStr = await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/navigations-en-us.json`);
+                const enNavigation = JSON.parse(enJSONStr);
+                expect(enNavigation.docs[0].description).toEqual('Introduce description');
+                expect(enNavigation.navs[0].items[0].description).toEqual('Introduce description');
+            });
         });
     }
 });

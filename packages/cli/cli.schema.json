@@ -165,6 +165,17 @@
       "type": "string",
       "description": "Description of documentation"
     },
+    "titleTemplate": {
+      "type": [
+        "string",
+        "boolean"
+      ],
+      "description": "Page title template. Supports :title and :siteTitle placeholders. Defaults to ':title - :siteTitle'; set false to keep the page title unchanged"
+    },
+    "siteUrl": {
+      "type": "string",
+      "description": "Site URL used to build canonical and Open Graph URLs. Falls back to sitemap.host when omitted"
+    },
     "mode": {
       "type": "string",
       "enum": [

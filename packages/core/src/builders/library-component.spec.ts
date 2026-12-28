@@ -135,6 +135,7 @@ describe('#library-component', () => {
             expect(docItem).toEqual(
                 jasmine.objectContaining({
                     title: 'New Button',
+                    description: 'New Button component description',
                     path: 'button',
                     importSpecifier: 'alib/button',
                     examples: ['alib-button-basic-example', 'alib-button-advance-example'],
