@@ -12,6 +12,8 @@ export interface HeroAction {
 
 export interface HomeDocMeta {
     title: string;
+    /** Page-level description for SEO meta tags; falls back to the site description **/
+    description?: string;
     hero: {
         title: string;
         description: string;
@@ -180,6 +182,10 @@ export interface DocgeniConfig {
     title?: string;
     /** Description of documentation **/
     description?: string;
+    /** Page title template. Supports `:title` and `:siteTitle` placeholders. Defaults to `:title - :siteTitle`; set to `false` to keep the page title unchanged **/
+    titleTemplate?: string | false;
+    /** Site URL used to build canonical and Open Graph URLs. Falls back to `sitemap.host` when omitted **/
+    siteUrl?: string;
     /**
      * @deprecated Use `themeConfig.layout` and `themeConfig.navbar` instead.
      * Compatibility preset: `lite` maps to `layout: 'sidebar'` with `navbar: false`, `full` maps to `layout: 'site'` with `navbar: true`.
@@ -252,6 +258,10 @@ export interface DocgeniSiteConfig {
     heading?: string;
     /** Description of documentation **/
     description?: string;
+    /** Page title template. Supports `:title` and `:siteTitle` placeholders. Defaults to `:title - :siteTitle`; set to `false` to keep the page title unchanged **/
+    titleTemplate?: string | false;
+    /** Site URL used to build canonical and Open Graph URLs **/
+    siteUrl?: string;
     /**
      * @deprecated Use `themeConfig.layout` and `themeConfig.navbar` instead.
      * Compatibility preset: `lite` maps to `layout: 'sidebar'` with `navbar: false`, `full` maps to `layout: 'site'` with `navbar: true`.

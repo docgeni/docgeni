@@ -141,6 +141,27 @@ Enables light/dark theme switching. When enabled, users can choose light, dark, 
 
 The site title, usually the component library name, such as `Docgeni`.
 
+## description
+
+- Type: `string`
+- Default: empty string
+
+Site-level description used as the fallback when a page does not define its own description. It is rendered as `<meta name="description">` and `og:description`.
+
+## titleTemplate
+
+- Type: `string | false`
+- Default: `:title - :siteTitle`
+
+Template for page titles. It supports `:title` (page title) and `:siteTitle` (site title) placeholders. For example, `':title | :siteTitle'` produces `Intro | Docgeni`; set it to `false` to use the page title as-is without appending the site title.
+
+## siteUrl
+
+- Type: `string`
+- Default: falls back to `sitemap.host`
+
+The site URL (for example `https://example.com`) used to generate canonical links and `og:url`. If omitted, `sitemap.host` is used; if both are missing in the browser, the current page origin is used.
+
 ## logoUrl
 
 - Type: `string`

@@ -24,7 +24,7 @@ export class NotFound {
 
     constructor() {
         const pageTitle = inject(PageTitleService);
-        pageTitle.title = '404';
+        pageTitle.setPage({ title: '404' });
         const responseInit = inject(RESPONSE_INIT, { optional: true });
         if (responseInit) {
             responseInit.status = 404;

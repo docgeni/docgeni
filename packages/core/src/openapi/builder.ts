@@ -330,6 +330,7 @@ export class OpenApiBuilder {
                         id: `${item.basePath}-${page.kind}-${slug}`,
                         title: page.title,
                         subtitle: page.subtitle,
+                        ...(page.description ? { description: page.description } : {}),
                         path: page.routePath,
                         channelPath: item.basePath,
                         contentPath: relativeAssetPath,

@@ -418,6 +418,7 @@ export class LibraryComponentImpl extends FileEmitter implements LibraryComponen
 
             const title = this.getMetaProperty(overviewSourceFile, 'title') || toolkit.strings.titleCase(this.name);
             const subtitle = this.getMetaProperty(overviewSourceFile, 'subtitle') || '';
+            const description = this.getMetaProperty(overviewSourceFile, 'description');
             const order = this.getMetaProperty(overviewSourceFile, 'order');
 
             if (overviewSourceFile || !toolkit.utils.isEmpty(this.examples) || (apiDocs && apiDocs.length > 0)) {
@@ -425,6 +426,7 @@ export class LibraryComponentImpl extends FileEmitter implements LibraryComponen
                     id: this.name,
                     title,
                     subtitle,
+                    description,
                     path: this.meta.path || this.name,
                     importSpecifier: `${this.lib.name}/${this.name}`,
                     examples: this.examples.map((example) => example.key),

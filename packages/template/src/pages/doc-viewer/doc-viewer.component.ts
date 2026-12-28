@@ -53,7 +53,11 @@ export class DocViewer implements OnInit {
                 this.navigationService.resetShowSidebar();
             }
             if (docItem) {
-                this.pageTitle.title = '' + docItem.title;
+                this.pageTitle.setPage({
+                    title: '' + docItem.title,
+                    description: docItem.description,
+                    path: docItem.path,
+                });
             } else {
                 const firstDoc = this.navigationService.searchFirstDocItem();
                 if (firstDoc) {

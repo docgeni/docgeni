@@ -18,6 +18,8 @@ export class ConfigPlugin implements Plugin {
                 const siteConfig: DocgeniSiteConfig = {
                     title: docgeni.config.title,
                     description: docgeni.config.description,
+                    titleTemplate: docgeni.config.titleTemplate,
+                    siteUrl: docgeni.config.siteUrl || docgeni.config.sitemap?.host,
                     mode: docgeni.config.mode,
                     theme: resolvedTheme.name,
                     themeConfig: docgeni.config.themeConfig as DocgeniSiteConfig['themeConfig'],

@@ -83,7 +83,11 @@ export class Home {
             }
             return;
         }
-        this.pageTitle.title = translateByLocale('HOME', this.global.locale);
+        this.pageTitle.setPage({
+            title: translateByLocale('HOME', this.global.locale),
+            description: this.global.homeMeta.description,
+            path: '',
+        });
         this.hasHome = true;
     }
 }

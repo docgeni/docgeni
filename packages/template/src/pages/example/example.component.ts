@@ -17,6 +17,6 @@ export class ExampleIsolatedViewer implements OnInit {
 
     ngOnInit(): void {
         this.name.set(this.route.snapshot.paramMap.get('name')!);
-        this.pageTitle.title = `Example - ${this.name}`;
+        this.pageTitle.setPage({ title: `Example - ${this.name}` });
     }
 }

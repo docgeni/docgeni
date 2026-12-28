@@ -20,6 +20,13 @@ Front Matter 是 Markdown 文件头部的 YAML 元数据，用于控制一级导
 
 一级导航、类别、页面或组件的副标题，显示在标题之后。
 
+## description
+
+- 类型：`string`
+- 默认：回退到站点 `description`
+
+页面级描述，用于生成 `<meta name="description">` 与 `og:description`，会覆盖站点级 `description`。适用于 Markdown 文档与组件概览文档。
+
 ## order
 
 - 类型：`number`

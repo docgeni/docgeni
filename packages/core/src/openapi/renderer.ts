@@ -29,6 +29,7 @@ export interface RenderedOpenApiPage {
     kind: OpenApiPageKind;
     title: string;
     subtitle?: string;
+    description?: string;
     routePath: string;
     assetName: string;
     html: string;
@@ -1812,6 +1813,14 @@ function renderCodeSamples(operation: OpenApiOperationModel, ctx: RenderContext)
     )}</tab><tab label="Python">${renderCodeBlock(samples.python, 'python')}</tab></tabs></div>`;
 }
 
+function toPlainDescription(text?: string): string | undefined {
+    if (!text || !text.trim()) {
+        return undefined;
+    }
+    const plainText = htmlToPlainText(renderMarkdown(text)).replace(/\s+/g, ' ').trim();
+    return plainText || undefined;
+}
+
 function createPage(
     kind: OpenApiPageKind,
     routePath: string,
@@ -1820,12 +1829,15 @@ function createPage(
     headings: HeadingLink[],
     extraSearchText: string[] = [],
     subtitle?: string,
+    description?: string,
 ): RenderedOpenApiPage {
     const searchText = [title, ...extraSearchText, htmlToPlainText(html)].filter(Boolean).join(' ');
+    const plainDescription = toPlainDescription(description);
     return {
         kind,
         title,
         subtitle,
+        ...(plainDescription ? { description: plainDescription } : {}),
         routePath,
         assetName: routePath.split('/').filter(Boolean).pop() || kind,
         html,
@@ -1919,7 +1931,16 @@ function renderOverviewPage(
     }
 
     const html = `<div class="dg-openapi dg-openapi-overview">${sections.join('')}</div>`;
-    return createPage('overview', basePath, info.title, html, headings, [info.title, info.version, info.description || '']);
+    return createPage(
+        'overview',
+        basePath,
+        info.title,
+        html,
+        headings,
+        [info.title, info.version, info.description || ''],
+        undefined,
+        info.description,
+    );
 }
 
 function renderOperationDescription(operation: OpenApiOperationModel): string {
@@ -2056,7 +2077,16 @@ ${samplesSection}`;
         ...securitySchemes,
         ...(operation.requestBody?.content.map((item) => item.mediaType) || []),
     ];
-    return createPage(pageKind, operation.routePath || '', operation.title, html, headings, searchFields);
+    return createPage(
+        pageKind,
+        operation.routePath || '',
+        operation.title,
+        html,
+        headings,
+        searchFields,
+        undefined,
+        operation.description || operation.summary,
+    );
 }
 
 function renderModelPage(entry: OpenApiModelEntry, ctx: RenderContext): RenderedOpenApiPage {
@@ -2071,7 +2101,16 @@ function renderModelPage(entry: OpenApiModelEntry, ctx: RenderContext): Rendered
             stack: [`model:${entry.name}`],
         },
     )}</div>`;
-    return createPage('model', entry.routePath || '', entry.name, html, headings, [entry.name], 'Schema');
+    return createPage(
+        'model',
+        entry.routePath || '',
+        entry.name,
+        html,
+        headings,
+        [entry.name],
+        'Schema',
+        getSchemaDescription(entry.schema, entry.filePath, ctx.model),
+    );
 }
 
 export function renderOpenApiPages(
