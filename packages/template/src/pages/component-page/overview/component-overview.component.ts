@@ -1,8 +1,8 @@
-import { Component, OnInit, ViewChild, computed, inject } from '@angular/core';
-import { ComponentViewer } from '../component-viewer.component';
+import { Component, OnInit, computed, inject } from '@angular/core';
+import { ComponentPage } from '../component-page.component';
 import { GlobalContext, NavigationService } from '../../../services/public-api';
-import { TableOfContents } from '../../../shared/toc/toc.component';
 import { ContentViewer } from '../../../shared/content-viewer/content-viewer.component';
+import { TocOutlet } from '../../../shared/toc/toc-outlet.component';
 
 @Component({
     selector: 'dg-component-overview',
@@ -10,18 +10,16 @@ import { ContentViewer } from '../../../shared/content-viewer/content-viewer.com
     host: {
         class: 'dg-component-overview',
     },
-    imports: [ContentViewer, TableOfContents],
+    imports: [ContentViewer, TocOutlet],
 })
 export class ComponentOverview implements OnInit {
     contentUrl!: string;
 
-    @ViewChild('toc') tableOfContents!: TableOfContents;
-
-    protected componentViewer = inject(ComponentViewer, { optional: true });
+    protected componentPage = inject(ComponentPage, { optional: true });
     private navigationService = inject(NavigationService);
     private global: GlobalContext = inject(GlobalContext);
 
-    readonly docItem = computed(() => this.componentViewer?.resolvedDocItem() ?? this.navigationService.componentDocItem());
+    readonly docItem = computed(() => this.componentPage?.resolvedDocItem() ?? this.navigationService.componentDocItem());
 
     constructor() {}
 

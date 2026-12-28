@@ -81,7 +81,7 @@ Docgeni 采用**双阶段架构（构建期元数据与站点代码生成 + Angu
     │         运行期依赖 @docgeni/template                          │
     │  • APP_INITIALIZER: GlobalContext + RouterResetService       │
     │  • Layout / ThemeOutlet / ThemeTemplateDef 渲染壳与主题插槽    │
-    │  • DocPage / ComponentViewer / Home / NotFound / Search      │
+    │  • DocPage / ComponentPage / Home / NotFound / Search      │
     └──────────────────────────────────────────────────────────────┘
 ```
 

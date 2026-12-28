@@ -95,6 +95,13 @@
         flex: none;
         margin: 0 0 8px;
 
+        .dg-toc {
+            position: static;
+            top: auto;
+            flex: none;
+            margin: 0;
+        }
+
         .dg-toc-container {
             padding-left: 20px;
         }

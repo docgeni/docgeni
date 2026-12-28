@@ -78,13 +78,16 @@
             </a>
           </div>
           @if (menu.toc === 'menu' && routerLinkActive.isActive) {
-            <dg-toc class="dg-toc-menu"></dg-toc>
+            <div class="dg-toc-menu">
+              <dg-toc-outlet />
+            </div>
           }
         }
       }
     </ng-template>
     <ng-container [ngTemplateOutlet]="templates.resolve('sidebar-menu-after')" />
   </div>
+  <ng-container [ngTemplateOutlet]="templates.resolve('sidebar-actions-before')" />
   @if (
     !global.actionNav && ((global.config.locales && global.config.locales.length > 1) || global.appearanceEnabled || global.config.repoUrl)
   ) {
@@ -108,4 +111,5 @@
       }
     </div>
   }
+  <ng-container [ngTemplateOutlet]="templates.resolve('sidebar-actions-after')" />
 </div>

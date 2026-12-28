@@ -14,7 +14,7 @@
 2. **`RouterResetService`（`services/router-reset.service.ts`）**：
    - 在 `GlobalContext.initialize()` 完成后动态构建并重置 Angular 路由表：
      - 根据 `locales` 生成默认语言路径与 `/<locale>/...` 前缀路由。
-     - 将首页、普通文档页（`DocPage`）、组件文档页（`ComponentViewer`，含 Overview / Examples / API 子路由）、独立示例页（`ExampleViewer`）及兜底 404（`NotFound`）统一挂在根壳 `Layout`（`pages/root/root.component.ts`）下。
+     - 将首页、普通文档页（`DocPage`）、组件文档页（`ComponentPage`，含 Overview / Examples / API 子路由）、独立示例页（`ExampleViewer`）及兜底 404（`NotFound`）统一挂在根壳 `Layout`（`pages/root/root.component.ts`）下。
 3. **`NavigationService`（`services/navigation.service.ts`）**：
    - 基于 Signal 维护当前激活的频道（`channel`）、当前文档项（`docItem`）、上下页（`docPages`）、是否独立页（`standalonePage`，如首页或无侧栏的独立页）、侧栏菜单（`sidebarMenus`）与移动端侧栏抽屉开关（`showSidebar`）。
 4. **`DocgeniViewContext`（`services/view-context.ts`）**：
@@ -87,7 +87,7 @@ interface DocgeniThemeConfig {
 
 ### 3.4 三层主题定制扩展点（`packages/template/src/theme/`）
 1. **样式覆写**：通过 `body.dg-theme-<name>`（及 `:root[theme='dark']`）覆写 CSS 变量与组件样式。
-2. **模板插槽（`ThemeTemplateDef` / `dgName`）**：在 `<dg-layout>` 或各页面组件内部通过 `<ng-template dgName="...">` 注入内容（如 `layout-top/bottom`、`navbar-brand-before/after`、`navbar-nav-before/after`、`navbar-actions-before/after`、`sidebar-header/menu-before/after`、`doc-top/before/after/bottom`、`toc-before/after`、`footer-before/after`、`home-hero/features-*`、`component-header-*`），支持沿 DI 层级向子出口透传且局部定义优先。
+2. **模板插槽（`ThemeTemplateDef` / `dgName`）**：在 `<dg-layout>` 或各页面组件内部通过 `<ng-template dgName="...">` 注入内容（如 `layout-before/after`、`navbar-brand-before/after`、`navbar-nav-before/after`、`navbar-actions-before/after`、`sidebar-header/menu/actions-before/after`、`doc-header-before`、`doc-content-before/after`、`doc-after`、`toc-before/after`、`footer-before/after`、`home-hero-actions-before/after`、`home-features/content-before/after`、`component-header/content-before/after`、`component-after`），支持沿 DI 层级向子出口透传且局部定义优先。
 3. **区域出口与整页布局替换**：
    - `outlets`（`ThemeOutlet`）：按区域名独立替换 6 个默认组件（`navbar`、`sidebar`、`footer`、`home`、`docPage`、`componentPage`），未替换的区域自动回退到父主题/默认组件。
    - `layout`：提供自定义根布局组件完全接管整页骨架。

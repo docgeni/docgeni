@@ -16,7 +16,7 @@ import { DocPagesLinks } from '../../shared/doc-pages-links/doc-pages-links.comp
 import { Footer } from '../../shared/footer/footer.component';
 import { THEME_OUTLETS } from '../../theme/theme';
 import { ThemeTemplateDef } from '../../theme/theme-template-def';
-import { ComponentViewer } from '../component-viewer/component-viewer.component';
+import { ComponentPage } from '../component-page/component-page.component';
 import { Home } from '../home/home.component';
 import { Layout } from '../root/root.component';
 import { DocPage } from './doc-page.component';
@@ -26,10 +26,10 @@ import { DocPage } from './doc-page.component';
     imports: [DocPage, ThemeTemplateDef],
     template: `
         <dg-doc-page>
-            <ng-template dgName="doc-top"><div class="slot-top">top banner</div></ng-template>
-            <ng-template dgName="doc-before"><div class="slot-before">before content</div></ng-template>
-            <ng-template dgName="doc-after"><div class="slot-after">after content</div></ng-template>
-            <ng-template dgName="doc-bottom"><div class="slot-bottom">comments</div></ng-template>
+            <ng-template dgName="doc-header-before"><div class="slot-top">top banner</div></ng-template>
+            <ng-template dgName="doc-content-before"><div class="slot-before">before content</div></ng-template>
+            <ng-template dgName="doc-content-after"><div class="slot-after">after content</div></ng-template>
+            <ng-template dgName="doc-after"><div class="slot-bottom">comments</div></ng-template>
             <ng-template dgName="toc-before"><div class="slot-toc-before">toc top</div></ng-template>
             <ng-template dgName="toc-after"><div class="slot-toc-after">toc bottom</div></ng-template>
         </dg-doc-page>
@@ -43,10 +43,13 @@ class TestDocPageHost {}
     template: `
         <dg-home>
             <ng-template dgName="home-hero-before"><div class="slot-hero-before">hero before</div></ng-template>
+            <ng-template dgName="home-hero-actions-before"><span class="slot-hero-actions-before">before action</span></ng-template>
             <ng-template dgName="home-hero-actions-after"><span class="slot-hero-actions-after">extra action</span></ng-template>
             <ng-template dgName="home-hero-after"><div class="slot-hero-after">hero after</div></ng-template>
             <ng-template dgName="home-features-before"><div class="slot-features-before">features before</div></ng-template>
             <ng-template dgName="home-features-after"><div class="slot-features-after">features after</div></ng-template>
+            <ng-template dgName="home-content-before"><div class="slot-content-before">content before</div></ng-template>
+            <ng-template dgName="home-content-after"><div class="slot-content-after">content after</div></ng-template>
         </dg-home>
     `,
 })
@@ -61,6 +64,8 @@ class TestHomeHost {}
             <ng-template dgName="sidebar-header-after"><span class="slot-sidebar-header-after">hdr after</span></ng-template>
             <ng-template dgName="sidebar-menu-before"><div class="slot-sidebar-before">sidebar top</div></ng-template>
             <ng-template dgName="sidebar-menu-after"><div class="slot-sidebar-after">sidebar bottom</div></ng-template>
+            <ng-template dgName="sidebar-actions-before"><div class="slot-sidebar-actions-before">actions before</div></ng-template>
+            <ng-template dgName="sidebar-actions-after"><div class="slot-sidebar-actions-after">actions after</div></ng-template>
         </dg-sidebar>
     `,
 })
@@ -78,17 +83,19 @@ class TestSidebarHost {}
 class TestZeroInputBuildingBlocks {}
 
 @Component({
-    selector: 'test-component-viewer-host',
-    imports: [ComponentViewer, ThemeTemplateDef],
+    selector: 'test-component-page-host',
+    imports: [ComponentPage, ThemeTemplateDef],
     template: `
-        <dg-component-viewer>
+        <dg-component-page>
             <ng-template dgName="component-header-before"><div class="slot-comp-before">header before</div></ng-template>
             <ng-template dgName="component-header-after"><div class="slot-comp-after">header after</div></ng-template>
-            <ng-template dgName="component-bottom"><div class="slot-comp-bottom">comp bottom</div></ng-template>
-        </dg-component-viewer>
+            <ng-template dgName="component-content-before"><div class="slot-comp-content-before">content before</div></ng-template>
+            <ng-template dgName="component-content-after"><div class="slot-comp-content-after">content after</div></ng-template>
+            <ng-template dgName="component-after"><div class="slot-comp-bottom">comp bottom</div></ng-template>
+        </dg-component-page>
     `,
 })
-class TestComponentViewerHost {}
+class TestComponentPageHost {}
 
 @Component({
     selector: 'test-local-override-navbar',
@@ -109,12 +116,12 @@ class TestLocalOverrideNavbar {}
     template: `
         <ng-template name="user-unrelated-template">ignored</ng-template>
         <dg-layout>
-            <ng-template dgName="layout-top"><div class="slot-layout-top">announcement</div></ng-template>
-            <ng-template dgName="layout-bottom"><div class="slot-layout-bottom">global footer bar</div></ng-template>
+            <ng-template dgName="layout-before"><div class="slot-layout-top">announcement</div></ng-template>
+            <ng-template dgName="layout-after"><div class="slot-layout-bottom">global footer bar</div></ng-template>
             <ng-template dgName="navbar-brand-after"><span class="global-brand-after">v3</span></ng-template>
             <ng-template dgName="navbar-actions-after"><span class="global-navbar-action">global action</span></ng-template>
             <ng-template dgName="sidebar-menu-before"><div class="global-sidebar-before">sidebar banner</div></ng-template>
-            <ng-template dgName="doc-after"><div class="global-doc-after">global feedback</div></ng-template>
+            <ng-template dgName="doc-content-after"><div class="global-doc-after">global feedback</div></ng-template>
             <ng-template dgName="footer-after"><div class="global-footer-after">global footer note</div></ng-template>
         </dg-layout>
     `,
@@ -157,8 +164,8 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
         providers: commonProviders,
     });
 
-    const createComponentViewerHost = createComponentFactory({
-        component: TestComponentViewerHost,
+    const createComponentPageHost = createComponentFactory({
+        component: TestComponentPageHost,
         providers: commonProviders,
     });
 
@@ -209,10 +216,13 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
         expect(spectator.query('dg-home')?.classList.contains('dg-home')).toBe(true);
         expect(spectator.query('.dg-launch-title')?.textContent).toBe('Docgeni Hero');
         expect(spectator.query('.slot-hero-before')?.textContent).toBe('hero before');
+        expect(spectator.query('.slot-hero-actions-before')?.textContent).toBe('before action');
         expect(spectator.query('.slot-hero-actions-after')?.textContent).toBe('extra action');
         expect(spectator.query('.slot-hero-after')?.textContent).toBe('hero after');
         expect(spectator.query('.slot-features-before')?.textContent).toBe('features before');
         expect(spectator.query('.slot-features-after')?.textContent).toBe('features after');
+        expect(spectator.query('.slot-content-before')?.textContent).toBe('content before');
+        expect(spectator.query('.slot-content-after')?.textContent).toBe('content after');
     });
 
     it('should render custom footer outlet inside default Home', () => {
@@ -276,6 +286,8 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
         expect(spectator.query('.dg-menu-body')?.textContent).toContain('Quick Start');
         expect(spectator.query('.slot-sidebar-before')?.textContent).toBe('sidebar top');
         expect(spectator.query('.slot-sidebar-after')?.textContent).toBe('sidebar bottom');
+        expect(spectator.query('.slot-sidebar-actions-before')?.textContent).toBe('actions before');
+        expect(spectator.query('.slot-sidebar-actions-after')?.textContent).toBe('actions after');
 
         global.setThemeConfig({ layout: 'sidebar' });
         spectator.detectChanges();
@@ -342,8 +354,8 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
         expect(linksAfter).toEqual([{ href: '/guides/intro', title: 'Intro Title' }]);
     });
 
-    it('should render ComponentViewer without docItem input using NavigationService.componentDocItem and project templates', () => {
-        const spectator = createComponentViewerHost();
+    it('should render ComponentPage without docItem input using NavigationService.componentDocItem and project templates', () => {
+        const spectator = createComponentPageHost();
         const navigation = spectator.inject(NavigationService);
 
         navigation.docItem.set({
@@ -361,6 +373,8 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
         expect(spectator.query('dg-doc-header')?.textContent).toContain('Button');
         expect(spectator.query('.slot-comp-before')?.textContent).toBe('header before');
         expect(spectator.query('.slot-comp-after')?.textContent).toBe('header after');
+        expect(spectator.query('.slot-comp-content-before')?.textContent).toBe('content before');
+        expect(spectator.query('.slot-comp-content-after')?.textContent).toBe('content after');
         expect(spectator.query('.slot-comp-bottom')?.textContent).toBe('comp bottom');
     });
 
@@ -441,7 +455,7 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
         expect(root.querySelector('.global-footer-after')?.textContent).toBe('global footer note');
     });
 
-    it('should render layout-top and layout-bottom around dg-layout-container in sidebar layout', () => {
+    it('should render layout-before and layout-after around dg-layout-container in sidebar layout', () => {
         TestBed.resetTestingModule();
         TestBed.configureTestingModule({
             imports: [TestLayoutHost],

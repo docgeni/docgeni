@@ -8,11 +8,12 @@ function normalizeNavbarInput(navbar?: DocgeniThemeNavbarConfig): DocgeniThemeNa
     return navbar && typeof navbar === 'object' ? navbar : undefined;
 }
 
-export type DocgeniThemeOutletName = 'navbar' | 'sidebar' | 'footer' | 'home' | 'docPage' | 'componentPage';
+export type DocgeniThemeOutletName = 'navbar' | 'sidebar' | 'toc' | 'footer' | 'home' | 'docPage' | 'componentPage';
 
 export interface DocgeniThemeOutlets {
     navbar: Type<unknown>;
     sidebar: Type<unknown>;
+    toc: Type<unknown>;
     footer: Type<unknown>;
     home: Type<unknown>;
     docPage: Type<unknown>;

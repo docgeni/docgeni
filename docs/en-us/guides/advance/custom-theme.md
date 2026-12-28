@@ -138,13 +138,13 @@ import { Layout, ThemeTemplateDef } from '@docgeni/template';
     imports: [Layout, ThemeTemplateDef],
     template: `
         <dg-layout>
-            <ng-template dgName="layout-top">
+            <ng-template dgName="layout-before">
                 <div class="brand-announcement">Docgeni 3.0 is out!</div>
             </ng-template>
             <ng-template dgName="navbar-brand-after">
                 <span class="version-badge">v3</span>
             </ng-template>
-            <ng-template dgName="doc-after">
+            <ng-template dgName="doc-content-after">
                 <div class="doc-feedback">Helpful? Let us know.</div>
             </ng-template>
         </dg-layout>
@@ -188,23 +188,31 @@ export class BrandNavbar {}
 
 | Component | Slot Name (`dgName`) | Position |
 | --- | --- | --- |
-| `Layout` (`<dg-layout>`) | `layout-top` / `layout-bottom` | Top / bottom of the page shell |
+| `Layout` (`<dg-layout>`) | `layout-before` / `layout-after` | Before / after the whole layout container |
 | `Navbar` (`<dg-navbar>`) | `navbar-brand-before` / `navbar-brand-after` | Before / after brand logo & title |
 | | `navbar-nav-before` / `navbar-nav-after` | Before / after channel navigation links |
 | | `navbar-actions-before` / `navbar-actions-after` | Start / end of right-side action icons |
-| `Sidebar` (`<dg-sidebar>`) | `sidebar-header-before` / `sidebar-header-after` | Before / after sidebar header (logo & title) |
+| `Sidebar` (`<dg-sidebar>`) | `sidebar-header-before` / `sidebar-header-after` | Before / after sidebar header (logo & title); renders only for `layout: 'sidebar'` |
 | | `sidebar-menu-before` / `sidebar-menu-after` | Before / after sidebar menu items |
+| | `sidebar-actions-before` / `sidebar-actions-after` | Before / after the bottom sidebar actions area |
 | `Footer` (`<dg-footer>`) | `footer-before` / `footer-after` | Before / after footer HTML (renders even when `themeConfig.footer` is empty) |
-| `Home` (`<dg-home>`) | `home-hero-before` / `home-hero-after` / `home-hero-actions-after` | Before / after hero section, end of hero actions |
+| `Home` (`<dg-home>`) | `home-hero-before` / `home-hero-after` | Before / after the hero section |
+| | `home-hero-actions-before` / `home-hero-actions-after` | Before / after hero actions; renders only when `hero` is configured |
 | | `home-features-before` / `home-features-after` | Before / after features grid |
-| `DocPage` (`<dg-doc-page>`) | `doc-top` / `doc-before` / `doc-after` / `doc-bottom` | Before header, before content, after content, after metadata |
-| `TableOfContents` (`<dg-toc>`) | `toc-before` / `toc-after` | Before / after TOC list (can also be provided via `<dg-doc-page>` or `<dg-layout>`) |
-| `ComponentViewer` (`<dg-component-viewer>`) | `component-header-before` / `component-header-after` / `component-bottom` | Before / after component header, bottom of component page |
+| | `home-content-before` / `home-content-after` | Before / after bottom extra-content |
+| `DocPage` (`<dg-doc-page>`) | `doc-header-before` / `doc-content-before` / `doc-content-after` / `doc-after` | Before header, before content, after content, after metadata |
+| `TableOfContents` (`<dg-toc>`) | `toc-before` / `toc-after` | Before / after TOC list (applies to the default TOC component; can also be provided via `<dg-toc>`, `<dg-doc-page>`, or `<dg-layout>`) |
+| `ComponentPage` (`<dg-component-page>`) | `component-header-before` / `component-header-after` / `component-content-before` / `component-content-after` / `component-after` | Before / after component header, before / after component child page content (Overview / Examples / API), bottom of page (after metadata) |
 
 > **Rendering prerequisites**:
+> - `layout-before` / `layout-after` always render outside the whole layout container.
 > - `navbar-brand-*` renders in `layout: 'site'` or on standalone pages (such as the homepage). In `layout: 'sidebar'`, doc pages render the brand inside the sidebar header—use `sidebar-header-*` there.
 > - `navbar-nav-*` renders only when channel navigation is visible (`navbar.nav: true` or standalone pages); `navbar-actions-*` renders only when navbar actions are visible.
-> - `toc-before` / `toc-after` render only when the active document has TOC headings and TOC is not hidden.
+> - `sidebar-header-*` renders only for `layout: 'sidebar'`; `site` layout has no sidebar header—use `navbar-brand-*` for top branding.
+> - `sidebar-actions-*` always renders at the bottom of the sidebar; the built-in action items inside render only when `navbar.actions: false`.
+> - `home-hero-*` and `home-hero-actions-*` render only when `hero` is configured; `home-features-*` and `home-content-*` always render.
+> - `component-header-*` renders only when a component doc item resolves; `component-content-*` wraps `<router-outlet>`; `component-after` always renders.
+> - `toc-before` / `toc-after` render only when the active document has TOC headings and TOC is not hidden, and apply only to the default `TableOfContents`; if you replace the TOC via `outlets.toc`, provide content inside your custom component.
 
 ## Scenario 3: Replace Individual Outlets (`outlets`)
 
@@ -216,10 +224,11 @@ Supported outlets:
 | --- | --- | --- |
 | `navbar` | `Navbar` | Top navigation bar |
 | `sidebar` | `Sidebar` | Left sidebar menu |
+| `toc` | `TableOfContents` | Table of contents component (document page TOC, sidebar menu TOC, component docs TOC) |
 | `footer` | `Footer` | Footer on document pages and homepage |
 | `home` | `Home` | Homepage (when `hero` or `features` is configured) |
 | `docPage` | `DocPage` | Document page body (header, content, TOC, prev/next links) |
-| `componentPage` | `ComponentViewer` | Component doc page body (Overview / Examples / API tabs and `<router-outlet>`) |
+| `componentPage` | `ComponentPage` | Component doc page body (Overview / Examples / API tabs and `<router-outlet>`) |
 
 Inside custom outlet components, call `injectViewContext()` to access reactive signals for site config, channels, sidebar menus, active document, TOC links, locale, and appearance, and reuse public building blocks from `@docgeni/template` (`Logo`, `Search`, `LocalesSelector`, `AppearanceSwitcher`, `Footer`, `ContentViewer`, `TableOfContents`, `DocHeader`, `DocMeta`, `DocPagesLinks`, `TranslatePipe`, etc.).
 
@@ -430,7 +439,7 @@ Stylesheets are loaded in order: generated site built-in styles (`src/styles.scs
 | `TableOfContents` | `<dg-toc>` | Optional `container` (defaults to `'.dg-scroll-container'`), supports `toc-before` / `toc-after` |
 | `Footer` | `<dg-footer>` | Reactively renders `themeConfig.footer`, supports `footer-before` / `footer-after` |
 | `Logo` / `Search` / `LocalesSelector` / `AppearanceSwitcher` | `<dg-logo>` / `<dg-search>` / `<dg-locales-selector>` / `<dg-appearance-switcher>` | Zero-input building blocks wired to site context |
-| `Navbar` / `Sidebar` / `Home` / `DocPage` / `ComponentViewer` / `Layout` | `<dg-navbar>`, etc. | Default outlets and root layout; all support zero-input usage and `ThemeTemplateDef` slots |
+| `Navbar` / `Sidebar` / `Footer` / `TableOfContents` / `Home` / `DocPage` / `ComponentPage` / `Layout` | `<dg-navbar>`, etc. | Default outlets and root layout; all support zero-input usage and `ThemeTemplateDef` slots |
 | `TranslatePipe` | `dgTranslate` | Built-in UI translation pipe (e.g. `'PRE_PAGE' \| dgTranslate`) |
 
 ### Theme Authoring & Type Exports

@@ -290,10 +290,10 @@ body.dg-theme-angular {
                 }
             }
         }
+    }
 
-        &.dg-toc-menu .dg-link.active::before {
-            background: var(--pink-to-purple-vertical-gradient);
-        }
+    .dg-toc-menu .dg-link.active::before {
+        background: var(--pink-to-purple-vertical-gradient);
     }
 
     .dg-doc-content {
@@ -513,7 +513,7 @@ body.dg-theme-angular {
         }
     }
 
-    .dg-component-viewer {
+    .dg-component-page {
         > .dg-tab-links {
             @include dg-angular-tab-links(transparent);
         }
