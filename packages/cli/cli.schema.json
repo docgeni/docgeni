@@ -66,6 +66,22 @@
         },
         "name": {
           "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "description": "Site title for this locale; falls back to the root title"
+        },
+        "description": {
+          "type": "string",
+          "description": "Site description for this locale; falls back to the root description"
+        },
+        "titleTemplate": {
+          "type": ["string", "boolean"],
+          "description": "Page title template for this locale; falls back to the root titleTemplate"
+        },
+        "themeConfig": {
+          "$ref": "#/properties/themeConfig",
+          "description": "Per-locale theme layout, navbar, toc, footer and search overrides"
         }
       }
     },

@@ -150,6 +150,74 @@ describe('#config', () => {
             });
         });
 
+        it('should keep per-locale site config overrides', () => {
+            const docgeni = new Docgeni({
+                config: {
+                    title: 'Docgeni',
+                    description: 'Root description',
+                    locales: [
+                        { key: 'en-us', name: 'English', title: 'Docs', description: 'English description' },
+                        {
+                            key: 'zh-cn',
+                            name: '中文',
+                            title: '文档站',
+                            titleTemplate: ':title | :siteTitle',
+                            themeConfig: {
+                                layout: 'site',
+                                footer: '中文页脚',
+                                search: { disable: true },
+                            },
+                        },
+                    ],
+                    defaultLocale: 'en-us',
+                },
+            });
+
+            expect(docgeni.config.locales).toEqual([
+                { key: 'en-us', name: 'English', title: 'Docs', description: 'English description' },
+                {
+                    key: 'zh-cn',
+                    name: '中文',
+                    title: '文档站',
+                    titleTemplate: ':title | :siteTitle',
+                    themeConfig: {
+                        layout: 'site',
+                        footer: '中文页脚',
+                        search: { disable: true },
+                    },
+                },
+            ]);
+        });
+
+        it('should validate per-locale site config overrides', () => {
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            locales: [{ key: 'en-us', name: 'English', title: 123 as any }],
+                        },
+                    }),
+            ).toThrowError(/locales\.en-us\.title must be a string/);
+
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            locales: [{ key: 'en-us', name: 'English', themeConfig: { layout: 'grid' as any } }],
+                        },
+                    }),
+            ).toThrowError(/locales\.en-us\.themeConfig\.layout must be sidebar or site/);
+
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            locales: [{ key: 'en-us', name: 'English', themeConfig: { search: { provider: 'other' as any } } }],
+                        },
+                    }),
+            ).toThrowError(/locales\.en-us\.themeConfig\.search\.provider must be local or algolia/);
+        });
+
         it('should let themeConfig override the layout defaults from mode', () => {
             const docgeni = new Docgeni({
                 config: {

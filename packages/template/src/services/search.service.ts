@@ -47,8 +47,13 @@ export class SearchService {
 
     readonly result = signal<SearchPageInfo[]>([]);
 
+    private get searchConfig() {
+        const resolved = typeof this.global.resolveThemeConfig === 'function' ? this.global.resolveThemeConfig().search : undefined;
+        return resolved ?? this.global.config.themeConfig?.search;
+    }
+
     public get searchDisabled() {
-        return !!this.global.config.themeConfig?.search?.disable;
+        return !!this.searchConfig?.disable;
     }
 
     private get hasAlgoliaConfig() {
@@ -57,7 +62,7 @@ export class SearchService {
     }
 
     public get provider(): DocgeniSearchProvider {
-        const provider = this.global.config.themeConfig?.search?.provider;
+        const provider = this.searchConfig?.provider;
         if (provider === 'local' || provider === 'algolia') {
             return provider;
         }
