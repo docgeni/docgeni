@@ -27,9 +27,11 @@
           if (isDark) {
             docEl.setAttribute('theme', 'dark');
             docEl.style.setProperty('color-scheme', 'dark');
+          } else {
+            docEl.setAttribute('theme', 'light');
           }
           var theme = window.localStorage.getItem('docgeni-site-theme');
-          if (theme === 'default' || theme === 'angular' || theme === 'vue' || theme === 'react') {
+          if (theme === 'default' || theme === 'angular' || theme === 'vue' || theme === 'react' || theme === 'ai') {
             Array.prototype.slice.call(body.classList).forEach(function (cls) {
               if (cls.indexOf('dg-theme-') === 0) {
                 body.classList.remove(cls);

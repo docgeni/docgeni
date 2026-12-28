@@ -43,7 +43,7 @@ ng add @docgeni/cli
 
 交互过程中一般会：
 
-1. 选择主题：`default`（默认）、`angular`、`vue` 或 `react`
+1. 选择主题：`default`（默认）、`angular`、`vue`、`react` 或 `ai`
 2. 选择站点布局：`site`（顶部导航栏布局）或 `sidebar`（默认，左右侧栏布局，隐藏顶部频道导航与操作栏）
 3. 指定文档目录（默认 `docs`）
 

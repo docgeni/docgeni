@@ -5,7 +5,7 @@ order: 15
 toc: content
 ---
 
-除内置的 `default`、`angular`、`vue`、`react` 主题外，Docgeni 支持通过本地目录、单文件或 npm 包编写自定义主题。你可以继承内置主题（或其他自定义主题），按需覆盖样式、通过模板插槽插入局部内容、替换单个区域出口，或接管整页布局，同时复用现有的文档正文、组件示例与 OpenAPI 路由页面。
+除内置的 `default`、`angular`、`vue`、`react`、`ai` 主题外，Docgeni 支持通过本地目录、单文件或 npm 包编写自定义主题。你可以继承内置主题（或其他自定义主题），按需覆盖样式、通过模板插槽插入局部内容、替换单个区域出口，或接管整页布局，同时复用现有的文档正文、组件示例与 OpenAPI 路由页面。
 
 ## 配置入口
 
@@ -15,7 +15,7 @@ toc: content
 import type { DocgeniConfig } from '@docgeni/core';
 
 export default {
-    // 1. 内置主题：'default' | 'angular' | 'vue' | 'react'
+    // 1. 内置主题：'default' | 'angular' | 'vue' | 'react' | 'ai'
     // theme: 'vue',
 
     // 2. 本地目录或单文件（相对仓库根目录，以 ./、../ 或绝对路径开头）
@@ -65,7 +65,7 @@ export default defineTheme({
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `name` | `string` | 主题名称，用于生成 `body` 上的 `dg-theme-<name>` 类名；缺省时由目录名、文件名或包名推导 |
-| `extends` | `string` | 继承的父主题，可以是内置主题名（`'default'` / `'angular'` / `'vue'` / `'react'`）、相对路径或 npm 包名，支持多层继承 |
+| `extends` | `string` | 继承的父主题，可以是内置主题名（`'default'` / `'angular'` / `'vue'` / `'react'` / `'ai'`）、相对路径或 npm 包名，支持多层继承 |
 | `styles` | `string \| string[]` | 样式文件路径（相对入口文件或主题根目录）。样式会按继承链顺序追加到生成站点的全局样式之后，确保覆盖内置样式 |
 | `themeConfig` | `Partial<DocgeniThemeConfig>` | 该主题提供的默认布局、导航、目录、页脚与搜索配置 |
 | `outlets` | `Partial<DocgeniThemeOutlets>` | 按区域出口名替换的 Angular Standalone 组件 |
