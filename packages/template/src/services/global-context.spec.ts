@@ -1,7 +1,7 @@
 import { DocgeniSiteConfig } from './../interfaces/config';
 import { CONFIG_TOKEN, GlobalContext } from './global-context';
 import { createServiceFactory, createHttpFactory, SpectatorHttp, HttpMethod } from '@ngneat/spectator';
-import { DocItem, NavigationItem } from '../interfaces';
+import { DocItem, DocgeniAppearance, NavigationItem } from '../interfaces';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { HttpClient, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
@@ -189,6 +189,28 @@ describe('GlobalContext', () => {
             expect(globalContext.actionNav).toBe(false);
             expect(document.body.classList.contains('dg-layout-sidebar')).toBe(true);
             expect(document.body.classList.contains('dg-has-topbar')).toBe(false);
+        });
+
+        it('should mark light appearance on html when appearance is enabled, and keep default dark AI theme without the attribute when disabled', () => {
+            const lightContext = createGlobalContext({
+                defaultLocale: 'zh-cn',
+                appearance: true,
+            } as DocgeniSiteConfig);
+            expect(lightContext.appearance()).toBe(DocgeniAppearance.light);
+            expect(document.documentElement.getAttribute('theme')).toBe('light');
+
+            lightContext.setAppearance(DocgeniAppearance.dark);
+            expect(document.documentElement.getAttribute('theme')).toBe('dark');
+
+            lightContext.setAppearance(DocgeniAppearance.light);
+            expect(document.documentElement.getAttribute('theme')).toBe('light');
+
+            document.documentElement.removeAttribute('theme');
+            createGlobalContext({
+                defaultLocale: 'zh-cn',
+                appearance: false,
+            } as DocgeniSiteConfig);
+            expect(document.documentElement.getAttribute('theme')).toBeNull();
         });
 
         it(`should set layout class from cached mode without adding dg-mode-* classes`, () => {

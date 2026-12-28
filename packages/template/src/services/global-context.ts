@@ -407,6 +407,9 @@ export class GlobalContext {
         if (this.isDarkTheme()) {
             this.document.documentElement.setAttribute('theme', DocgeniAppearance.dark);
             this.document.documentElement.style.setProperty('color-scheme', 'dark');
+        } else if (this.appearanceEnabled) {
+            this.document.documentElement.setAttribute('theme', DocgeniAppearance.light);
+            this.document.documentElement.style.removeProperty('color-scheme');
         } else {
             this.document.documentElement.removeAttribute('theme');
             this.document.documentElement.style.removeProperty('color-scheme');

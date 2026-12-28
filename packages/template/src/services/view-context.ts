@@ -32,7 +32,7 @@ export interface DocgeniViewContext {
 
     /** Resolved theme layout, nav, toc, footer, and search configuration */
     readonly themeConfig: Signal<ResolvedDocgeniThemeConfig>;
-    /** Active theme name (e.g. 'default', 'angular', 'vue', 'react', or custom theme name) */
+    /** Active theme name (e.g. 'default', 'angular', 'vue', 'react', 'ai', or custom theme name) */
     readonly theme: Signal<string>;
     /** Current locale key */
     readonly locale: Signal<string>;

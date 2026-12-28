@@ -78,6 +78,18 @@ export const BUILTIN_THEMES: Record<DocgeniBuiltinTheme, DocgeniThemeDefinition>
             toc: 'content',
         },
     }),
+    ai: defineTheme({
+        name: 'ai',
+        extends: 'default',
+        themeConfig: {
+            layout: 'site',
+            navbar: {
+                nav: true,
+                actions: true,
+            },
+            toc: 'content',
+        },
+    }),
 };
 
 export function mergeDocgeniThemes(...themes: Array<DocgeniThemeDefinition | undefined | null>): DocgeniThemeDefinition {

@@ -13,7 +13,7 @@ describe('#theme-resolver', () => {
         });
     });
 
-    it('should resolve built-in default, angular, vue, and react themes', async () => {
+    it('should resolve built-in default, angular, vue, react, and ai themes', async () => {
         const host = createTestDocgeniFsHost({});
         const resolver = new ThemeResolver(host, cwd);
 
@@ -44,6 +44,16 @@ describe('#theme-resolver', () => {
         expect(reactTheme.name).toBe('react');
         expect(reactTheme.chain.map((layer) => layer.name)).toEqual(['default', 'react']);
         expect(reactTheme.defaults).toEqual({
+            layout: 'site',
+            navbar: { nav: true, actions: true },
+            toc: 'content',
+        });
+
+        const aiTheme = await resolver.resolve('ai');
+        expect(aiTheme.kind).toBe('builtin');
+        expect(aiTheme.name).toBe('ai');
+        expect(aiTheme.chain.map((layer) => layer.name)).toEqual(['default', 'ai']);
+        expect(aiTheme.defaults).toEqual({
             layout: 'site',
             navbar: { nav: true, actions: true },
             toc: 'content',

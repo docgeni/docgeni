@@ -32,6 +32,7 @@
 @use 'theme-angular.scss';
 @use 'theme-vue.scss';
 @use 'theme-react.scss';
+@use 'theme-ai.scss';
 @import 'prismjs/themes/prism.css';
 @import '@docsearch/css/dist/style.css';
 @include meta.load-css('docsearch.scss');
