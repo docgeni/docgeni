@@ -184,7 +184,7 @@ Markdown region 使用 HTML 注释标记，开始和结束标记本身不会出�
 <!-- #endregion tips -->
 ```
 
-标题可以使用渲染后的锚点 ID（如 `install`）或标题文本（如 `Install`）。按 region 引入时可使用 `#tips`，也可以使用显式语法 `#region:tips`；标题同样支持 `#heading:Install`。如果标题与 region 同名，Markdown 中默认优先按 region 解析，可以使用显式语法消除歧义。
+标题可以使用渲染后的锚点 ID（如 `install`）或标题文本（如 `Install`），支持 ATX 与 Setext 标题。按 region 引入时可使用 `#tips`，也可以使用显式语法 `#region:tips`；标题同样支持 `#heading:Install`。如果标题与 region 同名，Markdown 中默认优先按 region 解析，可以使用显式语法消除歧义。Markdown region 仅识别 HTML 注释标记，普通 Markdown 标题（即使以 Region 开头）不会被当作 region 标记。
 
 效果示例：
 
@@ -216,7 +216,7 @@ export const demo = 'demo';
 // #endregion demo
 ```
 
-也支持 `/* #region demo */`、`<!-- #region demo -->`、`# #region demo` 等常见注释形式；引入时只保留 region 内的代码，开始和结束标记行会被移除。region 名称默认精确匹配，也可以使用 `#region:demo` 显式指定。
+也支持 `/* #region demo */`、`<!-- #region demo -->`、`# #region demo` 等常见注释形式；引入时只保留 region 内的代码，开始和结束标记行会被移除。region 名称默认精确匹配，也可以使用 `#region:demo` 显式指定。嵌套 region 的结束标记名称必须与最近开始的 region 匹配，名称不匹配时页面会显示解析错误提示。
 
 <alert type="info">不能嵌入当前文件自身；目标文件或指定的标题 / region 不存在时，页面会显示对应的解析错误提示。</alert>
 
