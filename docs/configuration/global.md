@@ -153,7 +153,14 @@ export default {
 - 类型：`string`
 - 默认：`null`
 
-组件库的 GitHub 仓库地址。
+组件库的 GitHub 仓库地址。配置后会在构建期按仓库地址与源文件路径生成文档页面的「编辑此页」链接，并读取本地 Git 历史记录页面的最后更新时间与贡献者。
+
+## editBranch
+
+- 类型：`string`
+- 默认：`master`
+
+生成「编辑此页」链接时使用的分支名。仓库默认分支不是 `master` 时（例如 `main`）可通过该配置指定。
 
 ## docsDir
 

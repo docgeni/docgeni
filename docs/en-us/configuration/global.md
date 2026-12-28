@@ -153,7 +153,14 @@ The logo image URL of the library.
 - Type: `string`
 - Default: `null`
 
-The GitHub repository URL of the library.
+The GitHub repository URL of the library. When set, Docgeni generates an "Edit this page" link from the repository URL and source file path during build, and reads last updated time and contributors from local Git history.
+
+## editBranch
+
+- Type: `string`
+- Default: `master`
+
+The branch name used when generating the "Edit this page" link. Configure it when the default branch is not `master` (for example `main`).
 
 ## docsDir
 

@@ -70,3 +70,31 @@ export function getSummaryStr(...details: [string]): string {
         })
         .join(' ');
 }
+
+export function createEditLink(repoUrl: string | undefined, originPath: string | undefined, branch = 'master'): string | undefined {
+    if (!repoUrl || !originPath) {
+        return undefined;
+    }
+    let base = repoUrl
+        .trim()
+        .replace(/\.git$/, '')
+        .replace(/\/+$/, '');
+    const sshMatch = /^git@([^:]+):(.+)$/.exec(base);
+    if (sshMatch) {
+        base = `https://${sshMatch[1]}/${sshMatch[2]}`;
+    }
+    if (!/^https?:\/\//i.test(base)) {
+        return undefined;
+    }
+    const normalizedPath = originPath
+        .replace(/\\/g, '/')
+        .replace(/^\.?\/+/, '')
+        .split('/')
+        .map((segment) => encodeURIComponent(segment))
+        .join('/');
+    const normalizedBranch = encodeURIComponent(branch || 'master');
+    if (/^https?:\/\/gitlab\.com\//i.test(base)) {
+        return `${base}/-/edit/${normalizedBranch}/${normalizedPath}`;
+    }
+    return `${base}/edit/${normalizedBranch}/${normalizedPath}`;
+}

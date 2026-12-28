@@ -193,6 +193,10 @@
       "type": "string",
       "description": "Repo url"
     },
+    "editBranch": {
+      "type": "string",
+      "description": "Branch used to generate the edit link for documentation pages, default is master"
+    },
     "docsDir": {
       "type": "string",
       "description": "Docs dir, default is 'docs'"

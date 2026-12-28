@@ -435,7 +435,7 @@ Stylesheets are loaded in order: generated site built-in styles (`src/styles.scs
 | `DocHeader` | `<dg-doc-header>` | Optional `title` / `subtitle` / `version`; defaults to active `docItem` |
 | `ContentViewer` | `<dg-content-viewer>` | Optional `docItem` / `url` / `content`; defaults to active `docItem` |
 | `DocPagesLinks` | `<dg-doc-pages-links>` | Optional `docPages`; defaults to active `docPages()` and updates reactively on navigation |
-| `DocMeta` | `<dg-doc-meta>` | Optional `docItem`; defaults to active `docItem` to show GitHub contributors and last updated date |
+| `DocMeta` | `<dg-doc-meta>` | Optional `docItem`; defaults to active `docItem` to show build-time contributors, last updated date, and the edit-this-page link |
 | `TableOfContents` | `<dg-toc>` | Optional `container` (defaults to `'.dg-scroll-container'`), supports `toc-before` / `toc-after` |
 | `Footer` | `<dg-footer>` | Reactively renders `themeConfig.footer`, supports `footer-before` / `footer-after` |
 | `Logo` / `Search` / `LocalesSelector` / `AppearanceSwitcher` | `<dg-logo>` / `<dg-search>` / `<dg-locales-selector>` / `<dg-appearance-switcher>` | Zero-input building blocks wired to site context |

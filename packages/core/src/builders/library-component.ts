@@ -14,7 +14,7 @@ import { DocType } from '../enums';
 import { ApiDeclaration, ComponentDocItem, ExampleSourceFile, LiveExample } from '../interfaces';
 import { Markdown } from '../markdown';
 import { ComponentDocMeta, Library, LibraryComponent } from '../types';
-import { highlight } from '../utils';
+import { createEditLink, highlight } from '../utils';
 import { DocSourceFile } from './doc-file';
 import { FileEmitter } from './emitter';
 import { generateComponentExamplesModule } from './examples-module';
@@ -435,6 +435,9 @@ export class LibraryComponentImpl extends FileEmitter implements LibraryComponen
                     hidden: this.meta.hidden,
                     label: this.meta.label ? this.lib.labels[this.meta.label] : undefined,
                     originPath: overviewSourceFile && overviewSourceFile.relative,
+                    lastUpdatedTime: overviewSourceFile?.lastUpdatedTime,
+                    contributors: overviewSourceFile?.contributors,
+                    editLink: createEditLink(this.docgeni.config.repoUrl, overviewSourceFile?.relative, this.docgeni.config.editBranch),
                     toc: toolkit.utils.isUndefinedOrNull(this.meta.toc) ? 'content' : this.meta.toc,
                     headings: overviewSourceFile?.headings,
                 };

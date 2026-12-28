@@ -2,7 +2,7 @@ import { toolkit } from '@docgeni/toolkit';
 import { DocgeniContext } from '../../docgeni.interface';
 import { ComponentDocItem, DocItem, HomeDocMeta, Locale, NavigationItem } from '../../interfaces';
 import { isHomepageConfigured } from '../../theme-config';
-import { ascendingSortByOrder, DOCS_ENTRY_FILE_NAMES, getDocTitle, isEntryDoc } from '../../utils';
+import { ascendingSortByOrder, createEditLink, DOCS_ENTRY_FILE_NAMES, getDocTitle, isEntryDoc } from '../../utils';
 import { DocSourceFile } from '../doc-file';
 import { ConfigNavsPreparer } from './config-navs-preparer';
 import { mergeDocsNavs } from './docs-nav-merger';
@@ -226,6 +226,16 @@ export class NavsBuilder {
         };
         docItem.contentPath = docFile.getRelativeOutputPath();
         docItem.originPath = docFile.relative;
+        if (docFile.lastUpdatedTime !== undefined) {
+            docItem.lastUpdatedTime = docFile.lastUpdatedTime;
+        }
+        if (docFile.contributors?.length) {
+            docItem.contributors = docFile.contributors;
+        }
+        const editLink = createEditLink(this.docgeni.config.repoUrl, docFile.relative, this.docgeni.config.editBranch);
+        if (editLink) {
+            docItem.editLink = editLink;
+        }
         return docItem;
     }
 

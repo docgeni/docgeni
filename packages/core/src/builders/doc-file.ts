@@ -27,6 +27,10 @@ export class DocSourceFile<TMeta extends DocMeta = DocMeta> {
     public meta?: TMeta;
     public output: string = '';
     public headings: HeadingLink[] = [];
+    /** Last commit timestamp (milliseconds) of the source file from local Git history */
+    public lastUpdatedTime?: number;
+    /** Contributor names of the source file from local Git history */
+    public contributors?: string[];
     /**
      * @example "docs/guide/getting-started.md" when base is cwd and path=/../docs/guide/getting-started.md
      */
@@ -95,6 +99,9 @@ export class DocSourceFile<TMeta extends DocMeta = DocMeta> {
         this.meta = result.meta;
         this.output = result.html;
         this.headings = result.headings;
+        const gitInfo = toolkit.git.fileInfo(path.resolve(this.cwd, this.path), this.cwd);
+        this.lastUpdatedTime = gitInfo.lastUpdatedTime;
+        this.contributors = gitInfo.contributors;
     }
 
     public async rewrite(content: string) {
@@ -121,6 +128,8 @@ export class DocSourceFile<TMeta extends DocMeta = DocMeta> {
             this.output = '';
             this.meta = null;
             this.headings = [];
+            this.lastUpdatedTime = undefined;
+            this.contributors = undefined;
         }
     }
 

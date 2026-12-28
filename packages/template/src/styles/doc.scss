@@ -579,11 +579,21 @@ $dg-pipe-color: #546e7a;
         margin-right: 8px;
     }
     .dg-contributor-avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         box-shadow: 0 0 0 2px variables.$dg-white;
         width: 30px;
         height: 30px;
         border-radius: 30px;
         overflow: hidden;
+        background-color: variables.$dg-gray-100;
+        color: variables.$dg-gray-600;
+        font-size: 12px;
+        font-weight: 600;
+        span {
+            line-height: 1;
+        }
         img {
             width: 100%;
         }
@@ -609,6 +619,14 @@ $dg-pipe-color: #546e7a;
     }
     .dg-contribution-last-time {
         color: variables.$dg-gray-500;
+    }
+    .dg-edit-link {
+        margin-left: auto;
+        color: variables.$dg-primary;
+        text-decoration: none;
+        &:hover {
+            text-decoration: underline;
+        }
     }
 }
 

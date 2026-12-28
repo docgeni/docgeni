@@ -11,6 +11,12 @@ export interface DocItem {
     channelPath?: string;
     contentPath?: string;
     originPath?: string;
+    /** Last commit timestamp (milliseconds) of the source file, resolved from local Git history at build time */
+    lastUpdatedTime?: number;
+    /** Contributor names of the source file, resolved from local Git history at build time */
+    contributors?: string[];
+    /** Edit link of the source file, generated from repoUrl and originPath */
+    editLink?: string;
     content?: string;
     order?: number;
     hidden?: boolean;

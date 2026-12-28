@@ -435,7 +435,7 @@ export default {
 | `DocHeader` | `<dg-doc-header>` | 可选 `title` / `subtitle` / `version`，缺省自动读取当前 `docItem` |
 | `ContentViewer` | `<dg-content-viewer>` | 可选 `docItem` / `url` / `content`，缺省自动渲染当前 `docItem` |
 | `DocPagesLinks` | `<dg-doc-pages-links>` | 可选 `docPages`，缺省自动读取当前 `docPages()` 并响应路由变化 |
-| `DocMeta` | `<dg-doc-meta>` | 可选 `docItem`，缺省自动读取当前 `docItem` 并展示 GitHub 贡献者与更新时间 |
+| `DocMeta` | `<dg-doc-meta>` | 可选 `docItem`，缺省自动读取当前 `docItem`，展示构建期采集的贡献者、最后更新时间与编辑此页链接 |
 | `TableOfContents` | `<dg-toc>` | 可选 `container`（默认 `'.dg-scroll-container'`），支持 `toc-before` / `toc-after` |
 | `Footer` | `<dg-footer>` | 响应式渲染 `themeConfig.footer`，支持 `footer-before` / `footer-after` |
 | `Logo` / `Search` / `LocalesSelector` / `AppearanceSwitcher` | `<dg-logo>` / `<dg-search>` / `<dg-locales-selector>` / `<dg-appearance-switcher>` | 零输入基础积木，直接读取站点上下文 |
