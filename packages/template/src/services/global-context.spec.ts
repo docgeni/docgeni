@@ -172,8 +172,23 @@ describe('GlobalContext', () => {
                 mode: 'full',
             } as DocgeniSiteConfig);
             expect(globalContext.config.mode).toBe('full');
+            expect(globalContext.channelNav).toBe(true);
+            expect(globalContext.actionNav).toBe(true);
             expect(document.body.classList.contains('dg-layout-site')).toBe(true);
             expect(document.body.classList.contains('dg-mode-full')).toBe(false);
+        });
+
+        it(`should map lite mode to sidebar layout with hidden navbar`, () => {
+            const globalContext = createGlobalContext({
+                defaultLocale: 'zh-cn',
+                mode: 'lite',
+            } as DocgeniSiteConfig);
+            expect(globalContext.config.mode).toBe('lite');
+            expect(globalContext.layout).toBe('sidebar');
+            expect(globalContext.channelNav).toBe(false);
+            expect(globalContext.actionNav).toBe(false);
+            expect(document.body.classList.contains('dg-layout-sidebar')).toBe(true);
+            expect(document.body.classList.contains('dg-has-topbar')).toBe(false);
         });
 
         it(`should set layout class from cached mode without adding dg-mode-* classes`, () => {
@@ -183,6 +198,8 @@ describe('GlobalContext', () => {
                 mode: 'full',
             } as DocgeniSiteConfig);
             expect(globalContext.config.mode).toBe('lite');
+            expect(globalContext.channelNav).toBe(false);
+            expect(globalContext.actionNav).toBe(false);
             expect(document.body.classList.contains('dg-layout-sidebar')).toBe(true);
             expect(document.body.classList.contains('dg-layout-site')).toBe(false);
             expect(document.body.classList.contains('dg-mode-lite')).toBe(false);

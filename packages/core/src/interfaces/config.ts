@@ -180,7 +180,10 @@ export interface DocgeniConfig {
     title?: string;
     /** Description of documentation **/
     description?: string;
-    /** Compatibility preset. `lite` maps to sidebar layout, `full` maps to site layout and channel navigation. **/
+    /**
+     * @deprecated Use `themeConfig.layout` and `themeConfig.navbar` instead.
+     * Compatibility preset: `lite` maps to `layout: 'sidebar'` with `navbar: false`, `full` maps to `layout: 'site'` with `navbar: true`.
+     **/
     mode?: DocgeniMode;
     /** Theme name ('default', 'angular', 'vue', 'react'), local path, or npm package name **/
     theme?: DocgeniThemeSpecifier;
@@ -249,7 +252,10 @@ export interface DocgeniSiteConfig {
     heading?: string;
     /** Description of documentation **/
     description?: string;
-    /** Compatibility preset. `lite` maps to sidebar layout, `full` maps to site layout and channel navigation. **/
+    /**
+     * @deprecated Use `themeConfig.layout` and `themeConfig.navbar` instead.
+     * Compatibility preset: `lite` maps to `layout: 'sidebar'` with `navbar: false`, `full` maps to `layout: 'site'` with `navbar: true`.
+     **/
     mode?: 'full' | 'lite';
     /** Theme name ('default', 'angular', 'vue', 'react'), local path, or npm package name **/
     theme?: DocgeniThemeSpecifier;

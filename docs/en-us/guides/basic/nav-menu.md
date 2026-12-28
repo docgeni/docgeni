@@ -47,7 +47,7 @@ Docgeni builds navigation, menus, and routes from the `docs` directory structure
 - **`themeConfig.navbar.nav: false`**: all folders → categories (sidebar groups)
 - **Every `.md` file** → a doc page
 
-When `themeConfig.navbar` is omitted, `mode: 'full'` means `nav: true` and `mode: 'lite'` means `nav: false`.
+When `themeConfig.navbar` is omitted, `mode: 'full'` means `navbar: true` and `mode: 'lite'` means `navbar: false` (`mode` is deprecated; configure `themeConfig.navbar` directly instead).
 
 ### Default route rules
 

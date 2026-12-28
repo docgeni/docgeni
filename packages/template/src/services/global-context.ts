@@ -48,7 +48,7 @@ export class GlobalContext {
 
     private readonly _themeConfig = signal<ResolvedDocgeniThemeConfig>({
         layout: 'sidebar',
-        navbar: { nav: false, actions: true },
+        navbar: { nav: false, actions: false },
         toc: 'content',
         footer: undefined,
         search: { disable: false, provider: 'local' },
@@ -142,14 +142,15 @@ export class GlobalContext {
 
     private buildThemeConfig(): ResolvedDocgeniThemeConfig {
         const mode = this.config.mode;
+        const modeNavbar = mode === 'full';
         const algolia = this.config.algolia;
         const hasAlgolia = !!(algolia && algolia.apiKey && algolia.indexName);
         const navbar = this.resolveNavbarPatch(this.config.themeConfig?.navbar);
         return {
-            layout: this.config.themeConfig?.layout ?? (mode === 'full' ? 'site' : 'sidebar'),
+            layout: this.config.themeConfig?.layout ?? (modeNavbar ? 'site' : 'sidebar'),
             navbar: {
-                nav: navbar?.nav ?? mode === 'full',
-                actions: navbar?.actions ?? true,
+                nav: navbar?.nav ?? modeNavbar,
+                actions: navbar?.actions ?? modeNavbar,
             },
             toc: this.config.themeConfig?.toc ?? this.config.toc ?? 'content',
             footer: this.config.themeConfig?.footer ?? this.config.footer,
@@ -228,7 +229,7 @@ export class GlobalContext {
             this.config.themeConfig = {
                 ...baseConfig,
                 layout: cacheMode === 'full' ? 'site' : 'sidebar',
-                navbar: { nav: cacheMode === 'full', actions: baseConfig.navbar.actions },
+                navbar: { nav: cacheMode === 'full', actions: cacheMode === 'full' },
             };
         }
 
