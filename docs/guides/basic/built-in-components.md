@@ -178,24 +178,37 @@ pnpm add -D @docgeni/cli
 
 ## Embed
 
-Embed 组件可以在一个 Markdown 文档中嵌入另一个 Markdown 文档的内容：
+Embed 组件可以在一个 Markdown 文档中嵌入另一个 Markdown 文档或源文件的内容：
+
 ```html
 <embed src="./foo.md"></embed>
 ```
-展示效果如下：
+
+实测效果如下：
+
 <embed src="./foo.md"></embed>
 
-除了全量引入外还支持指定行号和区间:
+除完整引入外，还支持按行号、Markdown 标题或 region 引入，以及按 region 引入源文件片段：
+
 ```html
 <!-- 引入 Markdown 文件全部内容 -->
 <embed src="/path/to/some.md"></embed>
 
-<!-- 引入指定行号的 Markdown 文件内容 -->
+<!-- 引入指定行号或行号区间 -->
 <embed src="/path/to/some.md#L1"></embed>
-
-<!-- 引入指定行号区间的 Markdown 文件部分内容 -->
 <embed src="/path/to/some.md#L5-L10"></embed>
+
+<!-- 按标题或 region 引入 Markdown 片段 -->
+<embed src="/path/to/some.md#install"></embed>
+<embed src="/path/to/some.md#tips"></embed>
+
+<!-- 引入源文件或源文件的 region 片段（按扩展名高亮） -->
+<embed src="./snippet.ts"></embed>
+<embed src="./snippet.ts#demo"></embed>
 ```
+
+源文件 region 使用对应语言的注释标记，例如 `// #region demo` 与 `// #endregion demo`，标记行不会出现在输出中。完整语法与更多示例见 [Markdown 语法](/guides/basic/markdown#embed-内嵌文件)。
+
 ## 自定义内置组件
 在默认的`.docgeni/components`文件夹下创建自定义内置组件，文件结构如下：
 

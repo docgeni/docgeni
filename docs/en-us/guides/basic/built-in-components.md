@@ -180,26 +180,35 @@ You can think of this as the Markdown syntax for Tabs.
 
 ## Embed
 
-The `embed` component can embed the contents of another markdown document in one markdown document:
+The `embed` component can inline another Markdown document or source file in a Markdown document:
 
 ```html
 <embed src="./foo.md"></embed>
 ```
+
 Preview as below:
 <embed src="./foo.md"></embed>
 
-It also supports specifying line numbers and intervals:
+Besides embedding the full file, you can select line ranges, Markdown headings, Markdown regions, or source file regions:
 
 ```html
-<!-- Import all contents of markdown file -->
+<!-- Import all contents of a Markdown file -->
 <embed src="/path/to/some.md"></embed>
 
-<!-- Import the contents of the markdown file with the specified line number -->
+<!-- Import a line or line range -->
 <embed src="/path/to/some.md#L1"></embed>
-
-<!-- Import some contents of the markdown file in the specified line number range -->
 <embed src="/path/to/some.md#L5-L10"></embed>
+
+<!-- Import Markdown by heading or region -->
+<embed src="/path/to/some.md#install"></embed>
+<embed src="/path/to/some.md#tips"></embed>
+
+<!-- Import a source file or a source region (highlighted by extension) -->
+<embed src="./snippet.ts"></embed>
+<embed src="./snippet.ts#demo"></embed>
 ```
+
+Source regions use the comment syntax of the source language, such as `// #region demo` and `// #endregion demo`; marker lines are omitted from the output. See [Markdown syntax](/en-us/guides/basic/markdown#embed) for the complete syntax and examples.
 
 ## Custom Built-in Components
 Create custom built-in components in the default dir `.docgeni/components`, such as the following structure:
