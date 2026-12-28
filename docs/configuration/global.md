@@ -284,7 +284,7 @@ Sass / Less 额外查找路径，按仓库根目录填写。Docgeni 写入站点
 设定文档站点的渲染模式。Docgeni 会根据该配置生成对应的 Angular 构建选项：
 
 - `csr`：客户端渲染（Client-Side Rendering），页面在浏览器端渲染，构建产物为纯静态文件，适合 CDN 部署
-- `ssg`：静态站点生成（Static Site Generation），构建时预渲染文档页面为 HTML，有利于 SEO 与首屏加载
+- `ssg`：静态站点生成（Static Site Generation），构建时预渲染文档页面为 HTML，有利于 SEO 与首屏加载；文档中嵌入的组件示例也会将示例标题、源码 Tab 与高亮源码写入预渲染 HTML
 - `ssr`：服务端渲染（Server-Side Rendering），需在 Node.js 环境中运行服务端，适合需要动态服务端能力的场景
 
 ```ts

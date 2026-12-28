@@ -284,7 +284,7 @@ Production bundle budgets of the generated site. Set only the fields you want to
 Sets how the documentation site is rendered. Docgeni generates the corresponding Angular build options based on this value:
 
 - `csr`: Client-Side Rendering. Pages render in the browser and the build output is static files only, suitable for CDN deployment
-- `ssg`: Static Site Generation. Documentation pages are pre-rendered to HTML at build time, which improves SEO and first paint
+- `ssg`: Static Site Generation. Documentation pages are pre-rendered to HTML at build time, which improves SEO and first paint; embedded component examples also include the example title, source tabs, and highlighted source in the pre-rendered HTML
 - `ssr`: Server-Side Rendering. Requires a Node.js server at runtime, suitable when you need dynamic server capabilities
 
 ```ts

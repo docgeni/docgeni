@@ -77,31 +77,41 @@ export class ExampleViewer implements OnInit {
     }
 
     ngOnInit(): void {
+        const example = this.exampleLoader.getExample?.(this.name());
+        if (example) {
+            this.applyExample(example);
+        }
         this.exampleLoader.load(this.name()).then((result) => {
             this.exampleModuleType = result.moduleType;
             this.exampleComponentType = result.componentType;
-            const example = result.example;
-            this.example.set(example);
-            const rootDir = this.globalContext.getAssetsContentPath(
-                `${EXAMPLES_HIGHLIGHTED_PATH}/${example.module.importSpecifier}/${example.name}`,
-            );
-
-            this.exampleTabs = example.sourceFiles
-                .map((file) => {
-                    return {
-                        name: this.transformFileName(file.name, example.name),
-                        path: `${rootDir}/${file.highlightedPath}`,
-                    };
-                })
-                // The order we expect is TS > HTML > SCSS | CSS
-                .sort((a, b) => {
-                    const aOrder = nameOrdersMap[a.name] || Number.MAX_SAFE_INTEGER;
-                    const bOrder = nameOrdersMap[b.name] || Number.MAX_SAFE_INTEGER;
-                    return aOrder > bOrder ? 1 : aOrder === bOrder ? 0 : -1;
-                });
-            this.selectedTab = this.exampleTabs[0];
+            this.applyExample(result.example);
             this.cdr.markForCheck();
         });
+    }
+
+    private applyExample(example: LiveExample) {
+        this.example.set(example);
+        if (this.exampleTabs.length > 0) {
+            return;
+        }
+        const rootDir = this.globalContext.getAssetsContentPath(
+            `${EXAMPLES_HIGHLIGHTED_PATH}/${example.module.importSpecifier}/${example.name}`,
+        );
+
+        this.exampleTabs = example.sourceFiles
+            .map((file) => {
+                return {
+                    name: this.transformFileName(file.name, example.name),
+                    path: `${rootDir}/${file.highlightedPath}`,
+                };
+            })
+            // The order we expect is TS > HTML > SCSS | CSS
+            .sort((a, b) => {
+                const aOrder = nameOrdersMap[a.name] || Number.MAX_SAFE_INTEGER;
+                const bOrder = nameOrdersMap[b.name] || Number.MAX_SAFE_INTEGER;
+                return aOrder > bOrder ? 1 : aOrder === bOrder ? 0 : -1;
+            });
+        this.selectedTab = this.exampleTabs[0];
     }
 
     selectExampleTab(tab: ExampleTab) {
