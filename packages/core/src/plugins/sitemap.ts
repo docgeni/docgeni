@@ -2,26 +2,63 @@ import { Plugin } from './plugin';
 import { DocgeniContext } from '../docgeni.interface';
 import { toolkit } from '@docgeni/toolkit';
 import { DocItem } from '../interfaces';
+import { normalizeBaseHref } from '../builders/links/link-utils';
 
 const PLUGIN_NAME = 'SitemapPlugin';
 
 export default class SitemapPlugin implements Plugin {
     generateUrls(docgeni: DocgeniContext, docItemsMap: Record<string, DocItem[]>): string[] {
-        const allUrls: string[] = [];
-        const host = docgeni.config.sitemap.host.endsWith('/') ? docgeni.config.sitemap.host : `${docgeni.config.sitemap.host}/`;
+        const host = (docgeni.config.sitemap?.host || '').trim().replace(/\/+$/, '');
+        if (!host) {
+            return [];
+        }
+        const baseHref = normalizeBaseHref(docgeni.config.baseHref);
+        const baseHrefPath = baseHref === '/' ? '' : baseHref.replace(/^\/+|\/+$/g, '');
+        const defaultLocale = docgeni.config.defaultLocale;
+        const urls: string[] = [];
+        const addedUrls = new Set<string>();
+        const addUrl = (url: string) => {
+            if (!addedUrls.has(url)) {
+                addedUrls.add(url);
+                urls.push(url);
+            }
+        };
+        const buildUrl = (localeKey: string, routePath: string) => {
+            const parts: string[] = [];
+            if (baseHrefPath) {
+                parts.push(baseHrefPath);
+            }
+            if (localeKey && localeKey !== defaultLocale) {
+                parts.push(encodeURIComponent(localeKey));
+            }
+            const pathSegments = (routePath || '')
+                .split('/')
+                .filter(Boolean)
+                .map((segment) => encodeURIComponent(segment));
+            if (pathSegments.length) {
+                parts.push(pathSegments.join('/'));
+            }
+            if (!pathSegments.length) {
+                return `${host}/${parts.length ? `${parts.join('/')}/` : ''}`;
+            }
+            return `${host}/${parts.join('/')}`;
+        };
+
         docgeni.config.locales.forEach((locale) => {
-            (docItemsMap[locale.key] || []).forEach((item) => {
-                const path = item.path;
-                if (path) {
-                    if (allUrls.indexOf(`${host}${path}`) < 0) {
-                        allUrls.push(`${host}${path}`);
-                    }
-                    allUrls.push(`${host}${locale.key}/${path}`);
+            const items = docItemsMap[locale.key] || [];
+            if (!items.length) {
+                return;
+            }
+            addUrl(buildUrl(locale.key, ''));
+            items.forEach((item) => {
+                if (!item || item.path === undefined || item.path === null) {
+                    return;
                 }
+                addUrl(buildUrl(locale.key, item.path));
             });
         });
 
-        return allUrls;
+        return urls;
     }
 
     apply(docgeni: DocgeniContext): void {

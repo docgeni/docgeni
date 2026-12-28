@@ -42,39 +42,49 @@ describe('#sitemap-plugin', () => {
                 'en-us': [createDocItem('guides/intro', 'guides')],
             });
 
-            expect(urls).toContain('https://test.org/guides/intro');
-            expect(urls).toContain('https://test.org/en-us/guides/intro');
+            expect(urls).toEqual(['https://test.org/', 'https://test.org/guides/intro']);
             expect(urls.some((url) => url.includes('guides/guides'))).toBe(false);
         });
 
-        it('should skip items with empty path', () => {
+        it('should include root url for an empty path', () => {
             const urls = sitemapPlugin.generateUrls(context, {
                 'en-us': [createDocItem('')],
             });
 
-            expect(urls).toEqual([]);
+            expect(urls).toEqual(['https://test.org/']);
         });
 
-        it('should generate urls for each configured locale', () => {
+        it('should generate urls for each configured locale without duplicate default prefix', () => {
             const urls = sitemapPlugin.generateUrls(context, {
                 'zh-cn': [createDocItem('guides/start')],
                 'en-us': [createDocItem('guides/getting-started')],
             });
 
-            expect(urls).toContain('https://test.org/guides/start');
-            expect(urls).toContain('https://test.org/zh-cn/guides/start');
-            expect(urls).toContain('https://test.org/guides/getting-started');
-            expect(urls).toContain('https://test.org/en-us/guides/getting-started');
+            expect(urls).toEqual([
+                'https://test.org/zh-cn/',
+                'https://test.org/zh-cn/guides/start',
+                'https://test.org/',
+                'https://test.org/guides/getting-started',
+            ]);
+            expect(urls).not.toContain('https://test.org/guides/start');
+            expect(urls).not.toContain('https://test.org/en-us/guides/getting-started');
         });
 
-        it('should dedupe default locale url when duplicated', () => {
+        it('should include localized root url for non-default locale', () => {
+            const urls = sitemapPlugin.generateUrls(context, {
+                'zh-cn': [createDocItem('')],
+                'en-us': [createDocItem('')],
+            });
+
+            expect(urls).toEqual(['https://test.org/zh-cn/', 'https://test.org/']);
+        });
+
+        it('should dedupe urls', () => {
             const urls = sitemapPlugin.generateUrls(context, {
                 'en-us': [createDocItem('same-page'), createDocItem('same-page')],
             });
 
-            const defaultUrls = urls.filter((url) => url === 'https://test.org/same-page');
-            expect(defaultUrls.length).toBe(1);
-            expect(urls.filter((url) => url === 'https://test.org/en-us/same-page').length).toBe(2);
+            expect(urls).toEqual(['https://test.org/', 'https://test.org/same-page']);
         });
 
         it('should normalize host without trailing slash', () => {
@@ -83,7 +93,22 @@ describe('#sitemap-plugin', () => {
                 'en-us': [createDocItem('page-a')],
             });
 
-            expect(urls).toEqual(['https://example.com/page-a', 'https://example.com/en-us/page-a']);
+            expect(urls).toEqual(['https://example.com/', 'https://example.com/page-a']);
+        });
+
+        it('should include baseHref and encode path segments', () => {
+            context.config.sitemap = { host: 'https://example.com/' };
+            context.config.baseHref = '/docs/';
+            const urls = sitemapPlugin.generateUrls(context, {
+                'en-us': [createDocItem('guides/hello world')],
+                'zh-cn': [createDocItem('')],
+            });
+
+            expect(urls).toEqual([
+                'https://example.com/docs/zh-cn/',
+                'https://example.com/docs/',
+                'https://example.com/docs/guides/hello%20world',
+            ]);
         });
     });
 

@@ -1,8 +1,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-      <loc>https://test.org/front-matter</loc>
+      <loc>https://test.org/</loc>
   </url>
   <url>
-      <loc>https://test.org/en-us/front-matter</loc>
+      <loc>https://test.org/front-matter</loc>
   </url>
 </urlset>
