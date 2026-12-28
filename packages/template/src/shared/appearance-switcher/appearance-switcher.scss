@@ -35,7 +35,7 @@
             }
             &.active {
                 color: variables.$dg-primary;
-                background-color: #6698ff1a;
+                background-color: color-mix(in srgb, variables.$dg-primary 10%, transparent);
             }
         }
     }

@@ -1,4 +1,3 @@
-@use 'sass:color';
 @use 'variables';
 
 .dg-toc {
@@ -80,7 +79,7 @@
         }
 
         &.active {
-            color: color.adjust(variables.$dg-primary, $lightness: -10%);
+            color: color-mix(in srgb, variables.$dg-primary 85%, #000);
             &::before {
                 border-color: variables.$dg-primary;
                 border-width: 2px;

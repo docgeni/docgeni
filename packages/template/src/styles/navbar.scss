@@ -353,19 +353,19 @@
 
             &:hover {
                 color: variables.$dg-primary;
-                border-color: rgba(variables.$dg-primary, 0.45);
-                background-color: rgba(variables.$dg-primary, 0.08);
+                border-color: color-mix(in srgb, variables.$dg-primary 45%, transparent);
+                background-color: color-mix(in srgb, variables.$dg-primary 8%, transparent);
             }
 
             &:focus-visible {
-                box-shadow: 0 0 0 2px rgba(variables.$dg-primary, 0.2);
+                box-shadow: 0 0 0 2px color-mix(in srgb, variables.$dg-primary 20%, transparent);
             }
         }
 
         &.show .navbar-toggler {
             color: variables.$dg-primary;
-            border-color: rgba(variables.$dg-primary, 0.45);
-            background-color: rgba(variables.$dg-primary, 0.1);
+            border-color: color-mix(in srgb, variables.$dg-primary 45%, transparent);
+            background-color: color-mix(in srgb, variables.$dg-primary 10%, transparent);
         }
 
         .nav {
@@ -377,13 +377,13 @@
 
                 &.active {
                     color: variables.$dg-primary;
-                    background: rgba(variables.$dg-primary, 0.12);
+                    background: color-mix(in srgb, variables.$dg-primary 12%, transparent);
                 }
             }
 
             .nav-dropdown.active .nav-dropdown-trigger {
                 color: variables.$dg-primary;
-                background: rgba(variables.$dg-primary, 0.12);
+                background: color-mix(in srgb, variables.$dg-primary 12%, transparent);
             }
         }
 

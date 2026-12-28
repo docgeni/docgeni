@@ -717,6 +717,6 @@ $dg-pipe-color: #546e7a;
     .token.atrule,
     .token.attr-value,
     .token.keyword {
-        color: #6698ff;
+        color: variables.$dg-primary;
     }
 }
