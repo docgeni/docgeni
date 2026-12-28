@@ -46,7 +46,7 @@
     --docsearch-muted-color: #{variables.$dg-gray-500};
     --docsearch-hit-color: #{variables.$dg-text-color};
     --docsearch-hit-background: #{variables.$dg-bg-color};
-    --docsearch-hit-highlight-color: rgba(variables.$dg-primary, 0.12);
+    --docsearch-hit-highlight-color: color-mix(in srgb, #{variables.$dg-primary} 12%, transparent);
     --docsearch-hit-focus-background: #{variables.$dg-gray-80};
     --docsearch-hit-shadow: none;
     --docsearch-modal-background: #{variables.$dg-bg-color};
@@ -66,5 +66,5 @@
     --docsearch-footer-background: #{variables.$dg-bg-color};
     --docsearch-key-background: #{variables.$dg-gray-80};
     --docsearch-hit-focus-background: #{variables.$dg-gray-80};
-    --docsearch-hit-highlight-color: rgba(variables.$dg-primary, 0.2);
+    --docsearch-hit-highlight-color: color-mix(in srgb, #{variables.$dg-primary} 20%, transparent);
 }

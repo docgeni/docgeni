@@ -27,7 +27,7 @@ $dg-alert-bg-alpha: 0.05;
 
 @each $name, $color in variables.$dg-theme-colors {
     .dg-alert-#{$name} {
-        background-color: rgba($color: $color, $alpha: $dg-alert-bg-alpha);
+        background-color: color-mix(in srgb, #{$color} #{$dg-alert-bg-alpha * 100%}, transparent);
         &::after {
             background: $color;
         }

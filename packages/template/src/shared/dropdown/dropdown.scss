@@ -50,7 +50,7 @@
 
     &.active {
         color: variables.$dg-primary;
-        background: rgba(variables.$dg-primary, 0.12);
+        background: color-mix(in srgb, variables.$dg-primary 12%, transparent);
     }
 }
 

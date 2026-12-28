@@ -1,12 +1,14 @@
 @use 'sass:map';
-$dg-primary: #6698ff !default;
-$dg-primary-light: #246eff;
-$dg-success: #73d897 !default;
-$dg-info: #5dcfff !default;
-$dg-warning: #ffcd5d !default;
-$dg-danger: #ff7575 !default;
-$dg-white: #fff !default;
-$dg-black: #000 !default;
+$dg-primary: var(--dg-primary) !default;
+$dg-primary-light: var(--dg-primary-light) !default;
+$dg-brand-primary: var(--dg-brand-primary, var(--dg-primary)) !default;
+$dg-success: var(--dg-success) !default;
+$dg-info: var(--dg-info) !default;
+$dg-warning: var(--dg-warning) !default;
+$dg-danger: var(--dg-danger) !default;
+$dg-link-color: var(--dg-link-color) !default;
+$dg-white: var(--dg-white) !default;
+$dg-black: var(--dg-black) !default;
 
 $dg-gray-10: var(--dg-gray-10) !default;
 $dg-gray-80: var(--dg-gray-80) !default;

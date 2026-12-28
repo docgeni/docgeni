@@ -97,7 +97,7 @@
                 color: variables.$dg-primary;
             }
             .dg-word-highlight {
-                background-color: rgba(variables.$dg-warning, 0.4);
+                background-color: color-mix(in srgb, variables.$dg-warning 40%, transparent);
             }
         }
     }

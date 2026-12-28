@@ -32,6 +32,11 @@
                     &:hover {
                         text-decoration: none;
                     }
+
+                    &.dg-btn-primary {
+                        background-color: variables.$dg-brand-primary;
+                        border-color: variables.$dg-brand-primary;
+                    }
                 }
             }
         }

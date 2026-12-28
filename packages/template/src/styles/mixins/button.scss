@@ -27,7 +27,7 @@
     // Disabled comes first so active can properly restyle
     &.disabled,
     &:disabled {
-        color: color-yiq($background);
+        color: variables.$dg-white;
         background-color: $background;
         border-color: $border;
         // Remove CSS gradients if they're enabled
@@ -37,7 +37,7 @@
     }
 }
 
-@mixin dg-button-outline-variant($color, $color-hover: color-yiq($color), $active-border: $color, $btn-focus-width: 0px) {
+@mixin dg-button-outline-variant($color, $color-hover: $color, $active-border: $color, $btn-focus-width: 0px) {
     color: $color;
     border-color: $color;
 
@@ -48,7 +48,7 @@
 
     &:focus,
     &.focus {
-        box-shadow: 0 0 0 $btn-focus-width rgba($color, 0.5);
+        box-shadow: 0 0 0 $btn-focus-width color-mix(in srgb, #{$color} 50%, transparent);
     }
 
     &.disabled,

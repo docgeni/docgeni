@@ -47,7 +47,7 @@ fieldset:disabled a.btn {
     .dg-btn.dg-btn-#{$color} {
         @include button.dg-button-variant($value, $value);
         &:hover {
-            box-shadow: 0 2px 5px 1px rgba($value, 0.6);
+            box-shadow: 0 2px 5px 1px color-mix(in srgb, #{$value} 60%, transparent);
         }
     }
 }
