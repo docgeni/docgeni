@@ -195,7 +195,7 @@ describe('markdown embed snippets', () => {
         Markdown.initializeConfig();
     });
 
-    it('should embed source file as highlighted code and support full source embed', async () => {
+    it('should embed source file region as highlighted code', async () => {
         const fixture = await loadFixture('markdown-embed-snippets');
         const output = await Markdown.toHTML(`<embed src="./snippet.ts#demo"></embed>`, {
             absFilePath: fixture.getSrcPath('source-embed.md'),
@@ -205,6 +205,18 @@ describe('markdown embed snippets', () => {
         expect(output).not.toContain('other');
         expect(output).not.toContain('outside');
         expect(output).not.toContain('#region');
+    });
+
+    it('should embed full source file as highlighted code', async () => {
+        const fixture = await loadFixture('markdown-embed-snippets');
+        const output = await Markdown.toHTML(`<embed src="./snippet.ts"></embed>`, {
+            absFilePath: fixture.getSrcPath('source-embed.md'),
+        });
+        expect(output).toContain('<div embed src="./snippet.ts"><pre class="language-typescript">');
+        expect(output).toContain('#region demo');
+        expect(output).toContain('demo');
+        expect(output).toContain('other');
+        expect(output).toContain('outside');
     });
 
     it('should embed only content inside source region and strip region markers', async () => {
@@ -220,9 +232,9 @@ describe('markdown embed snippets', () => {
         expect(output).not.toContain('#endregion');
     });
 
-    it('should embed source line range as highlighted code', async () => {
+    it('should support explicit source region syntax', async () => {
         const fixture = await loadFixture('markdown-embed-snippets');
-        const output = await Markdown.toHTML(`<embed src="./snippet.ts#L2"></embed>`, {
+        const output = await Markdown.toHTML(`<embed src="./snippet.ts#region:demo"></embed>`, {
             absFilePath: fixture.getSrcPath('source-embed.md'),
         });
         expect(output).toContain('language-typescript');
@@ -230,6 +242,44 @@ describe('markdown embed snippets', () => {
         expect(output).not.toContain('other');
         expect(output).not.toContain('outside');
         expect(output).not.toContain('#region');
+    });
+
+    it('should embed source line range as highlighted code', async () => {
+        const fixture = await loadFixture('markdown-embed-snippets');
+        const singleLineOutput = await Markdown.toHTML(`<embed src="./snippet.ts#L2"></embed>`, {
+            absFilePath: fixture.getSrcPath('source-embed.md'),
+        });
+        expect(singleLineOutput).toContain('language-typescript');
+        expect(singleLineOutput).toContain('demo');
+        expect(singleLineOutput).not.toContain('other');
+        expect(singleLineOutput).not.toContain('outside');
+        expect(singleLineOutput).not.toContain('#region');
+
+        const rangeOutput = await Markdown.toHTML(`<embed src="./snippet.ts#L2-L8"></embed>`, {
+            absFilePath: fixture.getSrcPath('source-embed.md'),
+        });
+        expect(rangeOutput).toContain('language-typescript');
+        expect(rangeOutput).toContain('demo');
+        expect(rangeOutput).toContain('other');
+        expect(rangeOutput).toContain('#region other');
+        expect(rangeOutput).not.toContain('#region demo');
+        expect(rangeOutput).not.toContain('outside');
+    });
+
+    it('should detect non-typescript source languages and support block and hash comment markers', async () => {
+        const fixture = await loadFixture('markdown-embed-snippets');
+        const output = await Markdown.toHTML(`<embed src="./snippet.js#block"></embed><embed src="./snippet.py#pythonDemo"></embed>`, {
+            absFilePath: fixture.getSrcPath('source-embed.md'),
+        });
+        expect(output).toContain('language-javascript');
+        expect(output).toContain('language-python');
+        expect(output).toContain('block');
+        expect(output).toContain('inside');
+        expect(output).not.toContain('before');
+        expect(output).not.toContain('after');
+        expect(output).not.toContain('outside = True');
+        expect(output).not.toContain('#region');
+        expect(output).not.toContain('#endregion');
     });
 
     it('should embed markdown by heading including child headings', async () => {
@@ -257,6 +307,68 @@ describe('markdown embed snippets', () => {
         expect(output).not.toContain('#region');
     });
 
+    it('should only treat HTML comments as markdown region markers, not ATX headings', async () => {
+        const fixture = await loadFixture('markdown-embed-snippets');
+        const output = await Markdown.toHTML(
+            `<embed src="./markdown-region.md#install"></embed><embed src="./markdown-region.md#tips"></embed>`,
+            { absFilePath: fixture.getSrcPath('source-embed.md') },
+        );
+        expect(output).toContain('Installation body.');
+        expect(output).not.toContain('Fake region heading body.');
+        expect(output).toContain('Tips start.');
+        expect(output).toContain('Tips nested body.');
+        expect(output).toContain('Tips end.');
+        expect(output).not.toContain('Outside body.');
+    });
+
+    it('should report mismatched markdown and source region end markers', async () => {
+        const fixture = await loadFixture('markdown-embed-snippets');
+        const output = await Markdown.toHTML(`<embed src="./mismatched.ts#outer"></embed><embed src="./mismatched.md#outer"></embed>`, {
+            absFilePath: fixture.getSrcPath('source-embed.md'),
+        });
+        expect(output).toContain(
+            `<div embed src="./mismatched.ts">can't resolve region outer in ./mismatched.ts: mismatched region end marker "other", expected "inner"</div>`,
+        );
+        expect(output).toContain(
+            `<div embed src="./mismatched.md">can't resolve region outer in ./mismatched.md: mismatched region end marker "other", expected "inner"</div>`,
+        );
+        expect(output).not.toContain('export const after');
+        expect(output).not.toContain('After body.');
+    });
+
+    it('should support setext headings, custom anchors and ignore headings inside fences', async () => {
+        const fixture = await loadFixture('markdown-embed-snippets');
+        const options = { absFilePath: fixture.getSrcPath('source-embed.md') };
+
+        const customOutput = await Markdown.toHTML(`<embed src="./headings.md#custom-id"></embed>`, options);
+        expect(customOutput).toContain('Custom body.');
+        expect(customOutput).not.toContain('Setext body.');
+        expect(customOutput).not.toContain('Sub body.');
+        expect(customOutput).not.toContain('Fenced body.');
+        expect(customOutput).not.toContain('Another setext body.');
+        expect(customOutput).not.toContain('Last body.');
+        expect(customOutput).not.toContain('{#custom-id}');
+
+        const setextOutput = await Markdown.toHTML(`<embed src="./headings.md#setext-heading"></embed>`, options);
+        expect(setextOutput).toContain('Setext body.');
+        expect(setextOutput).toContain('Sub body.');
+        expect(setextOutput).toContain('Fenced body.');
+        expect(setextOutput).not.toContain('Another setext body.');
+        expect(setextOutput).not.toContain('Last body.');
+
+        const subOutput = await Markdown.toHTML(`<embed src="./headings.md#sub-heading"></embed>`, options);
+        expect(subOutput).toContain('Sub body.');
+        expect(subOutput).not.toContain('Setext body.');
+        expect(subOutput).not.toContain('Fenced body.');
+
+        const fencedOutput = await Markdown.toHTML(`<embed src="./headings.md#fake-heading"></embed>`, options);
+        expect(fencedOutput).toContain(`can't resolve fragment fake-heading in ./headings.md`);
+
+        const fencedHeadingOutput = await Markdown.toHTML(`<embed src="./headings.md#fenced-heading-example"></embed>`, options);
+        expect(fencedHeadingOutput).toContain('Fenced body.');
+        expect(fencedHeadingOutput).not.toContain('Another setext body.');
+    });
+
     it('should resolve explicit heading, duplicate heading and report missing fragments', async () => {
         const fixture = await loadFixture('markdown-embed-snippets');
         const output = await Markdown.toHTML(
@@ -268,5 +380,34 @@ describe('markdown embed snippets', () => {
         expect(output).toContain(`can't resolve fragment missing in ./guide.md`);
         expect(output).toContain(`<div embed src="./snippet.ts">can't resolve region missing in ./snippet.ts</div>`);
         expect(output).toContain(`heading selection is only supported for Markdown files`);
+    });
+
+    it('should render consolidated source-embed fixture', async () => {
+        const fixture = await loadFixture('markdown-embed-snippets');
+        const output = await Markdown.toHTML(fixture.src['source-embed.md'], {
+            absFilePath: fixture.getSrcPath('source-embed.md'),
+        });
+        expect(output).toContain('Source region:');
+        expect(output).toContain('Source full:');
+        expect(output).toContain('Source nested:');
+        expect(output).toContain('Source line:');
+        expect(output).toContain('Install body.');
+        expect(output).toContain('Usage body.');
+        expect(output).toContain('Duplicate heading body.');
+        expect(output).toContain('Tips region body.');
+        expect(output).toContain(`can't resolve fragment missing in ./guide.md`);
+        expect(output).toContain(`can't resolve region missing in ./snippet.ts`);
+    });
+
+    it('should not resolve inherited object properties as language extensions', async () => {
+        const fixture = await loadFixture('markdown-embed-snippets');
+        const output = await Markdown.toHTML(`<embed src="./unknown.constructor"></embed><embed src="./unknown.__proto__"></embed>`, {
+            absFilePath: fixture.getSrcPath('source-embed.md'),
+        });
+        expect(output).toContain('fromConstructorExtension');
+        expect(output).toContain('fromProtoExtension');
+        expect(output).not.toContain('language-constructor');
+        expect(output).not.toContain('language-__proto__');
+        expect(output).not.toContain(`can't resolve`);
     });
 });

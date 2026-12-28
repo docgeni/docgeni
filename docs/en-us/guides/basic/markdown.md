@@ -176,7 +176,7 @@ Content to embed.
 <!-- #endregion tips -->
 ```
 
-A heading can be matched by its rendered anchor ID (for example `install`) or its heading text (for example `Install`). Regions can be selected with `#tips` or explicitly with `#region:tips`; headings also support the explicit `#heading:Install` form. When a heading and a region share the same name, Markdown resolves regions first; use the explicit syntax to disambiguate.
+A heading can be matched by its rendered anchor ID (for example `install`) or its heading text (for example `Install`); both ATX and Setext headings are supported. Regions can be selected with `#tips` or explicitly with `#region:tips`; headings also support the explicit `#heading:Install` form. When a heading and a region share the same name, Markdown resolves regions first; use the explicit syntax to disambiguate. Only HTML comment markers are treated as Markdown regions; regular Markdown headings (even those starting with Region) are never parsed as region markers.
 
 Example:
 
@@ -208,7 +208,7 @@ export const demo = 'demo';
 // #endregion demo
 ```
 
-Common comment forms such as `/* #region demo */`, `<!-- #region demo -->`, and `# #region demo` are supported as well. Only the lines inside the region are kept; the start and end marker lines are removed. Region names are matched exactly by default, or you can use the explicit `#region:demo` form.
+Common comment forms such as `/* #region demo */`, `<!-- #region demo -->`, and `# #region demo` are supported as well. Only the lines inside the region are kept; the start and end marker lines are removed. Region names are matched exactly by default, or you can use the explicit `#region:demo` form. End markers of nested regions must match the most recently opened region name; mismatched names show a resolution error.
 
 <alert type="info">You cannot embed the current file. If the target file, heading, or region is missing, the page shows a resolution error.</alert>
 

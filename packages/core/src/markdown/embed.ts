@@ -175,22 +175,11 @@ function detectLanguage(filePath: string): string {
         return 'makefile';
     }
     const extension = path.extname(filePath).slice(1).toLowerCase();
-    return EXTENSION_LANGUAGES[extension] ?? '';
+    return Object.prototype.hasOwnProperty.call(EXTENSION_LANGUAGES, extension) ? EXTENSION_LANGUAGES[extension] : '';
 }
 
-function parseRegionMarker(line: string): RegionMarker | null {
-    const trimmed = line.trim();
-    if (!trimmed) {
-        return null;
-    }
-    const hasCommentPrefix = /^(?:\/\/|\/\*|<!--|--|;|#|\*)/.test(trimmed);
-    const isDirective = /^#(?:end)?region(?=$|[\s:=])/i.test(trimmed);
-    if (!hasCommentPrefix && !isDirective) {
-        return null;
-    }
-    let text = trimmed.replace(/^(?:\/\/|\/\*|<!--|--|;|#|\*)\s*/, '');
-    text = text.replace(/\s*(?:\*\/|-->)\s*$/, '').trim();
-    const match = /^#?(end)?region(?=$|[\s:=])\s*[:=]?\s*(.*)$/i.exec(text);
+function parseRegionDirective(text: string): RegionMarker | null {
+    const match = /^#(end)?region(?=$|[\s:=])\s*[:=]?\s*(.*)$/i.exec(text.trim());
     if (!match) {
         return null;
     }
@@ -198,6 +187,42 @@ function parseRegionMarker(line: string): RegionMarker | null {
         type: match[1] ? 'end' : 'start',
         name: (match[2] ?? '').trim(),
     };
+}
+
+/**
+ * Markdown regions use HTML comment markers exclusively: `<!-- #region name -->` / `<!-- #endregion name -->`.
+ * This prevents ATX headings such as `# Region: Install` from being mistaken for region markers.
+ */
+function parseMarkdownRegionMarker(line: string): RegionMarker | null {
+    const trimmed = line.trim();
+    if (!trimmed) {
+        return null;
+    }
+    const commentMatch = /^<!--\s*(.*?)\s*-->$/.exec(trimmed);
+    if (!commentMatch) {
+        return null;
+    }
+    return parseRegionDirective(commentMatch[1]);
+}
+
+function parseSourceRegionMarker(line: string): RegionMarker | null {
+    const trimmed = line.trim();
+    if (!trimmed) {
+        return null;
+    }
+    const htmlCommentMatch = /^<!--\s*(.*?)\s*-->$/.exec(trimmed);
+    if (htmlCommentMatch) {
+        return parseRegionDirective(htmlCommentMatch[1]);
+    }
+    if (/^#(?:end)?region(?=$|[\s:=])/i.test(trimmed)) {
+        return parseRegionDirective(trimmed);
+    }
+    const commentPrefixMatch = /^(?:\/\/|\/\*|--|;|\*|#)\s*(.*)$/.exec(trimmed);
+    if (!commentPrefixMatch) {
+        return null;
+    }
+    const text = commentPrefixMatch[1].replace(/\s*\*\/\s*$/, '').trim();
+    return parseRegionDirective(text);
 }
 
 function getFence(line: string): { char: string; length: number } | null {
@@ -216,15 +241,21 @@ function isClosingFence(line: string, fence: { char: string; length: number }): 
     return trimmed.split('').every((char) => char === fence.char);
 }
 
-function extractRegion(content: string, name: string, ignoreFences: boolean): { found: boolean; body: string } {
+interface ExtractRegionResult {
+    found: boolean;
+    body: string;
+    error?: string;
+}
+
+function extractRegion(content: string, name: string, markdown: boolean): ExtractRegionResult {
     const lines = normalizeLineEndings(content).split('\n');
     const result: string[] = [];
     let found = false;
-    let depth = 0;
+    const regionStack: string[] = [];
     let fence: { char: string; length: number } | null = null;
 
     for (const line of lines) {
-        if (ignoreFences) {
+        if (markdown) {
             if (fence) {
                 if (isClosingFence(line, fence)) {
                     fence = null;
@@ -243,20 +274,28 @@ function extractRegion(content: string, name: string, ignoreFences: boolean): { 
                 continue;
             }
         }
-        const marker = parseRegionMarker(line);
+        const marker = markdown ? parseMarkdownRegionMarker(line) : parseSourceRegionMarker(line);
         if (marker) {
             if (marker.type === 'start') {
                 if (!found) {
                     if (marker.name === name) {
                         found = true;
-                        depth = 1;
+                        regionStack.push(marker.name);
                     }
                 } else {
-                    depth++;
+                    regionStack.push(marker.name);
                 }
             } else if (found) {
-                depth--;
-                if (depth === 0) {
+                const expectedName = regionStack[regionStack.length - 1];
+                if (marker.name && marker.name !== expectedName) {
+                    return {
+                        found: false,
+                        body: '',
+                        error: `mismatched region end marker "${marker.name}", expected "${expectedName}"`,
+                    };
+                }
+                regionStack.pop();
+                if (regionStack.length === 0) {
                     break;
                 }
             }
@@ -289,6 +328,32 @@ function stripInlineMarkdown(text: string): string {
         .trim();
 }
 
+const SETEXT_HEADING_UNDERLINE_REGEX = /^\s{0,3}(=+|-+)\s*$/;
+
+function createHeadingInfo(lineIndex: number, level: number, rawContent: string, idCounts: Map<string, number>): HeadingInfo | null {
+    let content = rawContent.trim();
+    if (!content) {
+        return null;
+    }
+    let customId = '';
+    const anchorMatch = CUSTOM_ANCHOR_REGEX.exec(content);
+    if (anchorMatch && CUSTOM_ANCHOR_ID_REGEX.test(anchorMatch[1])) {
+        customId = anchorMatch[1];
+        content = content.slice(0, anchorMatch.index).trim();
+    }
+    const plainText = stripInlineMarkdown(content);
+    const baseId = customId || slugifyHeading(plainText) || 'section';
+    const count = idCounts.get(baseId) ?? 0;
+    idCounts.set(baseId, count + 1);
+    return {
+        lineIndex,
+        level,
+        text: content,
+        plainText,
+        id: count === 0 ? baseId : `${baseId}-${count}`,
+    };
+}
+
 function collectHeadings(lines: string[]): HeadingInfo[] {
     const headings: HeadingInfo[] = [];
     const idCounts = new Map<string, number>();
@@ -307,32 +372,28 @@ function collectHeadings(lines: string[]): HeadingInfo[] {
             fence = nextFence;
             continue;
         }
-        const match = ATX_HEADING_REGEX.exec(line);
-        if (!match) {
+        const atxMatch = ATX_HEADING_REGEX.exec(line);
+        if (atxMatch) {
+            const level = atxMatch[1].length;
+            const content = (atxMatch[2] ?? '').replace(/[ \t]+#+[ \t]*$/, '');
+            const heading = createHeadingInfo(lineIndex, level, content, idCounts);
+            if (heading) {
+                headings.push(heading);
+            }
             continue;
         }
-        const level = match[1].length;
-        let content = (match[2] ?? '').replace(/[ \t]+#+[ \t]*$/, '').trim();
-        if (!content) {
-            continue;
+        if (line.trim() && lineIndex + 1 < lines.length) {
+            const underlineMatch = SETEXT_HEADING_UNDERLINE_REGEX.exec(lines[lineIndex + 1]);
+            if (underlineMatch) {
+                const level = underlineMatch[1][0] === '=' ? 1 : 2;
+                const heading = createHeadingInfo(lineIndex, level, line, idCounts);
+                if (heading) {
+                    headings.push(heading);
+                    lineIndex++;
+                    continue;
+                }
+            }
         }
-        let customId = '';
-        const anchorMatch = CUSTOM_ANCHOR_REGEX.exec(content);
-        if (anchorMatch && CUSTOM_ANCHOR_ID_REGEX.test(anchorMatch[1])) {
-            customId = anchorMatch[1];
-            content = content.slice(0, anchorMatch.index).trim();
-        }
-        const plainText = stripInlineMarkdown(content);
-        const baseId = customId || slugifyHeading(plainText) || 'section';
-        const count = idCounts.get(baseId) ?? 0;
-        idCounts.set(baseId, count + 1);
-        headings.push({
-            lineIndex,
-            level,
-            text: content,
-            plainText,
-            id: count === 0 ? baseId : `${baseId}-${count}`,
-        });
     }
     return headings;
 }
@@ -378,8 +439,8 @@ function tokenizeMarkdownEmbed(lexer: EmbedLexer, token: EmbedToken, content: st
     const normalizedContent = fm(toolkit.strings.compatibleNormalize(content)).body;
     if (fragment.type === 'region') {
         const result = extractRegion(normalizedContent, fragment.name, true);
-        if (!result.found) {
-            token.message = `can't resolve region ${fragment.name} in ${filePath}`;
+        if (result.error || !result.found) {
+            token.message = `can't resolve region ${fragment.name} in ${filePath}${result.error ? `: ${result.error}` : ''}`;
             return;
         }
         lexer.blockTokens(result.body, token.tokens);
@@ -395,6 +456,10 @@ function tokenizeMarkdownEmbed(lexer: EmbedLexer, token: EmbedToken, content: st
         return;
     }
     const regionResult = extractRegion(normalizedContent, fragment.name, true);
+    if (regionResult.error) {
+        token.message = `can't resolve region ${fragment.name} in ${filePath}: ${regionResult.error}`;
+        return;
+    }
     if (regionResult.found) {
         lexer.blockTokens(regionResult.body, token.tokens);
         return;
@@ -418,8 +483,8 @@ function tokenizeSourceEmbed(lexer: EmbedLexer, token: EmbedToken, content: stri
         source = applyLineRange(normalizedContent, fragment.range);
     } else if (fragment.type === 'region' || fragment.type === 'auto') {
         const result = extractRegion(normalizedContent, fragment.name, false);
-        if (!result.found) {
-            token.message = `can't resolve region ${fragment.name} in ${filePath}`;
+        if (result.error || !result.found) {
+            token.message = `can't resolve region ${fragment.name} in ${filePath}${result.error ? `: ${result.error}` : ''}`;
             return;
         }
         source = result.body;
