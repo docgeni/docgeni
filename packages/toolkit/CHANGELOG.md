@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.1.0-next.3](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.3) (2026-12-28)
+
+
+### Features
+
+* #TINFR-4239 build-time doc meta and edit link ([#846](https://github.com/docgeni/docgeni/issues/846)) ([bbbe716](https://github.com/docgeni/docgeni/commit/bbbe716b6f28a5ec16a0240c676c9ee16d0a993b)), closes [#TINFR-4239](https://github.com/docgeni/docgeni/issues/TINFR-4239)
+
 # [3.1.0-next.2](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.2) (2026-12-28)
 
 # [3.1.0-next.1](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.1) (2026-12-27)

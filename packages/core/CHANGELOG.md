@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.1.0-next.3](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* **core:** #TINFR-4233 harden embed region and heading parsing ([fb8bdab](https://github.com/docgeni/docgeni/commit/fb8bdab3a3d1c14d988308910fe3cb7948852d34)), closes [#TINFR-4233](https://github.com/docgeni/docgeni/issues/TINFR-4233)
+
+
+### Features
+
+* #TINFR-4236 page description, Open Graph and canonical ([a49dbe4](https://github.com/docgeni/docgeni/commit/a49dbe4a14ca7b3dbff293c8e6031efbff9e8591)), closes [#TINFR-4236](https://github.com/docgeni/docgeni/issues/TINFR-4236)
+* #TINFR-4239 build-time doc meta and edit link ([#846](https://github.com/docgeni/docgeni/issues/846)) ([bbbe716](https://github.com/docgeni/docgeni/commit/bbbe716b6f28a5ec16a0240c676c9ee16d0a993b)), closes [#TINFR-4239](https://github.com/docgeni/docgeni/issues/TINFR-4239)
+* add ai built-in theme ([#842](https://github.com/docgeni/docgeni/issues/842)) ([8c6bce1](https://github.com/docgeni/docgeni/commit/8c6bce1190e5122b17e03c93cc142cbfbe244acf))
+* **core:** #TINFR-4233 support source and markdown snippet embeds ([f47ddb7](https://github.com/docgeni/docgeni/commit/f47ddb7c7a9a37bd0db848d338e647ec30b56f1a)), closes [#TINFR-4233](https://github.com/docgeni/docgeni/issues/TINFR-4233) [#region](https://github.com/docgeni/docgeni/issues/region)
+* **template:** #TINFR-4238 prerender example title and source ([2e51e58](https://github.com/docgeni/docgeni/commit/2e51e584f928bea1ec2501c2271f2e9362dcf023)), closes [#TINFR-4238](https://github.com/docgeni/docgeni/issues/TINFR-4238)
+
 # [3.1.0-next.2](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.2) (2026-12-28)
 
 # [3.1.0-next.1](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.1) (2026-12-27)
