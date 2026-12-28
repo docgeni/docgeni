@@ -54,13 +54,18 @@ describe('git.fileInfo', () => {
         fs.writeFileSync(file, 'content');
         spyOn(shell, 'spawnSync').and.returnValue({
             status: 0,
-            stdout: Buffer.from('1700000000\tAlice\n1690000000\tBob\n1680000000\tAlice\n'),
+            stdout: Buffer.from(
+                '1700000000\tAlice\talice@users.noreply.github.com\n1690000000\tBob\tbob@example.com\n1680000000\tAlice\talice@example.com\n',
+            ),
         } as any);
 
         const result = require('./git').fileInfo(file, dir);
         expect(result).toEqual({
             lastUpdatedTime: 1700000000000,
-            contributors: ['Alice', 'Bob'],
+            contributors: [
+                { name: 'Alice', email: 'alice@users.noreply.github.com', login: 'alice' },
+                { name: 'Bob', email: 'bob@example.com' },
+            ],
         });
     });
 
@@ -95,12 +100,12 @@ describe('git.fileInfo', () => {
 
         expect(spawnSpy).toHaveBeenCalledWith(
             'git',
-            ['log', '--pretty=format:%at%x09%an', '--', ':(literal)docs/guide/intro.md'],
+            ['log', '--pretty=format:%at%x09%an%x09%ae', '--', ':(literal)docs/guide/intro.md'],
             jasmine.objectContaining({ cwd: dir, stdio: 'pipe' }),
         );
         expect(result).toEqual({
             lastUpdatedTime: 1700000000000,
-            contributors: ['Alice'],
+            contributors: [{ name: 'Alice' }],
         });
     });
 
@@ -137,7 +142,7 @@ describe('git.fileInfo', () => {
 
             const result = require('./git').fileInfo(file, dir);
             expect(result.lastUpdatedTime).toEqual(jasmine.any(Number));
-            expect(result.contributors).toEqual(['Docgeni Tester']);
+            expect(result.contributors).toEqual([{ name: 'Docgeni Tester', email: 'tester@example.com' }]);
         } finally {
             fs.rmSync(dir, { recursive: true, force: true });
         }
@@ -169,7 +174,7 @@ describe('git.fileInfo', () => {
 
             const result = require('./git').fileInfo(literalFile, dir);
             expect(result.lastUpdatedTime).toEqual(jasmine.any(Number));
-            expect(result.contributors).toEqual(['Literal Author']);
+            expect(result.contributors).toEqual([{ name: 'Literal Author', email: 'tester@example.com' }]);
         } finally {
             fs.rmSync(dir, { recursive: true, force: true });
         }

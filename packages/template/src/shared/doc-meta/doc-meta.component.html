@@ -1,8 +1,12 @@
 @if (contributors().length) {
   <div class="dg-contributor-avatar-list">
-    @for (item of contributors() | slice: 0 : 3; track item; let i = $index) {
-      <div class="dg-contributor-avatar" [title]="item">
-        <span>{{ item.slice(0, 1).toUpperCase() }}</span>
+    @for (item of contributors() | slice: 0 : 3; track item.name; let i = $index) {
+      <div class="dg-contributor-avatar" [title]="item.name">
+        @if (avatarUrl(item); as avatar) {
+          <img [src]="avatar" [alt]="item.name" (error)="markAvatarFailed(item)" />
+        } @else {
+          <span>{{ item.name.slice(0, 1).toUpperCase() }}</span>
+        }
       </div>
     }
     @if ((contributors() | slice: 3).length) {

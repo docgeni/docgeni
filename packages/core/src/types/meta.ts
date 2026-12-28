@@ -1,4 +1,4 @@
-import { DocItemToc, HeadingLink, HomeDocMeta } from '../interfaces';
+import { DocContributor, DocItemToc, HeadingLink, HomeDocMeta } from '../interfaces';
 
 export interface ComponentDocMeta {
     title?: string;
@@ -11,7 +11,7 @@ export interface ComponentDocMeta {
     hidden?: boolean;
     label?: string;
     lastUpdatedTime?: number;
-    contributors?: string[];
+    contributors?: DocContributor[];
     toc?: DocItemToc;
 }
 

@@ -1,4 +1,28 @@
-import { createEditLink } from './utils';
+import { createDocContributors, createEditLink } from './utils';
+
+describe('#utils createDocContributors', () => {
+    it('should omit contributors when repoUrl is empty', () => {
+        expect(createDocContributors(undefined, [{ name: 'Alice', login: 'alice' }])).toBeUndefined();
+    });
+
+    it('should attach GitHub avatar urls from login or a login-like author name', () => {
+        expect(
+            createDocContributors('https://github.com/docgeni/docgeni', [
+                { name: 'Alice Chen', login: 'alice' },
+                { name: 'Bob' },
+                { name: 'Carol Zhang' },
+            ]),
+        ).toEqual([
+            { name: 'Alice Chen', avatarUrl: 'https://github.com/alice.png' },
+            { name: 'Bob', avatarUrl: 'https://github.com/Bob.png' },
+            { name: 'Carol Zhang' },
+        ]);
+    });
+
+    it('should keep contributor names without GitHub avatars for non-GitHub repositories', () => {
+        expect(createDocContributors('https://gitlab.com/group/project', [{ name: 'Alice', login: 'alice' }])).toEqual([{ name: 'Alice' }]);
+    });
+});
 
 describe('#utils createEditLink', () => {
     it('should create GitHub edit link from repoUrl and originPath', () => {

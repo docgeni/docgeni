@@ -191,7 +191,7 @@
     },
     "repoUrl": {
       "type": "string",
-      "description": "Repo url"
+      "description": "Repository URL. Contributors and the edit-this-page link are shown only when this is set"
     },
     "editBranch": {
       "type": "string",

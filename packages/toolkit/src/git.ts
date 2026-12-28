@@ -23,10 +23,26 @@ export function contributors(filePath: string | string[]): string[] {
         : [];
 }
 
+export interface GitContributor {
+    /** Git author name */
+    name: string;
+    /** Git author email, used at build time to resolve a GitHub login */
+    email?: string;
+    /** GitHub login resolved from a noreply commit email, when available */
+    login?: string;
+}
+
 export interface GitFileInfo {
     /** Last commit timestamp of the file in milliseconds */
     lastUpdatedTime?: number;
-    contributors?: string[];
+    contributors?: GitContributor[];
+}
+
+const GITHUB_NOREPLY_EMAIL = /^(?:\d+\+)?([^@]+)@users\.noreply\.github\.com$/i;
+
+export function githubLoginFromEmail(email: string | undefined): string | undefined {
+    const match = email ? GITHUB_NOREPLY_EMAIL.exec(email.trim()) : null;
+    return match?.[1];
 }
 
 /**
@@ -43,7 +59,7 @@ export function fileInfo(filePath: string, cwd?: string): GitFileInfo {
     // `:(literal)` disables glob matching for file names containing `[`, `*` or `?`.
     const pathspec = `:(literal)${path.relative(baseDir, target).replace(/\\/g, '/')}`;
     try {
-        const result = shell.spawnSync('git', ['log', '--pretty=format:%at%x09%an', '--', pathspec], {
+        const result = shell.spawnSync('git', ['log', '--pretty=format:%at%x09%an%x09%ae', '--', pathspec], {
             cwd,
             stdio: 'pipe',
         });
@@ -56,16 +72,33 @@ export function fileInfo(filePath: string, cwd?: string): GitFileInfo {
             return {};
         }
         let lastUpdatedTime: number | undefined;
-        const contributors: string[] = [];
+        const contributors: GitContributor[] = [];
         for (const line of lines) {
-            const [timestamp, ...authorParts] = line.split('\t');
+            const [timestamp, name = '', email = ''] = line.split('\t');
             const parsedTimestamp = parseInt(timestamp, 10);
             if (lastUpdatedTime === undefined && !Number.isNaN(parsedTimestamp)) {
                 lastUpdatedTime = parsedTimestamp * 1000;
             }
-            const author = authorParts.join('\t').trim();
-            if (author && !contributors.includes(author)) {
-                contributors.push(author);
+            const author = name.trim();
+            if (!author) {
+                continue;
+            }
+            const authorEmail = email.trim();
+            const login = githubLoginFromEmail(authorEmail);
+            const existing = contributors.find((item) => item.name === author);
+            if (!existing) {
+                contributors.push({
+                    name: author,
+                    ...(authorEmail ? { email: authorEmail } : {}),
+                    ...(login ? { login } : {}),
+                });
+            } else {
+                if (!existing.email && authorEmail) {
+                    existing.email = authorEmail;
+                }
+                if (!existing.login && login) {
+                    existing.login = login;
+                }
             }
         }
         return {

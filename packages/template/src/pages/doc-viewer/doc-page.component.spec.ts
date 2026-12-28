@@ -370,7 +370,12 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
             title: 'Intro Title',
             originPath: 'docs/guides/intro.md',
             lastUpdatedTime: new Date(2026, 0, 2).getTime(),
-            contributors: ['Alice', 'Bob', 'Carol', 'Dave'],
+            contributors: [
+                { name: 'Alice', avatarUrl: 'https://github.com/alice.png' },
+                { name: 'Bob', avatarUrl: 'https://github.com/bob.png' },
+                { name: 'Carol', avatarUrl: 'https://github.com/carol.png' },
+                { name: 'Dave', avatarUrl: 'https://github.com/dave.png' },
+            ],
             editLink: 'https://github.com/docgeni/docgeni/edit/master/docs/guides/intro.md',
         } as NavigationItem);
         fixture.detectChanges();
@@ -379,6 +384,7 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
         const meta = root.querySelector('dg-doc-meta') as HTMLElement;
         expect(meta.classList.contains('dg-d-none')).toBe(false);
         expect(root.querySelectorAll('.dg-contributor-avatar').length).toEqual(4);
+        expect(root.querySelector('.dg-contributor-avatar img')?.getAttribute('src')).toEqual('https://github.com/alice.png');
         expect(root.querySelector('.dg-contributor-other')?.textContent?.trim()).toEqual('1');
         expect(root.querySelector('.dg-contribution-last-time')?.textContent).toContain('2026/01/02');
         expect(root.querySelector('.dg-edit-link')?.getAttribute('href')).toEqual(

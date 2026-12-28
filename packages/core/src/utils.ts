@@ -71,6 +71,25 @@ export function getSummaryStr(...details: [string]): string {
         .join(' ');
 }
 
+const GITHUB_LOGIN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
+
+export function createDocContributors(
+    repoUrl: string | undefined,
+    contributors: Array<{ name: string; login?: string }> | undefined,
+): Array<{ name: string; avatarUrl?: string }> | undefined {
+    if (!repoUrl || !contributors?.length) {
+        return undefined;
+    }
+    const githubRepo = /github\.com/i.test(repoUrl);
+    return contributors.map((contributor) => {
+        const login = contributor.login || (githubRepo && GITHUB_LOGIN.test(contributor.name) ? contributor.name : undefined);
+        return {
+            name: contributor.name,
+            ...(githubRepo && login ? { avatarUrl: `https://github.com/${login}.png` } : {}),
+        };
+    });
+}
+
 export function createEditLink(repoUrl: string | undefined, originPath: string | undefined, branch = 'master'): string | undefined {
     if (!repoUrl || !originPath) {
         return undefined;

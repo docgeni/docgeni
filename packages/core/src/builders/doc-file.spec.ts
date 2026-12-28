@@ -143,7 +143,7 @@ describe('DocSourceFile', () => {
         await docgeniHost.writeFile(fileAbsPath, `content`);
         const fileInfoSpy = spyOn(toolkit.git, 'fileInfo').and.returnValue({
             lastUpdatedTime: 1700000000000,
-            contributors: ['Alice'],
+            contributors: [{ name: 'Alice' }],
         });
         const docSourceFile = new DocSourceFile(
             {
@@ -157,7 +157,7 @@ describe('DocSourceFile', () => {
         await docSourceFile.build();
         expect(fileInfoSpy).toHaveBeenCalledWith('docs/getting-started.md', `D:\\root\\test`);
         expect(docSourceFile.lastUpdatedTime).toEqual(1700000000000);
-        expect(docSourceFile.contributors).toEqual(['Alice']);
+        expect(docSourceFile.contributors).toEqual([{ name: 'Alice' }]);
     });
 
     it('should rewrite file content', async () => {

@@ -2,6 +2,12 @@ import { HeadingLink } from './toc';
 
 export type DocItemToc = 'menu' | 'content' | 'hidden' | false;
 
+export interface DocContributor {
+    name: string;
+    /** GitHub avatar URL, present when the repository is on GitHub and a login can be resolved */
+    avatarUrl?: string;
+}
+
 export interface DocItem {
     id: string;
     title: string;
@@ -13,8 +19,8 @@ export interface DocItem {
     originPath?: string;
     /** Last commit timestamp (milliseconds) of the source file, resolved from local Git history at build time */
     lastUpdatedTime?: number;
-    /** Contributor names of the source file, resolved from local Git history at build time */
-    contributors?: string[];
+    /** Contributors of the source file, resolved from local Git history at build time */
+    contributors?: DocContributor[];
     /** Edit link of the source file, generated from repoUrl and originPath */
     editLink?: string;
     content?: string;

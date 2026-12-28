@@ -2,7 +2,8 @@ import { toolkit } from '@docgeni/toolkit';
 import { DocgeniContext } from '../../docgeni.interface';
 import { ComponentDocItem, DocItem, HomeDocMeta, Locale, NavigationItem } from '../../interfaces';
 import { isHomepageConfigured } from '../../theme-config';
-import { ascendingSortByOrder, createEditLink, DOCS_ENTRY_FILE_NAMES, getDocTitle, isEntryDoc } from '../../utils';
+import { resolveGithubContributorLogins } from '../../github-contributor-login';
+import { ascendingSortByOrder, createDocContributors, createEditLink, DOCS_ENTRY_FILE_NAMES, getDocTitle, isEntryDoc } from '../../utils';
 import { DocSourceFile } from '../doc-file';
 import { ConfigNavsPreparer } from './config-navs-preparer';
 import { mergeDocsNavs } from './docs-nav-merger';
@@ -90,6 +91,9 @@ export class NavsBuilder {
     public async build() {
         this.ensureConfigNavsPrepared();
         this.navigationArtifact = {};
+        for (const doc of this.docgeni.docsBuilder?.getDocs() || []) {
+            await resolveGithubContributorLogins(this.config.repoUrl, doc.contributors);
+        }
 
         const localeKeys = this.config.locales.map((locale) => locale.key);
 
@@ -229,8 +233,9 @@ export class NavsBuilder {
         if (docFile.lastUpdatedTime !== undefined) {
             docItem.lastUpdatedTime = docFile.lastUpdatedTime;
         }
-        if (docFile.contributors?.length) {
-            docItem.contributors = docFile.contributors;
+        const contributors = createDocContributors(this.docgeni.config.repoUrl, docFile.contributors);
+        if (contributors?.length) {
+            docItem.contributors = contributors;
         }
         const editLink = createEditLink(this.docgeni.config.repoUrl, docFile.relative, this.docgeni.config.editBranch);
         if (editLink) {

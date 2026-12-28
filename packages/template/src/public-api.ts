@@ -67,7 +67,15 @@ export {
     type HomeDocMeta,
     type ResolvedDocgeniThemeConfig,
 } from './interfaces/config';
-export type { CategoryItem, ChannelItem, ComponentDocItem, DocItem, DocItemToc, NavigationItem } from './interfaces/navigation-item';
+export type {
+    CategoryItem,
+    ChannelItem,
+    ComponentDocItem,
+    DocContributor,
+    DocItem,
+    DocItemToc,
+    NavigationItem,
+} from './interfaces/navigation-item';
 export type { HeadingLink } from './interfaces/toc';
 export type { Locale } from './interfaces/locale';
 export type { DocgeniLibrary } from './interfaces/library';

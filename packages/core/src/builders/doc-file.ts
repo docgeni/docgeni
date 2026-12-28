@@ -1,4 +1,4 @@
-import { toolkit, fs } from '@docgeni/toolkit';
+import { toolkit, fs, git } from '@docgeni/toolkit';
 import path from 'path';
 import { DocMeta } from '../types';
 import { DocType } from '../enums';
@@ -29,8 +29,8 @@ export class DocSourceFile<TMeta extends DocMeta = DocMeta> {
     public headings: HeadingLink[] = [];
     /** Last commit timestamp (milliseconds) of the source file from local Git history */
     public lastUpdatedTime?: number;
-    /** Contributor names of the source file from local Git history */
-    public contributors?: string[];
+    /** Contributors of the source file from local Git history */
+    public contributors?: git.GitContributor[];
     /**
      * @example "docs/guide/getting-started.md" when base is cwd and path=/../docs/guide/getting-started.md
      */
