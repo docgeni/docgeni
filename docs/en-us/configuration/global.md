@@ -325,10 +325,12 @@ The default locale, such as `zh-cn` or `en-us`.
 
 ## locales
 
-- Type: `Array<{key: string, name: string}>`
+- Type: `Array<{key: string, name: string, title?: string, description?: string, titleTemplate?: string | false, themeConfig?: DocgeniThemeConfig}>`
 - Default: `[]`
 
 The list of supported locales. If you do not need multiple languages, leave this empty and only content for `defaultLocale` will be generated.
+
+Each locale entry can override site-level `title`, `description`, `titleTemplate`, and `themeConfig` for that locale; omitted fields fall back to the root config. See [Internationalization](/en-us/guides/basic/i18n#locale-level-site-config) for details.
 
 ## navs
 
@@ -398,6 +400,12 @@ module.exports = {
 - Default: `null`
 
 When enabled, `sitemap.xml` is generated during the build. `host` specifies the domain prefix for generated URLs.
+
+URL rules:
+
+- Each document produces one canonical URL. The default locale has no language prefix and other locales use `/{locale}/`; default locale URLs are no longer duplicated with a prefix;
+- Includes the `baseHref` prefix and the homepage root path (with a trailing `/`), and URL-encodes path segments;
+- Duplicate URLs are removed, and generated URLs match each page's canonical link.
 
 ## algolia <label>2.0+</label>
 

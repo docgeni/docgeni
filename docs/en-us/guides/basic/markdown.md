@@ -103,6 +103,50 @@ console.log(greeting);
 
 The block shows a language label and copy button. Supported languages depend on your [Prism](https://prismjs.com/) setup.
 
+## Line highlighting
+
+Add `{...}` after the language on a fenced code block to highlight lines (1-based). Single lines, comma-separated lines, and ranges are supported:
+
+````markdown
+```typescript{1,3-4}
+const first = 1;
+const second = 2;
+const third = 3;
+const fourth = 4;
+```
+````
+
+Rendered:
+
+```typescript{1,3-4}
+const first = 1;
+const second = 2;
+const third = 3;
+const fourth = 4;
+```
+
+You can also add marker comments to individual lines. Markers are removed from the rendered code:
+
+| Marker | Effect |
+| --- | --- |
+| `// [!code highlight]` | Highlight the line |
+| `// [!code focus]` | Focus the line and dim the others |
+| `// [!code warning]` | Render the line as a warning |
+| `// [!code error]` | Render the line as an error |
+| `// [!code --]` | Mark the line as removed |
+| `// [!code ++]` | Mark the line as added |
+
+```typescript
+const highlighted = 1; // [!code highlight]
+const focused = 2; // [!code focus]
+const warning = 3; // [!code warning]
+const error = 4; // [!code error]
+const removed = 5; // [!code --]
+const added = 6; // [!code ++]
+```
+
+Markers work with common comment styles such as `#`, `/* ... */`, and `<!-- ... -->`. Range syntax and line markers can be combined, and also work inside `code-group` blocks.
+
 ## Code group <label>3.0.0+</label>
 
 Wrap multiple fenced blocks in a `code-group` container. Add `[Tab label]` after the language on each fence:
@@ -142,6 +186,59 @@ pnpm add -D @docgeni/cli
 :::
 
 Internally this becomes `<tabs mode="code-group">`, same as [built-in components](/en-us/guides/basic/built-in-components).
+
+## Containers
+
+Use `:::` containers to add callouts and collapsible blocks. Content supports standard Markdown:
+
+```markdown
+::: tip
+This is a tip.
+:::
+
+::: info [Custom title]
+A custom title can be added after the type.
+:::
+
+::: warning
+Pay attention to this risk.
+:::
+
+::: danger
+Dangerous operation.
+:::
+
+::: details Show more
+Collapsed details by default.
+:::
+```
+
+Rendered:
+
+::: tip
+This is a tip.
+:::
+
+::: info [Custom title]
+A custom title can be added after the type.
+:::
+
+::: warning
+Pay attention to this risk.
+:::
+
+::: danger
+Dangerous operation.
+:::
+
+::: details Show more
+Collapsed details by default.
+:::
+
+- `tip`, `info`, `warning`, and `danger` render as callouts using the built-in `alert` component (`tip` uses the success/tip style);
+- `details` renders as a collapsible `<details>` block;
+- Titles can be written as `[Custom title]` or directly after the type; omit the title for the default style;
+- For nested containers, use a longer colon fence for the outer container (for example `::::` outside and `:::` inside).
 
 ## Embed
 

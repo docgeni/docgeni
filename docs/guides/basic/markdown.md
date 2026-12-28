@@ -111,6 +111,50 @@ console.log(greeting);
 
 代码块右上角会显示语言标签与复制按钮。支持的语言取决于 [Prism](https://prismjs.com/) 主题配置。
 
+## 代码行高亮
+
+在围栏代码块的语言后使用 `{...}` 指定要高亮的行号（从 1 开始），支持单行、逗号分隔和范围：
+
+````markdown
+```typescript{1,3-4}
+const first = 1;
+const second = 2;
+const third = 3;
+const fourth = 4;
+```
+````
+
+渲染效果：
+
+```typescript{1,3-4}
+const first = 1;
+const second = 2;
+const third = 3;
+const fourth = 4;
+```
+
+也可以在代码行尾添加标记注释，标记会在渲染时从代码中移除：
+
+| 标记 | 效果 |
+| --- | --- |
+| `// [!code highlight]` | 高亮该行 |
+| `// [!code focus]` | 聚焦该行，其余行弱化 |
+| `// [!code warning]` | 警告样式该行 |
+| `// [!code error]` | 错误样式该行 |
+| `// [!code --]` | 标记为删除行 |
+| `// [!code ++]` | 标记为新增行 |
+
+```typescript
+const highlighted = 1; // [!code highlight]
+const focused = 2; // [!code focus]
+const warning = 3; // [!code warning]
+const error = 4; // [!code error]
+const removed = 5; // [!code --]
+const added = 6; // [!code ++]
+```
+
+标记注释同样支持 `#`、`/* ... */`、`<!-- ... -->` 等常见注释写法。`{...}` 行号与标记注释可以同时使用，也可以用于 `code-group` 内的代码块。
+
 ## 代码组（code-group）<label>3.0.0+</label>
 
 需要将多段代码以 Tab 形式分组展示时，可使用 `code-group` 容器。语法为用 `::: code-group` 包裹多个围栏代码块，在语言标识后用 `[标签名]` 指定 Tab 标题：
@@ -150,6 +194,59 @@ pnpm add -D @docgeni/cli
 :::
 
 `code-group` 在内部会渲染为 `mode="code-group"` 的 Tabs 组件，与 [内置组件](/guides/basic/built-in-components) 中的 `<tabs mode="code-group">` 效果一致。
+
+## 容器语法
+
+使用 `:::` 容器语法可以快速书写提示块，内容支持标准 Markdown：
+
+```markdown
+::: tip
+这是一个提示。
+:::
+
+::: info [自定义标题]
+支持在类型后添加标题。
+:::
+
+::: warning
+注意操作风险。
+:::
+
+::: danger
+危险操作警告。
+:::
+
+::: details 展开查看
+默认折叠的详细内容。
+:::
+```
+
+渲染效果：
+
+::: tip
+这是一个提示。
+:::
+
+::: info [自定义标题]
+支持在类型后添加标题。
+:::
+
+::: warning
+注意操作风险。
+:::
+
+::: danger
+危险操作警告。
+:::
+
+::: details 展开查看
+默认折叠的详细内容。
+:::
+
+- `tip`、`info`、`warning`、`danger` 会渲染为对应样式的提示框（对应内置 `alert` 组件），`tip` 使用成功/提示样式；
+- `details` 渲染为可折叠的 `<details>` 区块；
+- 标题既可以使用 `[自定义标题]`，也可以直接写在类型后；省略标题时使用默认样式；
+- 嵌套容器时，外层使用更长的冒号围栏（例如外层 `::::`、内层 `:::`）。
 
 ## Embed 内嵌文件
 
