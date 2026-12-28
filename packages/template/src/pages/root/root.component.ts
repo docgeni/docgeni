@@ -79,6 +79,3 @@ export class Root {
         });
     }
 }
-
-/** @deprecated Use `Root` instead. */
-export { Root as RootComponent };

@@ -6,7 +6,7 @@
 export { DocgeniTemplateModule } from './module';
 export { DOCGENI_INITIALIZER_PROVIDERS } from './initializer';
 export { CONFIG_TOKEN } from './services/global-context';
-export { Layout, Root, RootComponent } from './pages/root/root.component';
+export { Layout, Root } from './pages/root/root.component';
 
 // Built-in Components Extensibility
 export { DocgeniBuiltInComponent, type BuiltInComponentDef } from './built-in/built-in-component';
