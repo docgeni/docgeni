@@ -115,14 +115,15 @@ describe('DocSourceFile', () => {
     });
 
     it('should build file success', async () => {
+        const fileAbsPath = `${root}docs/getting-started.md`;
         await docgeniHost.writeFile(
-            'docs/getting-started.md',
+            fileAbsPath,
             `---${EOL}title: Title FrontMatter${EOL}order: 10${EOL}path: /custom/path${EOL}---${EOL}getting-started content`,
         );
         const docSourceFile = new DocSourceFile(
             {
                 cwd: root,
-                path: 'docs/getting-started.md',
+                path: fileAbsPath,
                 base: root,
                 locale: 'zh-cn',
             },
@@ -137,15 +138,38 @@ describe('DocSourceFile', () => {
         });
     });
 
+    it('should pass relative path and cwd to toolkit.git.fileInfo', async () => {
+        const fileAbsPath = normalize(`D:\\root\\test\\docs\\getting-started.md`);
+        await docgeniHost.writeFile(fileAbsPath, `content`);
+        const fileInfoSpy = spyOn(toolkit.git, 'fileInfo').and.returnValue({
+            lastUpdatedTime: 1700000000000,
+            contributors: ['Alice'],
+        });
+        const docSourceFile = new DocSourceFile(
+            {
+                cwd: `D:\\root\\test`,
+                path: fileAbsPath,
+                base: `D:\\root\\test`,
+                locale: 'zh-cn',
+            },
+            docgeniHost,
+        );
+        await docSourceFile.build();
+        expect(fileInfoSpy).toHaveBeenCalledWith('docs/getting-started.md', `D:\\root\\test`);
+        expect(docSourceFile.lastUpdatedTime).toEqual(1700000000000);
+        expect(docSourceFile.contributors).toEqual(['Alice']);
+    });
+
     it('should rewrite file content', async () => {
+        const fileAbsPath = `${root}docs/getting-started.md`;
         await docgeniHost.writeFile(
-            'docs/getting-started.md',
+            fileAbsPath,
             `---${EOL}title: Title FrontMatter${EOL}order: 10${EOL}path: /custom/path${EOL}---${EOL}getting-started content`,
         );
         const docSourceFile = new DocSourceFile(
             {
                 cwd: root,
-                path: 'docs/getting-started.md',
+                path: fileAbsPath,
                 base: root,
                 locale: 'zh-cn',
             },
