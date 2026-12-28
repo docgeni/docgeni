@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ExampleLoader, ExampleLoadResult } from '@docgeni/template';
+import { ExampleLoader, ExampleLoadResult, LiveExample } from '@docgeni/template';
 import { EXAMPLE_COMPONENTS } from './component-examples';
 
 @Injectable()
@@ -11,8 +11,11 @@ export class LibExampleLoader extends ExampleLoader {
        return import('./components/alib/button/index');
     }
 
+    override getExample(exampleKey: string): LiveExample | undefined {
+        return (EXAMPLE_COMPONENTS as Record<string, LiveExample>)[exampleKey];
+    }
     load(exampleKey: string): Promise<ExampleLoadResult> {
-        const example = (EXAMPLE_COMPONENTS as Record<string, any>)[exampleKey];
+        const example = this.getExample(exampleKey)!;
         return new Promise(resolve => {
             (this as any)[example.module.importSpecifier]().then((result: any) => {
                 resolve({

@@ -48,6 +48,12 @@ describe('#example-viewer', () => {
         },
     };
 
+    const mockExampleLoader = {
+        enableIvy: true,
+        getExample: vi.fn(),
+        load: vi.fn(),
+    };
+
     const createComponent = createComponentFactory({
         component: ExampleViewer,
         providers: [
@@ -59,10 +65,7 @@ describe('#example-viewer', () => {
             },
             {
                 provide: ExampleLoader,
-                useValue: {
-                    enableIvy: true,
-                    load: vi.fn().mockResolvedValue(mockExampleResult),
-                },
+                useValue: mockExampleLoader,
             },
             {
                 provide: StackblitzExampleService,
@@ -73,6 +76,36 @@ describe('#example-viewer', () => {
             provideHttpClient(withXhr(), withInterceptorsFromDi()),
             provideHttpClientTesting(),
         ],
+    });
+
+    beforeEach(() => {
+        mockExampleLoader.getExample.mockReset();
+        mockExampleLoader.load.mockReset().mockResolvedValue(mockExampleResult);
+    });
+
+    it('should render title and source from synchronous metadata before module loads', async () => {
+        mockExampleLoader.getExample.mockReturnValue(mockExampleResult.example);
+        mockExampleLoader.load.mockReturnValue(new Promise<ExampleLoadResult>(() => undefined));
+        spectator = createComponent({
+            props: {
+                name: 'demo-basic-example',
+            },
+        });
+        const httpTestingController = spectator.inject(HttpTestingController);
+
+        await Promise.resolve();
+        spectator.detectChanges();
+
+        expect(spectator.query('.dg-example-viewer-header .title')?.textContent?.trim()).toEqual('Basic Example');
+        const tabLinks = spectator.queryAll<HTMLAnchorElement>('.dg-tab-link');
+        expect(tabLinks.map((el) => el.textContent?.trim())).toEqual(['HTML', 'TS']);
+
+        const htmlReq = httpTestingController.expectOne('assets/content/examples-highlighted/alib/button/basic/basic-component-html.html');
+        htmlReq.flush('<span class="token tag">&lt;my-btn&gt;</span>Prerendered<span class="token tag">&lt;/my-btn&gt;</span>');
+        spectator.detectChanges();
+
+        expect(spectator.query('.dg-source-code-content')?.innerHTML).toContain('Prerendered');
+        httpTestingController.verify();
     });
 
     it('should copy active tab source code from both toolbar and source code copy buttons', async () => {
