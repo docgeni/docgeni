@@ -40,7 +40,8 @@ export function fileInfo(filePath: string, cwd?: string): GitFileInfo {
         return {};
     }
     // Git pathspecs use forward slashes; pass a path relative to cwd so it works on Windows too.
-    const pathspec = path.relative(baseDir, target).replace(/\\/g, '/');
+    // `:(literal)` disables glob matching for file names containing `[`, `*` or `?`.
+    const pathspec = `:(literal)${path.relative(baseDir, target).replace(/\\/g, '/')}`;
     try {
         const result = shell.spawnSync('git', ['log', '--pretty=format:%at%x09%an', '--', pathspec], {
             cwd,

@@ -95,7 +95,7 @@ describe('git.fileInfo', () => {
 
         expect(spawnSpy).toHaveBeenCalledWith(
             'git',
-            ['log', '--pretty=format:%at%x09%an', '--', 'docs/guide/intro.md'],
+            ['log', '--pretty=format:%at%x09%an', '--', ':(literal)docs/guide/intro.md'],
             jasmine.objectContaining({ cwd: dir, stdio: 'pipe' }),
         );
         expect(result).toEqual({
@@ -138,6 +138,38 @@ describe('git.fileInfo', () => {
             const result = require('./git').fileInfo(file, dir);
             expect(result.lastUpdatedTime).toEqual(jasmine.any(Number));
             expect(result.contributors).toEqual(['Docgeni Tester']);
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it('should read a file whose name contains glob characters literally', () => {
+        if (shell.spawnSync('git', ['--version'], { stdio: 'pipe' }).status !== 0) {
+            pending('git is not available');
+            return;
+        }
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'docgeni-git-glob-'));
+        try {
+            const literalFile = path.join(dir, 'docs', 'guide[1].md');
+            const globFile = path.join(dir, 'docs', 'guide1.md');
+            fs.mkdirSync(path.dirname(literalFile), { recursive: true });
+            fs.writeFileSync(literalFile, 'literal');
+            const runGit = (args: string[], author: string) =>
+                shell.spawnSync(
+                    'git',
+                    ['-c', `user.name=${author}`, '-c', 'user.email=tester@example.com', '-c', 'commit.gpgsign=false', ...args],
+                    { cwd: dir, stdio: 'pipe' },
+                );
+            expect(shell.spawnSync('git', ['init', '-q'], { cwd: dir, stdio: 'pipe' }).status).toBe(0);
+            expect(runGit(['add', '--', ':(literal)docs/guide[1].md'], 'Literal Author').status).toBe(0);
+            expect(runGit(['commit', '-q', '-m', 'docs: add literal file'], 'Literal Author').status).toBe(0);
+            fs.writeFileSync(globFile, 'glob');
+            expect(runGit(['add', '--all'], 'Glob Author').status).toBe(0);
+            expect(runGit(['commit', '-q', '-m', 'docs: add glob file'], 'Glob Author').status).toBe(0);
+
+            const result = require('./git').fileInfo(literalFile, dir);
+            expect(result.lastUpdatedTime).toEqual(jasmine.any(Number));
+            expect(result.contributors).toEqual(['Literal Author']);
         } finally {
             fs.rmSync(dir, { recursive: true, force: true });
         }
