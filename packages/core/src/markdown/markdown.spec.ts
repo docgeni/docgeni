@@ -189,3 +189,84 @@ order: 1
         });
     });
 });
+
+describe('markdown embed snippets', () => {
+    beforeAll(() => {
+        Markdown.initializeConfig();
+    });
+
+    it('should embed source file as highlighted code and support full source embed', async () => {
+        const fixture = await loadFixture('markdown-embed-snippets');
+        const output = await Markdown.toHTML(`<embed src="./snippet.ts#demo"></embed>`, {
+            absFilePath: fixture.getSrcPath('source-embed.md'),
+        });
+        expect(output).toContain('<div embed src="./snippet.ts"><pre class="language-typescript">');
+        expect(output).toContain('demo');
+        expect(output).not.toContain('other');
+        expect(output).not.toContain('outside');
+        expect(output).not.toContain('#region');
+    });
+
+    it('should embed only content inside source region and strip region markers', async () => {
+        const fixture = await loadFixture('markdown-embed-snippets');
+        const output = await Markdown.toHTML(`<embed src="./nested.ts#outer"></embed>`, {
+            absFilePath: fixture.getSrcPath('source-embed.md'),
+        });
+        expect(output).toContain('outer');
+        expect(output).toContain('inner');
+        expect(output).toContain('outerEnd');
+        expect(output).not.toContain('outside');
+        expect(output).not.toContain('#region');
+        expect(output).not.toContain('#endregion');
+    });
+
+    it('should embed source line range as highlighted code', async () => {
+        const fixture = await loadFixture('markdown-embed-snippets');
+        const output = await Markdown.toHTML(`<embed src="./snippet.ts#L2"></embed>`, {
+            absFilePath: fixture.getSrcPath('source-embed.md'),
+        });
+        expect(output).toContain('language-typescript');
+        expect(output).toContain('demo');
+        expect(output).not.toContain('other');
+        expect(output).not.toContain('outside');
+        expect(output).not.toContain('#region');
+    });
+
+    it('should embed markdown by heading including child headings', async () => {
+        const fixture = await loadFixture('markdown-embed-snippets');
+        const output = await Markdown.toHTML(`<embed src="./guide.md#install"></embed>`, {
+            absFilePath: fixture.getSrcPath('source-embed.md'),
+        });
+        expect(output).toContain('Install body.');
+        expect(output).toContain('Prereq body.');
+        expect(output).toContain('id="install"');
+        expect(output).not.toContain('Usage body.');
+        expect(output).not.toContain('Duplicate heading body.');
+        expect(output).not.toContain('title: Guide');
+    });
+
+    it('should embed markdown by region marker and title matching', async () => {
+        const fixture = await loadFixture('markdown-embed-snippets');
+        const output = await Markdown.toHTML(
+            `<embed src="./guide.md#tips"></embed><embed src="./guide.md#region:tips"></embed><embed src="./guide.md#Install"></embed>`,
+            { absFilePath: fixture.getSrcPath('source-embed.md') },
+        );
+        expect(output).toContain('Tips region body.');
+        expect(output).toContain('Install body.');
+        expect(output).not.toContain('Usage body.');
+        expect(output).not.toContain('#region');
+    });
+
+    it('should resolve explicit heading, duplicate heading and report missing fragments', async () => {
+        const fixture = await loadFixture('markdown-embed-snippets');
+        const output = await Markdown.toHTML(
+            `<embed src="./guide.md#heading:Usage"></embed><embed src="./guide.md#install-1"></embed><embed src="./guide.md#missing"></embed><embed src="./snippet.ts#missing"></embed><embed src="./nested.ts#heading:outer"></embed>`,
+            { absFilePath: fixture.getSrcPath('source-embed.md') },
+        );
+        expect(output).toContain('Duplicate heading body.');
+        expect(output).toContain('Usage body.');
+        expect(output).toContain(`can't resolve fragment missing in ./guide.md`);
+        expect(output).toContain(`<div embed src="./snippet.ts">can't resolve region missing in ./snippet.ts</div>`);
+        expect(output).toContain(`heading selection is only supported for Markdown files`);
+    });
+});
