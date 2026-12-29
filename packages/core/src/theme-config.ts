@@ -6,12 +6,16 @@ import {
     DocgeniThemeConfig,
     DocgeniThemeNavbarConfig,
     DocgeniThemeNavbarObjectConfig,
+    DocgeniTocLevels,
     DocItemToc,
     HomeDocMeta,
     ResolvedDocgeniThemeConfig,
 } from './interfaces';
 
 const TOC_VALUES: DocItemToc[] = ['content', 'menu', 'hidden', false];
+const TOC_MIN_LEVEL = 1;
+const TOC_MAX_LEVEL = 6;
+export const DEFAULT_TOC_LEVELS: DocgeniTocLevels = [1, 4];
 const SEARCH_PROVIDER_VALUES: DocgeniSearchProvider[] = ['local', 'algolia'];
 
 export interface NormalizeThemeConfigOptions {
@@ -84,6 +88,7 @@ export function normalizeThemeConfig(config: DocgeniConfig, options: NormalizeTh
                 ? defaultNavbar.actions
                 : fallbackNavbar;
     const toc = (config.themeConfig?.toc ?? config.toc ?? themeDefaults?.toc ?? 'content') as DocItemToc;
+    const tocLevels = config.themeConfig?.tocLevels ?? config.tocLevels ?? themeDefaults?.tocLevels;
     const footer = config.themeConfig?.footer ?? config.footer ?? themeDefaults?.footer;
     const hasAlgolia = !!(config.algolia && config.algolia.apiKey && config.algolia.indexName);
     const search = {
@@ -95,13 +100,17 @@ export function normalizeThemeConfig(config: DocgeniConfig, options: NormalizeTh
                   : false,
         provider: config.themeConfig?.search?.provider ?? themeDefaults?.search?.provider ?? (hasAlgolia ? 'algolia' : 'local'),
     };
-    return {
+    const resolved: ResolvedDocgeniThemeConfig = {
         layout,
         navbar: { nav, actions },
         toc,
         footer,
         search,
     };
+    if (tocLevels !== undefined) {
+        resolved.tocLevels = tocLevels;
+    }
+    return resolved;
 }
 
 export function isDocgeniLayout(value: unknown): value is DocgeniLayout {
@@ -114,4 +123,22 @@ export function isDocItemToc(value: unknown): value is DocItemToc {
 
 export function isDocgeniSearchProvider(value: unknown): value is DocgeniSearchProvider {
     return SEARCH_PROVIDER_VALUES.includes(value as DocgeniSearchProvider);
+}
+
+export function isDocgeniTocLevels(value: unknown): value is DocgeniTocLevels {
+    if (!Array.isArray(value) || value.length !== 2) {
+        return false;
+    }
+    const [minLevel, maxLevel] = value;
+    return (
+        Number.isInteger(minLevel) &&
+        Number.isInteger(maxLevel) &&
+        minLevel >= TOC_MIN_LEVEL &&
+        maxLevel <= TOC_MAX_LEVEL &&
+        minLevel <= maxLevel
+    );
+}
+
+export function resolveTocLevels(levels?: DocgeniTocLevels): DocgeniTocLevels {
+    return levels ?? DEFAULT_TOC_LEVELS;
 }

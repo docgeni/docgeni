@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { fromEvent, Observable, BehaviorSubject, Subject } from 'rxjs';
 import { debounceTime, takeUntil } from 'rxjs/operators';
 import { GlobalContext } from './global-context';
+import { DocgeniTocLevels } from '../interfaces/toc';
 
 export interface TocLink {
     /* id of the section*/
@@ -29,6 +30,8 @@ export interface TocLink {
 
 let OFFSET = 0;
 
+export const DEFAULT_TOC_LEVELS: DocgeniTocLevels = [1, 4];
+
 export function getHeadingText(header: HTMLElement): string {
     const headingClone = header.cloneNode(true) as HTMLElement;
     headingClone.querySelectorAll('.header-anchor').forEach((anchor) => anchor.remove());
@@ -42,6 +45,7 @@ export class TocService {
     private document = inject(DOCUMENT);
     private platformId = inject(PLATFORM_ID);
     private viewportScroller = inject(ViewportScroller);
+    private global = inject(GlobalContext);
 
     private isBrowser = isPlatformBrowser(this.platformId);
 
@@ -63,9 +67,7 @@ export class TocService {
     readonly activeLink = toSignal(this.activeLink$, { initialValue: null });
 
     constructor() {
-        const global = inject(GlobalContext);
-
-        if (global.isSidebarLayout || !global.hasTopBar || (!global.channelNav && !global.actionNav)) {
+        if (this.global.isSidebarLayout || !this.global.hasTopBar || (!this.global.channelNav && !this.global.actionNav)) {
             OFFSET = 0;
         }
         this.viewportScroller.setOffset([0, OFFSET]);
@@ -79,16 +81,22 @@ export class TocService {
         this.destroyed$.complete();
     }
 
-    generateToc(docViewerContent: HTMLElement, scrollContainer = '.dg-scroll-container') {
+    generateToc(docViewerContent: HTMLElement, scrollContainer = '.dg-scroll-container', tocLevels?: DocgeniTocLevels) {
         if (!this.isBrowser) {
             return;
         }
-        const headers = Array.from<HTMLHeadingElement>(docViewerContent.querySelectorAll('h1, h2, h3, h4, dg-examples'));
+        const levels = tocLevels ?? this.global.resolveThemeConfig().tocLevels ?? DEFAULT_TOC_LEVELS;
+        const [minLevel, maxLevel] = levels;
+        const isIncludedLevel = (level: number) => level >= minLevel && level <= maxLevel;
+        const headers = Array.from<HTMLHeadingElement>(docViewerContent.querySelectorAll('h1, h2, h3, h4, h5, h6, dg-examples'));
         const links: TocLink[] = [];
         headers.forEach((header) => {
             if (header.tagName === 'DG-EXAMPLES') {
                 const allExamples = header.querySelectorAll('example');
                 const headerLevel = 2;
+                if (!isIncludedLevel(headerLevel)) {
+                    return;
+                }
                 allExamples.forEach((example) => {
                     links.push({
                         name: example.getAttribute('title') as string,
@@ -102,10 +110,13 @@ export class TocService {
                 });
                 return;
             }
+            const headerLevel = parseInt(header.tagName[1], 10);
+            if (!isIncludedLevel(headerLevel)) {
+                return;
+            }
             // remove the 'TocLink' icon name from the inner text
             const name = getHeadingText(header);
             const top = this.getElementTop(header);
-            const headerLevel = parseInt(header.tagName[1], 10);
             links.push({
                 name,
                 type: header.tagName.toLowerCase(),
@@ -115,8 +126,8 @@ export class TocService {
                 level: headerLevel,
                 element: header,
             });
-            this.highestLevel = this.highestLevel && headerLevel > this.highestLevel ? this.highestLevel : headerLevel;
         });
+        this.highestLevel = links.length ? Math.min(...links.map((link) => link.level)) : 0;
         this.initializeScrollContainer(scrollContainer);
         this.linksSubject$.next(links);
     }
@@ -159,11 +170,9 @@ export class TocService {
             if (this.scrollContainer === window) {
                 this.viewportScroller.scrollToAnchor(urlFragment);
             } else {
-                const link = this.links()!.find((link) => {
-                    return link.id === urlFragment;
-                });
-                if (link && this.scrollContainer !== window) {
-                    (this.scrollContainer as HTMLElement).scrollTop = link.element!.offsetTop - 10;
+                const target = this.document.getElementById(urlFragment) ?? this.links()?.find((link) => link.id === urlFragment)?.element;
+                if (target && this.scrollContainer !== window) {
+                    (this.scrollContainer as HTMLElement).scrollTop = target.offsetTop - 10;
                 }
             }
         }

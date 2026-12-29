@@ -373,9 +373,36 @@
       "type": "boolean",
       "description": "Deprecated. Use appearance"
     },
+    "tocLevels": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 6
+      },
+      "description": "Deprecated. Use themeConfig.tocLevels instead. Default toc heading level range [min, max]"
+    },
+    "markdown": {
+      "type": "object",
+      "description": "Markdown rendering options",
+      "properties": {
+        "image": {
+          "type": "object",
+          "description": "Image rendering options",
+          "properties": {
+            "lazyLoading": {
+              "type": "boolean",
+              "description": "Add native loading=lazy to images rendered from Markdown, default is true"
+            }
+          }
+        }
+      }
+    },
     "themeConfig": {
       "type": "object",
-      "description": "Theme layout, navbar, toc, footer and search",
+      "description": "Theme layout, navbar, toc, tocLevels, footer and search",
       "properties": {
         "layout": {
           "type": "string",
@@ -406,6 +433,17 @@
         "toc": {
           "type": ["string", "boolean"],
           "description": "Default toc placement: content, menu, hidden or false"
+        },
+        "tocLevels": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "description": "Default toc heading level range [min, max], default is [1, 4]. Page front matter can override it"
         },
         "footer": {
           "type": "string",

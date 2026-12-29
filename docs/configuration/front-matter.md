@@ -73,6 +73,20 @@ Front Matter 是 Markdown 文件头部的 YAML 元数据，用于控制一级导
 - `menu`：显示在左侧菜单中
 - `hidden` / `false`：不显示目录
 
+## tocLevels <label>3.1.0+</label>
+
+- 类型：`[number, number]`
+- 默认：继承 `themeConfig.tocLevels`（`[1, 4]`）
+
+当前页面目录（TOC）收录的标题层级范围，覆盖 [themeConfig.tocLevels](/configuration/global#themeconfigtoclevels)。
+
+```yaml
+---
+title: 快速开始
+tocLevels: [2, 3]
+---
+```
+
 ## label <label>1.1.0+</label>
 
 - 类型：`string`

@@ -9,6 +9,7 @@ const customAnchorIdRegex = /^[\p{L}\p{N}_-]+$/u;
 const combiningMarksRegex = /[\u0300-\u036f]/g;
 const slugSeparatorRegex = /[^\p{L}\p{N}]+/gu;
 
+const IMG_TAG_REGEX = /<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
 const HTML_ENTITIES: Record<string, string> = {
     amp: '&',
     apos: "'",
@@ -24,6 +25,16 @@ export type MarkdownRendererOptions = MarkedOptions & {
 
 export interface DocsMarkdownRendererOptions extends MarkedOptions {
     highlight?: (code: string, lang: string) => string | null | undefined;
+    imageLazyLoading?: boolean;
+}
+
+function addLazyLoadingToImageTags(html: string): string {
+    return html.replace(IMG_TAG_REGEX, (tag) => {
+        if (/(?:^|\s)loading\s*=/i.test(tag)) {
+            return tag;
+        }
+        return tag.replace(/\s*(\/?)>$/, (_match, slash: string) => ` loading="lazy"${slash ? ' /' : ''}>`);
+    });
 }
 
 function escapeHtml(code: string): string {
@@ -86,16 +97,18 @@ export function slugifyHeading(text: string): string {
 export class DocsMarkdownRenderer extends Renderer {
     headingLinks: HeadingLink[] = [];
     private readonly highlightFn: (code: string, lang: string) => string | null | undefined;
+    private readonly imageLazyLoading: boolean;
     private readonly usedHeadingIds = new Set<string>();
 
     constructor(options?: DocsMarkdownRendererOptions) {
         super(options);
         this.highlightFn = options?.highlight ?? defaultHighlight;
+        this.imageLazyLoading = options?.imageLazyLoading ?? true;
     }
 
     heading({ tokens, depth }: Tokens.Heading) {
         let label = this.parser.parseInline(tokens);
-        if (depth === 1 || depth === 2 || depth === 3 || depth === 4) {
+        if (depth >= 1 && depth <= 6) {
             let headingText = getHeadingPlainText(tokens);
             let customHeadingId: string;
             const customAnchorMatch = customAnchorRegex.exec(headingText);
@@ -148,10 +161,18 @@ export class DocsMarkdownRenderer extends Renderer {
         return '<p>' + text + '</p>\n';
     }
 
+    image(token: Tokens.Image) {
+        const output = super.image(token);
+        return this.imageLazyLoading ? addLazyLoadingToImageTags(output) : output;
+    }
+
     html(token: Tokens.HTML | Tokens.Tag) {
-        const text = token.text.replace(exampleRegex, (_match: string, name: string, inline: string) => {
+        let text = token.text.replace(exampleRegex, (_match: string, name: string, inline: string) => {
             return `<example name="${name}" ${inline || ''}></example>`;
         });
+        if (this.imageLazyLoading) {
+            text = addLazyLoadingToImageTags(text);
+        }
         return super.html({ ...token, text });
     }
 

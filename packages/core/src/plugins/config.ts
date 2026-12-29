@@ -32,6 +32,7 @@ export class ConfigPlugin implements Plugin {
                     repoUrl: docgeni.config.repoUrl,
                     footer: docgeni.config.themeConfig?.footer ?? docgeni.config.footer,
                     toc: docgeni.config.themeConfig?.toc ?? docgeni.config.toc,
+                    tocLevels: docgeni.config.themeConfig?.tocLevels ?? docgeni.config.tocLevels,
                     algolia: docgeni.config.algolia,
                     renderMode: docgeni.config.renderMode,
                 };

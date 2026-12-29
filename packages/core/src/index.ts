@@ -10,6 +10,7 @@ export {
     DocgeniThemeConfig,
     DocgeniThemeNavbarConfig,
     DocgeniThemeNavbarObjectConfig,
+    DocgeniTocLevels,
     DocgeniLibrary,
     Locale,
     NgModuleInfo,

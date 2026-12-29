@@ -2,6 +2,7 @@ import { Marked } from 'marked';
 import { DocgeniLibrary } from './library';
 import { Locale } from './locale';
 import { DocItemToc } from './navigation-item';
+import { DocgeniTocLevels } from './toc';
 
 export interface HeroAction {
     text: string;
@@ -53,6 +54,8 @@ export interface DocgeniThemeConfig {
     navbar?: DocgeniThemeNavbarConfig;
     /** Default toc placement. Page front matter can override it. **/
     toc?: DocItemToc;
+    /** Default toc heading level range, for example `[2, 4]`. Page front matter can override it. **/
+    tocLevels?: DocgeniTocLevels;
     /** Footer HTML. **/
     footer?: string;
     /** Search config. **/
@@ -66,6 +69,7 @@ export interface ResolvedDocgeniThemeConfig {
         actions: boolean;
     };
     toc: DocItemToc;
+    tocLevels?: DocgeniTocLevels;
     footer?: string;
     search: {
         disable: boolean;
@@ -242,6 +246,8 @@ export interface DocgeniConfig {
     algolia?: DocgeniAlgoliaConfig;
     /** @deprecated Use themeConfig.toc. **/
     toc?: DocItemToc;
+    /** @deprecated Use themeConfig.tocLevels. **/
+    tocLevels?: DocgeniTocLevels;
     /** sitemap config */
     sitemap?: DocgeniSitemapConfig;
     /** OpenAPI 3.x docs. Accepts one spec or an array of specs. */
@@ -257,8 +263,15 @@ export interface DocgeniConfig {
     build?: DocgeniBuildConfig;
 }
 
+export interface DocgeniMarkdownImageOptions {
+    /** Add native `loading="lazy"` to images rendered from Markdown, default is true **/
+    lazyLoading?: boolean;
+}
+
 export interface DocgeniMarkdownOptions {
     config?: (marked: Marked) => void;
+    /** Image rendering options **/
+    image?: DocgeniMarkdownImageOptions;
 }
 
 // For Angular Template
@@ -304,6 +317,8 @@ export interface DocgeniSiteConfig {
     footer?: string;
     /** Default toc placement. Prefer themeConfig.toc. **/
     toc?: DocItemToc;
+    /** Default toc heading level range. Prefer themeConfig.tocLevels. **/
+    tocLevels?: DocgeniTocLevels;
     /** algolia config */
     algolia?: DocgeniAlgoliaConfig;
     /** Site render mode, default is csr */

@@ -8,7 +8,7 @@ toc: content
 The Docgeni theme system is built around three options: `theme`, `themeConfig`, and `appearance`:
 
 - `theme`: selects the site theme. Built-in themes are `default`, `angular`, `vue`, `react`, and `ai`; local paths and npm theme packages are also supported
-- `themeConfig`: configures the site layout (`layout`), navbar (`navbar`), table of contents (`toc`), footer (`footer`), and search (`search`)
+- `themeConfig`: configures the site layout (`layout`), navbar (`navbar`), table of contents (`toc` and `tocLevels`), footer (`footer`), and search (`search`)
 - `appearance`: enables light / dark / system appearance switching
 
 ## Quick Start
@@ -28,6 +28,7 @@ export default {
             actions: true,
         },
         toc: 'content',
+        tocLevels: [1, 4],
         search: {
             provider: 'local',
         },
@@ -103,7 +104,7 @@ The screenshots below are taken from the Docgeni documentation site started loca
 
 ## Configure the Site with `themeConfig`
 
-`themeConfig` is the unified configuration entry for layout and presentation. It supports `layout`, `navbar`, `toc`, `footer`, and `search`. Every field is optional; omitted fields use the defaults provided by the active theme:
+`themeConfig` is the unified configuration entry for layout and presentation. It supports `layout`, `navbar`, `toc`, `tocLevels`, `footer`, and `search`. Every field is optional; omitted fields use the defaults provided by the active theme:
 
 ```ts
 export default {
@@ -115,6 +116,7 @@ export default {
             actions: true,
         },
         toc: 'content',
+        tocLevels: [1, 4],
         footer: 'Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode',
         search: {
             disable: false,
@@ -177,6 +179,21 @@ export default {
 - `content`: shown on the right side of the content area
 - `menu`: shown in the left menu, under the active document entry
 - `false` / `hidden`: TOC is hidden
+
+### themeConfig.tocLevels
+
+- Type: `[number, number]`
+- Default: `[1, 4]`
+- Controls the heading level range included in the TOC (1–6). Page front matter `tocLevels` overrides this value
+
+```ts
+export default {
+    themeConfig: {
+        // Show level 2 to level 4 headings only
+        tocLevels: [2, 4],
+    },
+};
+```
 
 ### themeConfig.footer
 

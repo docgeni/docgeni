@@ -1423,6 +1423,14 @@ body.dg-theme-vue {
             &[data-level='4'] {
                 padding-left: 36px;
             }
+
+            &[data-level='5'] {
+                padding-left: 48px;
+            }
+
+            &[data-level='6'] {
+                padding-left: 60px;
+            }
         }
 
         .dg-link {
@@ -1475,6 +1483,14 @@ body.dg-theme-vue {
 
                 &[data-level='4'] {
                     padding-left: 48px;
+                }
+
+                &[data-level='5'] {
+                    padding-left: 60px;
+                }
+
+                &[data-level='6'] {
+                    padding-left: 72px;
                 }
             }
 

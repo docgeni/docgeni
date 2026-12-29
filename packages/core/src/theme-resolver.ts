@@ -5,14 +5,21 @@ import { ts } from '@docgeni/ngdoc';
 import { toolkit, fs as toolkitFs } from '@docgeni/toolkit';
 import { DocgeniContext } from './docgeni.interface';
 import { ValidationError } from './errors';
-import { DocgeniBuiltinTheme, DocgeniSearchConfig, DocgeniThemeConfig, DocgeniThemeNavbarObjectConfig, DocItemToc } from './interfaces';
-import { isDocgeniLayout, isDocgeniSearchProvider, isDocItemToc, normalizeThemeNavbarInput } from './theme-config';
+import {
+    DocgeniBuiltinTheme,
+    DocgeniSearchConfig,
+    DocgeniThemeConfig,
+    DocgeniThemeNavbarObjectConfig,
+    DocgeniTocLevels,
+    DocItemToc,
+} from './interfaces';
+import { isDocgeniLayout, isDocgeniSearchProvider, isDocgeniTocLevels, isDocItemToc, normalizeThemeNavbarInput } from './theme-config';
 
 export const BUILTIN_THEME_NAMES: readonly DocgeniBuiltinTheme[] = ['default', 'angular', 'vue', 'react', 'ai'];
 
 const ALLOWED_THEME_KEYS = new Set(['name', 'extends', 'themeConfig', 'layout', 'outlets', 'providers', 'styles']);
 const ALLOWED_OUTLET_KEYS = new Set(['navbar', 'sidebar', 'toc', 'footer', 'home', 'docPage', 'componentPage']);
-const ALLOWED_THEME_CONFIG_KEYS = new Set(['layout', 'navbar', 'toc', 'footer', 'search']);
+const ALLOWED_THEME_CONFIG_KEYS = new Set(['layout', 'navbar', 'toc', 'tocLevels', 'footer', 'search']);
 const ALLOWED_NAVBAR_KEYS = new Set(['nav', 'actions']);
 const ALLOWED_SEARCH_KEYS = new Set(['disable', 'provider']);
 
@@ -162,6 +169,9 @@ export function mergeThemeConfigDefaults(...configs: Array<Partial<DocgeniThemeC
         }
         if (config.toc !== undefined) {
             merged.toc = config.toc;
+        }
+        if (config.tocLevels !== undefined) {
+            merged.tocLevels = config.tocLevels;
         }
         if (config.footer !== undefined) {
             merged.footer = config.footer;
@@ -1144,6 +1154,25 @@ function parseThemeConfigObject(expr: ts.Expression, specifier: string, entryPat
                     );
                 }
                 config.toc = tocVal as DocItemToc;
+                break;
+            }
+            case 'tocLevels': {
+                if (!ts.isArrayLiteralExpression(value)) {
+                    throw new ValidationError(`Theme "${specifier}" themeConfig.tocLevels must be a [min, max] array literal`);
+                }
+                const levels: number[] = value.elements.map((element, index) => {
+                    const elementValue = unwrapExpression(element);
+                    if (!ts.isNumericLiteral(elementValue)) {
+                        throw new ValidationError(`Theme "${specifier}" themeConfig.tocLevels[${index}] must be a number literal`);
+                    }
+                    return Number(elementValue.text);
+                });
+                if (!isDocgeniTocLevels(levels)) {
+                    throw new ValidationError(
+                        `Theme "${specifier}" themeConfig.tocLevels must be a [min, max] heading level pair between 1 and 6, current is ${JSON.stringify(levels)}`,
+                    );
+                }
+                config.tocLevels = levels as DocgeniTocLevels;
                 break;
             }
             case 'footer': {

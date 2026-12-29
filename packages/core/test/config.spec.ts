@@ -280,6 +280,26 @@ describe('#config', () => {
             });
         });
 
+        it('should normalize tocLevels from top-level and themeConfig', () => {
+            const fromTopLevel = new Docgeni({
+                config: {
+                    tocLevels: [2, 3],
+                },
+            });
+            expect(fromTopLevel.config.tocLevels).toEqual([2, 3]);
+            expect(fromTopLevel.config.themeConfig?.tocLevels).toEqual([2, 3]);
+
+            const fromThemeConfig = new Docgeni({
+                config: {
+                    tocLevels: [1, 4],
+                    themeConfig: {
+                        tocLevels: [2, 5],
+                    },
+                },
+            });
+            expect(fromThemeConfig.config.themeConfig?.tocLevels).toEqual([2, 5]);
+        });
+
         it('should keep navbar actions off when themeConfig.navbar.actions is false', () => {
             const docgeni = new Docgeni({
                 config: {
@@ -733,6 +753,42 @@ describe('#config', () => {
                         host: docgeniHost,
                     }),
             ).toThrowError('themeConfig.navbar.actions must be a boolean, current is false');
+        });
+
+        it('should throw error when tocLevels is invalid', () => {
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            themeConfig: {
+                                tocLevels: [1, 7] as any,
+                            },
+                        },
+                        host: docgeniHost,
+                    }),
+            ).toThrowError('themeConfig.tocLevels must be a [min, max] heading level pair between 1 and 6, current is [1,7]');
+
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            themeConfig: {
+                                tocLevels: [3, 2] as any,
+                            },
+                        },
+                        host: docgeniHost,
+                    }),
+            ).toThrowError('themeConfig.tocLevels must be a [min, max] heading level pair between 1 and 6, current is [3,2]');
+
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            tocLevels: [1, 4, 6] as any,
+                        },
+                        host: docgeniHost,
+                    }),
+            ).toThrowError('tocLevels must be a [min, max] heading level pair between 1 and 6, current is [1,4,6]');
         });
 
         it('should throw error when themeConfig.search is invalid', () => {

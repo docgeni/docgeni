@@ -117,7 +117,7 @@ describe('#doc-link-processor', () => {
         expect(html).toContain('<a href="/guides/basic/nav-menu">Navigation</a>');
         expect(html).toContain('<a href="/guides/intro#section-1">Root link</a>');
         expect(html).toContain('<a href="#local-anchor">Hash only</a>');
-        expect(html).toContain('<img src="/assets/images/logo.png" alt="Logo">');
+        expect(html).toContain('<img src="/assets/images/logo.png" alt="Logo" loading="lazy">');
     });
 
     it('should prefix normalized links and assets with baseHref and strip existing baseHref from hrefs', async () => {
@@ -133,7 +133,7 @@ describe('#doc-link-processor', () => {
         expect(html).toContain('<a href="/docs/guides/basic/nav-menu">Navigation</a>');
         expect(html).toContain('<a href="/docs/guides/intro#section-1">Root link</a>');
         expect(html).toContain('<a href="/docs/guides/intro">Base prefixed link</a>');
-        expect(html).toContain('<img src="/docs/assets/images/logo.png" alt="Logo">');
+        expect(html).toContain('<img src="/docs/assets/images/logo.png" alt="Logo" loading="lazy">');
     });
 
     it('should resolve locale docs to their locale prefixed routes', async () => {

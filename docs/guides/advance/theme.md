@@ -8,7 +8,7 @@ toc: content
 Docgeni 的主题系统由 `theme`、`themeConfig` 和 `appearance` 三个配置协作完成：
 
 - `theme`：选择站点主题。内置 `default`、`angular`、`vue`、`react`、`ai` 五套主题，也支持本地路径或 npm 主题包
-- `themeConfig`：统一配置布局 `layout`、导航栏 `navbar`、目录 `toc`、页脚 `footer` 与搜索 `search`
+- `themeConfig`：统一配置布局 `layout`、导航栏 `navbar`、目录 `toc` 与 `tocLevels`、页脚 `footer` 与搜索 `search`
 - `appearance`：是否启用浅色 / 深色 / 跟随系统外观切换
 
 ## 快速开始
@@ -28,6 +28,7 @@ export default {
             actions: true,
         },
         toc: 'content',
+        tocLevels: [1, 4],
         search: {
             provider: 'local',
         },
@@ -103,7 +104,7 @@ export default {
 
 ## 使用 themeConfig 配置站点
 
-`themeConfig` 是主题布局与展示的统一配置入口，支持 `layout`、`navbar`、`toc`、`footer` 和 `search` 五个字段。所有字段都是可选的，未配置的字段使用当前主题提供的默认值：
+`themeConfig` 是主题布局与展示的统一配置入口，支持 `layout`、`navbar`、`toc`、`tocLevels`、`footer` 和 `search` 六个字段。所有字段都是可选的，未配置的字段使用当前主题提供的默认值：
 
 ```ts
 export default {
@@ -115,6 +116,7 @@ export default {
             actions: true,
         },
         toc: 'content',
+        tocLevels: [1, 4],
         footer: 'Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode',
         search: {
             disable: false,
@@ -177,6 +179,21 @@ export default {
 - `content`：显示在内容区域右侧
 - `menu`：显示在左侧菜单中（当前激活的文档菜单下方）
 - `false` / `hidden`：不显示目录
+
+### themeConfig.tocLevels
+
+- 类型：`[number, number]`
+- 默认：`[1, 4]`
+- 说明：控制目录收录的标题层级范围（1–6），页面 Front Matter 中的 `tocLevels` 可以覆盖此配置
+
+```ts
+export default {
+    themeConfig: {
+        // 只显示二级至四级标题
+        tocLevels: [2, 4],
+    },
+};
+```
 
 ### themeConfig.footer
 

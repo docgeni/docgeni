@@ -17,9 +17,11 @@ export interface MarkdownParseResult<TAttributes = unknown> {
 
 export class Markdown {
     private static marked: Marked;
+    private static imageLazyLoading = true;
 
     static initializeConfig(options?: DocgeniMarkdownOptions) {
         const marked = new Marked({ async: true });
+        this.imageLazyLoading = options?.image?.lazyLoading ?? true;
         marked.use({
             gfm: true,
             breaks: false,
@@ -64,7 +66,7 @@ export class Markdown {
         options?: MarkdownRendererOptions,
     ): Promise<{ html: string; renderer: DocsMarkdownRenderer }> {
         this.ensureMarked();
-        const renderer = new DocsMarkdownRenderer({ highlight });
+        const renderer = new DocsMarkdownRenderer({ highlight, imageLazyLoading: Markdown.imageLazyLoading });
         const { absFilePath, ...markedOptions } = options ?? {};
 
         const html = (await this.marked.parse(src, {

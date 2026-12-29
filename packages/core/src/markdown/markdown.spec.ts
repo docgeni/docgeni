@@ -64,6 +64,37 @@ describe('markdown', () => {
         });
     });
 
+    describe('image', () => {
+        it('should add lazy loading to markdown and raw html images', async () => {
+            const result = await Markdown.compile(`
+![Logo](./assets/logo.png "Docgeni")
+
+<img src="./assets/raw.png" alt="Raw" />
+<img src="./assets/eager.png" alt="Eager" loading="eager" />
+<img src="./assets/angle.png" alt="a > b" />
+<img src="./assets/data-loading.png" alt="Data loading" data-loading="1" />
+`);
+            expect(result.html).toContain('<img src="./assets/logo.png" alt="Logo" title="Docgeni" loading="lazy">');
+            expect(result.html).toContain('<img src="./assets/raw.png" alt="Raw" loading="lazy" />');
+            expect(result.html).toContain('<img src="./assets/eager.png" alt="Eager" loading="eager" />');
+            expect(result.html).toContain('<img src="./assets/angle.png" alt="a > b" loading="lazy" />');
+            expect(result.html).toContain('<img src="./assets/data-loading.png" alt="Data loading" data-loading="1" loading="lazy" />');
+            expect(result.html.match(/loading="lazy"/g)?.length).toBe(4);
+        });
+
+        it('should allow disabling image lazy loading via config', async () => {
+            try {
+                Markdown.initializeConfig({ image: { lazyLoading: false } });
+                const result = await Markdown.compile('![Logo](./assets/logo.png)\n\n<img src="./assets/raw.png" alt="Raw" />');
+                expect(result.html).toContain('<img src="./assets/logo.png" alt="Logo">');
+                expect(result.html).toContain('<img src="./assets/raw.png" alt="Raw" />');
+                expect(result.html).not.toContain('loading="lazy"');
+            } finally {
+                Markdown.initializeConfig();
+            }
+        });
+    });
+
     describe('embed', () => {
         let fixture: FixtureResult;
 
@@ -101,6 +132,27 @@ describe('markdown', () => {
                 { id: 'heading1', name: 'heading1', level: 1, type: 'h1' },
                 { id: 'heading2', name: 'heading2', level: 1, type: 'h1' },
             ]);
+        });
+
+        it('should generate anchors and heading links for all heading levels 1 to 6', async () => {
+            const result = await Markdown.compile(`
+# H1
+## H2
+### H3
+#### H4
+##### H5
+###### H6
+`);
+            expect(result.headings).toEqual([
+                { id: 'h1', name: 'H1', level: 1, type: 'h1' },
+                { id: 'h2', name: 'H2', level: 2, type: 'h2' },
+                { id: 'h3', name: 'H3', level: 3, type: 'h3' },
+                { id: 'h4', name: 'H4', level: 4, type: 'h4' },
+                { id: 'h5', name: 'H5', level: 5, type: 'h5' },
+                { id: 'h6', name: 'H6', level: 6, type: 'h6' },
+            ]);
+            expect(result.html).toContain('<h5 id="h5" class="docs-header-link">H5</h5>');
+            expect(result.html).toContain('<h6 id="h6" class="docs-header-link">H6</h6>');
         });
 
         it('should get correct headings when contains link', async () => {

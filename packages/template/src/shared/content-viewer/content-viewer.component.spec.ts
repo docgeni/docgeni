@@ -9,6 +9,7 @@ import { Component, input } from '@angular/core';
 import { setBuiltInComponents } from '../../built-in/built-in-components';
 import { CONFIG_TOKEN } from '../../services/global-context';
 import { NavigationService } from '../../services/navigation.service';
+import { TocService } from '../../services/toc.service';
 import { NavigationItem } from '../../interfaces/public-api';
 
 @Component({
@@ -343,6 +344,25 @@ describe('#content-viewer', () => {
         req.flush('<p>fetched docItem html</p>');
         httpTestingController.verify();
         expect(spectator.element.innerHTML).toEqual('<p>fetched docItem html</p>');
+    });
+
+    it('should pass tocLevels to TocService when generating the table of contents', async () => {
+        vi.useFakeTimers();
+        try {
+            const httpTestingController = spectator.inject(HttpTestingController);
+            const tocService = spectator.inject(TocService);
+            const generateTocSpy = vi.spyOn(tocService, 'generateToc').mockImplementation(() => undefined);
+
+            spectator.setInput('content', '<h2 id="overview">Overview</h2><h5 id="detail">Detail</h5>');
+            spectator.setInput('tocLevels', [2, 5]);
+            spectator.detectChanges();
+            await vi.runAllTimersAsync();
+            httpTestingController.verify();
+
+            expect(generateTocSpy).toHaveBeenCalledWith(spectator.element, undefined, [2, 5]);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it('should render active NavigationService docItem automatically when no inputs are provided', () => {

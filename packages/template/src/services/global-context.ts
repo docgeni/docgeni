@@ -51,6 +51,7 @@ export class GlobalContext {
         layout: 'sidebar',
         navbar: { nav: false, actions: false },
         toc: 'content',
+        tocLevels: undefined,
         footer: undefined,
         search: { disable: false, provider: 'local' },
     });
@@ -172,6 +173,7 @@ export class GlobalContext {
                 actions: navbar?.actions ?? base.navbar.actions,
             },
             toc: patch.toc ?? base.toc,
+            tocLevels: patch.tocLevels ?? base.tocLevels,
             footer: 'footer' in patch ? patch.footer : base.footer,
             search: {
                 disable: patch.search?.disable ?? base.search.disable,
@@ -194,6 +196,7 @@ export class GlobalContext {
                 actions: navbar?.actions ?? modeNavbar,
             },
             toc: config.themeConfig?.toc ?? config.toc ?? 'content',
+            tocLevels: config.themeConfig?.tocLevels ?? config.tocLevels,
             footer: config.themeConfig?.footer ?? config.footer,
             search: {
                 disable: config.themeConfig?.search?.disable ?? false,
@@ -365,6 +368,7 @@ export class GlobalContext {
                 actions: navbarPatch?.actions ?? current.navbar.actions,
             },
             toc: patch.toc ?? current.toc,
+            tocLevels: patch.tocLevels ?? current.tocLevels,
             footer: 'footer' in patch ? patch.footer : current.footer,
             search: {
                 disable: patch.search?.disable ?? current.search.disable,

@@ -4,7 +4,7 @@
       <ng-container [ngTemplateOutlet]="templates.resolve('doc-header-before')" />
       <dg-doc-header [title]="docItem.title!" [subtitle]="docItem.subtitle!" [version]="docItem.version!"></dg-doc-header>
       <ng-container [ngTemplateOutlet]="templates.resolve('doc-content-before')" />
-      <dg-content-viewer [docItem]="docItem"></dg-content-viewer>
+      <dg-content-viewer [docItem]="docItem" [tocLevels]="docItem.tocLevels"></dg-content-viewer>
       <ng-container [ngTemplateOutlet]="templates.resolve('doc-content-after')" />
       @if (docPages(); as docPages) {
         <dg-doc-pages-links [docPages]="docPages"></dg-doc-pages-links>
