@@ -21,9 +21,6 @@ export {
     DocgeniOpenApiConfig,
     DocgeniOpenApiGroupBy,
     DocgeniHtmlPageConfig,
-    DocgeniBuildHook,
-    DocgeniBuildHookContext,
-    DocgeniBuildHooks,
 } from './interfaces';
 export * from './defaults';
 export * from './theme-config';

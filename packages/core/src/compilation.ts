@@ -1,7 +1,6 @@
 import { toolkit } from '@docgeni/toolkit';
 import { SyncHook } from 'tapable';
 import { DocgeniContext } from './docgeni.interface';
-import { verifyRewriteSources } from './builders/rewrites';
 import { CompilationResult, CompilationIncrement, DocgeniCompilation, EmitFile, EmitFiles } from './types';
 
 export class DocgeniCompilationImpl implements DocgeniCompilation {
@@ -59,9 +58,6 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
                 }
                 if (this.increment.openapi && this.docgeni.openApiBuilder) {
                     await this.docgeni.openApiBuilder.run();
-                }
-                if (this.docgeni.config.rewrites !== undefined) {
-                    verifyRewriteSources(this.docgeni, this.docgeni.docsBuilder);
                 }
                 await this.docgeni.navsBuilder.build();
                 if (hasDocIncrement) {

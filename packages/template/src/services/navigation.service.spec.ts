@@ -203,26 +203,6 @@ describe('NavigationService', () => {
             expect(spectator.service.channel()).toBeNull();
         });
 
-        it('should select the owning channel for rewritten routes', () => {
-            const originalDocItems = mockGlobalContext.docItems;
-            mockGlobalContext.docItems = [
-                ...originalDocItems,
-                { id: 'rewritten', path: 'start/new', channelPath: 'guides', title: 'Rewritten', order: 1, contentPath: 'old.html' },
-                { id: 'moved', path: 'configuration/moved', channelPath: 'guides', title: 'Moved', order: 1, contentPath: 'moved.html' },
-            ];
-            expect(spectator.service.selectChannelByPath('start/new')?.path).toEqual('guides');
-            expect(spectator.service.getDocItemByPath('start/new')?.id).toEqual('rewritten');
-            expect(spectator.service.selectChannelByPath('configuration/moved')?.path).toEqual('guides');
-
-            (mockGlobalContext as { channelNav?: boolean }).channelNav = true;
-            spectator.service.clearChannel();
-            spectator.service.selectDocItem('start/new');
-            expect(spectator.service.docItem()?.id).toEqual('rewritten');
-            expect(spectator.service.channel()?.path).toEqual('guides');
-            delete (mockGlobalContext as { channelNav?: boolean }).channelNav;
-            mockGlobalContext.docItems = originalDocItems;
-        });
-
         it('should get nested channel from nav group', () => {
             const originalNavs = mockGlobalContext.navs;
             mockGlobalContext.navs = [

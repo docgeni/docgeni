@@ -10,8 +10,6 @@ import { mergeDocsNavs } from './docs-nav-merger';
 import { LocaleNavigationArtifact } from './navigation-types';
 import { SearchIndexBuilder } from '../search-index-builder';
 import { DocLinkProcessor } from '../links/doc-link-processor';
-import { getRewriteSource, resolveRewrites, verifyRewriteRoutes } from '../rewrites';
-import { ValidationError } from '../../errors';
 import * as path from 'path';
 
 function toNavigationDocItem(docItem: DocItem): DocItem {
@@ -22,8 +20,6 @@ function toNavigationDocItem(docItem: DocItem): DocItem {
 export class NavsBuilder {
     private configNavsPreparer?: ConfigNavsPreparer;
     private navigationArtifact: Record<string, LocaleNavigationArtifact> = {};
-    private rewrites = new Map<string, string>();
-    private rewrittenContainers = new Map<NavigationItem, string>();
 
     private get config() {
         return this.docgeni.config;
@@ -95,8 +91,6 @@ export class NavsBuilder {
     public async build() {
         this.ensureConfigNavsPrepared();
         this.navigationArtifact = {};
-        this.rewrites = resolveRewrites(this.config);
-        this.rewrittenContainers.clear();
         for (const doc of this.docgeni.docsBuilder?.getDocs() || []) {
             await resolveGithubContributorLogins(this.config.repoUrl, doc.contributors);
         }
@@ -130,8 +124,6 @@ export class NavsBuilder {
             });
 
             artifact.docs = artifact.docs.concat(componentDocItems);
-            verifyRewriteRoutes(this.docgeni, this.rewrites, artifact, this.rewrittenContainers);
-            this.rewrittenContainers.clear();
             this.navigationArtifact[locale.key] = artifact;
         }
         await this.processLinks();
@@ -186,18 +178,7 @@ export class NavsBuilder {
                     items: [],
                     order: entryFile && toolkit.utils.isNumber(entryFile.meta.order) ? entryFile.meta.order : Number.MAX_SAFE_INTEGER,
                 };
-                const firstDocIndex = docItems.length;
                 navItem.items = await this.buildLocalNavItems(absDocPath, docItems, navItem, excludeDirs);
-                const entryRewrite = entryFile ? this.getRewrite(entryFile) : undefined;
-                if (entryRewrite === '') {
-                    throw new ValidationError(
-                        `rewrites["${getRewriteSource(this.docgeni, entryFile.path)}"] cannot rewrite a directory entry to the root route`,
-                    );
-                }
-                if (entryRewrite !== undefined) {
-                    this.applyDirectoryRewrite(navItem, docItems.slice(firstDocIndex), entryRewrite, !parentIsActualChannel);
-                    this.rewrittenContainers.set(navItem, getRewriteSource(this.docgeni, entryFile.path));
-                }
                 // hide it when hidden is true
                 if (!navItem.hidden) {
                     items.push(navItem);
@@ -213,11 +194,6 @@ export class NavsBuilder {
             }
             const isEntry = isEntryDoc(docFile.name);
             if (isEntry && !parentItem && isHomepageConfigured(docFile.meta)) {
-                if (this.getRewrite(docFile) !== undefined) {
-                    throw new ValidationError(
-                        `rewrites["${getRewriteSource(this.docgeni, docFile.path)}"] cannot rewrite the configured homepage`,
-                    );
-                }
                 continue;
             }
             if (isEntry && toolkit.utils.isEmpty(docFile.output)) {
@@ -238,8 +214,7 @@ export class NavsBuilder {
     private buildLocalDocItem(docFile: DocSourceFile, parentItem?: NavigationItem): NavigationItem {
         const isEntry = isEntryDoc(docFile.name);
         const currentPath = this.getCurrentRoutePath(isEntry ? '' : toolkit.strings.paramCase(docFile.name), docFile);
-        const rewrite = this.getRewrite(docFile);
-        const fullRoutePath = rewrite ?? this.getFullRoutePath(currentPath, parentItem, isEntry);
+        const fullRoutePath = this.getFullRoutePath(currentPath, parentItem, isEntry);
 
         const docItem: NavigationItem = {
             id: docFile.name,
@@ -272,40 +247,6 @@ export class NavsBuilder {
             docItem.editLink = editLink;
         }
         return docItem;
-    }
-
-    private getRewrite(docFile: DocSourceFile): string | undefined {
-        if (!this.rewrites.size) {
-            return undefined;
-        }
-        return this.rewrites.get(getRewriteSource(this.docgeni, docFile.path));
-    }
-
-    /**
-     * Point a directory's nav item at its rewritten entry page. Children keep their original routes.
-     */
-    private applyDirectoryRewrite(navItem: NavigationItem, docs: DocItem[], rewrite: string, isChannelRoot: boolean) {
-        const previousPath = navItem.path;
-        navItem.path = rewrite;
-        navItem.id = rewrite;
-        if (!isChannelRoot || !previousPath) {
-            return;
-        }
-        navItem.channelPath = rewrite;
-        const updateItems = (items: NavigationItem[] | undefined) => {
-            (items || []).forEach((item) => {
-                if (item && item.channelPath === previousPath) {
-                    item.channelPath = rewrite;
-                }
-                updateItems(item?.items as NavigationItem[]);
-            });
-        };
-        updateItems(navItem.items as NavigationItem[]);
-        docs.forEach((doc) => {
-            if (doc.channelPath === previousPath) {
-                doc.channelPath = rewrite;
-            }
-        });
     }
 
     private resolveHomeMeta(dirPath: string, parentItem?: NavigationItem): HomeDocMeta | undefined {

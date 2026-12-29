@@ -52,7 +52,9 @@
           "patternProperties": {
             "^.*$": {
               "type": "object",
-              "required": ["title"],
+              "required": [
+                "title"
+              ],
               "properties": {
                 "title": {
                   "type": "string"
@@ -134,7 +136,9 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["title"],
+            "required": [
+              "title"
+            ],
             "properties": {
               "id": {
                 "type": "string"
@@ -233,7 +237,10 @@
           ]
         }
       },
-      "required": ["name", "rootDir"]
+      "required": [
+        "name",
+        "rootDir"
+      ]
     },
     "DocItemToc": {
       "enum": ["content", "menu", "hidden", false],
@@ -329,7 +336,10 @@
     },
     "mode": {
       "type": "string",
-      "enum": ["full", "lite"],
+      "enum": [
+        "full",
+        "lite"
+      ],
       "description": "Deprecated compatibility preset. lite maps to layout sidebar with navbar false, full maps to layout site with navbar true"
     },
     "theme": {
@@ -728,26 +738,6 @@
     "progress": {
       "type": "boolean",
       "description": "Whether to show build progress"
-    },
-    "rewrites": {
-      "type": "object",
-      "description": "Map Markdown source files (POSIX paths relative to docsDir, including .md) to target routes without a locale prefix. Takes precedence over the Front Matter path",
-      "additionalProperties": {
-        "type": "string"
-      }
-    },
-    "hooks": {
-      "type": "object",
-      "description": "Build lifecycle hooks. Only available in JavaScript or TypeScript config files",
-      "additionalProperties": false,
-      "properties": {
-        "beforeBuild": {
-          "description": "Function (context: DocgeniBuildHookContext) => void | Promise<void> run once after config validation and before output is cleared or compiled"
-        },
-        "afterBuild": {
-          "description": "Function (context: DocgeniBuildHookContext) => void | Promise<void> run once after a full non-watch build has finished"
-        }
-      }
     }
   }
 }

@@ -1,6 +1,6 @@
 import { CommandModule } from 'yargs';
 import { Docgeni, DocgeniConfig, readNgServeOptions } from '@docgeni/core';
-import { applyConfiguration } from './configuration';
+import { getConfiguration } from './configuration';
 import { yargsOptionsGenerate } from './util/yargs-options-generate';
 import { VERSION } from './version';
 
@@ -8,18 +8,18 @@ export const serveCommand: CommandModule = {
     command: ['serve'],
     describe: 'Serve documentation site for development',
     builder: (yargs) => {
-        applyConfiguration(
-            yargsOptionsGenerate(yargs, readNgServeOptions())
-                .parserConfiguration({ 'dot-notation': false })
-                .option('siteProjectName', {
-                    desc: `Site project name`,
-                    default: '',
-                })
-                .option('progress', {
-                    desc: `Build progress`,
-                    default: true,
-                }),
-        );
+        yargsOptionsGenerate(yargs, readNgServeOptions())
+            .parserConfiguration({ 'dot-notation': false })
+            .option('siteProjectName', {
+                desc: `Site project name`,
+                default: '',
+            })
+            .option('progress', {
+                desc: `Build progress`,
+                default: true,
+            })
+            .config(getConfiguration())
+            .pkgConf('docgeni');
 
         return yargs;
     },

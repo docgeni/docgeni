@@ -2,7 +2,6 @@ import { DocgeniContext } from '../docgeni.interface';
 import { DocSourceFile } from './doc-file';
 import { toolkit } from '@docgeni/toolkit';
 import { FileEmitter } from './emitter';
-import { verifyRewriteSources } from './rewrites';
 
 export class DocsBuilder extends FileEmitter {
     private docFiles = new Map<string, DocSourceFile>();
@@ -23,9 +22,6 @@ export class DocsBuilder extends FileEmitter {
 
     public async initialize() {
         await this.initializeDocFiles();
-        if (this.docgeni.config.rewrites !== undefined) {
-            verifyRewriteSources(this.docgeni, this);
-        }
     }
 
     public async build(docs: DocSourceFile[] = Array.from(this.docFiles.values())) {

@@ -34,15 +34,19 @@ describe('#cli schema', () => {
             [configFile, 'DocgeniOpenApiConfig', schema.definitions.DocgeniOpenApiConfig],
             [configFile, 'DocgeniAlgoliaConfig', schema.properties.algolia],
             [configFile, 'DocgeniSitemapConfig', schema.properties.sitemap],
-            [configFile, 'DocgeniBuildHooks', schema.properties.hooks],
+            [configFile, 'DocgeniThemeConfig', schema.properties.themeConfig],
             [path.join(interfaces, 'library.ts'), 'DocgeniLibrary', schema.definitions.DocgeniLibrary],
             [path.join(interfaces, 'locale.ts'), 'Locale', schema.definitions.Locale],
         ];
         for (const [file, name, target] of targets) {
             const members = readInterfaceMembers(file, name);
-            for (const member of members) {
-                expect(target.properties[member.name]).withContext(`${name}.${member.name}`).toBeDefined();
-            }
+            expect(
+                Object.keys(target.properties)
+                    .filter((key) => key !== '$schema')
+                    .sort(),
+            )
+                .withContext(`${name} properties`)
+                .toEqual(members.map((member) => member.name).sort());
             expect((target.required || []).slice().sort())
                 .withContext(`${name} required`)
                 .toEqual(
@@ -62,7 +66,6 @@ describe('#cli schema', () => {
         expect(definitions.DocItemToc.enum).toEqual(['content', 'menu', 'hidden', false]);
         expect(definitions.DocgeniOpenApiConfig.properties.groupBy.enum).toEqual(['tag', 'path']);
         expect(properties.navs.items.anyOf).toContain(jasmine.objectContaining({ type: 'null' }));
-        expect(properties.rewrites.additionalProperties.type).toBe('string');
         expect(properties.markdown.properties.config.description).toContain('Marked');
         expect(properties.progress.type).toBe('boolean');
     });

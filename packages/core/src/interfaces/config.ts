@@ -283,38 +283,6 @@ export interface DocgeniConfig {
     markdown?: DocgeniMarkdownOptions;
     /** Build options of the generated site **/
     build?: DocgeniBuildConfig;
-    /**
-     * Map Markdown source files to custom routes. Each key is a POSIX path relative to `docsDir` including `.md`
-     * (and the locale directory for locale-scoped files). Each value is the target route without a locale prefix.
-     * Takes precedence over the Front Matter `path`.
-     **/
-    rewrites?: Record<string, string>;
-    /** Build lifecycle hooks. Only available in JavaScript or TypeScript config files **/
-    hooks?: DocgeniBuildHooks;
-}
-
-export interface DocgeniBuildHookContext {
-    /** Normalized Docgeni configuration **/
-    config: DocgeniConfig;
-    /** Absolute working directory **/
-    cwd: string;
-    /** Absolute Markdown docs directory **/
-    docsDir: string;
-    /** Absolute generated site directory **/
-    siteDir: string;
-    /** Absolute build output directory **/
-    outputDir: string;
-    /** Whether Docgeni is running in watch mode **/
-    watch: boolean;
-}
-
-export type DocgeniBuildHook = (context: DocgeniBuildHookContext) => void | Promise<void>;
-
-export interface DocgeniBuildHooks {
-    /** Runs once after config validation and before output is cleared or compiled **/
-    beforeBuild?: DocgeniBuildHook;
-    /** Runs once after a full non-watch build, including the Angular site build, has finished **/
-    afterBuild?: DocgeniBuildHook;
 }
 
 export interface DocgeniMarkdownImageOptions {

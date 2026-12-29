@@ -41,8 +41,6 @@ Sort order for top-level nav items, categories, pages, or components. Lower valu
 
 The route path of a top-level nav item, page, or component. If omitted, Docgeni converts the folder or file name using `paramCase`. The final URL also includes the category and top-level nav path.
 
-If the file also has a [rewrites](/en-us/configuration/global#rewrites-3-1-0) entry, the route from `rewrites` takes precedence.
-
 ## hidden
 
 - Type: `boolean`
