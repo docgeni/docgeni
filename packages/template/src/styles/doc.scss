@@ -603,31 +603,31 @@ $dg-pipe-color: #546e7a;
         padding: 4px 0;
 
         p {
-            display: inline;
             margin: 0;
             font-size: inherit;
             line-height: inherit;
         }
     }
 
-    .dg-footnote-ref {
-        font-size: 0.75em;
-        line-height: 0;
-        vertical-align: super;
-        margin-inline-start: 2px;
-
-        a {
-            color: variables.$dg-primary;
-            text-decoration: none;
-
-            &:hover {
-                text-decoration: underline;
-            }
-        }
-    }
-
     .dg-footnote-backref {
         margin-inline-start: 4px;
+        color: variables.$dg-primary;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.dg-doc-content .dg-footnote-ref,
+.dg-footnote-ref {
+    font-size: 0.75em;
+    line-height: 0;
+    vertical-align: super;
+    margin-inline-start: 2px;
+
+    a {
         color: variables.$dg-primary;
         text-decoration: none;
 
