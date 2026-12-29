@@ -144,6 +144,19 @@ mkdir docs && echo 'Hello Docgeni!' > docs/getting-started.md
 
 执行 `npm run start:docs` 运行并打开 `http://127.0.0.1:4600` 地址访问试试。
 
+### 构建与预览
+
+执行 `npm run build:docs` 构建站点，然后使用 `docgeni preview` 在本地预览构建产物：
+
+```bash
+npx docgeni preview
+npx docgeni preview --port 8080 --host 0.0.0.0
+```
+
+`docgeni preview` 直接提供已构建的静态文件，不会重新构建。它读取配置中的 `outputDir`（默认 `dist/docgeni-site`）和 `baseHref`，未配置 `baseHref` 时会从构建产物的入口页中识别。默认监听 `127.0.0.1:4173`。如果产物不存在或缺少入口页，命令会报错退出，请先执行 `docgeni build`。
+
+当 `renderMode` 为 `ssr` 时，`docgeni preview` 会以 `outputDir/browser` 目录为站点根目录，使用其中的 `index.html` 或 `index.csr.html` 做纯静态预览。预览不会执行服务端渲染，也不会暴露 `outputDir/server` 目录。需要验证服务端渲染时，请运行 `node outputDir/server/server.mjs`。
+
 ### 忽略生成目录
 
 构建会在 `.docgeni/site` 生成临时 Angular 站点，建议加入 `.gitignore`：

@@ -145,6 +145,19 @@ echo '# Hello Docgeni' > docs/getting-started.md
 
 Run `npm run start:docs` and open [http://127.0.0.1:4600](http://127.0.0.1:4600).
 
+### Build and preview
+
+Run `npm run build:docs` to build the site, then use `docgeni preview` to preview the build output locally:
+
+```bash
+npx docgeni preview
+npx docgeni preview --port 8080 --host 0.0.0.0
+```
+
+`docgeni preview` serves the already built static files and does not rebuild. It reads `outputDir` (default `dist/docgeni-site`) and `baseHref` from the configuration. When `baseHref` is not configured, it is detected from the entry page of the build output. The server listens on `127.0.0.1:4173` by default. If the build output or its entry page is missing, the command exits with an error; run `docgeni build` first.
+
+When `renderMode` is `ssr`, `docgeni preview` uses `outputDir/browser` as the site root and serves its `index.html` or `index.csr.html` as a static preview. It does not run server-side rendering and does not expose `outputDir/server`. To check server-side rendering, run `node outputDir/server/server.mjs`.
+
 ### Ignore generated output
 
 Add to `.gitignore`:
