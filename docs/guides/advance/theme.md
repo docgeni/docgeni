@@ -234,7 +234,7 @@ export default {
 
 - 类型：`DocgeniSocialLink[]`
 - 默认：`[]`
-- 在导航栏右侧操作区渲染社交图标链接。内置图标包含 `github`、`x`、`twitter`、`discord`、`facebook`、`instagram`、`linkedin`、`youtube`、`slack`、`telegram`；也可用 `{ svg: '<svg ...>' }` 自定义图标。每个链接在新窗口打开并带 `rel="noopener noreferrer"`，无障碍名称优先使用 `ariaLabel`，否则使用图标名。保留 `repoUrl` 的 GitHub 图标行为，`locales.<key>.themeConfig.socialLinks` 可覆盖根配置列表
+- 在导航栏右侧操作区渲染社交图标链接。内置图标包含 `github`、`x`、`twitter`、`discord`、`facebook`、`instagram`、`linkedin`、`youtube`、`slack`、`telegram`；也可用 `{ svg: '<svg ...>' }` 自定义图标。每个链接在新窗口打开并带 `rel="noopener noreferrer"`，无障碍名称优先使用 `ariaLabel`，否则使用图标名。保留 `repoUrl` 的 GitHub 图标行为；当 `repoUrl` 与 `socialLinks` 中 `github` 图标指向相同地址时（忽略首尾空白和末尾 `/`）只渲染一个图标，地址不同时两个图标都会保留，`locales.<key>.themeConfig.socialLinks` 可覆盖根配置列表
 
 ```ts
 export default {

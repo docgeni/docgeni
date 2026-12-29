@@ -160,7 +160,7 @@ export default {
 - `link`：目标地址，新窗口打开并带 `target="_blank"` 与 `rel="noopener noreferrer"`；
 - `ariaLabel`：可选无障碍名称，未设置时使用图标名。
 
-现有 `repoUrl` 的 GitHub 图标行为保持不变，可与 `socialLinks` 同时使用。`locales.<key>.themeConfig.socialLinks` 可覆盖根配置中的列表。
+现有 `repoUrl` 的 GitHub 图标行为保持不变。当 `repoUrl` 与 `socialLinks` 中使用 `github` 图标的项指向相同地址时（忽略首尾空白和末尾 `/`），只渲染 `repoUrl` 的图标；地址不同时两个图标都会保留。`locales.<key>.themeConfig.socialLinks` 可覆盖根配置中的列表。
 
 ```ts
 export default {

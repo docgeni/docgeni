@@ -160,7 +160,7 @@ Renders social icon links in the right-side actions area of the navbar. Each ent
 - `link`: target URL; opens in a new window with `target="_blank"` and `rel="noopener noreferrer"`;
 - `ariaLabel`: optional accessible name; defaults to the icon name.
 
-The existing `repoUrl` GitHub icon behavior is preserved, so both can be used together. `locales.<key>.themeConfig.socialLinks` overrides the root list for that locale.
+The existing `repoUrl` GitHub icon behavior is preserved. When `repoUrl` and a `socialLinks` entry using the `github` icon point to the same URL (ignoring surrounding whitespace and trailing `/`), only the `repoUrl` icon is rendered; different URLs keep both icons. `locales.<key>.themeConfig.socialLinks` overrides the root list for that locale.
 
 ```ts
 export default {

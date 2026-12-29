@@ -10,6 +10,11 @@ export interface ResolvedNavbarSocialLink {
     customSvg?: string;
 }
 
+function normalizeLinkForComparison(url?: string): string {
+    const trimmed = (url || '').trim().replace(/\/+$/, '');
+    return trimmed.replace(/^(https?:\/\/[^/?#]+)/i, (origin) => origin.toLowerCase());
+}
+
 @Injectable({
     providedIn: 'root',
 })
@@ -44,8 +49,15 @@ export class NavbarService {
 
     readonly socialLinks = computed<ResolvedNavbarSocialLink[]>(() => {
         const links = this.global.resolveThemeConfig().socialLinks || [];
+        const normalizedRepoUrl = normalizeLinkForComparison(this.global.config.repoUrl);
         return links
             .filter((item) => item && typeof item.link === 'string' && item.link.trim().length > 0 && item.icon)
+            .filter((item) => {
+                if (!normalizedRepoUrl || typeof item.icon !== 'string' || item.icon.trim().toLowerCase() !== 'github') {
+                    return true;
+                }
+                return normalizeLinkForComparison(item.link) !== normalizedRepoUrl;
+            })
             .map((item) => {
                 const icon = item.icon;
                 if (typeof icon === 'string') {

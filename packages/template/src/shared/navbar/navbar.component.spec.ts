@@ -227,7 +227,7 @@ describe('Navbar & NavbarService', () => {
                 toc: 'content',
                 search: { disable: true, provider: 'local' },
                 socialLinks: [
-                    { icon: 'github', link: 'https://github.com/docgeni/docgeni' },
+                    { icon: 'discord', link: 'https://discord.gg/docgeni' },
                     { icon: 'x', link: 'https://x.com/docgeni', ariaLabel: 'Docgeni on X' },
                     {
                         icon: { svg: '<svg class="custom-social-svg"></svg>' },
@@ -249,9 +249,9 @@ describe('Navbar & NavbarService', () => {
         expect(repoLink).toBeTruthy();
         expect(repoLink?.getAttribute('rel')).toBe('noopener noreferrer');
 
-        const fallbackLabelLink = root.querySelector('.social-link-item[aria-label="github"]') as HTMLAnchorElement;
+        const fallbackLabelLink = root.querySelector('.social-link-item[aria-label="discord"]') as HTMLAnchorElement;
         expect(fallbackLabelLink).toBeTruthy();
-        expect(fallbackLabelLink.getAttribute('href')).toBe('https://github.com/docgeni/docgeni');
+        expect(fallbackLabelLink.getAttribute('href')).toBe('https://discord.gg/docgeni');
         expect(fallbackLabelLink.getAttribute('target')).toBe('_blank');
         expect(fallbackLabelLink.getAttribute('rel')).toBe('noopener noreferrer');
         expect(fallbackLabelLink.querySelector('dg-icon')?.innerHTML).toContain('<svg');
@@ -264,6 +264,100 @@ describe('Navbar & NavbarService', () => {
         const customLink = root.querySelector('.social-link-item[aria-label="Community"]') as HTMLAnchorElement;
         expect(customLink.querySelector('.custom-social-svg')).toBeTruthy();
         expect(customLink.getAttribute('href')).toBe('https://example.com/community');
+        expect(root.querySelectorAll('.social-link-item').length).toBe(3);
+    });
+
+    it('should render one GitHub icon when repoUrl and socialLinks github URLs match after normalization', () => {
+        setup({
+            themeConfig: {
+                layout: 'site',
+                navbar: { nav: true, actions: true },
+                toc: 'content',
+                search: { disable: true, provider: 'local' },
+                socialLinks: [
+                    { icon: 'github', link: '  https://github.com/docgeni/docgeni/  ' },
+                    { icon: 'x', link: 'https://x.com/docgeni', ariaLabel: 'Docgeni on X' },
+                    { icon: 'discord', link: 'https://discord.gg/docgeni' },
+                ],
+            },
+        });
+        const global = TestBed.inject(GlobalContext);
+        global.navs = [{ id: 'guides', path: 'guides', title: 'Guides' }];
+
+        const fixture = TestBed.createComponent(TestCustomNavbarHost);
+        fixture.detectChanges();
+        const root: HTMLElement = fixture.nativeElement;
+
+        const repoLink = root.querySelector('.action-items a:not(.social-link-item)[href="https://github.com/docgeni/docgeni"]');
+        expect(repoLink).toBeTruthy();
+        expect(root.querySelector('.social-link-item[aria-label="github"]')).toBeNull();
+        const socialLinks = Array.from(root.querySelectorAll('.social-link-item')) as HTMLAnchorElement[];
+        expect(socialLinks.map((link) => link.getAttribute('aria-label'))).toEqual(['Docgeni on X', 'discord']);
+    });
+
+    it('should keep both GitHub icons when repoUrl and socialLinks github URLs differ', () => {
+        setup({
+            themeConfig: {
+                layout: 'site',
+                navbar: { nav: true, actions: true },
+                toc: 'content',
+                search: { disable: true, provider: 'local' },
+                socialLinks: [
+                    { icon: 'github', link: 'https://github.com/docgeni/docgeni-site' },
+                    { icon: 'x', link: 'https://x.com/docgeni' },
+                ],
+            },
+        });
+        const global = TestBed.inject(GlobalContext);
+        global.navs = [{ id: 'guides', path: 'guides', title: 'Guides' }];
+
+        const fixture = TestBed.createComponent(TestCustomNavbarHost);
+        fixture.detectChanges();
+        const root: HTMLElement = fixture.nativeElement;
+
+        expect(root.querySelector('.action-items a:not(.social-link-item)[href="https://github.com/docgeni/docgeni"]')).toBeTruthy();
+        const socialGithub = root.querySelector('.social-link-item[aria-label="github"]') as HTMLAnchorElement;
+        expect(socialGithub).toBeTruthy();
+        expect(socialGithub.getAttribute('href')).toBe('https://github.com/docgeni/docgeni-site');
+        expect(root.querySelectorAll('.social-link-item').length).toBe(2);
+    });
+
+    it('should preserve repoUrl-only and socialLinks-only behavior', () => {
+        setup({
+            themeConfig: {
+                layout: 'site',
+                navbar: { nav: true, actions: true },
+                toc: 'content',
+                search: { disable: true, provider: 'local' },
+            },
+        });
+        let global = TestBed.inject(GlobalContext);
+        global.navs = [{ id: 'guides', path: 'guides', title: 'Guides' }];
+        let fixture = TestBed.createComponent(TestCustomNavbarHost);
+        fixture.detectChanges();
+        let root: HTMLElement = fixture.nativeElement;
+        expect(root.querySelector('.action-items a:not(.social-link-item)[href="https://github.com/docgeni/docgeni"]')).toBeTruthy();
+        expect(root.querySelectorAll('.social-link-item').length).toBe(0);
+
+        setup({
+            repoUrl: undefined,
+            themeConfig: {
+                layout: 'site',
+                navbar: { nav: true, actions: true },
+                toc: 'content',
+                search: { disable: true, provider: 'local' },
+                socialLinks: [{ icon: 'github', link: 'https://github.com/docgeni/docgeni' }],
+            },
+        });
+        global = TestBed.inject(GlobalContext);
+        global.navs = [{ id: 'guides', path: 'guides', title: 'Guides' }];
+        fixture = TestBed.createComponent(TestCustomNavbarHost);
+        fixture.detectChanges();
+        root = fixture.nativeElement;
+        expect(root.querySelector('.action-items a:not(.social-link-item)')).toBeNull();
+        const socialGithub = root.querySelector('.social-link-item[aria-label="github"]') as HTMLAnchorElement;
+        expect(socialGithub).toBeTruthy();
+        expect(socialGithub.getAttribute('href')).toBe('https://github.com/docgeni/docgeni');
     });
 
     it('should render grouped dropdown nav links with external detection and icons', () => {

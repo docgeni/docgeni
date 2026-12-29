@@ -234,7 +234,7 @@ export default {
 
 - Type: `DocgeniSocialLink[]`
 - Default: `[]`
-- Renders social icon links in the right-side navbar actions. Built-in icons include `github`, `x`, `twitter`, `discord`, `facebook`, `instagram`, `linkedin`, `youtube`, `slack`, and `telegram`; use `{ svg: '<svg ...>' }` for a custom icon. Each link opens in a new window with `rel="noopener noreferrer"` and uses `ariaLabel` (falling back to the icon name) as its accessible name. `repoUrl` GitHub icon behavior is preserved, and `locales.<key>.themeConfig.socialLinks` overrides the root list
+- Renders social icon links in the right-side navbar actions. Built-in icons include `github`, `x`, `twitter`, `discord`, `facebook`, `instagram`, `linkedin`, `youtube`, `slack`, and `telegram`; use `{ svg: '<svg ...>' }` for a custom icon. Each link opens in a new window with `rel="noopener noreferrer"` and uses `ariaLabel` (falling back to the icon name) as its accessible name. `repoUrl` GitHub icon behavior is preserved; when `repoUrl` and a `socialLinks` `github` entry point to the same URL (ignoring surrounding whitespace and trailing `/`), only one icon is rendered, while different URLs keep both icons, and `locales.<key>.themeConfig.socialLinks` overrides the root list
 
 ```ts
 export default {
