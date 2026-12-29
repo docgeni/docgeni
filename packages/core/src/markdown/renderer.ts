@@ -1,6 +1,7 @@
 import { Renderer, Token, Tokens, MarkedOptions } from 'marked';
 import { HeadingLink } from '../interfaces';
 import { highlight as defaultHighlight } from '../utils';
+import { parseCodeInfo, processCodeLineMarkers, wrapCodeLines } from './code-lines';
 
 const exampleRegex = /<example\W*name=['"]([^"']+)\W*(inline)?\W*\/>/g;
 const customAnchorRegex = /\s*\{#([^\s{}]+)\}\s*$/;
@@ -158,21 +159,33 @@ export class DocsMarkdownRenderer extends Renderer {
      * Prism highlight requires lang class on both pre and code: language-js
      */
     code({ text, lang, escaped }: Tokens.Code) {
-        const language = (lang || '').match(/\S*/)?.[0] ?? '';
-        let code = text.replace(/\n$/, '');
-        let isEscaped = escaped ?? false;
+        const normalizedText = text.replace(/\r\n?/g, '\n').replace(/\n$/, '');
+        const { language, highlightedLines } = parseCodeInfo(lang);
+        const processed = processCodeLineMarkers(normalizedText, highlightedLines);
+        let content = processed.code;
+        let contentIsHtml = false;
 
         if (this.highlightFn && language) {
-            const out = this.highlightFn(code, language);
-            if (out != null && out !== code) {
-                isEscaped = true;
-                code = out;
+            const out = this.highlightFn(processed.code, language);
+            if (out != null && out !== processed.code) {
+                contentIsHtml = true;
+                content = out;
             }
         }
+        if (!contentIsHtml) {
+            content = escapeHtml(processed.code);
+        }
+        if (processed.hasLineMarks) {
+            content = wrapCodeLines(content, processed.lineClassNames, processed.hasFocus);
+        }
 
-        const content = isEscaped ? code : escapeHtml(code);
         const langClass = language ? `language-${language}` : '';
-        const preClassAttr = langClass ? ` class="${langClass}"` : '';
+        const preClassNames = [
+            langClass,
+            processed.hasLineMarks ? 'dg-code-has-line-marks' : '',
+            processed.hasFocus ? 'dg-code-focus' : '',
+        ].filter(Boolean);
+        const preClassAttr = preClassNames.length ? ` class="${preClassNames.join(' ')}"` : '';
         const codeClassAttr = langClass ? ` class="${langClass}"` : '';
         const langLabel = language ? `<span class="lang">${escapeHtml(language)}</span>` : '';
         const codeActions = `<span class="code-block-actions">${langLabel}<code-copy></code-copy></span>`;

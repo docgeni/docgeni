@@ -156,6 +156,97 @@ describe('GlobalContext', () => {
         });
     });
 
+    describe('locale config', () => {
+        beforeEach(() => {
+            document.body.className = '';
+            window.localStorage.setItem('docgeni-locale', '');
+        });
+
+        afterEach(() => {
+            document.body.className = '';
+            window.localStorage.clear();
+        });
+
+        it('should resolve per-locale site title, description, titleTemplate and themeConfig overrides', () => {
+            const context = createGlobalContext(
+                {
+                    defaultLocale: 'zh-cn',
+                    title: 'Docgeni',
+                    description: 'Base description',
+                    titleTemplate: ':title - :siteTitle',
+                    mode: 'full',
+                    locales: [
+                        {
+                            key: 'zh-cn',
+                            name: '中文',
+                            title: '文档站',
+                            description: '中文描述',
+                            titleTemplate: ':title | :siteTitle',
+                            themeConfig: {
+                                footer: '<p>zh footer</p>',
+                                toc: 'menu',
+                                search: { disable: true },
+                            },
+                        },
+                        {
+                            key: 'en-us',
+                            name: 'English',
+                            title: 'Docs',
+                            description: 'English description',
+                            themeConfig: {
+                                layout: 'sidebar',
+                                navbar: { actions: false },
+                                footer: '<p>en footer</p>',
+                                search: { provider: 'algolia' },
+                            },
+                        },
+                    ],
+                    themeConfig: {
+                        layout: 'site',
+                        navbar: { nav: true, actions: true },
+                        footer: '<p>root footer</p>',
+                        search: { disable: false, provider: 'local' },
+                    },
+                } as DocgeniSiteConfig,
+                { url: '/en-us/guides/intro' },
+            );
+
+            expect(context.locale).toBe('en-us');
+            expect(context.config.title).toBe('Docs');
+            expect(context.config.description).toBe('English description');
+            expect(context.config.titleTemplate).toBe(':title - :siteTitle');
+            expect(context.layout).toBe('sidebar');
+            expect(context.channelNav).toBe(true);
+            expect(context.actionNav).toBe(false);
+            expect(context.footerHtml).toBe('<p>en footer</p>');
+            expect(context.searchDisabled).toBe(false);
+            expect(context.resolveThemeConfig()).toEqual({
+                layout: 'sidebar',
+                navbar: { nav: true, actions: false },
+                toc: 'content',
+                footer: '<p>en footer</p>',
+                search: { disable: false, provider: 'algolia' },
+            });
+            expect(document.body.classList.contains('dg-layout-sidebar')).toBe(true);
+
+            context.switchLocale('zh-cn', { reload: false });
+            expect(context.config.title).toBe('文档站');
+            expect(context.config.description).toBe('中文描述');
+            expect(context.config.titleTemplate).toBe(':title | :siteTitle');
+            expect(context.layout).toBe('site');
+            expect(context.footerHtml).toBe('<p>zh footer</p>');
+            expect(context.searchDisabled).toBe(true);
+            expect(context.resolveThemeConfig()).toEqual({
+                layout: 'site',
+                navbar: { nav: true, actions: true },
+                toc: 'menu',
+                footer: '<p>zh footer</p>',
+                search: { disable: true, provider: 'local' },
+            });
+            expect(document.body.classList.contains('dg-layout-site')).toBe(true);
+        });
+    });
+
     describe('mode', () => {
         beforeEach(() => {
             document.body.className = '';

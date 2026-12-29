@@ -566,6 +566,60 @@ $dg-pipe-color: #546e7a;
     }
 }
 
+.dg-details {
+    margin: 10px 0;
+    padding: 10px 14px;
+    border: 1px solid variables.$dg-border-color;
+    border-radius: variables.$dg-border-radius;
+
+    > summary {
+        cursor: pointer;
+        font-weight: 600;
+        user-select: none;
+    }
+}
+
+pre.dg-code-has-line-marks {
+    code > div {
+        display: block;
+        min-width: max-content;
+    }
+
+    .dg-code-line {
+        display: inline-block;
+        width: 100%;
+        padding: 0 0.35em;
+        margin: 0 -0.35em;
+        box-sizing: border-box;
+    }
+
+    .dg-code-line-highlighted {
+        background-color: color-mix(in srgb, variables.$dg-primary 12%, transparent);
+    }
+
+    .dg-code-line-add {
+        background-color: color-mix(in srgb, variables.$dg-success 16%, transparent);
+    }
+
+    .dg-code-line-remove {
+        background-color: color-mix(in srgb, variables.$dg-danger 16%, transparent);
+        text-decoration: line-through;
+        opacity: 0.75;
+    }
+
+    .dg-code-line-warning {
+        background-color: color-mix(in srgb, variables.$dg-warning 16%, transparent);
+    }
+
+    .dg-code-line-error {
+        background-color: color-mix(in srgb, variables.$dg-danger 16%, transparent);
+    }
+
+    &.dg-code-focus .dg-code-line:not(.dg-code-line-focus) {
+        opacity: 0.4;
+    }
+}
+
 .dg-doc-meta {
     display: flex;
     flex: 0 0 auto;

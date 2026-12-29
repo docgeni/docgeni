@@ -137,6 +137,32 @@ describe('PageTitleService', () => {
         expect(home.document.head.querySelector("link[rel='canonical']")?.getAttribute('href')).toBe('https://example.com/docs/');
     });
 
+    it('should use locale-level title, description and titleTemplate', () => {
+        const { service, title, meta } = createService(
+            {
+                title: 'Docgeni',
+                description: 'Root description',
+                titleTemplate: ':title - :siteTitle',
+                siteUrl: 'https://example.com',
+                locales: [
+                    { key: 'zh-cn', name: '中文', title: '文档站', description: '中文描述' },
+                    {
+                        key: 'en-us',
+                        name: 'English',
+                        title: 'Docs',
+                        description: 'English description',
+                        titleTemplate: ':title | :siteTitle',
+                    },
+                ] as any,
+            },
+            '/en-us/guides/intro',
+        );
+
+        service.setPage({ title: 'Intro', path: 'guides/intro' });
+        expect(title.getTitle()).toBe('Intro | Docs');
+        expect(meta.getTag("name='description'")?.content).toBe('English description');
+    });
+
     it('should remove canonical and og:url for pages without a route path', () => {
         const { service, meta, document } = createService({
             title: 'Docgeni',

@@ -11,6 +11,7 @@ import {
     DocgeniLayout,
     DocgeniThemeConfig,
     ResolvedDocgeniThemeConfig,
+    Locale,
 } from '../interfaces/public-api';
 import { HttpClient } from '@angular/common/http';
 import { languageCompare } from '../utils/language-compare';
@@ -32,7 +33,7 @@ const DOCGENI_THEME_KEY = 'docgeni-theme';
     providedIn: 'root',
 })
 export class GlobalContext {
-    config = inject<DocgeniSiteConfig>(CONFIG_TOKEN);
+    private readonly baseConfig = inject<DocgeniSiteConfig>(CONFIG_TOKEN);
     private http = inject(HttpClient);
     private location = inject(Location);
 
@@ -53,6 +54,20 @@ export class GlobalContext {
         footer: undefined,
         search: { disable: false, provider: 'local' },
     });
+
+    get config(): DocgeniSiteConfig {
+        const localeConfig = this.getActiveLocaleConfig();
+        if (!localeConfig) {
+            return this.baseConfig;
+        }
+        return {
+            ...this.baseConfig,
+            title: localeConfig.title ?? this.baseConfig.title,
+            description: localeConfig.description ?? this.baseConfig.description,
+            titleTemplate: localeConfig.titleTemplate ?? this.baseConfig.titleTemplate,
+            themeConfig: this.resolveThemeConfig(),
+        };
+    }
 
     get locale(): string {
         return this._locale();
@@ -119,7 +134,7 @@ export class GlobalContext {
     }
 
     get isDefaultLocale() {
-        return this._locale() === this.config.defaultLocale;
+        return this._locale() === this.baseConfig.defaultLocale;
     }
 
     constructor() {
@@ -140,23 +155,49 @@ export class GlobalContext {
         return navbar && typeof navbar === 'object' ? navbar : undefined;
     }
 
-    private buildThemeConfig(): ResolvedDocgeniThemeConfig {
-        const mode = this.config.mode;
-        const modeNavbar = mode === 'full';
-        const algolia = this.config.algolia;
-        const hasAlgolia = !!(algolia && algolia.apiKey && algolia.indexName);
-        const navbar = this.resolveNavbarPatch(this.config.themeConfig?.navbar);
+    private getActiveLocaleConfig(): Locale | undefined {
+        const locale = this._locale();
+        return (this.baseConfig.locales || []).find((item) => item.key === locale);
+    }
+
+    private resolveLocaleThemeConfig(base: ResolvedDocgeniThemeConfig, patch?: DocgeniThemeConfig): ResolvedDocgeniThemeConfig {
+        if (!patch) {
+            return base;
+        }
+        const navbar = this.resolveNavbarPatch(patch.navbar);
         return {
-            layout: this.config.themeConfig?.layout ?? (modeNavbar ? 'site' : 'sidebar'),
+            layout: patch.layout ?? base.layout,
+            navbar: {
+                nav: navbar?.nav ?? base.navbar.nav,
+                actions: navbar?.actions ?? base.navbar.actions,
+            },
+            toc: patch.toc ?? base.toc,
+            footer: 'footer' in patch ? patch.footer : base.footer,
+            search: {
+                disable: patch.search?.disable ?? base.search.disable,
+                provider: patch.search?.provider ?? base.search.provider,
+            },
+        };
+    }
+
+    private buildThemeConfig(): ResolvedDocgeniThemeConfig {
+        const config = this.baseConfig;
+        const mode = config.mode;
+        const modeNavbar = mode === 'full';
+        const algolia = config.algolia;
+        const hasAlgolia = !!(algolia && algolia.apiKey && algolia.indexName);
+        const navbar = this.resolveNavbarPatch(config.themeConfig?.navbar);
+        return {
+            layout: config.themeConfig?.layout ?? (modeNavbar ? 'site' : 'sidebar'),
             navbar: {
                 nav: navbar?.nav ?? modeNavbar,
                 actions: navbar?.actions ?? modeNavbar,
             },
-            toc: this.config.themeConfig?.toc ?? this.config.toc ?? 'content',
-            footer: this.config.themeConfig?.footer ?? this.config.footer,
+            toc: config.themeConfig?.toc ?? config.toc ?? 'content',
+            footer: config.themeConfig?.footer ?? config.footer,
             search: {
-                disable: this.config.themeConfig?.search?.disable ?? false,
-                provider: this.config.themeConfig?.search?.provider ?? (hasAlgolia ? 'algolia' : 'local'),
+                disable: config.themeConfig?.search?.disable ?? false,
+                provider: config.themeConfig?.search?.provider ?? (hasAlgolia ? 'algolia' : 'local'),
             },
         };
     }
@@ -207,13 +248,13 @@ export class GlobalContext {
             return localeKeyFromUrl;
         } else {
             const cacheLocale = this.isBrowser ? window.localStorage.getItem(DOCGENI_LOCALE_KEY) || window.navigator.language || '' : '';
-            const locale = (this.config.locales || []).find((locale) => {
+            const locale = (this.baseConfig.locales || []).find((locale) => {
                 return languageCompare(locale.key, cacheLocale);
             });
             if (locale) {
                 return locale.key;
             } else {
-                return this.config.defaultLocale as string;
+                return this.baseConfig.defaultLocale as string;
             }
         }
     }
@@ -224,25 +265,25 @@ export class GlobalContext {
 
         const cacheMode = this.isBrowser ? window.localStorage.getItem(DOCGENI_MODE_KEY) : null;
         if (cacheMode && ['lite', 'full'].includes(cacheMode)) {
-            this.config.mode = cacheMode as DocgeniMode;
-            const baseConfig = this.buildThemeConfig();
-            this.config.themeConfig = {
-                ...baseConfig,
+            this.baseConfig.mode = cacheMode as DocgeniMode;
+            const baseThemeConfig = this.buildThemeConfig();
+            this.baseConfig.themeConfig = {
+                ...baseThemeConfig,
                 layout: cacheMode === 'full' ? 'site' : 'sidebar',
                 navbar: { nav: cacheMode === 'full', actions: cacheMode === 'full' },
             };
         }
 
         this._themeConfig.set(this.buildThemeConfig());
-        this.initialThemeName = this.sanitizeThemeName(this.themeDefinition?.name || this.config.theme);
+        this.initialThemeName = this.sanitizeThemeName(this.themeDefinition?.name || this.baseConfig.theme);
         this._theme.set(this.initialThemeName);
 
         if (this.document.body) {
             this.syncBodyLayoutClasses();
             this.syncBodyThemeClasses(this.resolveBodyThemeClasses(this.theme, this.themeChain ?? undefined));
         }
-        if (this.config.repoUrl) {
-            const pattern = /https:\/\/github.com\/([^\/]*)\/([^\/]*)/.exec(this.config.repoUrl);
+        if (this.baseConfig.repoUrl) {
+            const pattern = /https:\/\/github.com\/([^\/]*)\/([^\/]*)/.exec(this.baseConfig.repoUrl);
             if (pattern && pattern.length === 3) {
                 this.owner = pattern[1];
                 this.repo = pattern[2];
@@ -279,7 +320,7 @@ export class GlobalContext {
     }
 
     get appearanceEnabled(): boolean {
-        return this.config.appearance ?? this.config.switchTheme ?? false;
+        return this.baseConfig.appearance ?? this.baseConfig.switchTheme ?? false;
     }
 
     get footerHtml(): string | undefined {
@@ -287,12 +328,14 @@ export class GlobalContext {
     }
 
     resolveThemeConfig(): ResolvedDocgeniThemeConfig {
-        return this._themeConfig();
+        const base = this._themeConfig();
+        const localeConfig = this.getActiveLocaleConfig();
+        return this.resolveLocaleThemeConfig(base, localeConfig?.themeConfig);
     }
 
     public setTheme(theme: string) {
         const sanitized = this.sanitizeThemeName(theme);
-        this.config.theme = theme;
+        this.baseConfig.theme = theme;
         this._theme.set(sanitized);
         const chain = this.resolveThemeChainFor(sanitized);
         this.syncBodyThemeClasses(this.resolveBodyThemeClasses(sanitized, chain));
@@ -328,14 +371,14 @@ export class GlobalContext {
                 provider: patch.search?.provider ?? current.search.provider,
             },
         };
-        this.config.themeConfig = next;
+        this.baseConfig.themeConfig = next;
         this._themeConfig.set(next);
         this.syncBodyLayoutClasses();
     }
 
     public getLocalKeyFromUrl() {
         const currentPath = this.location.path();
-        const localeFromUrl = (this.config.locales || []).find((locale) => {
+        const localeFromUrl = (this.baseConfig.locales || []).find((locale) => {
             const prefix = `/${locale.key}`;
             return currentPath === prefix || currentPath.startsWith(`${prefix}/`) || currentPath.startsWith(`${prefix}?`);
         });
@@ -350,7 +393,7 @@ export class GlobalContext {
         if (basePath && basePath !== '/') {
             normalizedBase = basePath.startsWith('/') || basePath.startsWith('?') ? basePath : `/${basePath}`;
         }
-        if (locale === this.config.defaultLocale) {
+        if (locale === this.baseConfig.defaultLocale) {
             if (!normalizedBase) {
                 return '/';
             }
@@ -363,6 +406,9 @@ export class GlobalContext {
         this._locale.set(locale);
         if (this.isBrowser) {
             window.localStorage.setItem(DOCGENI_LOCALE_KEY, locale);
+        }
+        if (this.document.body) {
+            this.syncBodyLayoutClasses();
         }
     }
 

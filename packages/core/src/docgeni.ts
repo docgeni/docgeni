@@ -1,7 +1,7 @@
 import { virtualFs, getSystemPath } from '@angular-devkit/core';
 import { SyncHook, AsyncSeriesHook } from 'tapable';
 import { Plugin } from './plugins';
-import { DocgeniConfig, DocItem } from './interfaces';
+import { DocgeniConfig, DocgeniThemeConfig, DocItem, Locale } from './interfaces';
 import path from 'path';
 import { toolkit, fs, debug } from '@docgeni/toolkit';
 
@@ -162,25 +162,8 @@ export class Docgeni implements DocgeniContext {
             throw new ValidationError(`mode must be full or lite, current is ${this.config.mode}`);
         }
 
-        if (this.config.themeConfig?.layout && !isDocgeniLayout(this.config.themeConfig.layout)) {
-            throw new ValidationError(`themeConfig.layout must be sidebar or site, current is ${this.config.themeConfig.layout}`);
-        }
-
-        this.validateThemeNavbarConfig(this.config.themeConfig?.navbar);
-
-        if (this.config.themeConfig?.toc !== undefined && !isDocItemToc(this.config.themeConfig.toc)) {
-            throw new ValidationError(`themeConfig.toc must be content, menu, hidden or false, current is ${this.config.themeConfig.toc}`);
-        }
-
-        if (this.config.themeConfig?.search?.disable !== undefined && typeof this.config.themeConfig.search.disable !== 'boolean') {
-            throw new ValidationError(`themeConfig.search.disable must be a boolean, current is ${this.config.themeConfig.search.disable}`);
-        }
-
-        if (this.config.themeConfig?.search?.provider !== undefined && !isDocgeniSearchProvider(this.config.themeConfig.search.provider)) {
-            throw new ValidationError(
-                `themeConfig.search.provider must be local or algolia, current is ${this.config.themeConfig.search.provider}`,
-            );
-        }
+        this.validateThemeConfig(this.config.themeConfig);
+        this.validateLocales(this.config.locales);
 
         if (!['csr', 'ssg', 'ssr'].includes(this.config.renderMode!)) {
             throw new ValidationError(`renderMode must be csr, ssg or ssr, current is ${this.config.renderMode}`);
@@ -224,21 +207,8 @@ export class Docgeni implements DocgeniContext {
         if (isBuiltinTheme(config.theme)) {
             this.resolvedTheme = resolveBuiltinThemeSync(config.theme);
         }
-        if (inputConfig?.themeConfig?.layout && !isDocgeniLayout(inputConfig.themeConfig.layout)) {
-            throw new ValidationError(`themeConfig.layout must be sidebar or site, current is ${inputConfig.themeConfig.layout}`);
-        }
-        this.validateThemeNavbarConfig(inputConfig?.themeConfig?.navbar);
-        if (inputConfig?.themeConfig?.toc !== undefined && !isDocItemToc(inputConfig.themeConfig.toc)) {
-            throw new ValidationError(`themeConfig.toc must be content, menu, hidden or false, current is ${inputConfig.themeConfig.toc}`);
-        }
-        if (inputConfig?.themeConfig?.search?.disable !== undefined && typeof inputConfig.themeConfig.search.disable !== 'boolean') {
-            throw new ValidationError(`themeConfig.search.disable must be a boolean, current is ${inputConfig.themeConfig.search.disable}`);
-        }
-        if (inputConfig?.themeConfig?.search?.provider !== undefined && !isDocgeniSearchProvider(inputConfig.themeConfig.search.provider)) {
-            throw new ValidationError(
-                `themeConfig.search.provider must be local or algolia, current is ${inputConfig.themeConfig.search.provider}`,
-            );
-        }
+        this.validateThemeConfig(inputConfig?.themeConfig);
+        this.validateLocales(inputConfig?.locales);
         const appearance = inputConfig?.appearance ?? inputConfig?.switchTheme ?? DEFAULT_CONFIG.appearance;
         config.appearance = appearance;
         config.switchTheme = appearance;
@@ -269,19 +239,55 @@ export class Docgeni implements DocgeniContext {
         return config;
     }
 
-    private validateThemeNavbarConfig(navbar: unknown) {
+    private validateThemeConfig(themeConfig: DocgeniThemeConfig | undefined, prefix = 'themeConfig') {
+        if (themeConfig?.layout !== undefined && !isDocgeniLayout(themeConfig.layout)) {
+            throw new ValidationError(`${prefix}.layout must be sidebar or site, current is ${themeConfig.layout}`);
+        }
+        this.validateThemeNavbarConfig(themeConfig?.navbar, `${prefix}.navbar`);
+        if (themeConfig?.toc !== undefined && !isDocItemToc(themeConfig.toc)) {
+            throw new ValidationError(`${prefix}.toc must be content, menu, hidden or false, current is ${themeConfig.toc}`);
+        }
+        if (themeConfig?.search?.disable !== undefined && typeof themeConfig.search.disable !== 'boolean') {
+            throw new ValidationError(`${prefix}.search.disable must be a boolean, current is ${themeConfig.search.disable}`);
+        }
+        if (themeConfig?.search?.provider !== undefined && !isDocgeniSearchProvider(themeConfig.search.provider)) {
+            throw new ValidationError(`${prefix}.search.provider must be local or algolia, current is ${themeConfig.search.provider}`);
+        }
+    }
+
+    private validateLocales(locales?: Locale[]) {
+        (locales || []).forEach((locale) => {
+            if (!locale || typeof locale.key !== 'string' || !locale.key.trim()) {
+                throw new ValidationError(`locale.key must be a non-empty string, current is ${String(locale?.key)}`);
+            }
+            if (locale.title !== undefined && typeof locale.title !== 'string') {
+                throw new ValidationError(`locales.${locale.key}.title must be a string, current is ${String(locale.title)}`);
+            }
+            if (locale.description !== undefined && typeof locale.description !== 'string') {
+                throw new ValidationError(`locales.${locale.key}.description must be a string, current is ${String(locale.description)}`);
+            }
+            if (locale.titleTemplate !== undefined && locale.titleTemplate !== false && typeof locale.titleTemplate !== 'string') {
+                throw new ValidationError(
+                    `locales.${locale.key}.titleTemplate must be a string or false, current is ${String(locale.titleTemplate)}`,
+                );
+            }
+            this.validateThemeConfig(locale.themeConfig, `locales.${locale.key}.themeConfig`);
+        });
+    }
+
+    private validateThemeNavbarConfig(navbar: unknown, prefix = 'themeConfig.navbar') {
         if (navbar === undefined || typeof navbar === 'boolean') {
             return;
         }
         if (navbar === null || typeof navbar !== 'object' || Array.isArray(navbar)) {
-            throw new ValidationError(`themeConfig.navbar must be a boolean or an object, current is ${String(navbar)}`);
+            throw new ValidationError(`${prefix} must be a boolean or an object, current is ${String(navbar)}`);
         }
         const navbarObj = navbar as Record<string, unknown>;
         if (navbarObj.nav !== undefined && typeof navbarObj.nav !== 'boolean') {
-            throw new ValidationError(`themeConfig.navbar.nav must be a boolean, current is ${navbarObj.nav}`);
+            throw new ValidationError(`${prefix}.nav must be a boolean, current is ${navbarObj.nav}`);
         }
         if (navbarObj.actions !== undefined && typeof navbarObj.actions !== 'boolean') {
-            throw new ValidationError(`themeConfig.navbar.actions must be a boolean, current is ${navbarObj.actions}`);
+            throw new ValidationError(`${prefix}.actions must be a boolean, current is ${navbarObj.actions}`);
         }
     }
 

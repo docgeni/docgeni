@@ -347,10 +347,12 @@ Angular 自定义站点的项目名称。除默认的文档与示例展示外，
 
 ## locales
 
-- 类型：`Array<{key: string, name: string}>`
+- 类型：`Array<{key: string, name: string, title?: string, description?: string, titleTemplate?: string | false, themeConfig?: DocgeniThemeConfig}>`
 - 默认：`[]`
 
 站点支持的语言列表。若不需要多语言，可留空，此时仅生成 `defaultLocale` 对应的内容。
+
+每个语言项可通过 `title`、`description`、`titleTemplate` 和 `themeConfig` 覆盖该语言的站点级配置，未配置的字段回退到根配置。详见 [国际化](/guides/basic/i18n#语言级站点配置)。
 
 ## navs
 
@@ -420,6 +422,12 @@ module.exports = {
 - 默认：`null`
 
 启用后，构建时会自动生成 `sitemap.xml`。`host` 用于指定生成链接的域名前缀。
+
+生成规则：
+
+- 每个文档只生成一条规范 URL，默认语言不带语言前缀，其他语言带 `/{locale}/` 前缀，不再为默认语言重复生成带前缀的地址；
+- 会包含 `baseHref` 前缀、首页根路径（以 `/` 结尾），并对路径片段进行 URL 编码；
+- 重复 URL 会自动去重，生成的地址与页面的 canonical 链接保持一致。
 
 ## algolia <label>2.0+</label>
 
