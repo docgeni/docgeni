@@ -1,8 +1,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
       <loc>https://test.org/</loc>
+      <lastmod>2023-11-14T22:13:20.000Z</lastmod>
   </url>
   <url>
       <loc>https://test.org/front-matter</loc>
+      <lastmod>2023-11-14T22:13:20.000Z</lastmod>
   </url>
 </urlset>
