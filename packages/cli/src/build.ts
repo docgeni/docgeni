@@ -1,6 +1,6 @@
 import { CommandModule } from 'yargs';
 import { Docgeni, DocgeniConfig, readNgBuildOptions } from '@docgeni/core';
-import { getConfiguration } from './configuration';
+import { applyConfiguration } from './configuration';
 import { yargsOptionsGenerate } from './util/yargs-options-generate';
 import { VERSION } from './version';
 
@@ -8,22 +8,22 @@ export const buildCommand: CommandModule = {
     command: ['build'],
     describe: 'Build documentation site',
     builder: (yargs) => {
-        yargsOptionsGenerate(yargs, readNgBuildOptions())
-            .option('skip-site', {
-                desc: `skip build site`,
-                boolean: true,
-                default: false,
-            })
-            .option('siteProjectName', {
-                desc: `Site project name`,
-                default: '',
-            })
-            .option('progress', {
-                desc: `Build progress`,
-                default: true,
-            })
-            .config(getConfiguration())
-            .pkgConf('docgeni');
+        applyConfiguration(
+            yargsOptionsGenerate(yargs, readNgBuildOptions())
+                .option('skip-site', {
+                    desc: `skip build site`,
+                    boolean: true,
+                    default: false,
+                })
+                .option('siteProjectName', {
+                    desc: `Site project name`,
+                    default: '',
+                })
+                .option('progress', {
+                    desc: `Build progress`,
+                    default: true,
+                }),
+        );
 
         return yargs;
     },

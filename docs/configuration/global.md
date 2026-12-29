@@ -464,6 +464,32 @@ module.exports = {
 >
 > 外链可显式设置 `isExternal: true`，也可以直接填写 `http(s)://` 或协议相对 `//` 地址，Docgeni 会自动识别、在新窗口打开并显示外链图标。下拉导航还支持配置多个外链分组（`title` + `items`），详见 [导航与菜单](/guides/basic/nav-menu#分组下拉外链-3-1-0)。
 
+## rewrites <label>3.1.0+</label>
+
+- 类型：`Record<string, string>`
+- 默认：`undefined`
+
+把 Markdown 源文件映射到自定义路由，无需移动源文件。
+
+```ts
+export default {
+    rewrites: {
+        'guide/old.md': 'start/new',
+        'guide/intro.md': 'start/index.md',
+        'en-us/guide/old.md': 'start/new.md',
+    },
+};
+```
+
+- **键**：相对 `docsDir` 的 POSIX 路径，必须包含 `.md` 扩展名。放在语言目录下的文件需要带上语言目录，例如 `en-us/guide/old.md`。
+- **值**：目标路由，可以写成 `start/new` 或 `start/new.md`；以 `index.md` 结尾时归一化为所在目录的路由，例如 `start/index.md` 对应 `start`。
+- 目标路由不包含语言前缀。非默认语言的页面会由运行时自动加上语言前缀，例如 `/en-us/start/new`。
+- **与 Front Matter `path` 的优先级**：当某个文件配置了 `rewrites` 时，`rewrites` 优先生效，并替代该文件 Front Matter 中的 `path`。
+- 目录入口文件（如 `guide/index.md`）被重写后，该目录的导航项也会指向新路由，目录下的其他页面保持原路由。
+- 导航、正文相对链接、死链检查、搜索索引、sitemap、canonical 与上下页都会使用重写后的路由。原路由不再生效，引用原路由的绝对链接会被视为死链。
+- 页面仍保留在原来的导航分组中。监听模式下增量编译会继续应用 `rewrites`。
+- 非法路径、不存在的源文件、重复的目标路由、与已有页面或导航分组冲突的路由，都会导致构建校验失败。
+
 ## lib
 
 - 类型：`DocgeniLibrary | Array<DocgeniLibrary>`
@@ -528,3 +554,32 @@ module.exports = {
 ```
 
 配置后使用 DocSearch 提供的 Algolia 搜索体验；未配置或缺少 `apiKey`/`indexName` 时，自动使用内置本地全文搜索。若网站不符合 DocSearch [免费申请条件](https://docsearch.algolia.com/docs/who-can-apply/)，可自行 [部署爬虫](https://docsearch.algolia.com/docs/legacy/run-your-own/) 抓取站点内容并上传至 Algolia。
+
+## hooks <label>3.1.0+</label>
+
+- 类型：`DocgeniBuildHooks`
+- 默认：`undefined`
+
+构建生命周期钩子，仅支持在 `.docgenirc.js` 或 `.docgenirc.ts` 中配置。每个钩子接收 `DocgeniBuildHookContext`，可以返回 `Promise`，Docgeni 会等待其完成。
+
+```ts
+import type { DocgeniBuildHooks } from '@docgeni/core';
+
+const hooks: DocgeniBuildHooks = {
+    beforeBuild: async ({ docsDir, watch }) => {
+        // Prepare files in docsDir before compilation
+    },
+    afterBuild: async ({ outputDir }) => {
+        // Post-process the built site in outputDir
+    },
+};
+
+export default {
+    hooks,
+};
+```
+
+- `beforeBuild`：在配置校验通过后、清理输出与编译之前执行。构建和监听模式启动时各执行一次，增量编译不会重复执行。
+- `afterBuild`：在完整构建（包括 Angular 站点构建）结束后执行一次。`docgeni serve` 和监听模式不会触发。
+- 上下文：`config`（归一化后的配置）、`cwd`、`docsDir`、`siteDir`、`outputDir`（均为绝对路径）以及 `watch` 标记。
+- 钩子抛出异常时构建会失败，并保留原始错误信息。

@@ -464,6 +464,32 @@ module.exports = {
 
 External links can set `isExternal: true` or simply use an `http(s)://` / protocol-relative `//` URL; both are detected automatically, open in a new window, and show an external-link icon. Dropdown navs can also contain multiple link groups (`title` + `items`); see [Navigation & Menu](/en-us/guides/basic/nav-menu#grouped-dropdown-links-3-1-0).
 
+## rewrites <label>3.1.0+</label>
+
+- Type: `Record<string, string>`
+- Default: `undefined`
+
+Maps Markdown source files to custom routes without moving the source files.
+
+```ts
+export default {
+    rewrites: {
+        'guide/old.md': 'start/new',
+        'guide/intro.md': 'start/index.md',
+        'en-us/guide/old.md': 'start/new.md',
+    },
+};
+```
+
+- **Key**: a POSIX path relative to `docsDir` that includes the `.md` extension. Files inside a locale directory must include that directory, for example `en-us/guide/old.md`.
+- **Value**: the target route, written as `start/new` or `start/new.md`. A value ending in `index.md` is normalized to its directory route, so `start/index.md` becomes `start`.
+- Target routes exclude the locale prefix. The runtime adds the prefix for non-default locales automatically, for example `/en-us/start/new`.
+- **Precedence over Front Matter `path`**: when a file has a `rewrites` entry, `rewrites` wins and replaces the Front Matter `path` of that file.
+- When a directory entry file such as `guide/index.md` is rewritten, the directory's nav item also points to the new route. Other pages in that directory keep their original routes.
+- Navigation, relative links, dead link checks, the search index, the sitemap, canonical URLs, and previous/next links all use the rewritten route. The original route is no longer valid, and absolute links to it are reported as dead links.
+- The page stays in its original navigation group. `rewrites` are reapplied during watch-mode incremental compilation.
+- Invalid paths, missing source files, duplicate targets, and targets that conflict with an existing page or navigation group fail build validation.
+
 ## lib
 
 - Type: `DocgeniLibrary | Array<DocgeniLibrary>`
@@ -528,3 +554,32 @@ Configures Algolia [DocSearch](https://docsearch.algolia.com/docs/what-is-docsea
 ```
 
 When configured, DocSearch provides the Algolia search experience. Otherwise Docgeni uses its built-in local full-text search. If your site does not meet DocSearch's [free eligibility criteria](https://docsearch.algolia.com/docs/who-can-apply/), you can [run your own crawler](https://docsearch.algolia.com/docs/legacy/run-your-own/) to index the site and upload the data to Algolia.
+
+## hooks <label>3.1.0+</label>
+
+- Type: `DocgeniBuildHooks`
+- Default: `undefined`
+
+Build lifecycle hooks, available only in `.docgenirc.js` or `.docgenirc.ts`. Each hook receives a `DocgeniBuildHookContext` and may return a `Promise`, which Docgeni awaits.
+
+```ts
+import type { DocgeniBuildHooks } from '@docgeni/core';
+
+const hooks: DocgeniBuildHooks = {
+    beforeBuild: async ({ docsDir, watch }) => {
+        // Prepare files in docsDir before compilation
+    },
+    afterBuild: async ({ outputDir }) => {
+        // Post-process the built site in outputDir
+    },
+};
+
+export default {
+    hooks,
+};
+```
+
+- `beforeBuild`: runs after config validation and before output is cleared or compiled. It runs once when a build or watch session starts and is not repeated for incremental compilation.
+- `afterBuild`: runs once after a full build, including the Angular site build, has finished. It does not run for `docgeni serve` or watch mode.
+- Context: `config` (the normalized configuration), `cwd`, `docsDir`, `siteDir`, `outputDir` (all absolute paths), and the `watch` flag.
+- If a hook throws, the build fails and the original error message is preserved.

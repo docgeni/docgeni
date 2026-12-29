@@ -52,9 +52,7 @@
           "patternProperties": {
             "^.*$": {
               "type": "object",
-              "required": [
-                "title"
-              ],
+              "required": ["title"],
               "properties": {
                 "title": {
                   "type": "string"
@@ -106,14 +104,19 @@
           "description": "Site description for this locale; falls back to the root description"
         },
         "titleTemplate": {
-          "type": ["string", "boolean"],
-          "description": "Page title template for this locale; falls back to the root titleTemplate"
+          "description": "Page title template for this locale; falls back to the root titleTemplate",
+          "allOf": [
+            {
+              "$ref": "#/definitions/DocgeniTitleTemplate"
+            }
+          ]
         },
         "themeConfig": {
           "$ref": "#/properties/themeConfig",
           "description": "Per-locale theme layout, navbar, toc, footer, search and socialLinks overrides"
         }
-      }
+      },
+      "required": ["key", "name"]
     },
     "DocgeniLibrary": {
       "type": "object",
@@ -131,9 +134,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": [
-              "title"
-            ],
+            "required": ["title"],
             "properties": {
               "id": {
                 "type": "string"
@@ -150,7 +151,8 @@
                       "title": {
                         "type": "string"
                       }
-                    }
+                    },
+                    "required": ["title"]
                   }
                 }
               }
@@ -191,19 +193,121 @@
         },
         "examplesDir": {
           "type": "string"
+        },
+        "tsConfig": {
+          "type": "string",
+          "description": "TypeScript config file of the library, default is 'tsconfig.lib.json'"
+        },
+        "apiMode": {
+          "type": "string",
+          "enum": ["compatible", "manual", "automatic"],
+          "description": "API documentation generation mode"
+        },
+        "labels": {
+          "description": "Custom labels for library components, as a map keyed by label id or as an array",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/definitions/DocgeniLibraryLabel"
+              }
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "text", "color"],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "color": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
         }
       },
-      "required": [
-        "name",
-        "rootDir"
+      "required": ["name", "rootDir"]
+    },
+    "DocItemToc": {
+      "enum": ["content", "menu", "hidden", false],
+      "description": "Default toc placement: content, menu, hidden or false"
+    },
+    "DocgeniTocLevels": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 6
+      }
+    },
+    "DocgeniTitleTemplate": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "const": false
+        }
       ]
+    },
+    "DocgeniOpenApiConfig": {
+      "type": "object",
+      "required": ["spec"],
+      "properties": {
+        "spec": {
+          "type": "string",
+          "description": "Path to the OpenAPI 3.x spec file (YAML or JSON), relative to the project root"
+        },
+        "path": {
+          "type": "string",
+          "description": "Route path prefix for generated pages, default is 'openapi'"
+        },
+        "groupBy": {
+          "type": "string",
+          "enum": ["tag", "path"],
+          "description": "How operations are grouped in the left menu, default is 'tag'"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the generated navigation channel, default is info.title of the spec"
+        },
+        "toc": {
+          "type": "boolean",
+          "description": "Whether operation pages show the table of contents, default is false"
+        },
+        "servers": {
+          "type": "boolean",
+          "description": "Whether generated pages show servers, default is true"
+        }
+      }
+    },
+    "DocgeniLibraryLabel": {
+      "type": "object",
+      "required": ["text", "color"],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        }
+      }
     }
   },
   "properties": {
     "$schema": {
       "type": "string"
     },
-    "title:": {
+    "title": {
       "type": "string",
       "description": "Title of documentation, e.g: Docgeni"
     },
@@ -212,11 +316,12 @@
       "description": "Description of documentation"
     },
     "titleTemplate": {
-      "type": [
-        "string",
-        "boolean"
-      ],
-      "description": "Page title template. Supports :title and :siteTitle placeholders. Defaults to ':title - :siteTitle'; set false to keep the page title unchanged"
+      "description": "Page title template. Supports :title and :siteTitle placeholders. Defaults to ':title - :siteTitle'; set false to keep the page title unchanged",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DocgeniTitleTemplate"
+        }
+      ]
     },
     "siteUrl": {
       "type": "string",
@@ -224,10 +329,7 @@
     },
     "mode": {
       "type": "string",
-      "enum": [
-        "full",
-        "lite"
-      ],
+      "enum": ["full", "lite"],
       "description": "Deprecated compatibility preset. lite maps to layout sidebar with navbar false, full maps to layout site with navbar true"
     },
     "theme": {
@@ -260,7 +362,7 @@
     },
     "siteDir": {
       "type": "string",
-      "description": "Site default dir .docgeni"
+      "description": "Site default dir .docgeni/site"
     },
     "outputDir": {
       "type": "string",
@@ -346,6 +448,18 @@
               "$ref": "#/definitions/DocgeniBuildBudget"
             }
           }
+        },
+        "styles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Additional global stylesheets (.css, .scss, .sass, .less), relative to the repository root or npm package paths"
+        },
+        "inlineStyleLanguage": {
+          "type": "string",
+          "enum": ["css", "scss", "sass", "less"],
+          "description": "Language used for inline component styles"
         }
       }
     },
@@ -379,9 +493,16 @@
     },
     "navs": {
       "type": "array",
-      "description": "Navigations for menu and nav",
+      "description": "Navigations for menu and nav. A null item marks where automatically generated docs navigation is inserted",
       "items": {
-        "$ref": "#/definitions/DocgeniNavItem"
+        "anyOf": [
+          {
+            "$ref": "#/definitions/DocgeniNavItem"
+          },
+          {
+            "type": "null"
+          }
+        ]
       }
     },
     "locales": {
@@ -404,15 +525,12 @@
       "description": "Deprecated. Use appearance"
     },
     "tocLevels": {
-      "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
-      "items": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 6
-      },
-      "description": "Deprecated. Use themeConfig.tocLevels instead. Default toc heading level range [min, max]"
+      "description": "Deprecated. Use themeConfig.tocLevels instead. Default toc heading level range [min, max]",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DocgeniTocLevels"
+        }
+      ]
     },
     "markdown": {
       "type": "object",
@@ -431,6 +549,9 @@
         "lineNumbers": {
           "type": "boolean",
           "description": "Show line numbers in Markdown code blocks, default is false"
+        },
+        "config": {
+          "description": "Function (marked: Marked) => void that customizes the Marked instance. Only available in JavaScript or TypeScript config files"
         }
       }
     },
@@ -465,19 +586,20 @@
           ]
         },
         "toc": {
-          "type": ["string", "boolean"],
-          "description": "Default toc placement: content, menu, hidden or false"
+          "description": "Default toc placement: content, menu, hidden or false",
+          "allOf": [
+            {
+              "$ref": "#/definitions/DocItemToc"
+            }
+          ]
         },
         "tocLevels": {
-          "type": "array",
-          "minItems": 2,
-          "maxItems": 2,
-          "items": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 6
-          },
-          "description": "Default toc heading level range [min, max], default is [1, 4]. Page front matter can override it"
+          "description": "Default toc heading level range [min, max], default is [1, 4]. Page front matter can override it",
+          "allOf": [
+            {
+              "$ref": "#/definitions/DocgeniTocLevels"
+            }
+          ]
         },
         "footer": {
           "type": "string",
@@ -538,6 +660,92 @@
               }
             }
           }
+        }
+      }
+    },
+    "componentsDir": {
+      "type": "string",
+      "description": "Components default dir .docgeni/components"
+    },
+    "toc": {
+      "description": "Deprecated. Use themeConfig.toc instead. Default toc placement: content, menu, hidden or false",
+      "allOf": [
+        {
+          "$ref": "#/definitions/DocItemToc"
+        }
+      ]
+    },
+    "footer": {
+      "type": "string",
+      "description": "Deprecated. Use themeConfig.footer instead. Footer HTML"
+    },
+    "sitemap": {
+      "type": "object",
+      "description": "Sitemap config",
+      "properties": {
+        "host": {
+          "type": "string",
+          "description": "Host prefix used for the URLs generated in sitemap.xml"
+        }
+      }
+    },
+    "algolia": {
+      "type": "object",
+      "description": "Algolia DocSearch config",
+      "required": ["apiKey", "indexName"],
+      "properties": {
+        "appId": {
+          "type": "string",
+          "description": "Algolia application id; defaults to DocSearch's legacy default when omitted"
+        },
+        "apiKey": {
+          "type": "string"
+        },
+        "indexName": {
+          "type": "string"
+        }
+      }
+    },
+    "renderMode": {
+      "type": "string",
+      "enum": ["csr", "ssg", "ssr"],
+      "description": "Site render mode, default is csr"
+    },
+    "openapi": {
+      "description": "OpenAPI 3.x docs. Accepts one spec or an array of specs",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/DocgeniOpenApiConfig"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DocgeniOpenApiConfig"
+          }
+        }
+      ]
+    },
+    "progress": {
+      "type": "boolean",
+      "description": "Whether to show build progress"
+    },
+    "rewrites": {
+      "type": "object",
+      "description": "Map Markdown source files (POSIX paths relative to docsDir, including .md) to target routes without a locale prefix. Takes precedence over the Front Matter path",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "hooks": {
+      "type": "object",
+      "description": "Build lifecycle hooks. Only available in JavaScript or TypeScript config files",
+      "additionalProperties": false,
+      "properties": {
+        "beforeBuild": {
+          "description": "Function (context: DocgeniBuildHookContext) => void | Promise<void> run once after config validation and before output is cleared or compiled"
+        },
+        "afterBuild": {
+          "description": "Function (context: DocgeniBuildHookContext) => void | Promise<void> run once after a full non-watch build has finished"
         }
       }
     }

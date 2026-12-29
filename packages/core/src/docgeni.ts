@@ -30,6 +30,8 @@ import { DocgeniCompilationImpl } from './compilation';
 import { CompilationIncrement, DocgeniCompilation, LibraryBuilder, LibraryComponent } from './types';
 import { Markdown } from './markdown';
 import { OpenApiBuilder } from './openapi/builder';
+import { runBuildHook, verifyBuildHooks } from './build-hooks';
+import { resolveRewrites } from './builders/rewrites';
 
 export class Docgeni implements DocgeniContext {
     watch: boolean;
@@ -115,6 +117,7 @@ export class Docgeni implements DocgeniContext {
             await this.resolveTheme();
             await this.hooks.beforeRun.promise();
             await this.verifyConfig();
+            await runBuildHook(this, 'beforeBuild');
             await this.clearAndEnsureDirs();
             await this.hooks.run.promise();
             debug(`docgeni running, cwd: ${this.paths.cwd}`, 'core');
@@ -122,6 +125,9 @@ export class Docgeni implements DocgeniContext {
             await this.compilation.run();
 
             await this.hooks.done.promise();
+            if (!this.watch) {
+                await runBuildHook(this, 'afterBuild');
+            }
         } catch (error) {
             if (error instanceof ValidationError) {
                 this.logger.error(`Validate Error: ${error.message}`);
@@ -201,6 +207,9 @@ export class Docgeni implements DocgeniContext {
         if (!defaultLocaleObj) {
             throw new ValidationError(`default locale(${this.config.defaultLocale}) is not in locales`);
         }
+
+        resolveRewrites(this.config);
+        verifyBuildHooks(this.config.hooks);
     }
 
     private normalizeConfig(inputConfig: DocgeniConfig) {

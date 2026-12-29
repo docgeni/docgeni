@@ -41,6 +41,8 @@ Front Matter 是 Markdown 文件头部的 YAML 元数据，用于控制一级导
 
 一级导航、页面或组件的路由路径。未设置时，Docgeni 会对文件夹名或文件名做 `paramCase` 转换。文档的实际访问路径会包含所属类别与一级导航的 `path`。
 
+如果该文件同时配置了 [rewrites](/configuration/global#rewrites-3-1-0)，则以 `rewrites` 指定的路由为准。
+
 ## hidden
 
 - 类型：`boolean`

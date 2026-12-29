@@ -106,10 +106,22 @@ export class NavigationService {
 
     selectChannelByPath(path: string) {
         const routePath = this.normalizeRoutePath(path);
-        const channel = this.channels()
-            .filter((item) => !item.isExternal && item.path)
+        const channels = this.channels().filter((item) => !item.isExternal && item.path);
+        let channel = channels
+            .slice()
             .sort((a, b) => b.path!.length - a.path!.length)
             .find((item) => routePath === item.path || routePath.startsWith(`${item.path}/`));
+        // Rewritten routes may live outside their channel's path prefix.
+        const matches = routePath ? this.docItems().filter((docItem) => docItem.path === routePath && isDocNavigationItem(docItem)) : [];
+        if (matches.length && channel?.path !== routePath && !matches.some((docItem) => docItem.channelPath === channel?.path)) {
+            const ownerPath = matches.find((docItem) => docItem.channelPath)?.channelPath;
+            const owner = ownerPath ? channels.find((item) => item.path === ownerPath) : undefined;
+            if (owner) {
+                channel = owner;
+            } else if (!ownerPath) {
+                channel = undefined;
+            }
+        }
         this.channel.set(channel ?? null);
         return channel ?? null;
     }
@@ -128,7 +140,11 @@ export class NavigationService {
     }
 
     selectDocItem(path: string) {
-        const docItem = this.getDocItemByPath(path);
+        let docItem = this.getDocItemByPath(path);
+        if (!docItem && this.global.channelNav && this.docItems().some((item) => item.path === path && isDocNavigationItem(item))) {
+            this.selectChannelByPath(path);
+            docItem = this.getDocItemByPath(path);
+        }
         this.docItem.set(docItem);
     }
 
