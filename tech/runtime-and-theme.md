@@ -9,11 +9,12 @@
 生成的 `.docgeni/site` 应用在引导阶段挂载 `DOCGENI_INITIALIZER_PROVIDERS`（`packages/template/src/initializer.ts`），以及由 `ConfigPlugin` 生成的 `CONFIG_TOKEN`（`content/config.ts`）和主题 providers（`content/theme.ts`）：
 
 1. **`GlobalContext`（`services/global-context.ts`）**：
-   - 构造阶段同步执行 `setup()`：解析当前语言（URL 前缀 → `localStorage` → 浏览器语言 → `defaultLocale`）、恢复浅色/深色外观模式（设置 `html[theme="dark"]` 与 `color-scheme`）、解析 `themeConfig` 并同步 `document.body` 类名（`dg-layout-site` / `dg-layout-sidebar`、`dg-has-topbar`、`dg-theme-*`）。
+   - 构造阶段同步执行 `setup()`：解析当前语言（URL 前缀 → `localStorage` → 浏览器语言 → `defaultLocale`）并同步 `<html lang>` 与 `dir`、恢复浅色/深色外观模式（设置 `html[theme="dark"]` 与 `color-scheme`）、解析 `themeConfig` 并同步 `document.body` 类名（`dg-layout-site` / `dg-layout-sidebar`、`dg-has-topbar`、`dg-theme-*`）。
    - `initialize()` 通过 `HttpClient` 加载 `assets/content/navigations-<locale>.json`，填充 `homeMeta`、`navs` 与排序后的扁平 `docItems`；若存在 `contentsPath`（如 SSG 的 OpenAPI 内联内容包），自动拉取并回填到 `docItems`。
 2. **`RouterResetService`（`services/router-reset.service.ts`）**：
    - 在 `GlobalContext.initialize()` 完成后动态构建并重置 Angular 路由表：
      - 根据 `locales` 生成默认语言路径与 `/<locale>/...` 前缀路由。
+     - `enableLocaleNavigation()` 在浏览器端接管语言切换：先加载目标语言导航，再重建路由并前端跳转；`canMatch` 守卫会在进入其他语言前缀或前进/后退到其他语言的历史记录时同步切换。
      - 将首页、普通文档页（`DocPage`）、组件文档页（`ComponentPage`，含 Overview / Examples / API 子路由）、独立示例页（`ExampleViewer`）及兜底 404（`NotFound`）统一挂在根壳 `Layout`（`pages/root/root.component.ts`）下。
 3. **`NavigationService`（`services/navigation.service.ts`）**：
    - 基于 Signal 维护当前激活的频道（`channel`）、当前文档项（`docItem`）、上下页（`docPages`）、是否独立页（`standalonePage`，如首页或无侧栏的独立页）、侧栏菜单（`sidebarMenus`）与移动端侧栏抽屉开关（`showSidebar`）。

@@ -721,14 +721,14 @@ Stylesheets are loaded in order: generated site built-in styles (`src/styles.scs
 | `config` / `locales` / `showLocales` / `appearanceEnabled` | Readonly properties | Site config, configured locales, whether locale switcher is shown, whether appearance switching is enabled |
 | `theme` / `themeConfig` / `layout` | `Signal` | Active theme name, resolved `themeConfig`, active layout (`'site' \| 'sidebar'`) |
 | `channelNav` / `actionNav` / `searchEnabled` / `footerHtml` | `Signal` | Channel nav flag, navbar action bar flag, search enabled flag, footer HTML string |
-| `locale` / `isDefaultLocale` / `appearance` / `isDark` | `Signal` | Active locale key, default-locale flag, appearance mode, active dark-mode flag |
+| `locale` / `isDefaultLocale` / `localeDir` / `appearance` / `isDark` | `Signal` | Active locale key, default-locale flag, text direction (`'ltr' \| 'rtl'`), appearance mode, active dark-mode flag |
 | `homeMeta` | `Signal<HomeDocMeta \| undefined>` | Homepage metadata (`hero`, `features`, `contentPath`) |
 | `navs` / `channels` / `docItems` / `channel` / `sidebarMenus` | `Signal` | Full nav tree, top-level channels, flattened doc items, active channel, sidebar menu items |
 | `docItem` / `componentDocItem` / `docPages` | `Signal` | Active doc item, active component doc item, previous/next doc links |
 | `isStandalonePage` / `hasContentToc` / `showSidebar` | `Signal<boolean>` | Standalone page flag, inline TOC availability, responsive sidebar drawer state |
 | `tocLinks` / `activeTocLink` | `Signal` | Active document TOC links and scroll-spy active link |
 | `setAppearance(mode)` / `setTheme(name)` / `setThemeConfig(patch)` | Methods | Update appearance, theme (preserving inherited body classes for chained themes), and layout config at runtime |
-| `setLocale(locale, options?)` | Method | Switch locale, rewrite the URL locale prefix, and reload site navigation (pass `{ reload: false }` to skip reload) |
+| `setLocale(locale, options?)` | Method | Switch locale through client-side routing and refresh site navigation (pass `{ reload: true }` to force a full page reload) |
 | `toggleSidebar()` / `closeSidebar()` / `scrollToAnchor(id)` | Methods | Toggle/close responsive sidebar drawer, scroll active document to heading anchor `id` |
 | `getAssetsContentPath(path)` | Method | Resolve a relative path under `assets/content/` |
 
