@@ -23,12 +23,14 @@ A modern, powerful and out of the box documentation generator for Angular compon
 English | [中文文档](https://github.com/docgeni/docgeni/blob/master/README.zh-CN.md)
 
 ## ✨ Features
-- 📦 Out of the box, let you quickly open the document writing and component development
-- 🏡 Independent angular component preview experience, including: component overview, examples, and API
-- 📋 Extend the markdown syntax and import examples directly into the document
-- 💻 Multi-language support
-- 🎨 Two modes(`full` and `lite`) and multiple themes(`default`, `angular`, `vue`, `react`, and `ai`) support
-- 🚀 Powerful customization site ability (HTML, Browser support, Assets ...)
+- 📦 Out of the box: initialize with the CLI, develop locally, and preview the build output
+- 🏡 Angular component docs with generated overview, examples, and API pages, live previews, and embeddable examples
+- 🎨 Built-in themes (`default`, `angular`, `vue`, `react`, and `ai`), custom themes, and `site` / `sidebar` layouts
+- 📋 Markdown extensions: callout containers, footnotes, code groups, line markers, snippet embeds, and built-in components
+- 🧩 OpenAPI 3.x documentation for operations, models, and webhooks
+- 🔍 Built-in local full-text search, SEO metadata, sitemap, and build-time dead link checks
+- 🌍 Multi-language support with per-locale site configuration and RTL layouts
+- 🚀 Powerful site customization (HTML, assets, components, and more) with CSR, SSG, and SSR
 
 ## 📖 Documentation
 Get started with Docgeni, learn the fundamentals and explore advanced topics on our documentation website.

@@ -23,12 +23,14 @@
 [English](https://github.com/docgeni/docgeni/blob/master/README.md) | 中文文档
 
 ## ✨ 特性
-- 📦 开箱即用，让你快速开启文档编写和组件开发
-- 🏡 独立的 Angular 组件预览体验，包含：组件概览，示例，API
-- 📋 对 Markdown 语法进行扩展，在文档中直接导入 Example
-- 💻 多语言支持
-- 🎨 两种模式(`full`和`lite`)以及多种风格(`default`、`angular`、`vue`、`react`和`ai`)支持
-- 🚀 强大的自定义能力
+- 📦 开箱即用，CLI 初始化后即可开发调试，并在本地预览构建产物
+- 🏡 Angular 组件文档，自动生成概览、示例与 API，支持在线预览和嵌入示例
+- 🎨 内置 `default`、`angular`、`vue`、`react` 和 `ai` 主题，支持自定义主题与 `site` / `sidebar` 布局
+- 📋 Markdown 扩展：提示容器、脚注、代码组、代码行标记、片段嵌入与内置组件
+- 🧩 根据 OpenAPI 3.x 规范生成接口、模型与 Webhook 文档
+- 🔍 内置本地全文搜索、SEO 元信息、sitemap 与构建时死链检查
+- 🌍 多语言支持，可按语言定制站点配置，并支持 RTL 布局
+- 🚀 强大的站点自定义能力，支持 CSR、SSG 与 SSR
 
 ## 📖 文档
 开始使用 Docgeni，可以去官网学习基础知识并搜索高级功能。

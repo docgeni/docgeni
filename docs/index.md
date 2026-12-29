@@ -21,8 +21,8 @@ features:
     title: 为 Angular 组件开发而生
     description: 独立的 Angular 组件预览体验，组件概览，示例，API，丰富的 Markdown 扩展，使文档编写起来更简单，支持同时存在多个类库 
   - icon: ./assets/images/home/feature3.png
-    title: 两种模式和多种风格支持
-    description: 支持 full 和 lite 两种模式满足不同的需求，同时支持默认、Angular、Vue、React 和 AI 风格，让用户选择适合自己的主题
+    title: 多种主题与灵活布局
+    description: 内置默认、Angular、Vue、React 和 AI 五套主题，支持自定义主题，并可通过 themeConfig 灵活配置布局、导航、目录与搜索
   - icon: ./assets/images/home/feature4.png
     title: 强大的自定义能力
     description: 提供了 publicDir 实现自定义 HTML，资源，样式等功能，同时还支持定义根模块元数据以及完全自定义的站点
@@ -31,7 +31,7 @@ features:
     description: 基于 TypeScript 类型定义和注释自动生成组件 API，维护代码和文档始终如一
   - icon: ./assets/images/home/feature6.png
     title: 多语言支持
-    description: 支持灵活的多语言配置
+    description: 文档与站点配置可按语言定制，支持 RTL 布局和无刷新切换语言
 ---
 
  ## 快速上手

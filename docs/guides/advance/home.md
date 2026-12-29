@@ -109,8 +109,8 @@ features:
     title: 为 Angular 组件开发而生
     description: 组件概览、示例、API 与 Markdown 扩展，让文档更好写
   - icon: ./assets/images/home/feature3.png
-    title: 两种模式与多种风格
-    description: 支持 full / lite 模式，以及默认与 Angular 两套主题风格
+    title: 多种主题与灵活布局
+    description: 内置五套主题，支持自定义主题与 site / sidebar 布局
 ---
 ```
 
