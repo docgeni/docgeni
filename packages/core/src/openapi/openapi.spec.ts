@@ -580,7 +580,7 @@ paths: {}
 
             expect((context.openApiBuilder.getModel()!.operations[0].routeSegment || '').length).toBeGreaterThan(0);
 
-            const urls = new SitemapPlugin().generateUrls(context, { 'en-us': docs });
+            const urls = new SitemapPlugin().generateUrls(context, { 'en-us': docs }).map((url) => url.loc);
             expect(urls).toContain('https://test.org/api');
             expect(urls).not.toContain('https://test.org/api/groups/pets');
             expect(urls).toContain('https://test.org/api/operations/listPets');
@@ -1002,7 +1002,7 @@ paths:
             expect(searchJson.entries.some((entry: any) => entry.path === 'rest-api/operations/listPets')).toBe(true);
             expect(searchJson.entries.some((entry: any) => entry.path === 'partner-docs/operations/listPets')).toBe(true);
 
-            const urls = new SitemapPlugin().generateUrls(context, { 'en-us': docs });
+            const urls = new SitemapPlugin().generateUrls(context, { 'en-us': docs }).map((url) => url.loc);
             expect(urls).toContain('https://test.org/rest-api');
             expect(urls).toContain('https://test.org/partner-docs');
             expect(urls).toContain('https://test.org/partner-docs/operations/listPets');
@@ -1222,7 +1222,7 @@ webhooks:
             expect(searchJson.entries.some((entry: any) => entry.path === 'api/webhooks/orderCreated')).toBe(true);
             expect(searchJson.entries.some((entry: any) => entry.path === 'api/callbacks/onOrderPaid')).toBe(true);
 
-            const urls = new SitemapPlugin().generateUrls(context, { 'en-us': docs });
+            const urls = new SitemapPlugin().generateUrls(context, { 'en-us': docs }).map((url) => url.loc);
             expect(urls).toContain('https://test.org/api/webhooks/orderCreated');
             expect(urls).toContain('https://test.org/api/callbacks/onOrderPaid');
         });
