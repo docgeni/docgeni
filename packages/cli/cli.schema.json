@@ -7,9 +7,9 @@
   "definitions": {
     "DocgeniNavItem": {
       "type": "object",
+      "description": "Top-level nav item, dropdown child, or dropdown link group",
       "required": [
-        "title",
-        "path"
+        "title"
       ],
       "properties": {
         "title": {
@@ -18,15 +18,33 @@
         },
         "path": {
           "type": "string",
-          "description": "Route path for nav item"
+          "description": "Route path for nav item. May be omitted for dropdown and group items. http(s) and protocol-relative URLs are detected as external links"
         },
         "isExternal": {
           "type": "boolean",
-          "description": "Whether is external link"
+          "description": "Whether is external link. http(s):// and protocol-relative // URLs are detected automatically"
         },
         "lib": {
           "type": "string",
           "description": "Lib name for lib"
+        },
+        "openapi": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Bind this channel to an OpenAPI spec: true for a single spec or the spec path"
+        },
+        "items": {
+          "type": "array",
+          "description": "Dropdown children or one level of link groups: top-level nav -> group (title + items) -> link. Groups cannot be nested deeper",
+          "items": {
+            "$ref": "#/definitions/DocgeniNavItem"
+          }
         },
         "locales": {
           "type": "object",
@@ -39,6 +57,9 @@
               ],
               "properties": {
                 "title": {
+                  "type": "string"
+                },
+                "subtitle": {
                   "type": "string"
                 }
               }
@@ -90,7 +111,7 @@
         },
         "themeConfig": {
           "$ref": "#/properties/themeConfig",
-          "description": "Per-locale theme layout, navbar, toc, footer and search overrides"
+          "description": "Per-locale theme layout, navbar, toc, footer, search and socialLinks overrides"
         }
       }
     },
@@ -411,7 +432,7 @@
     },
     "themeConfig": {
       "type": "object",
-      "description": "Theme layout, navbar, toc, tocLevels, footer and search",
+      "description": "Theme layout, navbar, toc, tocLevels, footer, search and socialLinks",
       "properties": {
         "layout": {
           "type": "string",
@@ -470,6 +491,47 @@
               "type": "string",
               "enum": ["local", "algolia"],
               "description": "Search provider, default is local"
+            }
+          }
+        },
+        "socialLinks": {
+          "type": "array",
+          "description": "Social icon links rendered on the right side of the navbar. Each entry opens in a new window with rel=\"noopener noreferrer\"",
+          "items": {
+            "type": "object",
+            "required": [
+              "icon",
+              "link"
+            ],
+            "properties": {
+              "icon": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "description": "Built-in icon name: github, x, twitter, discord, facebook, instagram, linkedin, youtube, slack, telegram"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "svg"
+                    ],
+                    "properties": {
+                      "svg": {
+                        "type": "string",
+                        "description": "Custom SVG markup"
+                      }
+                    }
+                  }
+                ]
+              },
+              "link": {
+                "type": "string",
+                "description": "External link URL"
+              },
+              "ariaLabel": {
+                "type": "string",
+                "description": "Accessible name; defaults to the icon name"
+              }
             }
           }
         }

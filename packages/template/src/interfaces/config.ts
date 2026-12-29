@@ -47,6 +47,22 @@ export interface DocgeniThemeNavbarObjectConfig {
 
 export type DocgeniThemeNavbarConfig = boolean | DocgeniThemeNavbarObjectConfig;
 
+export interface DocgeniSocialLinkCustomIcon {
+    /** Custom SVG markup used as the social icon **/
+    svg: string;
+}
+
+export type DocgeniSocialLinkIcon = string | DocgeniSocialLinkCustomIcon;
+
+export interface DocgeniSocialLink {
+    /** Built-in icon name or `{ svg }` custom icon **/
+    icon: DocgeniSocialLinkIcon;
+    /** External link URL **/
+    link: string;
+    /** Accessible name; defaults to the icon name **/
+    ariaLabel?: string;
+}
+
 export interface DocgeniThemeConfig {
     /** `sidebar` is the left-right layout. `site` uses the top navbar shell. **/
     layout?: DocgeniLayout;
@@ -60,6 +76,8 @@ export interface DocgeniThemeConfig {
     footer?: string;
     /** Search config. **/
     search?: DocgeniSearchConfig;
+    /** Social icon links rendered on the right side of the navbar **/
+    socialLinks?: DocgeniSocialLink[];
 }
 
 export interface ResolvedDocgeniThemeConfig {
@@ -75,6 +93,7 @@ export interface ResolvedDocgeniThemeConfig {
         disable: boolean;
         provider: DocgeniSearchProvider;
     };
+    socialLinks?: DocgeniSocialLink[];
 }
 
 export type DocgeniRenderMode = 'csr' | 'ssg' | 'ssr';
@@ -88,18 +107,21 @@ export enum DocgeniAppearance {
 export interface DocgeniNavItem {
     /** Title for nav item **/
     title: string;
-    /** Route path for nav item **/
-    path: string;
-    /** Whether is external link **/
+    /** Route path for nav item. Optional for dropdown and group items. **/
+    path?: string;
+    /** Whether is external link. `http(s)://` and protocol-relative `//` URLs are detected automatically. **/
     isExternal?: boolean;
     /** Lib name for the library configured in lib or libs **/
     lib?: string;
     /** Bind this channel to an OpenAPI spec: true for a single openapi object, or the spec path **/
     openapi?: boolean | string;
+    /** Dropdown children or one level of link groups (top-level nav -> group -> link) **/
+    items?: DocgeniNavItem[];
     /** Locales **/
     locales?: {
         [key: string]: {
             title: string;
+            subtitle?: string;
         };
     };
 }

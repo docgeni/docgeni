@@ -6,6 +6,7 @@ import { Markdown } from '../markdown';
 import { normalize, relative } from '@angular-devkit/core';
 import { HeadingLink } from '../interfaces';
 import { isDocgeniTocLevels } from '../theme-config';
+import { isDocPageLinkConfig } from '../doc-page-link';
 import { ValidationError } from '../errors';
 
 export interface DocSourceFileOptions {
@@ -101,6 +102,16 @@ export class DocSourceFile<TMeta extends DocMeta = DocMeta> {
         if (result.meta?.tocLevels !== undefined && !isDocgeniTocLevels(result.meta.tocLevels)) {
             throw new ValidationError(
                 `${this.relative}: tocLevels must be a [min, max] heading level pair between 1 and 6, current is ${JSON.stringify(result.meta.tocLevels)}`,
+            );
+        }
+        if (result.meta?.prev !== undefined && !isDocPageLinkConfig(result.meta.prev)) {
+            throw new ValidationError(
+                `${this.relative}: prev must be false or an object with non-empty text and link, current is ${JSON.stringify(result.meta.prev)}`,
+            );
+        }
+        if (result.meta?.next !== undefined && !isDocPageLinkConfig(result.meta.next)) {
+            throw new ValidationError(
+                `${this.relative}: next must be false or an object with non-empty text and link, current is ${JSON.stringify(result.meta.next)}`,
             );
         }
         this.meta = result.meta;

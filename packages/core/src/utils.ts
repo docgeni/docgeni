@@ -30,6 +30,11 @@ export function getItemLocaleProperty<
     }
 }
 
+/** Detect http(s) and protocol-relative external URLs used by navigation items */
+export function isExternalNavPath(path?: string): boolean {
+    return typeof path === 'string' && /^(?:https?:\/\/|\/\/)/i.test(path.trim());
+}
+
 export function getDocTitle(metaTitle: string, name: string) {
     if (metaTitle) {
         return metaTitle;

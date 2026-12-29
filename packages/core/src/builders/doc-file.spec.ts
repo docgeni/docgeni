@@ -160,6 +160,43 @@ describe('DocSourceFile', () => {
         expect(docSourceFile.contributors).toEqual([{ name: 'Alice' }]);
     });
 
+    it('should keep prev / next front matter and reject invalid values', async () => {
+        const fileAbsPath = `${root}docs/getting-started.md`;
+        await docgeniHost.writeFile(
+            fileAbsPath,
+            `---${EOL}title: Title FrontMatter${EOL}prev: false${EOL}next:${EOL}  text: GitHub${EOL}  link: https://github.com/docgeni/docgeni${EOL}---${EOL}content`,
+        );
+        const docSourceFile = new DocSourceFile(
+            {
+                cwd: root,
+                path: fileAbsPath,
+                base: root,
+                locale: 'zh-cn',
+            },
+            docgeniHost,
+        );
+        await docSourceFile.build();
+        expect(docSourceFile.meta.prev).toBe(false);
+        expect(docSourceFile.meta.next).toEqual({
+            text: 'GitHub',
+            link: 'https://github.com/docgeni/docgeni',
+        });
+
+        for (const invalid of ['true', '"next"', '{ text: "" , link: /foo }', '{ text: Next }']) {
+            await docgeniHost.writeFile(fileAbsPath, `---${EOL}title: Title FrontMatter${EOL}prev: ${invalid}${EOL}---${EOL}content`);
+            const invalidDoc = new DocSourceFile(
+                {
+                    cwd: root,
+                    path: fileAbsPath,
+                    base: root,
+                    locale: 'zh-cn',
+                },
+                docgeniHost,
+            );
+            await expectAsync(invalidDoc.build()).toBeRejectedWithError(/prev must be false or an object/);
+        }
+    });
+
     it('should rewrite file content', async () => {
         const fileAbsPath = `${root}docs/getting-started.md`;
         await docgeniHost.writeFile(

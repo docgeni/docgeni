@@ -8,6 +8,15 @@ export interface DocContributor {
     avatarUrl?: string;
 }
 
+export interface DocPageLinkOverride {
+    /** Overridden link text **/
+    text: string;
+    /** Site path or http(s) external URL **/
+    link: string;
+}
+
+export type DocPageLinkConfig = false | DocPageLinkOverride;
+
 export interface DocItem {
     id: string;
     title: string;
@@ -39,6 +48,10 @@ export interface DocItem {
     toc?: DocItemToc;
     /** Resolved toc heading level range for this page **/
     tocLevels?: DocgeniTocLevels;
+    /** Front matter override for the previous page link; false hides it **/
+    prev?: DocPageLinkConfig;
+    /** Front matter override for the next page link; false hides it **/
+    next?: DocPageLinkConfig;
     headings?: HeadingLink[];
     /** Optional plain text or HTML text used by the local search index instead of originPath content */
     searchText?: string;

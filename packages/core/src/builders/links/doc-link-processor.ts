@@ -3,6 +3,7 @@ import { DocgeniContext } from '../../docgeni.interface';
 import { DocItem, NavigationItem } from '../../interfaces/navigation-item';
 import { ValidationError } from '../../errors';
 import { DocSourceFile } from '../doc-file';
+import { isExternalNavPath } from '../../utils';
 import { LocaleNavigationArtifact } from '../navs/navigation-types';
 import {
     decodeHtmlEntities,
@@ -131,7 +132,7 @@ export class DocLinkProcessor {
 
     private collectNavRoutes(navs: NavigationItem[], addRoute: (routePath: string) => void): void {
         navs.forEach((nav) => {
-            if (!nav || nav.isExternal) {
+            if (!nav || nav.isExternal || isExternalNavPath(nav.path)) {
                 return;
             }
             if (nav.path) {

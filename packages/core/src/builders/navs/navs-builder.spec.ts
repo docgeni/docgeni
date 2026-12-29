@@ -292,6 +292,94 @@ describe('#navs-builder', () => {
                 expect(enNavigation.docs[0].tocLevels).toBeUndefined();
                 expect(enNavigation.navs[0].items[0].tocLevels).toBeUndefined();
             });
+
+            it('should normalize grouped external navs, auto-detect external links and localize groups', async () => {
+                spyOn(toolkit.fs, 'globSync').and.callFake(() => Object.keys(initialFiles));
+                updateContextConfig(context, {
+                    locales: [
+                        { key: 'en-us', name: 'English' },
+                        { key: 'zh-cn', name: '中文' },
+                    ],
+                    defaultLocale: 'en-us',
+                    navs: [
+                        {
+                            title: 'Community',
+                            path: '',
+                            locales: {
+                                'zh-cn': { title: '社区' },
+                            },
+                            items: [
+                                {
+                                    title: 'Repositories',
+                                    locales: {
+                                        'zh-cn': { title: '仓库' },
+                                    },
+                                    items: [
+                                        {
+                                            title: 'GitHub',
+                                            path: 'https://github.com/docgeni/docgeni',
+                                            locales: { 'zh-cn': { title: 'GitHub 仓库' } },
+                                        },
+                                        { title: 'Intro', path: 'guides/intro' },
+                                    ],
+                                },
+                                { title: 'Discord', path: '//discord.gg/docgeni' },
+                            ],
+                        },
+                    ],
+                });
+                const host = createTestDocgeniFsHost(initialFiles);
+                updateContext(context, { host: host });
+                await context.docsBuilder.run();
+                const navsBuilder = new NavsBuilder(context);
+                await navsBuilder.run();
+
+                const enJSONStr = await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/navigations-en-us.json`);
+                const enNavigation = JSON.parse(enJSONStr);
+                const enCommunity = enNavigation.navs.find((nav: any) => nav.title === 'Community');
+                expect(enCommunity.items[0].title).toBe('Repositories');
+                expect(enCommunity.items[0].items[0].title).toBe('GitHub');
+                expect(enCommunity.items[0].items[0].path).toBe('https://github.com/docgeni/docgeni');
+                expect(enCommunity.items[0].items[0].isExternal).toBe(true);
+                expect(enCommunity.items[0].items[1].title).toBe('Intro');
+                expect(enCommunity.items[0].items[1].path).toBe('guides/intro');
+                expect(enCommunity.items[0].items[1].isExternal).toBeUndefined();
+                expect(enCommunity.items[1].title).toBe('Discord');
+                expect(enCommunity.items[1].path).toBe('//discord.gg/docgeni');
+                expect(enCommunity.items[1].isExternal).toBe(true);
+
+                const zhJSONStr = await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/navigations-zh-cn.json`);
+                const zhNavigation = JSON.parse(zhJSONStr);
+                const zhCommunity = zhNavigation.navs.find((nav: any) => nav.title === '社区');
+                expect(zhCommunity.items[0].title).toBe('仓库');
+                expect(zhCommunity.items[0].items[0].title).toBe('GitHub 仓库');
+                expect(zhCommunity.items[0].locales).toBeUndefined();
+                expect(zhCommunity.locales).toBeUndefined();
+            });
+
+            it('should keep prev / next front matter on doc items and navigation items', async () => {
+                initialFiles[`${DEFAULT_TEST_ROOT_PATH}/docs/${dir}guides/intro.md`] =
+                    `---\ntitle: Introduce\norder: 10\nprev: false\nnext:\n  text: GitHub\n  link: https://github.com/docgeni/docgeni\n---\n\nHello Docgeni!`;
+                spyOn(toolkit.fs, 'globSync').and.callFake(() => Object.keys(initialFiles));
+                const host = createTestDocgeniFsHost(initialFiles);
+                updateContext(context, { host: host });
+                await context.docsBuilder.run();
+                const navsBuilder = new NavsBuilder(context);
+                await navsBuilder.run();
+
+                const enJSONStr = await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/navigations-en-us.json`);
+                const enNavigation = JSON.parse(enJSONStr);
+                expect(enNavigation.docs[0].prev).toBe(false);
+                expect(enNavigation.docs[0].next).toEqual({
+                    text: 'GitHub',
+                    link: 'https://github.com/docgeni/docgeni',
+                });
+                expect(enNavigation.navs[0].items[0].prev).toBe(false);
+                expect(enNavigation.navs[0].items[0].next).toEqual({
+                    text: 'GitHub',
+                    link: 'https://github.com/docgeni/docgeni',
+                });
+            });
         });
     }
 });

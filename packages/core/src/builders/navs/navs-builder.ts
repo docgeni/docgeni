@@ -229,6 +229,8 @@ export class NavsBuilder {
                 ? (this.docgeni.config.themeConfig?.toc ?? this.docgeni.config.toc)
                 : docFile.meta.toc,
             tocLevels: docFile.meta.tocLevels,
+            prev: docFile.meta.prev,
+            next: docFile.meta.next,
             headings: docFile.headings,
         };
         docItem.contentPath = docFile.getRelativeOutputPath();
