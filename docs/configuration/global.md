@@ -321,16 +321,18 @@ Sass / Less 额外查找路径，按仓库根目录填写。Docgeni 写入站点
 ## markdown <label>3.1.0+</label>
 
 - 类型：`DocgeniMarkdownOptions`
-- 默认：`{ image: { lazyLoading: true } }`
+- 默认：`{ image: { lazyLoading: true }, lineNumbers: false }`
 
 Markdown 渲染选项：
 
 - `markdown.config`：接收已初始化的 `Marked` 实例，用于注册自定义扩展或第三方插件，详见 [Markdown 语法](/guides/basic/markdown#markdown-自定义扩展)
 - `markdown.image.lazyLoading`：是否为正文中的图片添加原生 `loading="lazy"` 懒加载属性，默认 `true`。对 Markdown 图片语法与正文内嵌的 `<img>` 标签均生效；设为 `false` 可关闭，或在单张图片上显式写 `loading="eager"` 跳过懒加载
+- `markdown.lineNumbers`：是否为 Markdown 代码块显示行号，默认 `false`。单个代码块可用 `:line-numbers` / `:no-line-numbers` 覆盖，详见 [代码行号](/guides/basic/markdown#代码行号)
 
 ```ts
 export default {
     markdown: {
+        lineNumbers: true,
         image: {
             lazyLoading: true,
         },

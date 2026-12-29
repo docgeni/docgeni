@@ -160,14 +160,103 @@ const fourth = 4;
 
 ```typescript
 const highlighted = 1; // [!code highlight]
-const focused = 2; // [!code focus]
-const warning = 3; // [!code warning]
-const error = 4; // [!code error]
-const removed = 5; // [!code --]
-const added = 6; // [!code ++]
+const warning = 2; // [!code warning]
+const error = 3; // [!code error]
+const removed = 4; // [!code --]
+const added = 5; // [!code ++]
 ```
 
-标记注释同样支持 `#`、`/* ... */`、`<!-- ... -->` 等常见注释写法。`{...}` 行号与标记注释可以同时使用，也可以用于 `code-group` 内的代码块。
+`focus` 会弱化其余行，鼠标悬停或键盘焦点进入代码块时恢复显示：
+
+```typescript
+function total(prices: number[]) {
+    return prices.reduce((sum, price) => sum + price, 0); // [!code focus]
+}
+```
+
+标记注释同样支持以下注释写法，效果与 `// [!code ...]` 相同：
+
+| 注释写法 | 示例 |
+| --- | --- |
+| `#` | `# [!code highlight]` |
+| `/* ... */` | `/* [!code warning] */` |
+| `<!-- ... -->` | `<!-- [!code focus] -->` |
+
+`{...}` 行号与标记注释可以同时使用，同一行也可以叠加多个标记（如 `// [!code ++] // [!code focus]`）。标记注释会被剥离，复制得到的代码不包含标记。这些能力同样适用于 `code-group` 和 [Embed](/guides/basic/markdown#embed-内嵌文件) 引入的源文件。
+
+## 代码行号
+
+行号默认关闭。可在 `.docgenirc.ts` 中通过 [markdown.lineNumbers](/configuration/global#markdown) 为所有 Markdown 代码块开启：
+
+```ts
+export default {
+    markdown: {
+        lineNumbers: true,
+    },
+};
+```
+
+单个代码块可在语言后使用与 VitePress 兼容的标记覆盖全局配置：
+
+| 标记 | 效果 |
+| --- | --- |
+| `:line-numbers` | 显示行号，从 1 开始 |
+| `:line-numbers=10` | 显示行号，从 10 开始 |
+| `:no-line-numbers` | 隐藏行号 |
+
+````markdown
+```typescript:line-numbers=10
+function greet(name: string) {
+    return `Hello, ${name}`;
+}
+```
+````
+
+渲染效果：
+
+```typescript:line-numbers=10
+function greet(name: string) {
+    return `Hello, ${name}`;
+}
+```
+
+行号不会被选中或复制。与 `{...}` 同时使用时，高亮范围仍按代码块内的位置从 1 开始计算。下面的代码块起始行号为 10，并组合了高亮与聚焦（` ```typescript{2}:line-numbers=10 `，第二行带 `// [!code focus]`）：
+
+```typescript{2}:line-numbers=10
+const theme = 'default';
+const locale = 'zh-cn'; // [!code focus]
+const debug = false;
+```
+
+## Diff 差异
+
+将代码块语言设为 `diff` 后，以 `+` 开头的行会自动标记为新增，以 `-` 开头的行会自动标记为删除，`--- ` 与 `+++ ` 文件头保持为头部样式：
+
+````markdown
+```diff
+--- a/config.ts
++++ b/config.ts
+@@ -1,3 +1,3 @@
+ export default {
+-    title: 'Old Title',
++    title: 'New Title',
+ };
+```
+````
+
+渲染效果：
+
+```diff
+--- a/config.ts
++++ b/config.ts
+@@ -1,3 +1,3 @@
+ export default {
+-    title: 'Old Title',
++    title: 'New Title',
+ };
+```
+
+在其他语言中，可以使用 `// [!code ++]` 和 `// [!code --]` 标记增删行。
 
 ## 代码组（code-group）<label>3.0.0+</label>
 
@@ -390,6 +479,8 @@ export const demo = 'demo';
 ```
 
 也支持 `/* #region demo */`、`<!-- #region demo -->`、`# #region demo` 等常见注释形式；引入时只保留 region 内的代码，开始和结束标记行会被移除。region 名称默认精确匹配，也可以使用 `#region:demo` 显式指定。嵌套 region 的结束标记名称必须与最近开始的 region 匹配，名称不匹配时页面会显示解析错误提示。
+
+源文件中的 `[!code ...]` 标记注释同样生效，`.diff` / `.patch` 文件会按 diff 渲染；全局开启 `markdown.lineNumbers` 时，嵌入的代码块也会显示行号。嵌入的 Markdown 文件保留其中代码块自身的围栏配置。
 
 <alert type="info">不能嵌入当前文件自身；目标文件或指定的标题 / region 不存在时，页面会显示对应的解析错误提示。</alert>
 

@@ -1,7 +1,7 @@
 import { Renderer, Token, Tokens, MarkedOptions } from 'marked';
 import { HeadingLink } from '../interfaces';
 import { highlight as defaultHighlight } from '../utils';
-import { parseCodeInfo, processCodeLineMarkers, wrapCodeLines } from './code-lines';
+import { isDiffLanguage, parseCodeInfo, processCodeLineMarkers, wrapCodeLines } from './code-lines';
 
 const exampleRegex = /<example\W*name=['"]([^"']+)\W*(inline)?\W*\/>/g;
 const customAnchorRegex = /\s*\{#([^\s{}]+)\}\s*$/;
@@ -26,6 +26,7 @@ export type MarkdownRendererOptions = MarkedOptions & {
 export interface DocsMarkdownRendererOptions extends MarkedOptions {
     highlight?: (code: string, lang: string) => string | null | undefined;
     imageLazyLoading?: boolean;
+    lineNumbers?: boolean;
 }
 
 function addLazyLoadingToImageTags(html: string): string {
@@ -98,6 +99,7 @@ export class DocsMarkdownRenderer extends Renderer {
     headingLinks: HeadingLink[] = [];
     private readonly highlightFn: (code: string, lang: string) => string | null | undefined;
     private readonly imageLazyLoading: boolean;
+    private readonly lineNumbers: boolean;
     private readonly usedHeadingIds = new Set<string>();
     private footnoteDefinitions = new Map<string, string>();
     private readonly footnoteNumbers = new Map<string, number>();
@@ -109,6 +111,7 @@ export class DocsMarkdownRenderer extends Renderer {
         super(options);
         this.highlightFn = options?.highlight ?? defaultHighlight;
         this.imageLazyLoading = options?.imageLazyLoading ?? true;
+        this.lineNumbers = options?.lineNumbers ?? false;
     }
 
     setFootnoteDefinitions(definitions?: Map<string, string>) {
@@ -225,13 +228,16 @@ export class DocsMarkdownRenderer extends Renderer {
      */
     code({ text, lang, escaped }: Tokens.Code) {
         const normalizedText = text.replace(/\r\n?/g, '\n').replace(/\n$/, '');
-        const { language, highlightedLines } = parseCodeInfo(lang);
-        const processed = processCodeLineMarkers(normalizedText, highlightedLines);
+        const codeInfo = parseCodeInfo(lang);
+        const language = codeInfo.language;
+        const isDiff = isDiffLanguage(language);
+        const showLineNumbers = codeInfo.lineNumbers ?? this.lineNumbers;
+        const processed = processCodeLineMarkers(normalizedText, codeInfo.highlightedRanges, language);
         let content = processed.code;
         let contentIsHtml = false;
 
         if (this.highlightFn && language) {
-            const out = this.highlightFn(processed.code, language);
+            const out = this.highlightFn(processed.code, isDiff ? 'diff' : language);
             if (out != null && out !== processed.code) {
                 contentIsHtml = true;
                 content = out;
@@ -240,8 +246,13 @@ export class DocsMarkdownRenderer extends Renderer {
         if (!contentIsHtml) {
             content = escapeHtml(processed.code);
         }
-        if (processed.hasLineMarks) {
-            content = wrapCodeLines(content, processed.lineClassNames, processed.hasFocus);
+        if (processed.hasLineMarks || showLineNumbers) {
+            content = wrapCodeLines(
+                content,
+                processed.lineClassNames,
+                processed.hasFocus,
+                showLineNumbers ? (codeInfo.lineNumberStart ?? 1) : undefined,
+            );
         }
 
         const langClass = language ? `language-${language}` : '';
@@ -249,6 +260,8 @@ export class DocsMarkdownRenderer extends Renderer {
             langClass,
             processed.hasLineMarks ? 'dg-code-has-line-marks' : '',
             processed.hasFocus ? 'dg-code-focus' : '',
+            showLineNumbers ? 'dg-code-line-numbers' : '',
+            isDiff ? 'dg-code-diff' : '',
         ].filter(Boolean);
         const preClassAttr = preClassNames.length ? ` class="${preClassNames.join(' ')}"` : '';
         const codeClassAttr = langClass ? ` class="${langClass}"` : '';

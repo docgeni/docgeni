@@ -272,6 +272,8 @@ export interface DocgeniMarkdownOptions {
     config?: (marked: Marked) => void;
     /** Image rendering options **/
     image?: DocgeniMarkdownImageOptions;
+    /** Show line numbers in Markdown code blocks, default is false **/
+    lineNumbers?: boolean;
 }
 
 // For Angular Template

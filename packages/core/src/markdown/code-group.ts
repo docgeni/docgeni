@@ -1,4 +1,5 @@
 import { Token, TokenizerAndRendererExtension } from 'marked';
+import { parseCodeInfo } from './code-lines';
 
 export interface CodeGroupTabItem {
     label: string;
@@ -25,7 +26,7 @@ function parseCodeBlockInfo(info: string): { lang?: string; label: string } {
     const lang = trimmed.replace(/\[[^\]]+\]/, '').trim() || undefined;
     return {
         lang,
-        label: label || lang || 'Code',
+        label: label || parseCodeInfo(lang).language || lang || 'Code',
     };
 }
 

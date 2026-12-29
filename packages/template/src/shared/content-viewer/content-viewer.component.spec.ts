@@ -256,6 +256,42 @@ describe('#content-viewer', () => {
         document.body.classList.remove('dg-theme-angular');
     });
 
+    it('should preserve code line marks and line numbers when rendering content', () => {
+        const content =
+            '<pre class="language-ts dg-code-has-line-marks dg-code-focus dg-code-line-numbers"><code class="language-ts">' +
+            '<div class="dg-code-focus" style="--dg-code-line-digits: 2">' +
+            '<span class="dg-code-line dg-code-line-focus dg-code-line-highlighted" data-dg-line="10">a</span>\n' +
+            '<span class="dg-code-line dg-code-line-remove" data-dg-line="11">b</span>' +
+            '</div></code></pre>';
+        spectator.setInput('content', content);
+        spectator.detectChanges();
+
+        expect(spectator.element.innerHTML).toBe(content);
+        expect(spectator.element.querySelector('code')?.textContent).toBe('a\nb');
+    });
+
+    it('should keep code line marks and line numbers when decorating angular shell code', () => {
+        document.body.classList.add('dg-theme-angular');
+
+        spectator.setInput(
+            'content',
+            '<pre class="language-bash dg-code-has-line-marks dg-code-line-numbers"><code class="language-bash">' +
+                '<div style="--dg-code-line-digits: 2">' +
+                '<span class="dg-code-line dg-code-line-add" data-dg-line="1">npm install -D @docgeni/cli</span>\n' +
+                '<span class="dg-code-line" data-dg-line="2">yarn add docgeni</span>' +
+                '</div></code></pre>',
+        );
+        spectator.detectChanges();
+
+        const lines = Array.from(spectator.element.querySelectorAll('.dg-code-line'));
+        expect(lines.map((line) => line.getAttribute('data-dg-line'))).toEqual(['1', '2']);
+        expect(lines[0].classList.contains('dg-code-line-add')).toBe(true);
+        expect(spectator.element.querySelectorAll('.dg-shell-command').length).toBe(2);
+        expect(spectator.element.querySelector('code')?.textContent).toBe('npm install -D @docgeni/cli\nyarn add docgeni');
+
+        document.body.classList.remove('dg-theme-angular');
+    });
+
     it('should leave shell markup unchanged for the default theme', () => {
         const httpTestingController = spectator.inject(HttpTestingController);
         document.body.classList.remove('dg-theme-angular');

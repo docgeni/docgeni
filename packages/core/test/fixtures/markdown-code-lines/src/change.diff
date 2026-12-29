@@ -1,0 +1,5 @@
+--- a/app.ts
++++ b/app.ts
+@@ -1 +1 @@
+-const old = 1;
++const next = 2;

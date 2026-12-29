@@ -406,6 +406,10 @@
               "description": "Add native loading=lazy to images rendered from Markdown, default is true"
             }
           }
+        },
+        "lineNumbers": {
+          "type": "boolean",
+          "description": "Show line numbers in Markdown code blocks, default is false"
         }
       }
     },

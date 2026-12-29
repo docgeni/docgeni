@@ -152,14 +152,103 @@ You can also add marker comments to individual lines. Markers are removed from t
 
 ```typescript
 const highlighted = 1; // [!code highlight]
-const focused = 2; // [!code focus]
-const warning = 3; // [!code warning]
-const error = 4; // [!code error]
-const removed = 5; // [!code --]
-const added = 6; // [!code ++]
+const warning = 2; // [!code warning]
+const error = 3; // [!code error]
+const removed = 4; // [!code --]
+const added = 5; // [!code ++]
 ```
 
-Markers work with common comment styles such as `#`, `/* ... */`, and `<!-- ... -->`. Range syntax and line markers can be combined, and also work inside `code-group` blocks.
+`focus` dims the remaining lines. Hovering over or focusing the block reveals them again:
+
+```typescript
+function total(prices: number[]) {
+    return prices.reduce((sum, price) => sum + price, 0); // [!code focus]
+}
+```
+
+Markers also work with these comment styles:
+
+| Comment style | Example |
+| --- | --- |
+| `#` | `# [!code highlight]` |
+| `/* ... */` | `/* [!code warning] */` |
+| `<!-- ... -->` | `<!-- [!code focus] -->` |
+
+Range syntax and line markers can be combined, and a single line accepts several markers (for example `// [!code ++] // [!code focus]`). Marker comments are stripped, so copied code stays clean. These features also work inside `code-group` and [embed](/en-us/guides/basic/markdown#embed) source files.
+
+## Line numbers
+
+Line numbers are off by default. Enable them for all Markdown code blocks with [markdown.lineNumbers](/en-us/configuration/global#markdown) in `.docgenirc.ts`:
+
+```ts
+export default {
+    markdown: {
+        lineNumbers: true,
+    },
+};
+```
+
+Override the global setting per block with VitePress-compatible flags after the language:
+
+| Flag | Effect |
+| --- | --- |
+| `:line-numbers` | Show line numbers starting at 1 |
+| `:line-numbers=10` | Show line numbers starting at 10 |
+| `:no-line-numbers` | Hide line numbers |
+
+````markdown
+```typescript:line-numbers=10
+function greet(name: string) {
+    return `Hello, ${name}`;
+}
+```
+````
+
+Rendered:
+
+```typescript:line-numbers=10
+function greet(name: string) {
+    return `Hello, ${name}`;
+}
+```
+
+Line numbers are excluded from selection and copying. When combined with `{...}`, highlight ranges still count from 1 within the block. The block below starts at line 10 and combines highlighting with focus (` ```typescript{2}:line-numbers=10 `, with `// [!code focus]` on the second line):
+
+```typescript{2}:line-numbers=10
+const theme = 'default';
+const locale = 'zh-cn'; // [!code focus]
+const debug = false;
+```
+
+## Diff blocks
+
+Set the block language to `diff` to mark lines starting with `+` as added and lines starting with `-` as removed. `--- ` and `+++ ` file headers keep their header style:
+
+````markdown
+```diff
+--- a/config.ts
++++ b/config.ts
+@@ -1,3 +1,3 @@
+ export default {
+-    title: 'Old Title',
++    title: 'New Title',
+ };
+```
+````
+
+Rendered:
+
+```diff
+--- a/config.ts
++++ b/config.ts
+@@ -1,3 +1,3 @@
+ export default {
+-    title: 'Old Title',
++    title: 'New Title',
+ };
+```
+
+In other languages, use `// [!code ++]` and `// [!code --]` to mark added and removed lines.
 
 ## Code group <label>3.0.0+</label>
 
@@ -382,6 +471,8 @@ export const demo = 'demo';
 ```
 
 Common comment forms such as `/* #region demo */`, `<!-- #region demo -->`, and `# #region demo` are supported as well. Only the lines inside the region are kept; the start and end marker lines are removed. Region names are matched exactly by default, or you can use the explicit `#region:demo` form. End markers of nested regions must match the most recently opened region name; mismatched names show a resolution error.
+
+`[!code ...]` marker comments in source files are applied as well, and `.diff` / `.patch` files render as diff. Embedded code blocks show line numbers when `markdown.lineNumbers` is on. Code blocks inside embedded Markdown keep their own fence options.
 
 <alert type="info">You cannot embed the current file. If the target file, heading, or region is missing, the page shows a resolution error.</alert>
 
