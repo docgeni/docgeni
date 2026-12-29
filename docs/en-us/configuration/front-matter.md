@@ -87,6 +87,28 @@ tocLevels: [2, 3]
 ---
 ```
 
+## prev / next <label>3.1.0+</label>
+
+- Type: `false | { text: string; link: string }`
+- Default: automatically calculated from the current channel's page order
+
+Controls the previous / next page links at the bottom of the current page. Omit them to keep the automatic links. The override only affects the current page; it does not change the automatic previous / next links of neighboring pages.
+
+- `false`: hides the corresponding link
+- `{ text, link }`: overrides the title and target link. `link` can be a site path (such as `/guides/overview` or `guides/overview`) or an `http(s)` external URL; external links open in a new window
+
+```yaml
+---
+title: Getting Started
+prev: false
+next:
+    text: GitHub Repository
+    link: https://github.com/docgeni/docgeni
+---
+```
+
+Invalid values are rejected at build time.
+
 ## label <label>1.1.0+</label>
 
 - Type: `string`

@@ -110,7 +110,7 @@ export default {
 
 ### 外部链接
 
-设置 `isExternal: true`，`path` 填写完整 URL，会在新标签页打开：
+设置 `isExternal: true`，`path` 填写完整 URL，会在新标签页打开。`http(s)://` 和协议相对 `//` 地址也会被自动识别为外链，外链统一在新窗口打开并显示外链图标：
 
 ```ts
 {
@@ -119,6 +119,38 @@ export default {
     isExternal: true,
 }
 ```
+
+### 分组下拉外链 <label>3.1.0+</label>
+
+无 `path` 的一级导航项可以在 `items` 中配置多个链接分组：每个分组包含 `title` 与子 `items`，子项既可以是外链（自动识别或设置 `isExternal: true`），也可以是站内链接。分组标题与子项均支持通过 `locales` 本地化：
+
+```ts
+{
+    title: '社区',
+    path: '',
+    items: [
+        {
+            title: '代码仓库',
+            items: [
+                { title: 'Docgeni', path: 'https://github.com/docgeni/docgeni' },
+                { title: '示例', path: 'https://github.com/docgeni/docgeni/tree/master/examples' },
+            ],
+            locales: {
+                'en-us': { title: 'Repositories' },
+            },
+        },
+        {
+            title: '支持',
+            items: [
+                { title: 'Discord', path: '//discord.gg/docgeni' },
+                { title: '指南', path: 'guides' },
+            ],
+        },
+    ],
+}
+```
+
+分组下拉的嵌套深度是固定的：**一级导航 -> 分组（`title` + `items`）-> 链接项**。不要在分组内继续嵌套分组，仅渲染第一层分组。现有单层 `items` 下拉与频道导航保持兼容。
 
 ### 下拉菜单导航 <label>3.0.0+</label>
 
@@ -186,7 +218,7 @@ order: 30
 
 #### 下拉菜单中的外部链接
 
-下拉菜单中的外部链接示例：
+下拉菜单中的外部链接示例（`http(s)://` 与协议相对 `//` 地址会自动识别为外链）：
 
 ```ts
 {

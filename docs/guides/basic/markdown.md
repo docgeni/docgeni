@@ -85,7 +85,7 @@ toc: content
 正文从这里开始……
 ```
 
-常用字段包括 `title`、`path`、`order`、`hidden`、`toc`、`tocLevels` 等。完整说明见 [Front Matter 配置](/configuration/front-matter)。
+常用字段包括 `title`、`path`、`order`、`hidden`、`toc`、`tocLevels`、`prev`、`next` 等；使用 `prev` / `next` 配置 `false` 或 `{ text, link }` 可隐藏或改写底部上一页 / 下一页链接（`3.1.0+`）。完整说明见 [Front Matter 配置](/configuration/front-matter#prev-next-3-1-0)。
 
 Docgeni 在构建时会解析 Front Matter，用于生成导航、菜单、路由与页面标题；正文部分才参与 Markdown 渲染。
 

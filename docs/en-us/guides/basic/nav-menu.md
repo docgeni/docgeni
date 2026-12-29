@@ -110,7 +110,7 @@ export default {
 
 ### External links
 
-Set `isExternal: true` and use a full URL in `path`:
+Set `isExternal: true` and use a full URL in `path`. `http(s)://` and protocol-relative `//` URLs are also detected automatically as external links; external links open in a new window and render an external-link icon:
 
 ```ts
 {
@@ -119,6 +119,38 @@ Set `isExternal: true` and use a full URL in `path`:
     isExternal: true,
 }
 ```
+
+### Grouped dropdown links <label>3.1.0+</label>
+
+A top-level nav item without a `path` can use `items` to hold multiple link groups. Each group has a `title` and a child `items` array; leaf items can be external links (auto-detected or with `isExternal: true`) or internal links. Group titles and child items both support `locales` localization:
+
+```ts
+{
+    title: 'Community',
+    path: '',
+    items: [
+        {
+            title: 'Repositories',
+            items: [
+                { title: 'Docgeni', path: 'https://github.com/docgeni/docgeni' },
+                { title: 'Examples', path: 'https://github.com/docgeni/docgeni/tree/master/examples' },
+            ],
+            locales: {
+                'zh-cn': { title: '代码仓库' },
+            },
+        },
+        {
+            title: 'Support',
+            items: [
+                { title: 'Discord', path: '//discord.gg/docgeni' },
+                { title: 'Guides', path: 'guides' },
+            ],
+        },
+    ],
+}
+```
+
+The supported dropdown nesting depth is fixed: **top-level nav -> group (`title` + `items`) -> leaf link**. Do not nest groups inside groups; only the first group level is rendered. Single-level dropdown `items` (no group wrapper) and channel navigation remain compatible.
 
 ### Dropdown navigation <label>3.0.0+</label>
 
@@ -186,7 +218,7 @@ Without `path: ""`, the folder becomes a normal top-level nav with its own route
 
 #### External links in a dropdown
 
-External link inside a dropdown:
+External link inside a dropdown (automatically detected for `http(s)://` and protocol-relative `//` URLs):
 
 ```ts
 {

@@ -8,7 +8,7 @@ toc: content
 Docgeni 的主题系统由 `theme`、`themeConfig` 和 `appearance` 三个配置协作完成：
 
 - `theme`：选择站点主题。内置 `default`、`angular`、`vue`、`react`、`ai` 五套主题，也支持本地路径或 npm 主题包
-- `themeConfig`：统一配置布局 `layout`、导航栏 `navbar`、目录 `toc` 与 `tocLevels`、页脚 `footer` 与搜索 `search`
+- `themeConfig`：统一配置布局 `layout`、导航栏 `navbar`、目录 `toc` 与 `tocLevels`、页脚 `footer`、搜索 `search` 与社交链接 `socialLinks`
 - `appearance`：是否启用浅色 / 深色 / 跟随系统外观切换
 
 ## 快速开始
@@ -104,7 +104,7 @@ export default {
 
 ## 使用 themeConfig 配置站点
 
-`themeConfig` 是主题布局与展示的统一配置入口，支持 `layout`、`navbar`、`toc`、`tocLevels`、`footer` 和 `search` 六个字段。所有字段都是可选的，未配置的字段使用当前主题提供的默认值：
+`themeConfig` 是主题布局与展示的统一配置入口，支持 `layout`、`navbar`、`toc`、`tocLevels`、`footer`、`search` 与 `socialLinks`。所有字段都是可选的，未配置的字段使用当前主题提供的默认值：
 
 ```ts
 export default {
@@ -122,6 +122,7 @@ export default {
             disable: false,
             provider: 'local',
         },
+        socialLinks: [{ icon: 'github', link: 'https://github.com/docgeni/docgeni' }],
     },
 };
 ```
@@ -154,7 +155,7 @@ export default {
 | `navbar: false` | 等价于 `{ nav: false, actions: false }`，文档页隐藏整个导航栏 |
 | `navbar: true` | 等价于 `{ nav: true, actions: true }` |
 | `navbar.nav` | `true` 时一级频道导航显示在顶部导航栏；`false` 时一级目录作为类别显示在左侧菜单 |
-| `navbar.actions` | `true` 时搜索、语言切换、外观切换和仓库链接显示在导航栏右侧；`false` 时这些操作移动到左侧栏底部，导航栏操作区隐藏（首页不受影响） |
+| `navbar.actions` | `true` 时搜索、语言切换、外观切换、仓库链接和 `socialLinks` 图标显示在导航栏右侧；`false` 时这些操作移动到左侧栏底部，导航栏操作区隐藏（首页不受影响） |
 
 ```ts
 export default {
@@ -225,6 +226,23 @@ export default {
             disable: false,
             provider: 'local',
         },
+    },
+};
+```
+
+### themeConfig.socialLinks <label>3.1.0+</label>
+
+- 类型：`DocgeniSocialLink[]`
+- 默认：`[]`
+- 在导航栏右侧操作区渲染社交图标链接。内置图标包含 `github`、`x`、`twitter`、`discord`、`facebook`、`instagram`、`linkedin`、`youtube`、`slack`、`telegram`；也可用 `{ svg: '<svg ...>' }` 自定义图标。每个链接在新窗口打开并带 `rel="noopener noreferrer"`，无障碍名称优先使用 `ariaLabel`，否则使用图标名。保留 `repoUrl` 的 GitHub 图标行为，`locales.<key>.themeConfig.socialLinks` 可覆盖根配置列表
+
+```ts
+export default {
+    themeConfig: {
+        socialLinks: [
+            { icon: 'github', link: 'https://github.com/docgeni/docgeni' },
+            { icon: 'x', link: 'https://x.com/docgeni', ariaLabel: 'Docgeni on X' },
+        ],
     },
 };
 ```

@@ -51,6 +51,10 @@ export default {
             disable: false,
             provider: 'local',
         },
+        socialLinks: [
+            { icon: 'github', link: 'https://github.com/docgeni/docgeni' },
+            { icon: 'discord', link: 'https://discord.gg/docgeni', ariaLabel: '加入 Discord' },
+        ],
     },
 };
 ```
@@ -76,7 +80,7 @@ export default {
   - `true`：一级导航显示在顶部，左侧只展示当前频道的菜单
   - `false`：一级目录作为类别显示在左侧
 - `navbar.actions`（默认：`lite` 为 `false`，`full` 为 `true`）：
-  - `true`：搜索、语言切换、外观切换和仓库链接显示在导航栏右侧
+  - `true`：搜索、语言切换、外观切换、仓库链接和 `themeConfig.socialLinks` 显示在导航栏右侧
   - `false`：文档页导航栏隐藏这些操作。左侧栏显示搜索，语言切换、外观切换和仓库链接三个图标排在菜单末尾同一行，滚动到菜单底部时显示
 
 `navbar: false`（或 `navbar.nav` 与 `navbar.actions` 都为 `false`）时，文档页隐藏整个导航栏。首页不受这两项配置影响，始终显示一级导航和操作按钮。
@@ -141,6 +145,35 @@ export default {
             disable: false,
             provider: 'local', // 'local' | 'algolia'
         },
+    },
+};
+```
+
+### themeConfig.socialLinks <label>3.1.0+</label>
+
+- 类型：`DocgeniSocialLink[]`
+- 默认：`[]`
+
+在导航栏右侧操作区渲染社交图标链接。每一项支持：
+
+- `icon`：内置图标名或 `{ svg: '<svg ...>' }` 自定义 SVG；内置图标包含 `github`、`x`、`twitter`、`discord`、`facebook`、`instagram`、`linkedin`、`youtube`、`slack`、`telegram`；
+- `link`：目标地址，新窗口打开并带 `target="_blank"` 与 `rel="noopener noreferrer"`；
+- `ariaLabel`：可选无障碍名称，未设置时使用图标名。
+
+现有 `repoUrl` 的 GitHub 图标行为保持不变，可与 `socialLinks` 同时使用。`locales.<key>.themeConfig.socialLinks` 可覆盖根配置中的列表。
+
+```ts
+export default {
+    themeConfig: {
+        socialLinks: [
+            { icon: 'github', link: 'https://github.com/docgeni/docgeni' },
+            { icon: 'x', link: 'https://x.com/docgeni', ariaLabel: 'Docgeni on X' },
+            {
+                icon: { svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>' },
+                link: 'https://example.com/community',
+                ariaLabel: '社区',
+            },
+        ],
     },
 };
 ```
@@ -426,6 +459,8 @@ module.exports = {
 > `docs` 目录下自动生成的一级导航默认追加到 `navs` 数组末尾。如需调整顺序，可在数组中插入 `null` 占位。如上例所示，自动生成的导航会出现在 GitHub 链接之前。
 >
 > 导航项还可通过 `lib: '<类库名称>'` 关联组件库频道。OpenAPI 频道在 `openapi` 为单个对象时可以用 `openapi: true` 绑定，也可以用 `openapi: '<path>'` 绑定对应 `path` 的规范。未绑定导航的规范频道默认生成在 `null` 占位的文档导航之后。
+>
+> 外链可显式设置 `isExternal: true`，也可以直接填写 `http(s)://` 或协议相对 `//` 地址，Docgeni 会自动识别、在新窗口打开并显示外链图标。下拉导航还支持配置多个外链分组（`title` + `items`），详见 [导航与菜单](/guides/basic/nav-menu#分组下拉外链-3-1-0)。
 
 ## lib
 
