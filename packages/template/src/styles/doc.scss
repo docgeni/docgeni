@@ -581,6 +581,62 @@ $dg-pipe-color: #546e7a;
     }
 }
 
+.dg-doc-content .dg-footnotes,
+.dg-footnotes {
+    margin-top: 32px;
+    padding-top: 16px;
+    color: variables.$dg-gray-600;
+    font-size: variables.$dg-font-size-base;
+
+    .dg-footnotes-separator {
+        margin: 0 0 12px;
+        border: none;
+        border-top: 1px solid variables.$dg-border-color;
+    }
+
+    .dg-footnotes-list {
+        margin: 0;
+        padding-inline-start: 20px;
+    }
+
+    .dg-footnote-item {
+        padding: 4px 0;
+
+        p {
+            display: inline;
+            margin: 0;
+            font-size: inherit;
+            line-height: inherit;
+        }
+    }
+
+    .dg-footnote-ref {
+        font-size: 0.75em;
+        line-height: 0;
+        vertical-align: super;
+        margin-inline-start: 2px;
+
+        a {
+            color: variables.$dg-primary;
+            text-decoration: none;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+    }
+
+    .dg-footnote-backref {
+        margin-inline-start: 4px;
+        color: variables.$dg-primary;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
 pre.dg-code-has-line-marks {
     code > div {
         display: block;
