@@ -262,6 +262,68 @@ pnpm add -D @docgeni/cli
 - 标题既可以使用 `[自定义标题]`，也可以直接写在类型后；省略标题时使用默认样式；
 - 嵌套容器时，外层使用更长的冒号围栏（例如外层 `::::`、内层 `:::`）。
 
+## GitHub Alerts <label>3.1.0+</label>
+
+支持 GitHub 风格的 Alert 提示块：在引用块中写入 `[!类型]` 标记，支持 `NOTE`、`TIP`、`IMPORTANT`、`WARNING`、`CAUTION` 五种类型，内容支持标准 Markdown，可包含多段、列表与代码块。
+
+```markdown
+> [!NOTE]
+> 补充说明，帮助读者理解上下文。
+
+> [!TIP]
+> 一个实用的小技巧。
+```
+
+渲染效果：
+
+> [!NOTE]
+> 补充说明，帮助读者理解上下文。
+
+> [!TIP]
+> 一个实用的小技巧。
+
+类型分别映射到内置 `alert` 组件：`NOTE` → `info`、`TIP` → `success`、`IMPORTANT` → `primary`、`WARNING` → `warning`、`CAUTION` → `danger`，默认标题为 `Note`、`Tip`、`Important`、`Warning`、`Caution`。
+
+## 脚注 <label>3.1.0+</label>
+
+正文中使用 `[^id]` 引用脚注，使用 `[^id]: 脚注内容` 定义脚注。脚注会按首次引用的顺序自动编号，并在文末生成脚注区与回跳链接：
+
+```markdown
+Docgeni 支持脚注[^1]，也支持命名脚注[^note]。
+
+[^1]: 这是脚注内容，支持 **Markdown** 行内语法。
+[^note]: 命名脚注同样支持多行定义，
+    续行需要缩进四个空格。
+```
+
+渲染效果：
+
+Docgeni 支持脚注[^1]，也支持命名脚注[^note]。
+
+[^1]: 这是脚注内容，支持 **Markdown** 行内语法。
+[^note]: 命名脚注同样支持多行定义，
+    续行需要缩进四个空格。
+
+- 同一个脚注被多次引用时会生成多个引用标记，脚注区提供对应的多个回跳链接；
+- 未定义的脚注引用（如 `[^missing]`）保持原文显示；
+- 缩进四个空格的续行与多段落都会纳入脚注内容。
+
+## Emoji 简码 <label>3.1.0+</label>
+
+内置 GitHub 风格 Emoji 简码，无需额外配置即可使用 `:smile:`、`:tada:`、`:rocket:`、`:white_check_mark:`、`:heart:` 等简码：
+
+```markdown
+:tada: 新功能发布 :rocket:
+```
+
+渲染效果：
+
+:tada: 新功能发布 :rocket:
+
+- 内置映射来自 GitHub gemoji 短码表，覆盖常见 Emoji 与 `:+1:`、`:-1:`、`:100:` 等写法；
+- 未知简码（例如 `:not_an_emoji:`）保持原文不变；
+- 代码块与行内代码中的 `:emoji:` 不会被解析。
+
 ## Embed 内嵌文件
 
 使用 `<embed>` 标签可将同目录或相对路径下的其他文件内容嵌入当前页面，路径相对于当前 Markdown 文件所在目录解析。
@@ -335,39 +397,28 @@ export const demo = 'demo';
 
 ## Markdown 自定义扩展
 
-除内置的 `embed`、`code-group`、`tabs` 等扩展外，可在 `.docgenirc.js` / `.docgenirc.ts` 中通过 `markdown.config` 对 Marked 实例做进一步配置：
+除内置的 `embed`、`code-group`、`tabs`、容器、GitHub Alerts、脚注与 Emoji 等扩展外，可在 `.docgenirc.js` / `.docgenirc.ts` 中通过 `markdown.config` 对 Marked 实例做进一步配置：
 
 ```ts
-import { markedEmoji } from 'marked-emoji';
-
 export default {
     markdown: {
         config: (marked) => {
-            // 使用第三方 marked 扩展
-            marked.use(
-                markedEmoji({
-                    emojis: { heart: '❤️', tada: '🎉' },
-                    renderer: (token) => token.emoji,
-                }),
-            );
-
-            // 或注册自定义扩展
             marked.use({
                 extensions: [
                     {
-                        name: 'callout',
-                        level: 'block',
+                        name: 'badge',
+                        level: 'inline',
                         start(src) {
-                            return src.match(/^:::\s*tip\b/m)?.index;
+                            return src.indexOf('@badge:');
                         },
                         tokenizer(src) {
-                            const rule = /^:::\s*tip\s*\n([\s\S]*?)\n:::\s*(?:\n|$)/;
+                            const rule = /^@badge:([A-Za-z0-9_-]+)/;
                             const match = rule.exec(src);
                             if (!match) return;
-                            return { type: 'callout', raw: match[0], text: match[1].trim() };
+                            return { type: 'badge', raw: match[0], text: match[1] };
                         },
                         renderer(token) {
-                            return `<div class="callout tip">${token.text}</div>\n`;
+                            return `<span class="my-badge">${token.text}</span>`;
                         },
                     },
                 ],
@@ -382,5 +433,4 @@ export default {
 - `config` 回调在 Docgeni 初始化 Marked 时调用，参数为已启用 GFM 并注册内置扩展后的 `Marked` 实例。
 - 可在回调中调用 `marked.use()` 安装 [marked 生态](https://www.npmjs.com/search?q=marked-) 的第三方包，或按 [Marked 扩展 API](https://marked.js.org/using_pro#extensions) 编写 `extensions`（`name`、`level`、`start`、`tokenizer`、`renderer` 等）。
 - 自定义扩展请避免与内置扩展的语法冲突；复杂交互仍建议使用 [内置组件](/guides/basic/built-in-components) 或 `.docgeni/components` 下的 Angular 组件。
-
-配置 `:heart:` 后，文档中即可渲染为 ❤️（需已安装并配置 `marked-emoji`）。
+- Emoji 简码已由内置映射直接支持，常规场景无需再自行配置 `marked-emoji`。

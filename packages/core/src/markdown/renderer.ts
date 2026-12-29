@@ -99,11 +99,55 @@ export class DocsMarkdownRenderer extends Renderer {
     private readonly highlightFn: (code: string, lang: string) => string | null | undefined;
     private readonly imageLazyLoading: boolean;
     private readonly usedHeadingIds = new Set<string>();
+    private footnoteDefinitions = new Map<string, string>();
+    private readonly footnoteNumbers = new Map<string, number>();
+    private readonly footnoteRefCounts = new Map<string, number>();
+    private readonly footnoteOrder: string[] = [];
+    private readonly footnoteRefIds = new Map<string, string[]>();
 
     constructor(options?: DocsMarkdownRendererOptions) {
         super(options);
         this.highlightFn = options?.highlight ?? defaultHighlight;
         this.imageLazyLoading = options?.imageLazyLoading ?? true;
+    }
+
+    setFootnoteDefinitions(definitions?: Map<string, string>) {
+        this.footnoteDefinitions = definitions ?? new Map<string, string>();
+    }
+
+    getFootnoteOrder(): string[] {
+        return this.footnoteOrder;
+    }
+
+    getFootnoteDefinition(id: string): string | undefined {
+        return this.footnoteDefinitions.get(id);
+    }
+
+    getFootnoteRefIds(id: string): string[] {
+        return this.footnoteRefIds.get(id) ?? [];
+    }
+
+    renderFootnoteReference(token: { id: string; raw: string }): string {
+        const id = token.id;
+        if (!this.footnoteDefinitions.has(id)) {
+            return escapeHtml(token.raw);
+        }
+
+        let number = this.footnoteNumbers.get(id);
+        if (number === undefined) {
+            number = this.footnoteOrder.length + 1;
+            this.footnoteNumbers.set(id, number);
+            this.footnoteOrder.push(id);
+            this.footnoteRefCounts.set(id, 0);
+            this.footnoteRefIds.set(id, []);
+        }
+
+        const refCount = (this.footnoteRefCounts.get(id) ?? 0) + 1;
+        this.footnoteRefCounts.set(id, refCount);
+        const refId = refCount === 1 ? `fnref-${id}` : `fnref-${id}-${refCount}`;
+        this.footnoteRefIds.get(id)?.push(refId);
+
+        return `<sup class="dg-footnote-ref" id="${escapeHtml(refId)}"><a href="#fn-${escapeHtml(id)}">${number}</a></sup>`;
     }
 
     heading({ tokens, depth }: Tokens.Heading) {

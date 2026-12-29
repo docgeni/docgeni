@@ -254,6 +254,68 @@ Collapsed details by default.
 - Titles can be written as `[Custom title]` or directly after the type; omit the title for the default style;
 - For nested containers, use a longer colon fence for the outer container (for example `::::` outside and `:::` inside).
 
+## GitHub Alerts <label>3.1.0+</label>
+
+GitHub-style alerts are supported by placing a `[!TYPE]` marker in a blockquote. The supported types are `NOTE`, `TIP`, `IMPORTANT`, `WARNING`, and `CAUTION`. Content supports standard Markdown, including multiple paragraphs, lists, and code blocks.
+
+```markdown
+> [!NOTE]
+> Useful information that helps readers understand the context.
+
+> [!TIP]
+> A helpful tip.
+```
+
+Rendered:
+
+> [!NOTE]
+> Useful information that helps readers understand the context.
+
+> [!TIP]
+> A helpful tip.
+
+The types map to the built-in `alert` component: `NOTE` → `info`, `TIP` → `success`, `IMPORTANT` → `primary`, `WARNING` → `warning`, and `CAUTION` → `danger`. Their default titles are `Note`, `Tip`, `Important`, `Warning`, and `Caution`.
+
+## Footnotes <label>3.1.0+</label>
+
+Reference a footnote with `[^id]` in prose and define it with `[^id]: Footnote content`. Footnotes are numbered by first reference and rendered with a footnotes section and back links at the end of the page:
+
+```markdown
+Docgeni supports footnotes[^1] and named footnotes[^note].
+
+[^1]: This is footnote content with **inline Markdown**.
+[^note]: Named footnotes also support multi-line definitions,
+    with continuation lines indented by four spaces.
+```
+
+Rendered:
+
+Docgeni supports footnotes[^1] and named footnotes[^note].
+
+[^1]: This is footnote content with **inline Markdown**.
+[^note]: Named footnotes also support multi-line definitions,
+    with continuation lines indented by four spaces.
+
+- Referencing the same footnote multiple times creates multiple reference markers and matching back links in the footnotes section;
+- Undefined footnote references (such as `[^missing]`) stay as written;
+- Continuation lines indented by four spaces and multiple paragraphs are included in the footnote content.
+
+## Emoji shortcodes <label>3.1.0+</label>
+
+GitHub-style emoji shortcodes work out of the box. Use `:smile:`, `:tada:`, `:rocket:`, `:white_check_mark:`, `:heart:`, and other shortcodes without extra configuration:
+
+```markdown
+:tada: New feature released :rocket:
+```
+
+Rendered:
+
+:tada: New feature released :rocket:
+
+- The built-in mapping comes from the GitHub gemoji shortcode data and covers common emoji as well as forms such as `:+1:`, `:-1:`, and `:100:`;
+- Unknown shortcodes (for example `:not_an_emoji:`) stay unchanged;
+- `:emoji:` inside fenced code blocks and inline code is not parsed.
+
 ## Embed
 
 The `<embed>` tag inlines another file relative to the current Markdown file. It supports Markdown files as well as source code snippets.
@@ -327,39 +389,28 @@ Front Matter in embedded Markdown files is stripped; only the body is rendered.
 
 ## Custom Markdown extensions
 
-Besides built-in extensions (`embed`, `code-group`, `tabs`, etc.), configure Marked in `.docgenirc.js` / `.docgenirc.ts`:
+Besides built-in extensions (`embed`, `code-group`, `tabs`, containers, GitHub Alerts, footnotes, emoji, etc.), configure Marked in `.docgenirc.js` / `.docgenirc.ts`:
 
 ```ts
-import { markedEmoji } from 'marked-emoji';
-
 export default {
     markdown: {
         config: (marked) => {
-            // Third-party marked extension
-            marked.use(
-                markedEmoji({
-                    emojis: { heart: '❤️', tada: '🎉' },
-                    renderer: (token) => token.emoji,
-                }),
-            );
-
-            // Or a custom extension
             marked.use({
                 extensions: [
                     {
-                        name: 'callout',
-                        level: 'block',
+                        name: 'badge',
+                        level: 'inline',
                         start(src) {
-                            return src.match(/^:::\s*tip\b/m)?.index;
+                            return src.indexOf('@badge:');
                         },
                         tokenizer(src) {
-                            const rule = /^:::\s*tip\s*\n([\s\S]*?)\n:::\s*(?:\n|$)/;
+                            const rule = /^@badge:([A-Za-z0-9_-]+)/;
                             const match = rule.exec(src);
                             if (!match) return;
-                            return { type: 'callout', raw: match[0], text: match[1].trim() };
+                            return { type: 'badge', raw: match[0], text: match[1] };
                         },
                         renderer(token) {
-                            return `<div class="callout tip">${token.text}</div>\n`;
+                            return `<span class="my-badge">${token.text}</span>`;
                         },
                     },
                 ],
@@ -374,5 +425,4 @@ Notes:
 - `config` runs when Docgeni initializes Marked, after GFM and built-in extensions are registered.
 - Use `marked.use()` to add packages from the [marked ecosystem](https://www.npmjs.com/search?q=marked-) or implement [Marked extensions](https://marked.js.org/using_pro#extensions) (`name`, `level`, `start`, `tokenizer`, `renderer`, etc.).
 - Avoid syntax clashes with built-in extensions; richer UI can use [built-in components](/en-us/guides/basic/built-in-components) or Angular components under `.docgeni/components`.
-
-With `marked-emoji` configured, `:heart:` in prose renders as ❤️.
+- Emoji shortcodes are already supported by the built-in mapping, so regular usage no longer needs a custom `marked-emoji` configuration.

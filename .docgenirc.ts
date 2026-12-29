@@ -1,5 +1,4 @@
 import type { DocgeniConfig } from '@docgeni/core';
-import { markedEmoji } from 'marked-emoji';
 
 export default {
     mode: 'full',
@@ -13,19 +12,6 @@ export default {
     //     indexName: 'docgeni'
     // },
     renderMode: 'ssg',
-    markdown: {
-        config: (marked) => {
-            marked.use(
-                markedEmoji({
-                    emojis: {
-                        heart: '❤️',
-                        tada: '🎉',
-                    },
-                    renderer: (token) => token.emoji,
-                }),
-            );
-        },
-    },
     navs: [
         null,
         {

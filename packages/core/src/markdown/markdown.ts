@@ -6,7 +6,14 @@ import { embed } from './embed';
 import { codeGroup } from './code-group';
 import { tabs } from './tabs';
 import { containers } from './containers';
+import { githubAlert } from './github-alert';
+import { footnoteRef, extractFootnoteDefinitions } from './footnote';
+import { emoji } from './emoji';
 import { DocgeniMarkdownOptions, HeadingLink } from '../interfaces';
+
+function escapeHtmlAttr(value: string): string {
+    return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
 
 export interface MarkdownParseResult<TAttributes = unknown> {
     attributes: TAttributes;
@@ -26,7 +33,7 @@ export class Markdown {
             gfm: true,
             breaks: false,
             pedantic: false,
-            extensions: [embed, containers, codeGroup, tabs],
+            extensions: [embed, containers, codeGroup, tabs, githubAlert, footnoteRef, emoji],
         });
 
         options?.config?.(marked);
@@ -68,8 +75,10 @@ export class Markdown {
         this.ensureMarked();
         const renderer = new DocsMarkdownRenderer({ highlight, imageLazyLoading: Markdown.imageLazyLoading });
         const { absFilePath, ...markedOptions } = options ?? {};
+        const { content, definitions } = extractFootnoteDefinitions(src);
+        renderer.setFootnoteDefinitions(definitions);
 
-        const html = (await this.marked.parse(src, {
+        const parseOptions = {
             gfm: true,
             breaks: false,
             pedantic: false,
@@ -77,9 +86,49 @@ export class Markdown {
             renderer,
             ...markedOptions,
             ...(absFilePath ? { absFilePath } : {}),
-        } as MarkdownRendererOptions & { async: true })) as string;
+        } as MarkdownRendererOptions & { async: true; renderer: DocsMarkdownRenderer };
 
-        return { html, renderer };
+        const html = (await this.marked.parse(content, parseOptions)) as string;
+        const footnotesHtml = await this.renderFootnotes(renderer, parseOptions);
+
+        return { html: html + footnotesHtml, renderer };
+    }
+
+    private static async renderFootnotes(
+        renderer: DocsMarkdownRenderer,
+        parseOptions: MarkdownRendererOptions & { async: true; renderer: DocsMarkdownRenderer },
+    ): Promise<string> {
+        const order = renderer.getFootnoteOrder();
+        if (!order.length) {
+            return '';
+        }
+
+        const items: string[] = [];
+        for (const id of order) {
+            const definition = renderer.getFootnoteDefinition(id);
+            if (definition === undefined) {
+                continue;
+            }
+            const rendered = (await this.marked.parse(definition, parseOptions)) as string;
+            let body = rendered.trim();
+            const refIds = renderer.getFootnoteRefIds(id);
+            const backrefs = refIds
+                .map((refId, index) => {
+                    const suffix = refIds.length > 1 ? ` ${index + 1}` : '';
+                    return `<a href="#${escapeHtmlAttr(refId)}" class="dg-footnote-backref" aria-label="Back to content${suffix}">↩</a>`;
+                })
+                .join(' ');
+            if (backrefs) {
+                body = body.endsWith('</p>') ? `${body.slice(0, -4)} ${backrefs}</p>` : `${body} ${backrefs}`;
+            }
+            items.push(`<li id="fn-${escapeHtmlAttr(id)}" class="dg-footnote-item">${body}</li>`);
+        }
+
+        if (!items.length) {
+            return '';
+        }
+
+        return `<section class="dg-footnotes" aria-label="Footnotes">\n<hr class="dg-footnotes-separator">\n<ol class="dg-footnotes-list">\n${items.join('\n')}\n</ol>\n</section>\n`;
     }
 
     private static frontMatter<TAttributes>(content: string): MarkdownParseResult<TAttributes> {
