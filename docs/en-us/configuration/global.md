@@ -427,7 +427,9 @@ URL rules:
 
 - Each document produces one canonical URL. The default locale has no language prefix and other locales use `/{locale}/`; default locale URLs are no longer duplicated with a prefix;
 - Includes the `baseHref` prefix and the homepage root path (with a trailing `/`), and URL-encodes path segments;
-- Duplicate URLs are removed, and generated URLs match each page's canonical link.
+- Duplicate URLs are removed, and generated URLs match each page's canonical link;
+- Emits `<lastmod>` for pages with a known update time: docs pages use the last Git commit time of their source file and the homepage uses the newest time in that locale; it is omitted when unavailable;
+- For component pages, the existing `overview`, `examples`, and `api` sub pages are included in addition to the entry path.
 
 ## algolia <label>2.0+</label>
 
