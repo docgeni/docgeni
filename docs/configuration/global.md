@@ -150,7 +150,7 @@ export default {
 - 类型：`boolean`
 - 默认：`false`
 
-是否启用明暗主题切换。开启后支持亮色、暗色与跟随系统三种模式。
+是否启用明暗主题切换。开启后支持亮色、暗色与跟随系统三种模式。Docgeni 会在 `index.html` 的 `<head>` 中注入一段内联脚本，在首屏绘制前恢复已保存的外观模式，避免深色模式闪烁。使用 `siteProjectName` 的自定义 Angular 站点项目不会自动注入该脚本。
 
 `switchTheme` 仍然可用。同时配置时以 `appearance` 为准。
 
@@ -387,12 +387,14 @@ Angular 自定义站点的项目名称。除默认的文档与示例展示外，
 
 ## locales
 
-- 类型：`Array<{key: string, name: string, title?: string, description?: string, titleTemplate?: string | false, themeConfig?: DocgeniThemeConfig}>`
+- 类型：`Array<{key: string, name: string, lang?: string, dir?: 'ltr' | 'rtl', title?: string, description?: string, titleTemplate?: string | false, themeConfig?: DocgeniThemeConfig}>`
 - 默认：`[]`
 
 站点支持的语言列表。若不需要多语言，可留空，此时仅生成 `defaultLocale` 对应的内容。
 
 每个语言项可通过 `title`、`description`、`titleTemplate` 和 `themeConfig` 覆盖该语言的站点级配置，未配置的字段回退到根配置。详见 [国际化](/guides/basic/i18n#语言级站点配置)。
+
+`lang` 用于设置 `<html lang>`（默认为 `key`），`dir` 用于设置文字方向（未配置时按语言代码自动识别 RTL）。详见 [HTML lang 与 RTL](/guides/basic/i18n#html-lang-与-rtl)。
 
 ## navs
 

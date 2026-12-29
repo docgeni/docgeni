@@ -8,7 +8,7 @@
     .search-icon {
         position: absolute;
         top: 50%;
-        left: 10px;
+        inset-inline-start: 10px;
         transform: translateY(-50%);
         z-index: 1;
         color: variables.$dg-gray-500;
@@ -17,7 +17,8 @@
     }
 
     .search {
-        padding: 0.532rem 10px 0.532rem 30px;
+        padding-block: 0.532rem 0.532rem;
+        padding-inline: 30px 10px;
         width: 100%;
         outline: none;
         color: variables.$dg-text-color;
@@ -32,8 +33,8 @@
         display: none;
         position: absolute;
         top: 100%;
-        left: 0;
-        right: 0;
+        inset-inline-start: 0;
+        inset-inline-end: 0;
         margin: 8px 0 0;
         min-width: 200px;
         max-width: 400px;

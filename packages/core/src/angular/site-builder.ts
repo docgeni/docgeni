@@ -14,6 +14,7 @@ import { SITE_ASSETS_RELATIVE_PATH } from '../constants';
 import { getNgModuleMetadataFromDefaultExport } from '../ast-utils';
 import { NgSourceUpdater } from '../ng-source-updater';
 import { resolveGeneratedSiteBuildOptions } from './site-build-config';
+import { applySiteIndexHtmlBootstrap } from './site-index-html';
 import { resolveDocgeniTheme } from '../theme-resolver';
 
 interface CopyFile {
@@ -99,6 +100,7 @@ export class SiteBuilder {
         } else {
             await this.createSiteProject();
             await this.syncPublic();
+            await this.prepareIndexHtml();
             await this.syncSrcApp();
             this.watchPublic();
             this.watchSrcApp();
@@ -473,6 +475,18 @@ export class SiteBuilder {
         }
     }
 
+    private async prepareIndexHtml() {
+        const indexPath = toolkit.path.resolve(this.siteProject.root, 'src/index.html');
+        if (!(await this.docgeni.host.pathExists(indexPath))) {
+            return;
+        }
+        const html = await this.docgeni.host.readFile(indexPath);
+        const prepared = applySiteIndexHtmlBootstrap(html, this.docgeni.config);
+        if (prepared !== html) {
+            await this.docgeni.host.writeFile(indexPath, prepared);
+        }
+    }
+
     private async syncSrcApp() {
         if (await this.srcAppDirExists()) {
             await this.docgeni.host.copy(this.srcAppDirPath, toolkit.path.resolve(this.siteProject.sourceRoot, 'app'));
@@ -554,6 +568,9 @@ export class SiteBuilder {
                     }
                     if (event.path === toolkit.path.resolve(this.publicDirPath, 'tsconfig.json')) {
                         await this.ensureLocalThemeInTsconfig();
+                    }
+                    if (event.path === toolkit.path.resolve(this.publicDirPath, 'index.html')) {
+                        await this.prepareIndexHtml();
                     }
                     if (
                         publicExtraStylePaths.has(event.path) &&

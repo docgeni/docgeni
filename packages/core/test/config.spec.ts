@@ -190,6 +190,32 @@ describe('#config', () => {
         });
 
         it('should validate per-locale site config overrides', () => {
+            const valid = new Docgeni({
+                config: {
+                    locales: [{ key: 'ar', name: 'العربية', lang: 'ar-SA', dir: 'rtl' }],
+                    defaultLocale: 'ar',
+                },
+            });
+            expect(valid.config.locales).toEqual([{ key: 'ar', name: 'العربية', lang: 'ar-SA', dir: 'rtl' }]);
+
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            locales: [{ key: 'en-us', name: 'English', lang: '' }],
+                        },
+                    }),
+            ).toThrowError(/locales\.en-us\.lang must be a non-empty string/);
+
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            locales: [{ key: 'en-us', name: 'English', dir: 'auto' as any }],
+                        },
+                    }),
+            ).toThrowError(/locales\.en-us\.dir must be ltr or rtl/);
+
             expect(
                 () =>
                     new Docgeni({

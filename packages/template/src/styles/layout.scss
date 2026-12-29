@@ -11,8 +11,8 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 0;
-    right: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
 }
 
 .dg-scroll-container {
@@ -29,7 +29,7 @@
         width: 300px;
         overflow: hidden;
         padding-top: 20px;
-        border-right: 1px solid variables.$dg-gray-300;
+        border-inline-end: 1px solid variables.$dg-gray-300;
     }
 
     .dg-doc-viewer {
@@ -38,7 +38,7 @@
 
         // 单个页面，没有频道，也就没有左侧菜单，间距为 0
         &--single {
-            margin-left: 0px;
+            margin-inline-start: 0px;
         }
     }
 
@@ -51,15 +51,15 @@
         z-index: -1;
         top: 0;
         bottom: 0;
-        left: 0;
-        right: 0;
+        inset-inline-start: 0;
+        inset-inline-end: 0;
     }
 
     @include breakpoints.dg-media-breakpoint-down('md') {
         &.dg-sidebar-show {
             .dg-sidebar {
                 display: flex;
-                left: 0;
+                inset-inline-start: 0;
                 background: variables.$dg-gray-100;
             }
 
@@ -73,20 +73,20 @@
         .dg-sidebar {
             z-index: 2;
             transition:
-                left 0.4s cubic-bezier(0.25, 0.8, 0.25, 1),
+                inset-inline-start 0.4s cubic-bezier(0.25, 0.8, 0.25, 1),
                 background 0.4s;
-            left: -300px;
+            inset-inline-start: -300px;
         }
 
         .dg-doc-viewer {
-            margin-left: 0px;
+            margin-inline-start: 0px;
             padding: 20px 15px;
             position: relative;
         }
 
         &:has(.dg-sidebar) .dg-not-found,
         .dg-not-found {
-            margin-left: 0;
+            margin-inline-start: 0;
         }
     }
 }
@@ -112,22 +112,22 @@
         }
 
         .dg-doc-viewer {
-            margin-left: 300px;
+            margin-inline-start: 300px;
 
             &--single {
-                margin-left: 0px;
+                margin-inline-start: 0px;
             }
         }
 
         &:has(.dg-sidebar) .dg-not-found {
-            margin-left: 300px;
+            margin-inline-start: 300px;
         }
 
         @include breakpoints.dg-media-breakpoint-down('md') {
             .dg-doc-viewer,
             &:has(.dg-sidebar) .dg-not-found,
             .dg-not-found {
-                margin-left: 0;
+                margin-inline-start: 0;
             }
         }
     }
@@ -169,7 +169,7 @@
         .dg-home,
         &:has(.dg-sidebar) .dg-not-found,
         .dg-not-found {
-            margin-left: 0;
+            margin-inline-start: 0;
         }
     }
 
@@ -194,8 +194,8 @@
 
     .dg-navbar {
         position: relative;
-        left: auto;
-        right: auto;
+        inset-inline-start: auto;
+        inset-inline-end: auto;
         flex: 0 0 auto;
         width: 100%;
         box-sizing: border-box;
@@ -203,7 +203,7 @@
 
     .sidebar-toggler {
         display: none;
-        margin-right: 10px;
+        margin-inline-end: 10px;
     }
 
     @include breakpoints.dg-media-breakpoint-down('md') {
@@ -273,7 +273,7 @@
         .dg-doc-viewer,
         .dg-doc-viewer--single,
         .dg-home {
-            margin-left: 0;
+            margin-inline-start: 0;
         }
     }
 }

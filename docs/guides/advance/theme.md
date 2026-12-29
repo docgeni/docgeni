@@ -738,14 +738,14 @@ export default {
 | `config` / `locales` / `showLocales` / `appearanceEnabled` | 静态只读属性 | 站点配置、多语言列表、是否显示语言切换、是否启用外观切换 |
 | `theme` / `themeConfig` / `layout` | `Signal` | 当前主题名、解析后的 `themeConfig`、当前布局（`'site' \| 'sidebar'`） |
 | `channelNav` / `actionNav` / `searchEnabled` / `footerHtml` | `Signal` | 频道导航开关、顶栏操作区开关、搜索开关、页脚 HTML |
-| `locale` / `isDefaultLocale` / `appearance` / `isDark` | `Signal` | 当前语言、是否默认语言、外观模式与暗色状态 |
+| `locale` / `isDefaultLocale` / `localeDir` / `appearance` / `isDark` | `Signal` | 当前语言、是否默认语言、文字方向（`'ltr' \| 'rtl'`）、外观模式与暗色状态 |
 | `homeMeta` | `Signal<HomeDocMeta \| undefined>` | 首页元数据（`hero`、`features`、`contentPath`） |
 | `navs` / `channels` / `docItems` / `channel` / `sidebarMenus` | `Signal` | 导航树、一级频道、扁平文档列表、当前频道、侧栏菜单 |
 | `docItem` / `componentDocItem` / `docPages` | `Signal` | 当前文档项、当前组件文档项、上一篇 / 下一篇链接 |
 | `isStandalonePage` / `hasContentToc` / `showSidebar` | `Signal<boolean>` | 是否独立页、是否有正文目录、移动端侧栏抽屉状态 |
 | `tocLinks` / `activeTocLink` | `Signal` | 当前文档目录列表与滚动高亮项 |
 | `setAppearance(mode)` / `setTheme(name)` / `setThemeConfig(patch)` | 方法 | 运行时切换外观、主题（切回继承链内主题时保留父主题类名）与布局配置 |
-| `setLocale(locale, options?)` | 方法 | 切换语言并同步 URL 前缀与刷新站点导航（传入 `{ reload: false }` 可跳过刷新） |
+| `setLocale(locale, options?)` | 方法 | 通过前端路由切换语言并刷新站点导航（传入 `{ reload: true }` 可强制整页刷新） |
 | `toggleSidebar()` / `closeSidebar()` / `scrollToAnchor(id)` | 方法 | 切换/关闭移动端侧栏抽屉、滚动至指定标题锚点 |
 | `getAssetsContentPath(path)` | 方法 | 将文档相对路径解析为 `assets/content/...` URL |
 

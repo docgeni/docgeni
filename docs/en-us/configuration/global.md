@@ -150,7 +150,7 @@ export default {
 - Type: `boolean`
 - Default: `false`
 
-Enables light/dark theme switching. When enabled, users can choose light, dark, or system theme.
+Enables light/dark theme switching. When enabled, users can choose light, dark, or system theme. Docgeni injects an inline script into the `<head>` of `index.html` that restores the stored appearance before the first paint, preventing a flash on load. Custom Angular site projects set by `siteProjectName` do not get this script automatically.
 
 `switchTheme` is still accepted. When both are set, `appearance` wins.
 
@@ -387,12 +387,14 @@ The default locale, such as `zh-cn` or `en-us`.
 
 ## locales
 
-- Type: `Array<{key: string, name: string, title?: string, description?: string, titleTemplate?: string | false, themeConfig?: DocgeniThemeConfig}>`
+- Type: `Array<{key: string, name: string, lang?: string, dir?: 'ltr' | 'rtl', title?: string, description?: string, titleTemplate?: string | false, themeConfig?: DocgeniThemeConfig}>`
 - Default: `[]`
 
 The list of supported locales. If you do not need multiple languages, leave this empty and only content for `defaultLocale` will be generated.
 
 Each locale entry can override site-level `title`, `description`, `titleTemplate`, and `themeConfig` for that locale; omitted fields fall back to the root config. See [Internationalization](/en-us/guides/basic/i18n#locale-level-site-config) for details.
+
+Use `lang` to set `<html lang>` (defaults to `key`) and `dir` to set the text direction (RTL is inferred from the language code when omitted). See [HTML lang and RTL](/en-us/guides/basic/i18n#html-lang-and-rtl).
 
 ## navs
 

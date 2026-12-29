@@ -20,7 +20,7 @@ $dg-pipe-color: #546e7a;
 
         .sidebar-toggler {
             display: none;
-            margin-right: 10px;
+            margin-inline-end: 10px;
             padding: 4px 8px;
             border-radius: 4px;
 
@@ -46,7 +46,7 @@ $dg-pipe-color: #546e7a;
         }
 
         .subtitle {
-            margin-left: 10px;
+            margin-inline-start: 10px;
             font-size: variables.$dg-font-size-xlg;
             color: variables.$dg-gray-700;
             font-weight: normal;
@@ -112,7 +112,7 @@ $dg-pipe-color: #546e7a;
                     font-size: variables.$dg-font-size-sm;
                     font-weight: 400;
                     text-transform: uppercase;
-                    margin-left: 8px;
+                    margin-inline-start: 8px;
                     margin-top: 3px;
 
                     &.directive {
@@ -159,7 +159,7 @@ $dg-pipe-color: #546e7a;
                 max-width: 100%;
                 table-layout: fixed;
                 th {
-                    text-align: left;
+                    text-align: start;
                 }
 
                 td {
@@ -188,17 +188,17 @@ $dg-pipe-color: #546e7a;
 
                 .dg-api-property-row {
                     .dg-api-property-name-cell {
-                        text-align: left;
+                        text-align: start;
                         word-break: break-all;
                     }
 
                     .dg-api-property-type-cell {
-                        text-align: left;
+                        text-align: start;
                         // color: color.adjust(variables.$dg-danger, $lightness: -5%);
                     }
 
                     .dg-api-property-default-cell {
-                        text-align: left;
+                        text-align: start;
                         word-break: break-all;
                     }
 
@@ -213,17 +213,17 @@ $dg-pipe-color: #546e7a;
                 }
 
                 .dg-api-method-parameter-description {
-                    padding-left: 7px;
+                    padding-inline-start: 7px;
                     word-break: break-all;
                 }
 
                 .dg-api-method-parameter-item {
-                    padding-left: 5px;
+                    padding-inline-start: 5px;
                     margin-bottom: 4px;
                 }
 
                 .dg-api-method-return-value {
-                    padding-left: 5px;
+                    padding-inline-start: 5px;
                 }
 
                 .dg-api-method-parameter-type {
@@ -247,7 +247,7 @@ $dg-pipe-color: #546e7a;
                 }
 
                 .dg-api-no-method-parameter {
-                    padding-left: 5px;
+                    padding-inline-start: 5px;
                 }
             }
         }
@@ -338,7 +338,8 @@ $dg-pipe-color: #546e7a;
     }
 
     @include content-child-selector((ul, ol)) {
-        margin: 10px 0 10px 32px;
+        margin-block: 10px 10px;
+        margin-inline: 32px 0;
         padding: 0;
         li {
             padding: 3px 0px;
@@ -372,7 +373,7 @@ $dg-pipe-color: #546e7a;
         > .code-block-actions {
             position: absolute;
             top: 0.65em;
-            right: 0.65em;
+            inset-inline-end: 0.65em;
             z-index: 1;
             display: inline-flex;
             align-items: center;
@@ -401,7 +402,7 @@ $dg-pipe-color: #546e7a;
             .dg-code-copy {
                 position: absolute;
                 top: 50%;
-                right: 0;
+                inset-inline-end: 0;
                 transform: translateY(-50%);
                 display: inline-flex;
                 align-items: center;
@@ -502,7 +503,8 @@ $dg-pipe-color: #546e7a;
             display: block;
             box-sizing: border-box;
             max-width: 100%;
-            padding: 0 4.5em 0 0;
+            padding-block: 0 0;
+            padding-inline: 0 4.5em;
             overflow: auto;
             background: transparent;
             font-size: variables.$dg-font-size-base;
@@ -525,13 +527,13 @@ $dg-pipe-color: #546e7a;
     }
 
     @include content-child-selector(blockquote) {
-        margin-left: 0px;
-        border-left: 2px solid variables.$dg-gray-300;
+        margin-inline-start: 0px;
+        border-inline-start: 2px solid variables.$dg-gray-300;
         color: variables.$dg-gray-600;
         font-size: 14px;
         margin-bottom: 5px;
         margin-top: 5px;
-        padding-left: 10px;
+        padding-inline-start: 10px;
     }
 
     @include content-child-selector(table) {
@@ -630,7 +632,7 @@ pre.dg-code-has-line-marks {
     .dg-contributor-avatar-list {
         display: flex;
         flex-direction: row-reverse;
-        margin-right: 8px;
+        margin-inline-end: 8px;
     }
     .dg-contributor-avatar {
         display: flex;
@@ -653,7 +655,7 @@ pre.dg-code-has-line-marks {
         }
     }
     .dg-contributor-avatar:nth-child(n):not(:first-child) {
-        margin-left: -8px;
+        margin-inline-start: -8px;
     }
     .dg-contributor-avatar:nth-child(1) {
         order: 3;
@@ -675,7 +677,7 @@ pre.dg-code-has-line-marks {
         color: variables.$dg-gray-500;
     }
     .dg-edit-link {
-        margin-left: auto;
+        margin-inline-start: auto;
         text-decoration: none;
         &:hover {
             text-decoration: underline;
@@ -717,23 +719,23 @@ pre.dg-code-has-line-marks {
         }
         &:first-child {
             a {
-                text-align: right;
+                text-align: end;
             }
             &:not(:last-child) {
-                margin-right: 24px;
+                margin-inline-end: 24px;
             }
             .dg-page-link-icon {
-                text-align: left;
+                text-align: start;
             }
         }
 
         &:last-child {
             a {
-                text-align: left;
+                text-align: start;
                 flex-direction: row-reverse;
             }
             .dg-page-link-icon {
-                text-align: right;
+                text-align: end;
             }
         }
 

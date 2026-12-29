@@ -67,6 +67,15 @@
         "name": {
           "type": "string"
         },
+        "lang": {
+          "type": "string",
+          "description": "Value of the html lang attribute for this locale; falls back to key"
+        },
+        "dir": {
+          "type": "string",
+          "enum": ["ltr", "rtl"],
+          "description": "Text direction for this locale; inferred from lang or key when omitted"
+        },
         "title": {
           "type": "string",
           "description": "Site title for this locale; falls back to the root title"

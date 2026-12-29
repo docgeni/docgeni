@@ -70,6 +70,19 @@ describe('#SearchService', () => {
         expect(spectator.service.result()[0].id).toBe('getting-started');
     });
 
+    it('should drop cached search data on reset and reload the index', () => {
+        spectator.service.search('Getting');
+        spectator.service.reset();
+        expect(spectator.service.result()).toEqual([]);
+
+        localSearchIndex = { version: 1, locale: 'en-us', entries: [{ id: 'x', title: 'Fresh', path: 'fresh', kind: 'page' }] };
+        const loadSpy = vi.spyOn(globalContextMock, 'loadSearchIndex');
+        spectator.service.search('Fresh');
+        expect(loadSpy).toHaveBeenCalledTimes(1);
+        expect(spectator.service.result()[0]?.id).toBe('x');
+        loadSpy.mockRestore();
+    });
+
     it('should return empty result when keyword is blank', () => {
         spectator.service.search('Getting');
         spectator.service.search('   ');

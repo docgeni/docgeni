@@ -15,6 +15,7 @@ import {
 } from '../interfaces/public-api';
 import { HttpClient } from '@angular/common/http';
 import { languageCompare } from '../utils/language-compare';
+import { resolveLocaleDir, resolveLocaleLang } from '../utils/locale-attributes';
 import { Location } from '@angular/common';
 import { DOCGENI_THEME, DOCGENI_THEME_CHAIN } from '../theme/theme';
 
@@ -28,6 +29,19 @@ export const DEFAULT_CONFIG: DocgeniSiteConfig = {
 const DOCGENI_LOCALE_KEY = 'docgeni-locale';
 const DOCGENI_MODE_KEY = 'docgeni-mode';
 const DOCGENI_THEME_KEY = 'docgeni-theme';
+
+interface NavigationsResponse {
+    navs: NavigationItem[];
+    docs: NavigationItem[];
+    homeMeta?: HomeDocMeta;
+    contentsPath?: string;
+}
+
+export interface LocaleNavigation {
+    homeMeta?: HomeDocMeta;
+    navs: NavigationItem[];
+    docItems: NavigationItem[];
+}
 
 @Injectable({
     providedIn: 'root',
@@ -76,7 +90,15 @@ export class GlobalContext {
 
     set locale(value: string) {
         this._locale.set(value);
+        this.syncDocumentLocale();
     }
+
+    get localeDir(): 'ltr' | 'rtl' {
+        return resolveLocaleDir(this._locale(), this.getActiveLocaleConfig());
+    }
+
+    /** Registered by RouterResetService to switch locales through client-side routing */
+    localeNavigator?: (locale: string, path: string) => Promise<unknown>;
 
     get navs(): NavigationItem[] {
         return this._navs();
@@ -406,8 +428,24 @@ export class GlobalContext {
         return `/${locale}${normalizedBase}`;
     }
 
+    private syncDocumentLocale() {
+        const element = this.document.documentElement;
+        const locale = this._locale();
+        const entry = this.getActiveLocaleConfig();
+        const lang = resolveLocaleLang(locale, entry);
+        if (!element || !lang) {
+            return;
+        }
+        element.setAttribute('lang', lang);
+        if (resolveLocaleDir(locale, entry) === 'rtl') {
+            element.setAttribute('dir', 'rtl');
+        } else {
+            element.removeAttribute('dir');
+        }
+    }
+
     public setLocale(locale: string) {
-        this._locale.set(locale);
+        this.locale = locale;
         if (this.isBrowser) {
             window.localStorage.setItem(DOCGENI_LOCALE_KEY, locale);
         }
@@ -418,6 +456,10 @@ export class GlobalContext {
 
     public switchLocale(locale: string, options?: { reload?: boolean }): string {
         const nextPath = this.resolveLocalePath(locale);
+        if (this.localeNavigator && options?.reload !== true) {
+            void this.localeNavigator(locale, nextPath);
+            return nextPath;
+        }
         this.setLocale(locale);
         if (nextPath !== this.location.path()) {
             this.location.go(nextPath);
@@ -472,47 +514,68 @@ export class GlobalContext {
 
     initialize() {
         return new Promise((resolve, reject) => {
-            this.http
-                .get<{
-                    navs: NavigationItem[];
-                    docs: NavigationItem[];
-                    homeMeta?: HomeDocMeta;
-                    contentsPath?: string;
-                }>(`assets/content/navigations-${this.locale}.json?t=${this.getNowTimestamp()}`)
-                .subscribe({
-                    next: (response: { navs: NavigationItem[]; docs: NavigationItem[]; homeMeta?: HomeDocMeta; contentsPath?: string }) => {
-                        this.homeMeta = response.homeMeta;
-                        this.navs = response.navs;
-                        this.docItems = this.sortDocItems(this.navs);
-                        if (response.contentsPath) {
-                            this.loadInlineContents(response.contentsPath).then(
-                                () => resolve(response),
-                                (error) => reject(error),
-                            );
-                        } else {
-                            resolve(response);
-                        }
-                    },
-                    error: (error) => {
-                        reject(error);
-                    },
-                });
+            this.http.get<NavigationsResponse>(`assets/content/navigations-${this.locale}.json?t=${this.getNowTimestamp()}`).subscribe({
+                next: (response: NavigationsResponse) => {
+                    this.homeMeta = response.homeMeta;
+                    this.navs = response.navs;
+                    this.docItems = this.sortDocItems(this.navs);
+                    if (response.contentsPath) {
+                        this.loadInlineContents(response.contentsPath, this._docItems() ?? []).then(
+                            (docItems) => {
+                                this._docItems.set(docItems);
+                                resolve(response);
+                            },
+                            (error) => reject(error),
+                        );
+                    } else {
+                        resolve(response);
+                    }
+                },
+                error: (error) => {
+                    reject(error);
+                },
+            });
         });
     }
 
-    private loadInlineContents(contentsPath: string) {
-        return new Promise<void>((resolve, reject) => {
+    /** Fetch navigation data for a locale without changing the active state */
+    loadLocaleNavigation(locale: string): Promise<LocaleNavigation> {
+        return new Promise((resolve, reject) => {
+            this.http.get<NavigationsResponse>(`assets/content/navigations-${locale}.json?t=${this.getNowTimestamp()}`).subscribe({
+                next: async (response: NavigationsResponse) => {
+                    try {
+                        let docItems = this.sortDocItems(response.navs);
+                        if (response.contentsPath) {
+                            docItems = await this.loadInlineContents(response.contentsPath, docItems);
+                        }
+                        resolve({ homeMeta: response.homeMeta, navs: response.navs, docItems });
+                    } catch (error) {
+                        reject(error);
+                    }
+                },
+                error: (error) => reject(error),
+            });
+        });
+    }
+
+    applyLocaleNavigation(locale: string, navigation: LocaleNavigation) {
+        this.homeMeta = navigation.homeMeta;
+        this.navs = navigation.navs;
+        this.docItems = navigation.docItems;
+        this.setLocale(locale);
+    }
+
+    private loadInlineContents(contentsPath: string, docItems: NavigationItem[]) {
+        return new Promise<NavigationItem[]>((resolve, reject) => {
             this.http.get<Record<string, string>>(`${this.getAssetsContentPath(contentsPath)}?t=${this.getNowTimestamp()}`).subscribe({
                 next: (contents) => {
-                    const docItems = this._docItems() ?? [];
                     docItems.forEach((docItem) => {
                         const content = contents[docItem.id];
                         if (content !== undefined) {
                             docItem.content = content;
                         }
                     });
-                    this._docItems.set([...docItems]);
-                    resolve();
+                    resolve([...docItems]);
                 },
                 error: (error) => {
                     reject(error);

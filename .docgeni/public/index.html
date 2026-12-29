@@ -18,18 +18,7 @@
     <script>
       (function () {
         try {
-          var docEl = document.documentElement;
           var body = document.body;
-          var appearance = window.localStorage.getItem('docgeni-theme');
-          var isDark =
-            appearance === 'dark' ||
-            (appearance === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          if (isDark) {
-            docEl.setAttribute('theme', 'dark');
-            docEl.style.setProperty('color-scheme', 'dark');
-          } else {
-            docEl.setAttribute('theme', 'light');
-          }
           var theme = window.localStorage.getItem('docgeni-site-theme');
           if (theme === 'default' || theme === 'angular' || theme === 'vue' || theme === 'react' || theme === 'ai') {
             Array.prototype.slice.call(body.classList).forEach(function (cls) {

@@ -1,0 +1,30 @@
+// Layout, spacing and positioning use CSS logical properties and follow <html dir>.
+// This file covers what logical properties cannot: mirrored icons and code direction.
+html[dir='rtl'] {
+    pre,
+    .dg-source-code,
+    .dg-tabs-mode-code-group {
+        direction: ltr;
+    }
+
+    :not(pre) > code,
+    .dg-openapi-path,
+    .dg-openapi-type,
+    .dg-openapi-media-type-name,
+    .dg-api-property-type-cell label,
+    .dg-api-method-parameter-type {
+        direction: ltr;
+        unicode-bidi: isolate;
+    }
+
+    // scale is applied after transform, so opened arrows still point down
+    .group-arrow,
+    .dg-openapi-arrow,
+    .dg-page-link-icon svg {
+        scale: -1 1;
+    }
+
+    .dg-not-found-home-icon {
+        scale: -1 1;
+    }
+}

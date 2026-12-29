@@ -15,6 +15,7 @@ export function initializeDocgeniSite(globalContext: GlobalContext, routerResetS
     return (): Promise<any> => {
         return globalContext.initialize().then(() => {
             routerResetService.resetRoutes();
+            routerResetService.enableLocaleNavigation();
         });
     };
 }

@@ -18,7 +18,7 @@
     .dg-copy {
         position: absolute;
         top: 1em;
-        right: 1.1em;
+        inset-inline-end: 1.1em;
         color: variables.$dg-gray-500;
         &:hover {
             color: variables.$dg-primary;

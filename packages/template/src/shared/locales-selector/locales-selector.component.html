@@ -7,7 +7,12 @@
   <div class="locales-container">
     <div class="locales-menu">
       @for (item of global.config.locales; track item) {
-        <div class="locale" [ngClass]="{ active: item.key === locale }" (click)="selectLocale(item.key)">
+        <div
+          class="locale"
+          [attr.lang]="item.lang || item.key"
+          [ngClass]="{ active: item.key === global.locale }"
+          (click)="selectLocale(item.key)"
+        >
           {{ item.name }}
         </div>
       }
