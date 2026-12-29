@@ -16,6 +16,7 @@ import {
 import { HttpClient } from '@angular/common/http';
 import { languageCompare } from '../utils/language-compare';
 import { resolveLocaleDir, resolveLocaleLang } from '../utils/locale-attributes';
+import { isDocNavigationItem } from '../utils/doc-navigation';
 import { Location } from '@angular/common';
 import { DOCGENI_THEME, DOCGENI_THEME_CHAIN } from '../theme/theme';
 
@@ -603,12 +604,14 @@ export class GlobalContext {
             const item = navs.shift();
             if (item) {
                 if (item.items) {
-                    item.items.forEach((child: CategoryItem) => {
-                        child.ancestors = child.ancestors || [];
-                        child.ancestors.push(...(item.ancestors || []), item);
-                    });
-                    navs.unshift(...(item.items as NavigationItem[]));
-                } else if (!item.hidden) {
+                    if (item.items.length) {
+                        item.items.forEach((child: CategoryItem) => {
+                            child.ancestors = child.ancestors || [];
+                            child.ancestors.push(...(item.ancestors || []), item);
+                        });
+                        navs.unshift(...(item.items as NavigationItem[]));
+                    }
+                } else if (isDocNavigationItem(item)) {
                     list.push(item);
                 }
             }

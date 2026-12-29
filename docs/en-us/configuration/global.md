@@ -81,7 +81,7 @@ Controls the top-level navigation links and action items in the top navbar. Acce
   - `false`: first-level folders are shown as categories in the sidebar
 - `navbar.actions` (default: `false` for `lite`, `true` for `full`):
   - `true`: search, locale switch, appearance switch, repo link, and `themeConfig.socialLinks` stay on the right of the navbar
-  - `false`: document pages hide those actions in the navbar. The sidebar shows search, and the locale, appearance, and repo icons sit in one row after the menu, visible when the menu is scrolled to the end
+  - `false`: document pages hide those actions in the navbar. The sidebar shows search, and the locale, appearance, repo, and social link icons sit in one row after the menu, visible when the menu is scrolled to the end
 
 When `navbar` is `false` (or both `navbar.nav` and `navbar.actions` are `false`), document pages hide the whole navbar. The homepage ignores both settings and always shows first-level navigation and the action buttons.
 

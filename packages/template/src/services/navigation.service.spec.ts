@@ -532,4 +532,32 @@ describe('NavigationService', () => {
         expect(nestedSpectator.service.channels()).toEqual([expect.objectContaining({ path: 'guides', title: 'Guide' })]);
         mockGlobalContext.navs = originalNavs;
     });
+
+    it('should ignore external and non-doc navigation leaves when computing docPages', () => {
+        const originalDocItems = mockGlobalContext.docItems;
+        mockGlobalContext.docItems = [
+            { id: 'first', path: 'guides/first', channelPath: 'guides', title: 'First', contentPath: 'docs/guides/first.html' },
+            {
+                id: 'external',
+                path: 'https://github.com/docgeni/docgeni',
+                title: 'GitHub',
+                isExternal: true,
+            },
+            { id: 'nav-link', path: 'community', title: 'Community' },
+            { id: 'second', path: 'guides/second', channelPath: 'guides', title: 'Second', contentPath: 'docs/guides/second.html' },
+        ] as unknown as typeof mockGlobalContext.docItems;
+        spectator.service.selectChannelByPath('guides');
+
+        spectator.service.getDocItemByPath('guides/first');
+        expect(spectator.service.docPages()?.next).toEqual(
+            expect.objectContaining({ id: 'second', title: 'Second', path: 'guides/second' }),
+        );
+
+        expect(spectator.service.getDocItemByPath('https://github.com/docgeni/docgeni')).toBeUndefined();
+
+        spectator.service.getDocItemByPath('guides/second');
+        expect(spectator.service.docPages()?.pre).toEqual(expect.objectContaining({ id: 'first', title: 'First', path: 'guides/first' }));
+
+        mockGlobalContext.docItems = originalDocItems;
+    });
 });

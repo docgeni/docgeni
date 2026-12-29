@@ -81,7 +81,7 @@ export default {
   - `false`：一级目录作为类别显示在左侧
 - `navbar.actions`（默认：`lite` 为 `false`，`full` 为 `true`）：
   - `true`：搜索、语言切换、外观切换、仓库链接和 `themeConfig.socialLinks` 显示在导航栏右侧
-  - `false`：文档页导航栏隐藏这些操作。左侧栏显示搜索，语言切换、外观切换和仓库链接三个图标排在菜单末尾同一行，滚动到菜单底部时显示
+  - `false`：文档页导航栏隐藏这些操作。左侧栏显示搜索，语言切换、外观切换、仓库链接和社交链接图标排在菜单末尾同一行，滚动到菜单底部时显示
 
 `navbar: false`（或 `navbar.nav` 与 `navbar.actions` 都为 `false`）时，文档页隐藏整个导航栏。首页不受这两项配置影响，始终显示一级导航和操作按钮。
 

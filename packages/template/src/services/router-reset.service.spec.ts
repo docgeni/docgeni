@@ -170,6 +170,35 @@ describe('router-reset.service', () => {
         expect(rootRoute?.children?.find((route) => route.path === '')?.component).toBe(CustomThemeHome);
     });
 
+    it('should not create local routes for external links or non-document navigation leaves', () => {
+        mockGlobal.docItems = [
+            {
+                id: 'getting-started',
+                path: 'guides/getting-started',
+                channelPath: 'guides',
+                title: 'Getting Started',
+            },
+            {
+                id: 'external',
+                path: 'https://github.com/docgeni/docgeni',
+                title: 'GitHub',
+                isExternal: true,
+            },
+            {
+                id: 'nav-link',
+                path: 'community',
+                title: 'Community',
+            } as NavigationItem,
+        ];
+        spectator = createService();
+        spectator.service.resetRoutes();
+        const routes = spectator.inject(Router).config[0].children!;
+        const paths = routes.map((route) => route.path);
+        expect(paths).toContain('guides/getting-started');
+        expect(paths).not.toContain('https://github.com/docgeni/docgeni');
+        expect(paths).not.toContain('community');
+    });
+
     function assertRoutes(routes: Routes, paths: string[]) {
         paths.forEach((path) => {
             const route = routes.find((route) => {

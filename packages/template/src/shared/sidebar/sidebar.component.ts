@@ -26,6 +26,7 @@ import { LocalesSelector } from '../locales-selector/locales-selector.component'
 import { AppearanceSwitcher } from '../appearance-switcher/appearance-switcher.component';
 import { TocOutlet } from '../toc/toc-outlet.component';
 import { isExternalUrl } from '../../utils/is-external-url';
+import { NavbarService } from '../navbar/navbar.service';
 
 @Component({
     selector: 'dg-sidebar',
@@ -35,6 +36,7 @@ import { isExternalUrl } from '../../utils/is-external-url';
 })
 export class Sidebar implements OnInit {
     global = inject(GlobalContext);
+    navbar = inject(NavbarService);
     private navigationService = inject(NavigationService);
     private router = inject(Router);
     private activatedRoute = inject(ActivatedRoute);

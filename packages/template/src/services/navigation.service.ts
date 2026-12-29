@@ -2,6 +2,7 @@ import { computed, Injectable, signal, inject } from '@angular/core';
 import { NavigationItem, DocItem, ChannelItem, CategoryItem, ComponentDocItem } from '../interfaces/public-api';
 import { GlobalContext } from './global-context';
 import { isExternalUrl } from '../utils/is-external-url';
+import { isDocNavigationItem } from '../utils/doc-navigation';
 
 @Injectable({
     providedIn: 'root',
@@ -45,7 +46,7 @@ export class NavigationService {
     }
 
     getDocItemByPath(path: string) {
-        const docItems = this.docItems();
+        const docItems = this.docItems().filter((docItem) => isDocNavigationItem(docItem));
         const channel = this.channel();
         let index: number;
         if (channel) {
@@ -142,6 +143,9 @@ export class NavigationService {
     searchFirstDocItem(items: NavigationItem[] = this.channels() as NavigationItem[]) {
         let docItem: DocItem;
         for (const nav of items) {
+            if (!nav || this.isExternalNavItem(nav)) {
+                continue;
+            }
             if (this.isDocItem(nav)) {
                 docItem = nav;
             } else {
@@ -156,8 +160,11 @@ export class NavigationService {
 
     getNavFirstDocItem(nav: NavigationItem) {
         let docItem: DocItem;
-        for (const item of nav.items!) {
-            if (item && this.isCategoryItem(item)) {
+        for (const item of nav.items || []) {
+            if (!item || this.isExternalNavItem(item)) {
+                continue;
+            }
+            if (this.isCategoryItem(item)) {
                 docItem = this.getNavFirstDocItem(item as NavigationItem);
             } else {
                 docItem = item as DocItem;
@@ -167,6 +174,14 @@ export class NavigationService {
             }
         }
         return docItem!;
+    }
+
+    private isExternalNavItem(item: unknown): boolean {
+        if (!item || typeof item !== 'object') {
+            return false;
+        }
+        const nav = item as { isExternal?: boolean; path?: string };
+        return !!nav.isExternal || isExternalUrl(nav.path);
     }
 
     toggleSidebar() {

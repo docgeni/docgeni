@@ -296,6 +296,64 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
         expect(headerChildren[headerChildren.length - 1]?.classList.contains('slot-sidebar-header-after')).toBe(true);
     });
 
+    it('should render socialLinks in sidebar actions when navbar actions are disabled', () => {
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+            imports: [TestSidebarHost],
+            providers: [
+                {
+                    provide: CONFIG_TOKEN,
+                    useValue: {
+                        title: 'Docgeni',
+                        mode: 'lite',
+                        defaultLocale: 'zh-cn',
+                        themeConfig: {
+                            layout: 'sidebar',
+                            navbar: { nav: false, actions: false },
+                            toc: 'content',
+                            search: { disable: true, provider: 'local' },
+                            socialLinks: [
+                                { icon: 'github', link: 'https://github.com/docgeni/docgeni' },
+                                { icon: 'x', link: 'https://x.com/docgeni', ariaLabel: 'Docgeni on X' },
+                                {
+                                    icon: { svg: '<svg class="sidebar-custom-svg"></svg>' },
+                                    link: 'https://example.com/community',
+                                    ariaLabel: 'Community',
+                                },
+                            ],
+                        },
+                    },
+                },
+                provideHttpClient(withXhr(), withInterceptorsFromDi()),
+                provideHttpClientTesting(),
+                provideRouter([]),
+            ],
+        });
+        const global = TestBed.inject(GlobalContext);
+        global.navs = [{ id: 'guides', path: 'guides', title: 'Guides' }];
+        const fixture = TestBed.createComponent(TestSidebarHost);
+        fixture.detectChanges();
+
+        const root: HTMLElement = fixture.nativeElement;
+        const links = Array.from(root.querySelectorAll('.action-items a.social-link-item')) as HTMLAnchorElement[];
+        expect(links.length).toBe(3);
+
+        expect(links[0].getAttribute('href')).toBe('https://github.com/docgeni/docgeni');
+        expect(links[0].getAttribute('aria-label')).toBe('github');
+        expect(links[0].getAttribute('target')).toBe('_blank');
+        expect(links[0].getAttribute('rel')).toBe('noopener noreferrer');
+        expect(links[0].querySelector('dg-icon')?.innerHTML).toContain('<svg');
+
+        expect(links[1].getAttribute('aria-label')).toBe('Docgeni on X');
+        expect(links[1].getAttribute('href')).toBe('https://x.com/docgeni');
+        expect(links[1].getAttribute('target')).toBe('_blank');
+        expect(links[1].getAttribute('rel')).toBe('noopener noreferrer');
+
+        expect(links[2].getAttribute('aria-label')).toBe('Community');
+        expect(links[2].querySelector('.sidebar-custom-svg')).toBeTruthy();
+        expect(links[2].getAttribute('target')).toBe('_blank');
+    });
+
     it('should render DocHeader, DocPagesLinks, and DocMeta with zero inputs and react to navigation changes', () => {
         TestBed.resetTestingModule();
         TestBed.configureTestingModule({
@@ -444,6 +502,103 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
         expect(spectator.query('.slot-comp-content-before')?.textContent).toBe('content before');
         expect(spectator.query('.slot-comp-content-after')?.textContent).toBe('content after');
         expect(spectator.query('.slot-comp-bottom')?.textContent).toBe('comp bottom');
+    });
+
+    it('should apply component overview prev / next overrides on ComponentPage without affecting neighbors', () => {
+        const spectator = createComponentPageHost();
+        const global = spectator.inject(GlobalContext);
+        const navigation = spectator.inject(NavigationService);
+        global.navs = [
+            {
+                id: 'components',
+                path: 'components',
+                title: 'Components',
+                items: [
+                    {
+                        id: 'general',
+                        title: 'General',
+                        items: [
+                            {
+                                id: 'button',
+                                path: 'components/button',
+                                channelPath: 'components',
+                                title: 'Button',
+                                importSpecifier: 'alib/button',
+                                overview: true,
+                            },
+                            {
+                                id: 'input',
+                                path: 'components/input',
+                                channelPath: 'components',
+                                title: 'Input',
+                                importSpecifier: 'alib/input',
+                                overview: true,
+                                prev: false,
+                                next: { text: 'External Docs', link: 'https://example.com/docs' },
+                            },
+                            {
+                                id: 'select',
+                                path: 'components/select',
+                                channelPath: 'components',
+                                title: 'Select',
+                                importSpecifier: 'alib/select',
+                                overview: true,
+                            },
+                            {
+                                id: 'textarea',
+                                path: 'components/textarea',
+                                channelPath: 'components',
+                                title: 'Textarea',
+                                importSpecifier: 'alib/textarea',
+                                overview: true,
+                                prev: { text: 'Custom Select', link: '/components/select' },
+                            },
+                        ],
+                    },
+                ],
+            },
+        ] as NavigationItem[];
+        global.docItems = global.sortDocItems(global.navs);
+        navigation.selectChannelByPath('components');
+
+        navigation.selectDocItem('components/button');
+        expect(navigation.docPages()?.next).toEqual(expect.objectContaining({ id: 'input', title: 'Input' }));
+        expect(navigation.docPages()?.pre).toBeUndefined();
+
+        navigation.selectDocItem('components/input');
+        expect(navigation.docPages()?.pre).toBeUndefined();
+        expect(navigation.docPages()?.next).toEqual(
+            expect.objectContaining({ title: 'External Docs', path: 'https://example.com/docs', isExternal: true }),
+        );
+        spectator.detectChanges();
+        let links = Array.from(spectator.queryAll('dg-doc-pages-links a')) as HTMLAnchorElement[];
+        expect(links.length).toBe(1);
+        expect(links[0].getAttribute('href')).toBe('https://example.com/docs');
+        expect(links[0].getAttribute('target')).toBe('_blank');
+        expect(links[0].getAttribute('rel')).toBe('noopener noreferrer');
+        expect(links[0].querySelector('.dg-page-link-title')?.textContent?.trim()).toBe('External Docs');
+
+        navigation.selectDocItem('components/select');
+        expect(navigation.docPages()?.pre).toEqual(expect.objectContaining({ id: 'input', title: 'Input' }));
+        expect(navigation.docPages()?.next).toEqual(expect.objectContaining({ id: 'textarea', title: 'Textarea' }));
+
+        navigation.selectDocItem('components/textarea');
+        expect(navigation.docPages()?.pre).toEqual(
+            expect.objectContaining({ title: 'Custom Select', path: 'components/select', isExternal: false }),
+        );
+        expect(navigation.docPages()?.next).toBeUndefined();
+        spectator.detectChanges();
+        links = Array.from(spectator.queryAll('dg-doc-pages-links a')) as HTMLAnchorElement[];
+        expect(links.length).toBe(1);
+        expect(links[0].getAttribute('href')).toBe('/components/select');
+        expect(links[0].querySelector('.dg-page-link-title')?.textContent?.trim()).toBe('Custom Select');
+
+        // Neighbor pages keep their automatic links after overrides on other pages
+        navigation.selectDocItem('components/button');
+        expect(navigation.docPages()?.next).toEqual(expect.objectContaining({ id: 'input', title: 'Input' }));
+        navigation.selectDocItem('components/select');
+        expect(navigation.docPages()?.pre).toEqual(expect.objectContaining({ id: 'input', title: 'Input' }));
+        expect(navigation.docPages()?.next).toEqual(expect.objectContaining({ id: 'textarea', title: 'Textarea' }));
     });
 
     it('should propagate Layout templates across theme outlets and router outlet, with local override precedence', async () => {

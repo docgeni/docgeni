@@ -16,6 +16,7 @@ import {
 import { NavbarService } from '../shared/navbar/navbar.service';
 import { SearchService } from './search.service';
 import { NavigationItem } from '../interfaces';
+import { isDocNavigationItem } from '../utils/doc-navigation';
 import { DocViewer, DocViewerHome } from '../pages/doc-viewer/doc-viewer.component';
 import { ComponentOverview } from '../pages/component-page/overview/component-overview.component';
 import { ComponentApi, ComponentEmpty, ComponentExamples } from '../pages/component-page';
@@ -214,15 +215,16 @@ export class RouterResetService {
         ];
 
         let shouldRemoveHome = false;
+        const docItems = (this.global.docItems || []).filter((docItem) => isDocNavigationItem(docItem));
         if (this.global.channelNav ?? this.global.config.mode === 'full') {
             this.navigationService
                 .channels()
-                .filter((channel) => !channel.isExternal && channel.path)
+                .filter((channel) => !this.navbarService.isExternalNav(channel) && channel.path)
                 .forEach((channel) => {
                     const firstDocItem = channel.items?.length
                         ? this.navigationService.searchFirstDocItem(channel.items as NavigationItem[])
                         : null;
-                    const hasChannelIndexDoc = this.global.docItems.some(
+                    const hasChannelIndexDoc = docItems.some(
                         (docItem) => docItem.channelPath === channel.path && docItem.path === channel.path,
                     );
                     if (firstDocItem?.path && !hasChannelIndexDoc && firstDocItem.path !== channel.path) {
@@ -233,7 +235,7 @@ export class RouterResetService {
                         });
                     }
                 });
-            this.global.docItems.forEach((docItem) => {
+            docItems.forEach((docItem) => {
                 const route: Route = docItem.importSpecifier
                     ? {
                           path: docItem.path,
@@ -263,7 +265,7 @@ export class RouterResetService {
                 routes.splice(0, 1);
             }
         } else {
-            this.global.docItems.forEach((docItem) => {
+            docItems.forEach((docItem) => {
                 const route = docItem.importSpecifier
                     ? {
                           path: docItem.path,
