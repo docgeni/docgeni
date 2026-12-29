@@ -40,7 +40,7 @@ export class ComponentApi implements OnInit {
                 this.apiDeclarations.set(data);
                 if (this.elementRef.nativeElement) {
                     setTimeout(() => {
-                        this.tocService.generateToc(this.elementRef.nativeElement);
+                        this.tocService.generateToc(this.elementRef.nativeElement, undefined, this.docItem()?.tocLevels);
                     });
                 }
             },

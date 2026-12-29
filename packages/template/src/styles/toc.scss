@@ -52,6 +52,14 @@
                 padding-left: 48px;
             }
 
+            &[data-level='5'] {
+                padding-left: 60px;
+            }
+
+            &[data-level='6'] {
+                padding-left: 72px;
+            }
+
             a {
                 color: variables.$dg-gray-700;
             }

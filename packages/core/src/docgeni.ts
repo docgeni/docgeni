@@ -7,7 +7,7 @@ import { toolkit, fs, debug } from '@docgeni/toolkit';
 
 import { DocgeniContext, DocgeniHooks, DocgeniOptions } from './docgeni.interface';
 import { ALLOWED_STYLE_LANGUAGES, DEFAULT_CONFIG, normalizeBuildConfig } from './defaults';
-import { isDocgeniLayout, isDocgeniSearchProvider, isDocItemToc, normalizeThemeConfig } from './theme-config';
+import { isDocgeniLayout, isDocgeniSearchProvider, isDocgeniTocLevels, isDocItemToc, normalizeThemeConfig } from './theme-config';
 import {
     getBuiltinThemeDefaults,
     isBuiltinTheme,
@@ -208,6 +208,11 @@ export class Docgeni implements DocgeniContext {
             this.resolvedTheme = resolveBuiltinThemeSync(config.theme);
         }
         this.validateThemeConfig(inputConfig?.themeConfig);
+        if (inputConfig?.tocLevels !== undefined && !isDocgeniTocLevels(inputConfig.tocLevels)) {
+            throw new ValidationError(
+                `tocLevels must be a [min, max] heading level pair between 1 and 6, current is ${JSON.stringify(inputConfig.tocLevels)}`,
+            );
+        }
         this.validateLocales(inputConfig?.locales);
         const appearance = inputConfig?.appearance ?? inputConfig?.switchTheme ?? DEFAULT_CONFIG.appearance;
         config.appearance = appearance;
@@ -246,6 +251,11 @@ export class Docgeni implements DocgeniContext {
         this.validateThemeNavbarConfig(themeConfig?.navbar, `${prefix}.navbar`);
         if (themeConfig?.toc !== undefined && !isDocItemToc(themeConfig.toc)) {
             throw new ValidationError(`${prefix}.toc must be content, menu, hidden or false, current is ${themeConfig.toc}`);
+        }
+        if (themeConfig?.tocLevels !== undefined && !isDocgeniTocLevels(themeConfig.tocLevels)) {
+            throw new ValidationError(
+                `${prefix}.tocLevels must be a [min, max] heading level pair between 1 and 6, current is ${JSON.stringify(themeConfig.tocLevels)}`,
+            );
         }
         if (themeConfig?.search?.disable !== undefined && typeof themeConfig.search.disable !== 'boolean') {
             throw new ValidationError(`${prefix}.search.disable must be a boolean, current is ${themeConfig.search.disable}`);
@@ -301,6 +311,7 @@ export class Docgeni implements DocgeniContext {
                 ...config,
                 themeConfig: inputConfig?.themeConfig,
                 toc: inputConfig?.themeConfig?.toc ?? inputConfig?.toc,
+                tocLevels: inputConfig?.themeConfig?.tocLevels ?? inputConfig?.tocLevels,
                 footer: inputConfig?.themeConfig?.footer ?? inputConfig?.footer,
             },
             {

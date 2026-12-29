@@ -1,6 +1,8 @@
+import { Marked } from 'marked';
 import { DocgeniLibrary } from './library';
 import { Locale } from './locale';
 import { DocItemToc } from './navigation-item';
+import { DocgeniTocLevels } from './toc';
 
 export interface HeroAction {
     text: string;
@@ -52,6 +54,8 @@ export interface DocgeniThemeConfig {
     navbar?: DocgeniThemeNavbarConfig;
     /** Default toc placement. Page front matter can override it. **/
     toc?: DocItemToc;
+    /** Default toc heading level range, for example `[2, 4]`. Page front matter can override it. **/
+    tocLevels?: DocgeniTocLevels;
     /** Footer HTML. **/
     footer?: string;
     /** Search config. **/
@@ -65,6 +69,7 @@ export interface ResolvedDocgeniThemeConfig {
         actions: boolean;
     };
     toc: DocItemToc;
+    tocLevels?: DocgeniTocLevels;
     footer?: string;
     search: {
         disable: boolean;
@@ -119,6 +124,30 @@ export interface DocgeniSearchConfig {
 
 export interface DocgeniSitemapConfig {
     host?: string;
+}
+
+export type DocgeniOpenApiGroupBy = 'tag' | 'path';
+
+export interface DocgeniOpenApiConfig {
+    /** Path to the OpenAPI 3.x spec file (YAML or JSON), relative to the project root **/
+    spec: string;
+    /** Route path prefix for generated pages, default is 'openapi' **/
+    path?: string;
+    /** How operations are grouped in the left menu, default is 'tag' **/
+    groupBy?: DocgeniOpenApiGroupBy;
+    /** Title of the generated navigation channel, default is info.title of the spec **/
+    title?: string;
+    /** Whether operation pages show the table of contents, default is false **/
+    toc?: boolean;
+    /** Whether generated pages show servers, default is true **/
+    servers?: boolean;
+}
+
+export interface DocgeniHtmlPageConfig {
+    /** Source HTML file path relative to the repository root **/
+    file: string;
+    /** Route path of the page. Defaults to the source file name without its extension **/
+    path?: string;
 }
 
 export interface DocgeniBuildAsset {
@@ -202,7 +231,7 @@ export interface DocgeniConfig {
     /** @deprecated Use lib. Kept for compatibility with earlier configs. **/
     libs?: DocgeniLibrary | DocgeniLibrary[];
     /** Navigations for menu and nav **/
-    navs?: DocgeniNavItem[];
+    navs?: (DocgeniNavItem | null)[];
     /** Locales **/
     locales?: Locale[];
     /** Default locale **/
@@ -217,14 +246,32 @@ export interface DocgeniConfig {
     algolia?: DocgeniAlgoliaConfig;
     /** @deprecated Use themeConfig.toc. **/
     toc?: DocItemToc;
+    /** @deprecated Use themeConfig.tocLevels. **/
+    tocLevels?: DocgeniTocLevels;
     /** sitemap config */
     sitemap?: DocgeniSitemapConfig;
+    /** OpenAPI 3.x docs. Accepts one spec or an array of specs. */
+    openapi?: DocgeniOpenApiConfig | DocgeniOpenApiConfig[];
+    /** Standalone HTML pages published with the generated site */
+    htmlPages?: DocgeniHtmlPageConfig[];
     /** Progress */
     progress?: boolean;
     /** Site render mode, default is csr */
     renderMode?: DocgeniRenderMode;
+    markdown?: DocgeniMarkdownOptions;
     /** Build options of the generated site **/
     build?: DocgeniBuildConfig;
+}
+
+export interface DocgeniMarkdownImageOptions {
+    /** Add native `loading="lazy"` to images rendered from Markdown, default is true **/
+    lazyLoading?: boolean;
+}
+
+export interface DocgeniMarkdownOptions {
+    config?: (marked: Marked) => void;
+    /** Image rendering options **/
+    image?: DocgeniMarkdownImageOptions;
 }
 
 // For Angular Template
@@ -270,6 +317,8 @@ export interface DocgeniSiteConfig {
     footer?: string;
     /** Default toc placement. Prefer themeConfig.toc. **/
     toc?: DocItemToc;
+    /** Default toc heading level range. Prefer themeConfig.tocLevels. **/
+    tocLevels?: DocgeniTocLevels;
     /** algolia config */
     algolia?: DocgeniAlgoliaConfig;
     /** Site render mode, default is csr */

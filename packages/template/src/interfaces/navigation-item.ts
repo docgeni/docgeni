@@ -1,4 +1,4 @@
-import { HeadingLink } from './toc';
+import { DocgeniTocLevels, HeadingLink } from './toc';
 
 export type DocItemToc = 'menu' | 'content' | 'hidden' | false;
 
@@ -37,6 +37,8 @@ export interface DocItem {
         };
     };
     toc?: DocItemToc;
+    /** Resolved toc heading level range for this page **/
+    tocLevels?: DocgeniTocLevels;
     headings?: HeadingLink[];
     /** Optional plain text or HTML text used by the local search index instead of originPath content */
     searchText?: string;
@@ -60,8 +62,7 @@ export interface CategoryItem {
     id?: string;
     title: string;
     subtitle?: string;
-    path?: string;
-    items?: Array<DocItem | ComponentDocItem | CategoryItem>;
+    items?: Array<DocItem | ComponentDocItem>;
     locales?: {
         [key: string]: {
             title: string;
@@ -70,12 +71,13 @@ export interface CategoryItem {
     };
     toc?: DocItemToc;
     ancestors?: CategoryItem[];
+    order?: number;
 }
 
 export interface ChannelItem {
     id: string;
     title: string;
-    path?: string;
+    path: string;
     fullPath?: string;
     isExternal?: boolean;
     lib?: string;
@@ -84,7 +86,7 @@ export interface ChannelItem {
             title: string;
         };
     };
-    items?: Array<CategoryItem | DocItem | ChannelItem>;
+    items?: Array<CategoryItem | DocItem>;
 }
 
 export type NavigationItem = ChannelItem & CategoryItem & DocItem & ComponentDocItem;

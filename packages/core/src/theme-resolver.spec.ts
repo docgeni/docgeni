@@ -271,6 +271,46 @@ describe('#theme-resolver', () => {
         expect(content).toContain(`import themeLayer2 from '@acme/ui-kit/theme';`);
     });
 
+    it('should parse themeConfig.tocLevels and reject invalid values', async () => {
+        const host = createTestDocgeniFsHost({
+            [`${cwd}/toc-levels-theme/index.ts`]: `
+                export default {
+                    name: 'toc-levels',
+                    themeConfig: {
+                        tocLevels: [2, 5],
+                    },
+                };
+            `,
+            [`${cwd}/invalid-toc-levels-theme/index.ts`]: `
+                export default {
+                    name: 'invalid-toc-levels',
+                    themeConfig: {
+                        tocLevels: [1, 7],
+                    },
+                };
+            `,
+            [`${cwd}/invalid-toc-levels-type-theme/index.ts`]: `
+                export default {
+                    name: 'invalid-toc-levels-type',
+                    themeConfig: {
+                        tocLevels: 'deep',
+                    },
+                };
+            `,
+        });
+        const resolver = new ThemeResolver(host, cwd);
+        const resolved = await resolver.resolve('./toc-levels-theme');
+        expect(resolved.defaults.tocLevels).toEqual([2, 5]);
+        await expectAsync(resolver.resolve('./invalid-toc-levels-theme')).toBeRejectedWithError(
+            ValidationError,
+            /themeConfig\.tocLevels must be a \[min, max\] heading level pair between 1 and 6/,
+        );
+        await expectAsync(resolver.resolve('./invalid-toc-levels-type-theme')).toBeRejectedWithError(
+            ValidationError,
+            /themeConfig\.tocLevels must be a \[min, max\] array literal/,
+        );
+    });
+
     it('should fail when local theme path does not exist or directory has no entry file', async () => {
         const host = createTestDocgeniFsHost({
             [`${cwd}/empty-theme/README.md`]: '# empty',

@@ -1507,6 +1507,22 @@ body.dg-theme-react {
                     padding-left: 48px;
                 }
             }
+
+            &[data-level='5'] {
+                padding-left: 0;
+
+                > .dg-link {
+                    padding-left: 60px;
+                }
+            }
+
+            &[data-level='6'] {
+                padding-left: 0;
+
+                > .dg-link {
+                    padding-left: 72px;
+                }
+            }
         }
 
         .dg-link {
@@ -1571,6 +1587,22 @@ body.dg-theme-react {
 
                 &[data-level='4'] {
                     padding-left: 52px;
+
+                    > .dg-link {
+                        padding-left: 8px;
+                    }
+                }
+
+                &[data-level='5'] {
+                    padding-left: 64px;
+
+                    > .dg-link {
+                        padding-left: 8px;
+                    }
+                }
+
+                &[data-level='6'] {
+                    padding-left: 76px;
 
                     > .dg-link {
                         padding-left: 8px;

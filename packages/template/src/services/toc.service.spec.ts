@@ -21,6 +21,69 @@ describe('getHeadingText', () => {
 });
 
 describe('TocService', () => {
+    function createTocService(themeConfig?: Record<string, unknown>) {
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+            providers: [
+                TocService,
+                GlobalContext,
+                provideHttpClient(),
+                provideHttpClientTesting(),
+                {
+                    provide: CONFIG_TOKEN,
+                    useValue: {
+                        title: 'Docgeni',
+                        defaultLocale: 'zh-cn',
+                        themeConfig,
+                    },
+                },
+            ],
+        });
+        return TestBed.inject(TocService);
+    }
+
+    function createHeadingsContent() {
+        const content = document.createElement('div');
+        content.innerHTML = [
+            '<h1 id="h1">One</h1>',
+            '<h2 id="h2">Two</h2>',
+            '<h3 id="h3">Three</h3>',
+            '<h4 id="h4">Four</h4>',
+            '<h5 id="h5">Five</h5>',
+            '<h6 id="h6">Six</h6>',
+        ].join('');
+        return content;
+    }
+
+    it('should filter toc links by default levels and explicit levels', async () => {
+        const tocService = createTocService();
+        const content = createHeadingsContent();
+
+        tocService.generateToc(content, '.non-existent-scroll-container');
+        await Promise.resolve();
+        expect(tocService.links()?.map((link) => link.id)).toEqual(['h1', 'h2', 'h3', 'h4']);
+        expect(tocService.highestLevel).toBe(1);
+
+        tocService.generateToc(content, '.non-existent-scroll-container', [2, 3]);
+        await Promise.resolve();
+        expect(tocService.links()?.map((link) => link.id)).toEqual(['h2', 'h3']);
+        expect(tocService.highestLevel).toBe(2);
+
+        tocService.generateToc(content, '.non-existent-scroll-container', [1, 6]);
+        await Promise.resolve();
+        expect(tocService.links()?.map((link) => link.id)).toEqual(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+        tocService.reset();
+    });
+
+    it('should use themeConfig.tocLevels when no explicit levels are passed', async () => {
+        const tocService = createTocService({ tocLevels: [2, 4] });
+        tocService.generateToc(createHeadingsContent(), '.non-existent-scroll-container');
+        await Promise.resolve();
+        expect(tocService.links()?.map((link) => link.id)).toEqual(['h2', 'h3', 'h4']);
+        expect(tocService.highestLevel).toBe(2);
+        tocService.reset();
+    });
+
     it('should fall back to window when custom layout has no .dg-scroll-container', async () => {
         TestBed.resetTestingModule();
         TestBed.configureTestingModule({

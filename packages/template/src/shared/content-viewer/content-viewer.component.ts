@@ -26,7 +26,7 @@ import { ContentRenderer } from '../content-renderer';
 import { TocService } from '../../services/toc.service';
 import { GlobalContext } from '../../services/global-context';
 import { NavigationService } from '../../services/navigation.service';
-import { DocItem } from '../../interfaces/public-api';
+import { DocItem, DocgeniTocLevels } from '../../interfaces/public-api';
 import { bindOpenApiOperationAside } from '../openapi-operation-aside';
 import { decorateAngularShellCode } from './angular-shell-code';
 
@@ -55,7 +55,10 @@ export class ContentViewer extends ContentRenderer implements OnInit, OnDestroy 
      * or fetches `contentPath` under `assets/content/`.
      * When omitted along with `url` and `content`, renders the active `NavigationService.docItem()`.
      */
-    readonly docItem = input<Pick<DocItem, 'content' | 'contentPath'> | null | undefined>(undefined);
+    readonly docItem = input<Pick<DocItem, 'content' | 'contentPath' | 'tocLevels'> | null | undefined>(undefined);
+
+    /** Optional TOC heading level range override for this content */
+    readonly tocLevels = input<DocgeniTocLevels | undefined>(undefined);
 
     private readonly resolvedDocItem = computed(() => {
         if (this.url() || this.content()) {
@@ -118,7 +121,8 @@ export class ContentViewer extends ContentRenderer implements OnInit, OnDestroy 
 
     updateTableOfContents(docViewerContent: HTMLElement) {
         if (docViewerContent) {
-            this.tocService.generateToc(docViewerContent);
+            const tocLevels = this.tocLevels() ?? this.docItem()?.tocLevels ?? this.resolvedDocItem()?.tocLevels ?? undefined;
+            this.tocService.generateToc(docViewerContent, undefined, tocLevels);
         }
     }
 
@@ -144,7 +148,7 @@ export class ContentViewer extends ContentRenderer implements OnInit, OnDestroy 
             }
             return;
         }
-        const heading = target.closest('h1[id], h2[id], h3[id], h4[id]');
+        const heading = target.closest('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]');
         if (!heading || !this.elementRef.nativeElement.contains(heading)) {
             return;
         }
@@ -207,7 +211,7 @@ export class ContentViewer extends ContentRenderer implements OnInit, OnDestroy 
 
     private bindHeadingAnchors(root: HTMLElement) {
         const pagePath = this.currentPagePath();
-        root.querySelectorAll<HTMLElement>('h1[id], h2[id], h3[id], h4[id]').forEach((heading) => {
+        root.querySelectorAll<HTMLElement>('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]').forEach((heading) => {
             if (heading.querySelector(':scope > a.header-link')) {
                 return;
             }

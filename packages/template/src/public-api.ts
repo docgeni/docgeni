@@ -76,7 +76,7 @@ export type {
     DocItemToc,
     NavigationItem,
 } from './interfaces/navigation-item';
-export type { HeadingLink } from './interfaces/toc';
+export type { DocgeniTocLevels, HeadingLink } from './interfaces/toc';
 export type { Locale } from './interfaces/locale';
 export type { DocgeniLibrary } from './interfaces/library';
 export type { ExampleSourceFile, LiveExample } from './interfaces/example';

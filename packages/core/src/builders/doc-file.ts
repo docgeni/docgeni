@@ -5,6 +5,8 @@ import { DocType } from '../enums';
 import { Markdown } from '../markdown';
 import { normalize, relative } from '@angular-devkit/core';
 import { HeadingLink } from '../interfaces';
+import { isDocgeniTocLevels } from '../theme-config';
+import { ValidationError } from '../errors';
 
 export interface DocSourceFileOptions {
     cwd: string;
@@ -96,6 +98,11 @@ export class DocSourceFile<TMeta extends DocMeta = DocMeta> {
         const result = await Markdown.compile<TMeta>(content, {
             absFilePath: this.path,
         });
+        if (result.meta?.tocLevels !== undefined && !isDocgeniTocLevels(result.meta.tocLevels)) {
+            throw new ValidationError(
+                `${this.relative}: tocLevels must be a [min, max] heading level pair between 1 and 6, current is ${JSON.stringify(result.meta.tocLevels)}`,
+            );
+        }
         this.meta = result.meta;
         this.output = result.html;
         this.headings = result.headings;

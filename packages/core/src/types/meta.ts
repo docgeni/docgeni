@@ -1,4 +1,4 @@
-import { DocContributor, DocItemToc, HeadingLink, HomeDocMeta } from '../interfaces';
+import { DocContributor, DocItemToc, DocgeniTocLevels, HeadingLink, HomeDocMeta } from '../interfaces';
 
 export interface ComponentDocMeta {
     title?: string;
@@ -13,6 +13,7 @@ export interface ComponentDocMeta {
     lastUpdatedTime?: number;
     contributors?: DocContributor[];
     toc?: DocItemToc;
+    tocLevels?: DocgeniTocLevels;
 }
 
 export interface CategoryDocMeta {
@@ -28,6 +29,7 @@ export interface GeneralDocMeta {
     path?: string;
     order?: number;
     hidden?: boolean;
+    tocLevels?: DocgeniTocLevels;
 }
 
 export type DocMeta = ComponentDocMeta & GeneralDocMeta & HomeDocMeta;
