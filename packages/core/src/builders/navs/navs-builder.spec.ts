@@ -253,7 +253,7 @@ describe('#navs-builder', () => {
                 expect(enNavigation.navs[0].items[0].description).toEqual('Introduce description');
             });
 
-            it('should resolve tocLevels from themeConfig and page front matter', async () => {
+            it('should keep page front matter tocLevels on doc items without embedding global themeConfig', async () => {
                 initialFiles[`${DEFAULT_TEST_ROOT_PATH}/docs/${dir}guides/intro.md`] =
                     `---\ntitle: Introduce\norder: 10\ntocLevels: [2, 3]\n---\n\nHello Docgeni!`;
                 spyOn(toolkit.fs, 'globSync').and.callFake(() => Object.keys(initialFiles));
@@ -272,6 +272,25 @@ describe('#navs-builder', () => {
                 const enNavigation = JSON.parse(enJSONStr);
                 expect(enNavigation.docs[0].tocLevels).toEqual([2, 3]);
                 expect(enNavigation.navs[0].items[0].tocLevels).toEqual([2, 3]);
+            });
+
+            it('should leave tocLevels undefined when only themeConfig.tocLevels is configured', async () => {
+                spyOn(toolkit.fs, 'globSync').and.callFake(() => Object.keys(initialFiles));
+                updateContextConfig(context, {
+                    themeConfig: {
+                        tocLevels: [2, 4],
+                    },
+                });
+                const host = createTestDocgeniFsHost(initialFiles);
+                updateContext(context, { host: host });
+                await context.docsBuilder.run();
+                const navsBuilder = new NavsBuilder(context);
+                await navsBuilder.run();
+
+                const enJSONStr = await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/navigations-en-us.json`);
+                const enNavigation = JSON.parse(enJSONStr);
+                expect(enNavigation.docs[0].tocLevels).toBeUndefined();
+                expect(enNavigation.navs[0].items[0].tocLevels).toBeUndefined();
             });
         });
     }

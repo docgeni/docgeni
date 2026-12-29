@@ -71,11 +71,15 @@ describe('markdown', () => {
 
 <img src="./assets/raw.png" alt="Raw" />
 <img src="./assets/eager.png" alt="Eager" loading="eager" />
+<img src="./assets/angle.png" alt="a > b" />
+<img src="./assets/data-loading.png" alt="Data loading" data-loading="1" />
 `);
             expect(result.html).toContain('<img src="./assets/logo.png" alt="Logo" title="Docgeni" loading="lazy">');
             expect(result.html).toContain('<img src="./assets/raw.png" alt="Raw" loading="lazy" />');
             expect(result.html).toContain('<img src="./assets/eager.png" alt="Eager" loading="eager" />');
-            expect(result.html.match(/loading="lazy"/g)?.length).toBe(2);
+            expect(result.html).toContain('<img src="./assets/angle.png" alt="a > b" loading="lazy" />');
+            expect(result.html).toContain('<img src="./assets/data-loading.png" alt="Data loading" data-loading="1" loading="lazy" />');
+            expect(result.html.match(/loading="lazy"/g)?.length).toBe(4);
         });
 
         it('should allow disabling image lazy loading via config', async () => {

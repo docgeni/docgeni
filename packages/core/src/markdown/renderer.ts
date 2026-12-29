@@ -9,7 +9,7 @@ const customAnchorIdRegex = /^[\p{L}\p{N}_-]+$/u;
 const combiningMarksRegex = /[\u0300-\u036f]/g;
 const slugSeparatorRegex = /[^\p{L}\p{N}]+/gu;
 
-const IMG_TAG_REGEX = /<img\b[^>]*>/gi;
+const IMG_TAG_REGEX = /<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
 const HTML_ENTITIES: Record<string, string> = {
     amp: '&',
     apos: "'",
@@ -30,7 +30,7 @@ export interface DocsMarkdownRendererOptions extends MarkedOptions {
 
 function addLazyLoadingToImageTags(html: string): string {
     return html.replace(IMG_TAG_REGEX, (tag) => {
-        if (/\bloading\s*=/i.test(tag)) {
+        if (/(?:^|\s)loading\s*=/i.test(tag)) {
             return tag;
         }
         return tag.replace(/\s*(\/?)>$/, (_match, slash: string) => ` loading="lazy"${slash ? ' /' : ''}>`);
