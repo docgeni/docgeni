@@ -14,7 +14,7 @@
 2. **`RouterResetService`（`services/router-reset.service.ts`）**：
    - 在 `GlobalContext.initialize()` 完成后动态构建并重置 Angular 路由表：
      - 根据 `locales` 生成默认语言路径与 `/<locale>/...` 前缀路由。
-     - `enableLocaleNavigation()` 在浏览器端接管语言切换：先加载目标语言导航，再重建路由并前端跳转；`canMatch` 守卫会在进入其他语言前缀或前进/后退到其他语言的历史记录时同步切换。
+     - `enableLocaleNavigation()` 在浏览器端接管语言切换：先加载目标语言导航，再重建路由并前端跳转；`canMatch` 守卫会在进入其他语言前缀或前进/后退到其他语言的历史记录时同步切换。当前语言随每次导航写入历史记录状态的 `docgeniLocale`，刷新页面后仍可恢复；守卫加载目标语言失败时会取消本次导航，停留在当前页面。
      - 将首页、普通文档页（`DocPage`）、组件文档页（`ComponentPage`，含 Overview / Examples / API 子路由）、独立示例页（`ExampleViewer`）及兜底 404（`NotFound`）统一挂在根壳 `Layout`（`pages/root/root.component.ts`）下。
 3. **`NavigationService`（`services/navigation.service.ts`）**：
    - 基于 Signal 维护当前激活的频道（`channel`）、当前文档项（`docItem`）、上下页（`docPages`）、是否独立页（`standalonePage`，如首页或无侧栏的独立页）、侧栏菜单（`sidebarMenus`）与移动端侧栏抽屉开关（`showSidebar`）。

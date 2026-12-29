@@ -1,8 +1,18 @@
 import { GlobalContext } from './global-context';
 import { NavigationService } from './navigation.service';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { CanMatchFn, NavigationEnd, NavigationStart, RedirectCommand, Route, Router, Routes } from '@angular/router';
+import { isPlatformBrowser, Location } from '@angular/common';
+import {
+    CanMatchFn,
+    NavigationCancel,
+    NavigationCancellationCode,
+    NavigationError,
+    NavigationStart,
+    RedirectCommand,
+    Route,
+    Router,
+    Routes,
+} from '@angular/router';
 import { NavbarService } from '../shared/navbar/navbar.service';
 import { SearchService } from './search.service';
 import { NavigationItem } from '../interfaces';
@@ -56,8 +66,8 @@ export class RouterResetService {
     private navbarService = inject(NavbarService);
     private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
     private baseRoutes?: Routes;
+    private location = inject(Location);
     private localeSwitchId = 0;
-    private localeByNavigation = new Map<number, string>();
     private restoredLocale?: string;
 
     private readonly syncLocale: CanMatchFn = async () => {
@@ -67,7 +77,7 @@ export class RouterResetService {
         }
         const urlTree = navigation.extractedUrl;
         const firstSegment = urlTree.root.children['primary']?.segments[0]?.path;
-        const prefixLocale = (this.global.config.locales || []).find((locale) => locale.key === firstSegment)?.key;
+        const prefixLocale = this.findLocale(firstSegment);
         const targetLocale = prefixLocale || (navigation.trigger === 'popstate' ? this.restoredLocale : undefined);
         if (!targetLocale || targetLocale === this.global.locale) {
             return true;
@@ -77,11 +87,14 @@ export class RouterResetService {
         try {
             const data = await this.global.loadLocaleNavigation(targetLocale);
             if (switchId !== this.localeSwitchId || this.router.currentNavigation()?.id !== navigation.id) {
+                navigation.abort();
                 return false;
             }
             this.applyLocale(targetLocale, data, url);
         } catch (error) {
             console.error(error);
+            // Cancel the navigation so it does not fall through to another route
+            navigation.abort();
             return false;
         }
         return new RedirectCommand(this.router.parseUrl(url), {
@@ -99,13 +112,36 @@ export class RouterResetService {
         this.global.localeNavigator = (locale, path) => this.navigateToLocale(locale, path);
         this.router.events.subscribe((event) => {
             if (event instanceof NavigationStart) {
-                const restoredId = event.restoredState?.navigationId;
-                this.restoredLocale = restoredId !== undefined ? this.localeByNavigation.get(restoredId) : undefined;
-            } else if (event instanceof NavigationEnd) {
-                this.localeByNavigation.set(event.id, this.global.locale);
+                this.restoredLocale = this.findLocale(event.restoredState?.['docgeniLocale']);
+                // The router writes this state into the history entry, so it survives page reloads
+                const navigation = this.router.currentNavigation();
+                if (navigation) {
+                    navigation.extras.state = { ...navigation.extras.state, docgeniLocale: this.global.locale };
+                }
+            } else if (
+                event instanceof NavigationError ||
+                (event instanceof NavigationCancel &&
+                    event.code !== NavigationCancellationCode.Redirect &&
+                    event.code !== NavigationCancellationCode.SupersededByNewNavigation)
+            ) {
+                this.restoreHistoryLocale();
             }
         });
         this.resetRoutes();
+    }
+
+    private findLocale(key: unknown): string | undefined {
+        return (this.global.config.locales || []).find((locale) => locale.key === key)?.key;
+    }
+
+    /** The router drops custom history state when a navigation is canceled */
+    private restoreHistoryLocale() {
+        const state = this.location.getState() as Record<string, unknown> | null;
+        if (!state?.['navigationId'] || state['docgeniLocale'] === this.global.locale) {
+            return;
+        }
+        const path = this.location.path(true);
+        this.location.replaceState(path.startsWith('/') ? path : `/${path}`, '', { ...state, docgeniLocale: this.global.locale });
     }
 
     async navigateToLocale(locale: string, path: string) {

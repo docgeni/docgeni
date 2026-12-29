@@ -44,7 +44,15 @@ describe('locale navigation', () => {
         http.expectOne(`assets/content/navigations-${locale}.json?t=1`).flush({ navs: createNavs(locale, path), docs: [], homeMeta });
     }
 
-    beforeEach(async () => {
+    function historyState() {
+        return TestBed.inject(Location).getState() as Record<string, unknown>;
+    }
+
+    function waitForNavigationEnd() {
+        return firstValueFrom(router.events.pipe(filter((event) => event instanceof NavigationEnd)));
+    }
+
+    async function bootstrap(history?: Record<string, unknown>) {
         window.localStorage.setItem('docgeni-locale', 'zh-cn');
         TestBed.configureTestingModule({
             providers: [
@@ -66,7 +74,7 @@ describe('locale navigation', () => {
                 { provide: THEME_OUTLETS, useValue: { home: TestHome } },
             ],
         });
-        TestBed.inject(Location).go('/');
+        TestBed.inject(Location).go('/', '', history);
         global = TestBed.inject(GlobalContext);
         vi.spyOn(global, 'getNowTimestamp').mockReturnValue(1);
         vi.spyOn(global, 'reloadPage').mockImplementation(() => undefined);
@@ -82,9 +90,17 @@ describe('locale navigation', () => {
         service.resetRoutes();
         service.enableLocaleNavigation();
         const fixture = TestBed.createComponent(TestRoot);
-        await router.navigateByUrl('/');
+        if (history) {
+            const ended = waitForNavigationEnd();
+            router.initialNavigation();
+            await ended;
+        } else {
+            await router.navigateByUrl('/');
+        }
         fixture.detectChanges();
-    });
+    }
+
+    beforeEach(() => bootstrap());
 
     afterEach(() => {
         window.localStorage.removeItem('docgeni-locale');
@@ -148,5 +164,71 @@ describe('locale navigation', () => {
         expect(await switching).toBe(false);
         expect(global.locale).toBe('zh-cn');
         error.mockRestore();
+    });
+
+    it('should cancel navigation to another locale prefix when loading fails', async () => {
+        const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        await router.navigateByUrl('/?page=2#top');
+        const activePage = router.routerState.root.firstChild!.firstChild!.component;
+        const navigation = router.navigateByUrl('/en-us');
+        await vi.waitFor(() =>
+            http.expectOne('assets/content/navigations-en-us.json?t=1').flush(null, { status: 404, statusText: 'Not Found' }),
+        );
+
+        expect(await navigation).toBe(false);
+        expect(global.locale).toBe('zh-cn');
+        expect(router.url).toBe('/?page=2#top');
+        expect(TestBed.inject(Location).path(true)).toBe('?page=2#top');
+        expect(router.routerState.root.firstChild!.firstChild!.component).toBe(activePage);
+        expect(historyState()['docgeniLocale']).toBe('zh-cn');
+        http.verify();
+        error.mockRestore();
+    });
+
+    it('should restore the locale stored in a history entry created before a reload', async () => {
+        const currentEntry = historyState();
+        const switching = service.navigateToLocale('en-us', '/?page=1');
+        respond('en-us');
+        await switching;
+        expect(historyState()['docgeniLocale']).toBe('en-us');
+        // Collide with the first navigation id of the reloaded session
+        const previousSessionEntry = { ...historyState(), navigationId: 1 };
+        TestBed.resetTestingModule();
+
+        await bootstrap(currentEntry);
+        expect(global.locale).toBe('zh-cn');
+        expect(historyState()['navigationId']).toBe(1);
+
+        const location = TestBed.inject(Location);
+        location.replaceState('/', '', previousSessionEntry);
+        await router.navigateByUrl('/?page=2');
+        expect(historyState()['docgeniLocale']).toBe('zh-cn');
+
+        const ended = waitForNavigationEnd();
+        location.back();
+        await vi.waitFor(() => respond('en-us'));
+        await ended;
+
+        expect(global.locale).toBe('en-us');
+        expect(router.url).toBe('/');
+        expect(historyState()['docgeniLocale']).toBe('en-us');
+    });
+
+    it('should keep existing history state and ignore unknown stored locales', async () => {
+        await router.navigateByUrl('/?page=2#top', { state: { from: 'test' } });
+        expect(historyState()).toMatchObject({ from: 'test', docgeniLocale: 'zh-cn' });
+        expect(TestBed.inject(Location).path(true)).toBe('?page=2#top');
+
+        const location = TestBed.inject(Location);
+        location.replaceState('/?page=2#top', '', { ...historyState(), docgeniLocale: 'removed' });
+        await router.navigateByUrl('/');
+        router.setUpLocationChangeListener();
+        const ended = waitForNavigationEnd();
+        location.back();
+        await ended;
+
+        expect(global.locale).toBe('zh-cn');
+        expect(historyState()['docgeniLocale']).toBe('zh-cn');
+        http.verify();
     });
 });
