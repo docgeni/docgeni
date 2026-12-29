@@ -16,6 +16,7 @@ export {
     DocgeniRenderMode,
     DocgeniOpenApiConfig,
     DocgeniOpenApiGroupBy,
+    DocgeniHtmlPageConfig,
 } from './interfaces';
 export * from './defaults';
 export * from './theme-config';

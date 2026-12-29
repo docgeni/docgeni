@@ -3,3 +3,4 @@
 *.hbs
 **/fixtures/**/**
 pnpm-lock.yaml
+docs/docgeni-3.1.html

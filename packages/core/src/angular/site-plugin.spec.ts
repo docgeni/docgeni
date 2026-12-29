@@ -186,6 +186,46 @@ describe('#site-plugin', () => {
         ]);
     });
 
+    it('should publish htmlPages to their route paths', async () => {
+        await writeFilesToHost(context.host, {
+            [`${DEFAULT_TEST_ROOT_PATH}/docs/docgeni-3.1.html`]: '<html>3.1</html>',
+            [`${DEFAULT_TEST_ROOT_PATH}/docs/report.html`]: '<html>report</html>',
+            [`${DEFAULT_SITE_PATH}/.docgeni-html-pages/stale/index.html`]: 'stale',
+        });
+        updateContextConfig(context, {
+            htmlPages: [{ file: './docs/docgeni-3.1.html' }, { file: 'docs/report.html', path: '/reports/weekly/' }],
+        });
+
+        await context.hooks.beforeRun.promise();
+        const angularJson = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/angular.json`));
+        expect(angularJson.projects.site.architect.build.options.assets).toContain({
+            glob: '**/*',
+            input: '.docgeni-html-pages',
+            output: '/',
+        });
+        const pagesPath = `${DEFAULT_SITE_PATH}/.docgeni-html-pages`;
+        expect(await context.host.readFile(`${pagesPath}/docgeni-3.1/index.html`)).toEqual('<html>3.1</html>');
+        expect(await context.host.readFile(`${pagesPath}/reports/weekly/index.html`)).toEqual('<html>report</html>');
+        expect(await context.host.exists(`${pagesPath}/stale/index.html`)).toBeFalsy();
+    });
+
+    it('should throw when htmlPages entry is invalid', async () => {
+        await writeFilesToHost(context.host, {
+            [`${DEFAULT_TEST_ROOT_PATH}/docs/page.html`]: '<html></html>',
+        });
+        const cases = [
+            { htmlPages: {} as any, message: 'htmlPages must be an array' },
+            { htmlPages: [{ file: '' }], message: 'htmlPages[0].file is required' },
+            { htmlPages: [{ file: 'docs/missing.html' }], message: 'htmlPages[0].file(docs/missing.html) does not exist' },
+            { htmlPages: [{ file: 'docs' }], message: 'htmlPages[0].file(docs) does not exist' },
+            { htmlPages: [{ file: 'docs/page.html', path: '/' }], message: 'htmlPages[0].path must be a non-empty route' },
+        ];
+        for (const { htmlPages, message } of cases) {
+            updateContextConfig(context, { htmlPages });
+            await expectAsync(context.hooks.beforeRun.promise()).toBeRejectedWithError(message);
+        }
+    });
+
     it('should throw when generated site build input does not exist', async () => {
         updateContextConfig(context, {
             build: {

@@ -139,6 +139,13 @@ export interface DocgeniOpenApiConfig {
     servers?: boolean;
 }
 
+export interface DocgeniHtmlPageConfig {
+    /** Source HTML file path relative to the repository root **/
+    file: string;
+    /** Route path of the page. Defaults to the source file name without its extension **/
+    path?: string;
+}
+
 export interface DocgeniBuildAsset {
     /** Source path relative to the repository root **/
     input: string;
@@ -239,6 +246,8 @@ export interface DocgeniConfig {
     sitemap?: DocgeniSitemapConfig;
     /** OpenAPI 3.x docs. Accepts one spec or an array of specs. */
     openapi?: DocgeniOpenApiConfig | DocgeniOpenApiConfig[];
+    /** Standalone HTML pages published with the generated site */
+    htmlPages?: DocgeniHtmlPageConfig[];
     /** Progress */
     progress?: boolean;
     /** Site render mode, default is csr */
