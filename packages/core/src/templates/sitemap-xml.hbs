@@ -1,7 +1,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   {{#each urls}}
   <url>
-      <loc>{{this}}</loc>
+      <loc>{{this.loc}}</loc>
+      {{#if this.lastmod}}
+      <lastmod>{{this.lastmod}}</lastmod>
+      {{/if}}
   </url>
   {{/each}}
 </urlset>
