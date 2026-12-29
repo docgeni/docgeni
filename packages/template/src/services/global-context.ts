@@ -68,6 +68,7 @@ export class GlobalContext {
         tocLevels: undefined,
         footer: undefined,
         search: { disable: false, provider: 'local' },
+        socialLinks: undefined,
     });
 
     get config(): DocgeniSiteConfig {
@@ -201,6 +202,7 @@ export class GlobalContext {
                 disable: patch.search?.disable ?? base.search.disable,
                 provider: patch.search?.provider ?? base.search.provider,
             },
+            socialLinks: patch.socialLinks ?? base.socialLinks,
         };
     }
 
@@ -224,6 +226,7 @@ export class GlobalContext {
                 disable: config.themeConfig?.search?.disable ?? false,
                 provider: config.themeConfig?.search?.provider ?? (hasAlgolia ? 'algolia' : 'local'),
             },
+            socialLinks: config.themeConfig?.socialLinks,
         };
     }
 
@@ -396,6 +399,7 @@ export class GlobalContext {
                 disable: patch.search?.disable ?? current.search.disable,
                 provider: patch.search?.provider ?? current.search.provider,
             },
+            socialLinks: patch.socialLinks ?? current.socialLinks,
         };
         this.baseConfig.themeConfig = next;
         this._themeConfig.set(next);

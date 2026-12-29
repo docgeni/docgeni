@@ -451,4 +451,85 @@ describe('NavigationService', () => {
             expect(spectator.service.componentDocItem()?.importSpecifier).toBe('alib/button');
         });
     });
+
+    it('should apply prev / next front matter overrides only to the current page', () => {
+        const originalDocItems = mockGlobalContext.docItems;
+        mockGlobalContext.docItems = [
+            { id: 'first', path: 'guides/first', channelPath: 'guides', title: 'First' },
+            {
+                id: 'second',
+                path: 'guides/second',
+                channelPath: 'guides',
+                title: 'Second',
+                prev: false,
+                next: { text: 'GitHub Repo', link: 'https://github.com/docgeni/docgeni' },
+            },
+            {
+                id: 'third',
+                path: 'guides/third',
+                channelPath: 'guides',
+                title: 'Third',
+                prev: { text: 'Custom First', link: '/guides/first' },
+            },
+        ] as unknown as typeof mockGlobalContext.docItems;
+        spectator.service.selectChannelByPath('guides');
+
+        spectator.service.getDocItemByPath('guides/first');
+        expect(spectator.service.docPages()?.pre).toBeUndefined();
+        expect(spectator.service.docPages()?.next).toEqual(
+            expect.objectContaining({ id: 'second', title: 'Second', path: 'guides/second' }),
+        );
+
+        spectator.service.getDocItemByPath('guides/second');
+        expect(spectator.service.docPages()?.pre).toBeUndefined();
+        expect(spectator.service.docPages()?.next).toEqual(
+            expect.objectContaining({
+                title: 'GitHub Repo',
+                path: 'https://github.com/docgeni/docgeni',
+                isExternal: true,
+            }),
+        );
+
+        spectator.service.getDocItemByPath('guides/first');
+        expect(spectator.service.docPages()?.next).toEqual(
+            expect.objectContaining({ id: 'second', title: 'Second', path: 'guides/second' }),
+        );
+
+        spectator.service.getDocItemByPath('guides/third');
+        expect(spectator.service.docPages()?.pre).toEqual(
+            expect.objectContaining({ title: 'Custom First', path: 'guides/first', isExternal: false }),
+        );
+        expect(spectator.service.docPages()?.next).toBeUndefined();
+
+        mockGlobalContext.docItems = originalDocItems;
+    });
+
+    it('should not flatten link-group wrappers into channels', () => {
+        const originalNavs = mockGlobalContext.navs;
+        mockGlobalContext.navs = [
+            {
+                id: 'docs-group',
+                path: '',
+                title: 'Docs',
+                items: [
+                    {
+                        id: 'guides',
+                        path: 'guides',
+                        title: 'Guide',
+                        items: [],
+                        channelPath: '',
+                    },
+                    {
+                        id: 'community',
+                        path: '',
+                        title: 'Community',
+                        items: [{ id: 'github', path: 'https://github.com/docgeni/docgeni', title: 'GitHub', isExternal: true }],
+                    },
+                ],
+            },
+        ] as unknown as NavigationItem[];
+        const nestedSpectator = createService();
+        expect(nestedSpectator.service.channels()).toEqual([expect.objectContaining({ path: 'guides', title: 'Guide' })]);
+        mockGlobalContext.navs = originalNavs;
+    });
 });

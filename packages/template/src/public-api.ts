@@ -59,6 +59,9 @@ export {
     type DocgeniSearchProvider,
     type DocgeniSiteConfig,
     type DocgeniSitemapConfig,
+    type DocgeniSocialLink,
+    type DocgeniSocialLinkCustomIcon,
+    type DocgeniSocialLinkIcon,
     type DocgeniThemeConfig,
     type DocgeniThemeNavbarConfig,
     type DocgeniThemeNavbarObjectConfig,
@@ -74,6 +77,8 @@ export type {
     DocContributor,
     DocItem,
     DocItemToc,
+    DocPageLinkConfig,
+    DocPageLinkOverride,
     NavigationItem,
 } from './interfaces/navigation-item';
 export type { DocgeniTocLevels, HeadingLink } from './interfaces/toc';

@@ -43,9 +43,9 @@
           </div>
         }
       } @else {
-        @if (menu.isExternal) {
+        @if (isExternalNav(menu)) {
           <div class="menu-item">
-            <a class="item-content" href="{{ menu.path }}" target="_blank">
+            <a class="item-content" href="{{ menu.path }}" target="_blank" rel="noopener noreferrer">
               <dg-icon class="external-icon" iconName="external"></dg-icon> {{ menu.title }}
             </a>
           </div>

@@ -218,4 +218,128 @@ describe('Navbar & NavbarService', () => {
         expect(root.querySelector('dg-navbar-nav.nav')).toBeNull();
         expect(root.querySelector('.navbar-search dg-search')).toBeTruthy();
     });
+
+    it('should render themeConfig.socialLinks in navbar actions with accessible names and custom svg', () => {
+        setup({
+            themeConfig: {
+                layout: 'site',
+                navbar: { nav: true, actions: true },
+                toc: 'content',
+                search: { disable: true, provider: 'local' },
+                socialLinks: [
+                    { icon: 'github', link: 'https://github.com/docgeni/docgeni' },
+                    { icon: 'x', link: 'https://x.com/docgeni', ariaLabel: 'Docgeni on X' },
+                    {
+                        icon: { svg: '<svg class="custom-social-svg"></svg>' },
+                        link: 'https://example.com/community',
+                        ariaLabel: 'Community',
+                    },
+                ],
+            },
+        });
+        const global = TestBed.inject(GlobalContext);
+        global.navs = [{ id: 'guides', path: 'guides', title: 'Guides' }];
+
+        const fixture = TestBed.createComponent(TestCustomNavbarHost);
+        fixture.detectChanges();
+        const root: HTMLElement = fixture.nativeElement;
+
+        // Existing repoUrl GitHub icon is preserved
+        const repoLink = root.querySelector('.action-items a[href="https://github.com/docgeni/docgeni"]');
+        expect(repoLink).toBeTruthy();
+        expect(repoLink?.getAttribute('rel')).toBe('noopener noreferrer');
+
+        const fallbackLabelLink = root.querySelector('.social-link-item[aria-label="github"]') as HTMLAnchorElement;
+        expect(fallbackLabelLink).toBeTruthy();
+        expect(fallbackLabelLink.getAttribute('href')).toBe('https://github.com/docgeni/docgeni');
+        expect(fallbackLabelLink.getAttribute('target')).toBe('_blank');
+        expect(fallbackLabelLink.getAttribute('rel')).toBe('noopener noreferrer');
+        expect(fallbackLabelLink.querySelector('dg-icon')?.innerHTML).toContain('<svg');
+
+        const xLink = root.querySelector('.social-link-item[aria-label="Docgeni on X"]') as HTMLAnchorElement;
+        expect(xLink.getAttribute('href')).toBe('https://x.com/docgeni');
+        expect(xLink.getAttribute('target')).toBe('_blank');
+        expect(xLink.getAttribute('rel')).toBe('noopener noreferrer');
+
+        const customLink = root.querySelector('.social-link-item[aria-label="Community"]') as HTMLAnchorElement;
+        expect(customLink.querySelector('.custom-social-svg')).toBeTruthy();
+        expect(customLink.getAttribute('href')).toBe('https://example.com/community');
+    });
+
+    it('should render grouped dropdown nav links with external detection and icons', () => {
+        setup({
+            themeConfig: {
+                layout: 'site',
+                navbar: { nav: true, actions: true },
+                toc: 'content',
+                search: { disable: true, provider: 'local' },
+            },
+        });
+        const global = TestBed.inject(GlobalContext);
+        global.navs = [
+            {
+                id: 'community',
+                path: '',
+                title: 'Community',
+                items: [
+                    {
+                        id: 'repositories',
+                        path: '',
+                        title: 'Repositories',
+                        items: [
+                            { id: 'github', path: 'https://github.com/docgeni/docgeni', title: 'GitHub' } as any,
+                            { id: 'intro', path: 'guides/intro', title: 'Intro' },
+                        ],
+                    },
+                    {
+                        id: 'support',
+                        path: '',
+                        title: 'Support',
+                        items: [{ id: 'discord', path: '//discord.gg/docgeni', title: 'Discord' } as any],
+                    },
+                    { id: 'changelog', path: 'https://example.com/changelog', title: 'Changelog' } as any,
+                    {
+                        id: 'docs',
+                        path: 'guides',
+                        title: 'Guides',
+                        items: [{ id: 'intro', path: 'guides/intro', title: 'Intro' }],
+                    } as any,
+                ],
+            },
+        ];
+
+        const fixture = TestBed.createComponent(TestCustomNavbarHost);
+        fixture.detectChanges();
+        const root: HTMLElement = fixture.nativeElement;
+
+        const groups = Array.from(root.querySelectorAll('.dg-dropdown-group'));
+        expect(groups.length).toBe(2);
+        expect(groups.map((group) => group.querySelector('.dg-dropdown-group-title')?.textContent?.trim())).toEqual([
+            'Repositories',
+            'Support',
+        ]);
+
+        const githubLink = root.querySelector('a.dg-dropdown-item[href="https://github.com/docgeni/docgeni"]') as HTMLAnchorElement;
+        expect(githubLink).toBeTruthy();
+        expect(githubLink.getAttribute('target')).toBe('_blank');
+        expect(githubLink.getAttribute('rel')).toBe('noopener noreferrer');
+        expect(githubLink.querySelector('dg-icon')?.innerHTML).toContain('<svg');
+
+        const discordLink = root.querySelector('a.dg-dropdown-item[href="//discord.gg/docgeni"]') as HTMLAnchorElement;
+        expect(discordLink).toBeTruthy();
+        expect(discordLink.getAttribute('target')).toBe('_blank');
+
+        const internalLink = root.querySelector('a.dg-dropdown-item[href="/guides/intro"]');
+        expect(internalLink).toBeTruthy();
+        expect(internalLink?.getAttribute('target')).toBeNull();
+
+        const changelogLink = root.querySelector('a.dg-dropdown-item[href="https://example.com/changelog"]') as HTMLAnchorElement;
+        expect(changelogLink.getAttribute('target')).toBe('_blank');
+        expect(changelogLink.querySelector('dg-icon')?.innerHTML).toContain('<svg');
+
+        // Children with a path remain single-level dropdown links even when they carry merged docs sub-items
+        const mergedChannelLink = root.querySelector('a.dg-dropdown-item[href="/guides"]');
+        expect(mergedChannelLink).toBeTruthy();
+        expect(mergedChannelLink?.textContent?.trim()).toBe('Guides');
+    });
 });

@@ -6,6 +6,7 @@ import { ThemeTemplateDef, ThemeTemplateRegistry } from '../../theme/theme-templ
 import { DocHeader } from '../../shared/doc-header/doc-header.component';
 import { RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 import { DocMeta } from '../../shared/doc-meta/doc-meta.component';
+import { DocPagesLinks } from '../../shared/doc-pages-links/doc-pages-links.component';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
@@ -15,7 +16,7 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
         class: 'dg-component-page',
     },
     providers: [ThemeTemplateRegistry],
-    imports: [NgTemplateOutlet, DocHeader, RouterLinkActive, RouterLink, RouterOutlet, DocMeta, TranslatePipe],
+    imports: [NgTemplateOutlet, DocHeader, RouterLinkActive, RouterLink, RouterOutlet, DocMeta, DocPagesLinks, TranslatePipe],
 })
 export class ComponentPage implements OnInit {
     private navigationService = inject(NavigationService);

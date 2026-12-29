@@ -1,6 +1,7 @@
 import { computed, Injectable, signal, inject } from '@angular/core';
 import { NavigationItem, DocItem, ChannelItem, CategoryItem, ComponentDocItem } from '../interfaces/public-api';
 import { GlobalContext } from './global-context';
+import { isExternalUrl } from '../utils/is-external-url';
 
 @Injectable({
     providedIn: 'root',
@@ -57,14 +58,33 @@ export class NavigationService {
             });
         }
         if (index > -1) {
+            const currentDocItem = docItems[index];
             const preDocItem = index ? docItems[index - 1] : undefined;
             const nextDocItem = docItems.length - 1 === index ? undefined : docItems[index + 1];
             this.docPages.set({
-                pre: preDocItem!,
-                next: nextDocItem!,
+                pre: this.resolveDocPageItem(preDocItem, currentDocItem.prev),
+                next: this.resolveDocPageItem(nextDocItem, currentDocItem.next),
             });
         }
         return docItems[index];
+    }
+
+    /** Apply the current page Front Matter `prev` / `next` override without affecting neighbor pages */
+    private resolveDocPageItem(autoItem: NavigationItem | undefined, override: DocItem['prev']): NavigationItem | undefined {
+        if (override === false) {
+            return undefined;
+        }
+        if (override && typeof override === 'object') {
+            const link = override.link.trim();
+            const external = isExternalUrl(link);
+            return {
+                id: `custom-page-link:${link}`,
+                title: override.text,
+                path: external ? link : link.replace(/^\/+/, ''),
+                isExternal: external,
+            } as NavigationItem;
+        }
+        return autoItem;
     }
 
     syncStandalonePage(path: string) {
@@ -162,7 +182,14 @@ export class NavigationService {
         for (const nav of navs) {
             const channel = nav as ChannelItem;
             if (!channel.path && channel.items?.length) {
-                channels.push(...(channel.items as ChannelItem[]));
+                // Skip link-group wrappers (no path) used by grouped external dropdowns;
+                // keep flattening single-level dropdown children that represent channels.
+                channel.items.forEach((child) => {
+                    const childChannel = child as ChannelItem;
+                    if (childChannel.path) {
+                        channels.push(childChannel);
+                    }
+                });
             } else {
                 channels.push(channel);
             }

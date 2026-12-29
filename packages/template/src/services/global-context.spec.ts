@@ -156,6 +156,40 @@ describe('GlobalContext', () => {
         });
     });
 
+    it('should override themeConfig.socialLinks at locale level and update via setThemeConfig', () => {
+        const baseSocialLinks = [{ icon: 'github', link: 'https://github.com/docgeni/docgeni' }];
+        const zhSocialLinks = [{ icon: 'discord', link: 'https://discord.gg/docgeni' }];
+        const context = createGlobalContext({
+            defaultLocale: 'en-us',
+            locales: [
+                { key: 'en-us', name: 'English' },
+                {
+                    key: 'zh-cn',
+                    name: '中文',
+                    themeConfig: {
+                        socialLinks: zhSocialLinks,
+                    },
+                },
+            ],
+            themeConfig: {
+                layout: 'site',
+                navbar: { nav: true, actions: true },
+                toc: 'content',
+                search: { disable: false, provider: 'local' },
+                socialLinks: baseSocialLinks,
+            },
+        } as DocgeniSiteConfig);
+
+        expect(context.resolveThemeConfig().socialLinks).toEqual(baseSocialLinks);
+        context.setLocale('zh-cn');
+        expect(context.resolveThemeConfig().socialLinks).toEqual(zhSocialLinks);
+
+        context.setLocale('en-us');
+        const updatedSocialLinks = [{ icon: 'x', link: 'https://x.com/docgeni' }];
+        context.setThemeConfig({ socialLinks: updatedSocialLinks });
+        expect(context.resolveThemeConfig().socialLinks).toEqual(updatedSocialLinks);
+    });
+
     describe('locale attributes', () => {
         afterEach(() => {
             window.localStorage.setItem('docgeni-locale', '');

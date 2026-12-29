@@ -65,3 +65,22 @@ a.dg-dropdown-item {
         color: variables.$dg-primary;
     }
 }
+
+.dg-dropdown-group {
+    display: flex;
+    flex-direction: column;
+
+    & + .dg-dropdown-group {
+        margin-top: 4px;
+        padding-top: 4px;
+        border-top: 1px solid variables.$dg-border-color;
+    }
+}
+
+.dg-dropdown-group-title {
+    padding: 6px 16px 4px;
+    font-size: variables.$dg-font-size-sm;
+    font-weight: 600;
+    color: variables.$dg-gray-500;
+    white-space: nowrap;
+}

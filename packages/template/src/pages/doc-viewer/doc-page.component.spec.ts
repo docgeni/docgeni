@@ -354,6 +354,35 @@ describe('#theme-template-defs-and-zero-input-outlets', () => {
         expect(linksAfter).toEqual([{ href: '/guides/intro', title: 'Intro Title' }]);
     });
 
+    it('should render hidden current-page links and external custom page links', () => {
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+            imports: [TestZeroInputBuildingBlocks],
+            providers: commonProviders,
+        });
+
+        const navigation = TestBed.inject(NavigationService);
+        const fixture = TestBed.createComponent(TestZeroInputBuildingBlocks);
+        navigation.docPages.set({
+            pre: undefined,
+            next: {
+                id: 'external-next',
+                path: 'https://example.com/guide',
+                title: 'External Guide',
+                isExternal: true,
+            } as NavigationItem,
+        });
+        fixture.detectChanges();
+
+        const root: HTMLElement = fixture.nativeElement;
+        const links = Array.from(root.querySelectorAll('dg-doc-pages-links a')) as HTMLAnchorElement[];
+        expect(links.length).toBe(1);
+        expect(links[0].getAttribute('href')).toBe('https://example.com/guide');
+        expect(links[0].getAttribute('target')).toBe('_blank');
+        expect(links[0].getAttribute('rel')).toBe('noopener noreferrer');
+        expect(links[0].querySelector('.dg-page-link-title')?.textContent?.trim()).toBe('External Guide');
+    });
+
     it('should render build-time doc meta and edit link without GitHub API requests', () => {
         TestBed.resetTestingModule();
         TestBed.configureTestingModule({

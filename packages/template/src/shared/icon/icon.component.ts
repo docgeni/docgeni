@@ -17,6 +17,10 @@ export class Icon implements OnInit, AfterViewInit {
         this.setSvg(name);
     }
 
+    @Input() set svg(value: string) {
+        this.elementRef.nativeElement.innerHTML = value || '';
+    }
+
     ngOnInit(): void {}
 
     ngAfterViewInit() {}

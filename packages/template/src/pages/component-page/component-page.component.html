@@ -17,6 +17,7 @@
 <ng-container [ngTemplateOutlet]="templates.resolve('component-content-before')" />
 <router-outlet></router-outlet>
 <ng-container [ngTemplateOutlet]="templates.resolve('component-content-after')" />
+<dg-doc-pages-links></dg-doc-pages-links>
 @if (resolvedDocItem(); as item) {
   <dg-doc-meta [docItem]="item"></dg-doc-meta>
 }
