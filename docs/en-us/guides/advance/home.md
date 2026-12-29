@@ -109,8 +109,8 @@ features:
     title: Built for Angular components
     description: Overview, live examples, APIs, and Markdown extensions in one place
   - icon: ./assets/images/home/feature3.png
-    title: Modes and themes
-    description: Full and lite modes; default and Angular visual styles
+    title: Themes and layouts
+    description: Five built-in themes, custom themes, and site / sidebar layouts
 ---
 ```
 

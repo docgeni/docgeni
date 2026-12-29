@@ -16,12 +16,14 @@ Place files in the expected folders, configure `.docgenirc.js`, and Docgeni **bu
 
 ## Features
 
-- 📦 **Out of the box**: CLI init and local preview
-- 🏡 **Component preview**: Overview, examples, and API in one place
-- 📋 **Markdown extensions**: Code groups, embed, built-in components, example tags
-- 💻 **i18n**: Split docs and config by locale
-- 🎨 **Two modes**: `full` (with home page) and `lite`; themes `default` / `angular` / `vue` / `react` / `ai`
-- 🚀 **Extensible**: Override the site via `public`, `components`, `app`, and more
+- 📦 **Out of the box**: Initialize with the CLI, develop locally, and preview the build output
+- 🏡 **Component docs**: Generated overview, examples, and API pages with live previews and embeddable examples
+- 🎨 **Themes and layouts**: Built-in `default` / `angular` / `vue` / `react` / `ai` themes, custom themes, and `site` / `sidebar` layouts
+- 📋 **Markdown extensions**: Callout containers, footnotes, code groups, line markers, snippet embeds, and built-in components
+- 🧩 **OpenAPI docs**: Generate operation, model, and webhook pages from OpenAPI 3.x specs
+- 🔍 **Search and SEO**: Built-in local full-text search, page metadata, sitemap, and build-time dead link checks
+- 🌍 **i18n**: Per-locale docs and site configuration, with RTL layout support
+- 🚀 **Extensible**: Customize the site via `public`, `components`, and `app`, with CSR, SSG, and SSR
 
 ## Why we built it
 
@@ -35,6 +37,7 @@ React and Vue have many doc tools; **Angular lacked a reusable “component libr
 | --- | --- | --- |
 | General docs | Guides, config, changelog | ✅ |
 | Component docs | Usage, API, runnable examples | ✅ |
+| API reference | REST API docs from OpenAPI 3.x specs | ✅ |
 | Standalone API site | angular.io-style API only | Not the main focus; API ships with component pages |
 
 ## Contributing

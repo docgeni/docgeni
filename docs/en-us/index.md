@@ -19,8 +19,8 @@ features:
     title: Born for Angular Component Development
     description: Independent angular component preview experience that contains component overview, examples, APIs and rich markdown extensions make it easier to write documents and support multiple libraries at one site
   - icon: ./assets/images/home/feature3.png
-    title: Two modes and multiple styles support
-    description: Full and Lite modes are supported to meet different needs. At the same time, default, angular, vue, react, and ai styles are supported to allow users to choose their own themes
+    title: Multiple themes and flexible layouts
+    description: Built-in default, angular, vue, react, and ai themes with custom theme support, and flexible layout, navigation, TOC, and search settings through themeConfig
   - icon: ./assets/images/home/feature4.png
     title: Powerful Customization
     description: It provides publicDir to realize features such as custom HTML, resources and styles, and supports AppModule metadata and fully customized site
@@ -29,7 +29,7 @@ features:
     description: Automatically generate component APIs based on typescript type definitions and comments, and maintain the consistency of code and documents
   - icon: ./assets/images/home/feature6.png
     title: Multilingual
-    description: Support flexible multilingual configuration
+    description: Customize docs and site configuration per locale, with RTL layouts and seamless language switching
 ---
 
 ## Getting Started
