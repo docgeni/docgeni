@@ -170,11 +170,9 @@ export class TocService {
             if (this.scrollContainer === window) {
                 this.viewportScroller.scrollToAnchor(urlFragment);
             } else {
-                const link = this.links()!.find((link) => {
-                    return link.id === urlFragment;
-                });
-                if (link && this.scrollContainer !== window) {
-                    (this.scrollContainer as HTMLElement).scrollTop = link.element!.offsetTop - 10;
+                const target = this.document.getElementById(urlFragment) ?? this.links()?.find((link) => link.id === urlFragment)?.element;
+                if (target && this.scrollContainer !== window) {
+                    (this.scrollContainer as HTMLElement).scrollTop = target.offsetTop - 10;
                 }
             }
         }
