@@ -262,7 +262,7 @@ pnpm add -D @docgeni/cli
 - 标题既可以使用 `[自定义标题]`，也可以直接写在类型后；省略标题时使用默认样式；
 - 嵌套容器时，外层使用更长的冒号围栏（例如外层 `::::`、内层 `:::`）。
 
-## GitHub Alerts
+## GitHub Alerts <label>3.1.0+</label>
 
 支持 GitHub 风格的 Alert 提示块：在引用块中写入 `[!类型]` 标记，支持 `NOTE`、`TIP`、`IMPORTANT`、`WARNING`、`CAUTION` 五种类型，内容支持标准 Markdown，可包含多段、列表与代码块。
 
@@ -284,7 +284,7 @@ pnpm add -D @docgeni/cli
 
 类型分别映射到内置 `alert` 组件：`NOTE` → `info`、`TIP` → `success`、`IMPORTANT` → `primary`、`WARNING` → `warning`、`CAUTION` → `danger`，默认标题为 `Note`、`Tip`、`Important`、`Warning`、`Caution`。
 
-## 脚注
+## 脚注 <label>3.1.0+</label>
 
 正文中使用 `[^id]` 引用脚注，使用 `[^id]: 脚注内容` 定义脚注。脚注会按首次引用的顺序自动编号，并在文末生成脚注区与回跳链接：
 
@@ -308,7 +308,7 @@ Docgeni 支持脚注[^1]，也支持命名脚注[^note]。
 - 未定义的脚注引用（如 `[^missing]`）保持原文显示；
 - 缩进四个空格的续行与多段落都会纳入脚注内容。
 
-## Emoji 简码
+## Emoji 简码 <label>3.1.0+</label>
 
 内置 GitHub 风格 Emoji 简码，无需额外配置即可使用 `:smile:`、`:tada:`、`:rocket:`、`:white_check_mark:`、`:heart:` 等简码：
 

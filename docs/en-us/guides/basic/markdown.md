@@ -254,7 +254,7 @@ Collapsed details by default.
 - Titles can be written as `[Custom title]` or directly after the type; omit the title for the default style;
 - For nested containers, use a longer colon fence for the outer container (for example `::::` outside and `:::` inside).
 
-## GitHub Alerts
+## GitHub Alerts <label>3.1.0+</label>
 
 GitHub-style alerts are supported by placing a `[!TYPE]` marker in a blockquote. The supported types are `NOTE`, `TIP`, `IMPORTANT`, `WARNING`, and `CAUTION`. Content supports standard Markdown, including multiple paragraphs, lists, and code blocks.
 
@@ -276,7 +276,7 @@ Rendered:
 
 The types map to the built-in `alert` component: `NOTE` → `info`, `TIP` → `success`, `IMPORTANT` → `primary`, `WARNING` → `warning`, and `CAUTION` → `danger`. Their default titles are `Note`, `Tip`, `Important`, `Warning`, and `Caution`.
 
-## Footnotes
+## Footnotes <label>3.1.0+</label>
 
 Reference a footnote with `[^id]` in prose and define it with `[^id]: Footnote content`. Footnotes are numbered by first reference and rendered with a footnotes section and back links at the end of the page:
 
@@ -300,7 +300,7 @@ Docgeni supports footnotes[^1] and named footnotes[^note].
 - Undefined footnote references (such as `[^missing]`) stay as written;
 - Continuation lines indented by four spaces and multiple paragraphs are included in the footnote content.
 
-## Emoji shortcodes
+## Emoji shortcodes <label>3.1.0+</label>
 
 GitHub-style emoji shortcodes work out of the box. Use `:smile:`, `:tada:`, `:rocket:`, `:white_check_mark:`, `:heart:`, and other shortcodes without extra configuration:
 
