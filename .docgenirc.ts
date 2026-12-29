@@ -94,6 +94,12 @@ export default {
         groupBy: 'tag',
         toc: false,
     },
+    htmlPages: [
+        {
+            file: './docs/docgeni-3.1.html',
+            path: 'docgeni-3.1',
+        },
+    ],
     locales: [
         {
             key: 'zh-cn',

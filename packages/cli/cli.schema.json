@@ -224,6 +224,24 @@
       "type": "string",
       "description": "Angular demo site name in angular.json"
     },
+    "htmlPages": {
+      "type": "array",
+      "description": "Standalone HTML pages published with the generated site",
+      "items": {
+        "type": "object",
+        "required": ["file"],
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Source HTML file path relative to the repository root"
+          },
+          "path": {
+            "type": "string",
+            "description": "Route path of the page. Defaults to the source file name without its extension"
+          }
+        }
+      }
+    },
     "build": {
       "type": "object",
       "description": "Build options of the generated site",

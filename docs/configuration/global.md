@@ -204,6 +204,28 @@ Markdown 文档所在目录。Docgeni 会扫描其中的文件夹与 Markdown �
 
 站点构建产物输出目录。若已配置 `siteProjectName`，则以自定义站点的输出目录为准，此项不生效。
 
+## htmlPages <label>3.1.0+</label>
+
+- 类型：`Array<{ file: string; path?: string }>`
+- 默认：`[]`
+
+随站点一起发布的独立 HTML 页面。页面按原内容输出，不包含站点的头部和侧边栏。
+
+`file` 是相对仓库根目录的 HTML 文件路径。`path` 是访问该页面的路由，未填写时使用去掉扩展名的文件名。页面输出为构建产物中的 `<path>/index.html`，通过 `/<path>/` 访问。
+
+```js
+module.exports = {
+    htmlPages: [
+        {
+            file: './docs/docgeni-3.1.html',
+            path: 'docgeni-3.1'
+        }
+    ]
+};
+```
+
+此项只对 Docgeni 自动生成的站点生效。修改 HTML 文件后，需要重新执行 `docgeni serve` 或 `docgeni build`。
+
 ## build <label>3.1.0+</label>
 
 - 类型：`DocgeniBuildConfig`

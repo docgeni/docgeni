@@ -2,6 +2,7 @@ import { existsSync } from 'fs';
 import { createRequire } from 'module';
 import * as systemPath from 'path';
 import { toolkit } from '@docgeni/toolkit';
+import { normalizeRoutePath } from '../builders/links/link-utils';
 import { BUILTIN_ALLOWED_COMMONJS_DEPENDENCIES } from '../constants';
 import { ALLOWED_STYLE_LANGUAGES, NormalizedDocgeniBuildConfig, normalizeBuildConfig } from '../defaults';
 import { DocgeniContext } from '../docgeni.interface';
@@ -10,6 +11,7 @@ import { DocgeniStyleLanguage } from '../interfaces';
 
 const SUPPORTED_STYLE_EXT_PATTERN = /\.(?:css|scss|sass|less)$/i;
 const GENERATED_SITE_ASSETS_DIR = '.docgeni-assets';
+const GENERATED_HTML_PAGES_DIR = '.docgeni-html-pages';
 
 export interface GeneratedSiteAsset {
     glob: string;
@@ -35,7 +37,7 @@ export async function resolveGeneratedSiteBuildOptions(docgeni: DocgeniContext, 
         );
     }
     return {
-        assets: await resolveAssets(docgeni, siteRoot, build),
+        assets: [...(await resolveAssets(docgeni, siteRoot, build)), ...(await resolveHtmlPages(docgeni, siteRoot))],
         styles: await resolveStyles(docgeni, siteRoot, build),
         styleIncludePaths: await resolveStyleIncludePaths(docgeni, siteRoot, build),
         inlineStyleLanguage: build.inlineStyleLanguage,
@@ -78,6 +80,47 @@ async function resolveAssets(
         assets.push(resolved);
     }
     return assets;
+}
+
+async function resolveHtmlPages(docgeni: DocgeniContext, siteRoot: string): Promise<GeneratedSiteAsset[]> {
+    const htmlPages = docgeni.config.htmlPages;
+    if (htmlPages !== undefined && !Array.isArray(htmlPages)) {
+        throw new ValidationError('htmlPages must be an array');
+    }
+
+    const outputRoot = toolkit.path.resolve(siteRoot, GENERATED_HTML_PAGES_DIR);
+    if (await docgeni.host.exists(outputRoot)) {
+        const staleFiles = await docgeni.host.getFiles(outputRoot, { recursively: true, dot: true });
+        await Promise.all(staleFiles.map((file) => docgeni.host.delete(toolkit.path.resolve(outputRoot, file))));
+    }
+    if (!htmlPages?.length) {
+        return [];
+    }
+
+    for (const [index, page] of htmlPages.entries()) {
+        if (typeof page?.file !== 'string' || !page.file.trim()) {
+            throw new ValidationError(`htmlPages[${index}].file is required`);
+        }
+        const sourcePath = docgeni.paths.getAbsPath(page.file.trim());
+        if (!(await docgeni.host.exists(sourcePath)) || !(await docgeni.host.isFile(sourcePath))) {
+            throw new ValidationError(`htmlPages[${index}].file(${page.file}) does not exist`);
+        }
+
+        const defaultPath = systemPath.posix.parse(toolkit.path.normalize(sourcePath)).name;
+        const routePath = normalizeRoutePath(page.path === undefined ? defaultPath : String(page.path).trim());
+        if (!routePath) {
+            throw new ValidationError(`htmlPages[${index}].path must be a non-empty route`);
+        }
+        await docgeni.host.copy(sourcePath, toolkit.path.resolve(outputRoot, `${routePath}/index.html`));
+    }
+
+    return [
+        {
+            glob: '**/*',
+            input: GENERATED_HTML_PAGES_DIR,
+            output: '/',
+        },
+    ];
 }
 
 async function resolveStyles(docgeni: DocgeniContext, siteRoot: string, build: NormalizedDocgeniBuildConfig): Promise<string[]> {
