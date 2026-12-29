@@ -45,6 +45,7 @@ export default {
             actions: true,
         },
         toc: 'content',
+        tocLevels: [1, 4],
         footer: 'Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode',
         search: {
             disable: false,
@@ -94,6 +95,25 @@ export default {
 - `false` / `hidden`：不显示目录
 
 顶层 `toc` 仍然可用。同时配置时以 `themeConfig.toc` 为准。
+
+### themeConfig.tocLevels <label>3.1.0+</label>
+
+- 类型：`[number, number]`
+- 默认：`[1, 4]`
+
+控制文档目录（TOC）收录的标题层级范围，格式为 `[最小层级, 最大层级]`，层级范围为 1–6，且最小层级不能大于最大层级。页面 Front Matter 中的 `tocLevels` 可以覆盖此配置。
+
+```ts
+export default {
+    themeConfig: {
+        tocLevels: [2, 4], // 只显示 h2、h3、h4
+    },
+};
+```
+
+Markdown 中一级至六级标题都会生成锚点 ID；默认目录只展示一级至四级标题，配置 `tocLevels: [1, 6]` 后五级、六级标题也会出现在目录中。
+
+顶层 `tocLevels` 仍然可用。同时配置时以 `themeConfig.tocLevels` 为准。
 
 ### themeConfig.footer <label>1.1.0+</label>
 
@@ -297,6 +317,26 @@ Sass / Less 额外查找路径，按仓库根目录填写。Docgeni 写入站点
 - 默认：`initial` 为 warning `5mb`、error `10mb`；`anyComponentStyle` 为 warning `6kb`、error `10kb`
 
 生成站点生产构建的体积预算。只需填写要覆盖的字段。
+
+## markdown <label>3.1.0+</label>
+
+- 类型：`DocgeniMarkdownOptions`
+- 默认：`{ image: { lazyLoading: true } }`
+
+Markdown 渲染选项：
+
+- `markdown.config`：接收已初始化的 `Marked` 实例，用于注册自定义扩展或第三方插件，详见 [Markdown 语法](/guides/basic/markdown#markdown-自定义扩展)
+- `markdown.image.lazyLoading`：是否为正文中的图片添加原生 `loading="lazy"` 懒加载属性，默认 `true`。对 Markdown 图片语法与正文内嵌的 `<img>` 标签均生效；设为 `false` 可关闭，或在单张图片上显式写 `loading="eager"` 跳过懒加载
+
+```ts
+export default {
+    markdown: {
+        image: {
+            lazyLoading: true,
+        },
+    },
+};
+```
 
 ## renderMode <label>3.0.0+</label>
 

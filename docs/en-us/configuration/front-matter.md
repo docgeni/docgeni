@@ -73,6 +73,20 @@ Controls how the table of contents (TOC) is displayed. This overrides [themeConf
 - `menu`: shown in the left menu
 - `hidden` / `false`: TOC is hidden
 
+## tocLevels <label>3.1.0+</label>
+
+- Type: `[number, number]`
+- Default: inherits `themeConfig.tocLevels` (`[1, 4]`)
+
+Heading level range included in the table of contents (TOC) for this page. Overrides [themeConfig.tocLevels](/en-us/configuration/global#themeconfigtoclevels).
+
+```yaml
+---
+title: Getting Started
+tocLevels: [2, 3]
+---
+```
+
 ## label <label>1.1.0+</label>
 
 - Type: `string`

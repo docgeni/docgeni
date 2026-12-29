@@ -45,6 +45,7 @@ export default {
             actions: true,
         },
         toc: 'content',
+        tocLevels: [1, 4],
         footer: 'Open-source MIT Licensed | Copyright © 2020-present Powered by PingCode',
         search: {
             disable: false,
@@ -94,6 +95,25 @@ Controls how the table of contents (TOC) is displayed. Page front matter `toc` c
 - `false` / `hidden`: TOC is hidden
 
 The top-level `toc` option is still accepted. When both are set, `themeConfig.toc` wins.
+
+### themeConfig.tocLevels <label>3.1.0+</label>
+
+- Type: `[number, number]`
+- Default: `[1, 4]`
+
+Controls the heading level range included in the table of contents (TOC) as `[minLevel, maxLevel]`. Levels are 1–6 and `minLevel` must not exceed `maxLevel`. Page front matter `tocLevels` can override it.
+
+```ts
+export default {
+    themeConfig: {
+        tocLevels: [2, 4], // include h2, h3 and h4 only
+    },
+};
+```
+
+Markdown headings from level 1 to 6 all receive anchor IDs. By default the TOC shows levels 1–4; set `tocLevels: [1, 6]` to include level 5 and 6 headings as well.
+
+The top-level `tocLevels` option is still accepted. When both are set, `themeConfig.tocLevels` wins.
 
 ### themeConfig.footer <label>1.1.0+</label>
 
@@ -297,6 +317,26 @@ Appends packages to the generated site's CommonJS allowlist. Docgeni merges thes
 - Default: `initial` warning `5mb` and error `10mb`; `anyComponentStyle` warning `6kb` and error `10kb`
 
 Production bundle budgets of the generated site. Set only the fields you want to override.
+
+## markdown <label>3.1.0+</label>
+
+- Type: `DocgeniMarkdownOptions`
+- Default: `{ image: { lazyLoading: true } }`
+
+Markdown rendering options:
+
+- `markdown.config`: receives the initialized `Marked` instance to register custom extensions or third-party plugins. See [Markdown Syntax](/en-us/guides/basic/markdown#custom-markdown-extensions)
+- `markdown.image.lazyLoading`: whether to add native `loading="lazy"` to body images, default `true`. Applies to both Markdown image syntax and raw `<img>` tags in document content; set it to `false` to disable, or set `loading="eager"` on an individual image to opt out
+
+```ts
+export default {
+    markdown: {
+        image: {
+            lazyLoading: true,
+        },
+    },
+};
+```
 
 ## renderMode <label>3.0.0+</label>
 

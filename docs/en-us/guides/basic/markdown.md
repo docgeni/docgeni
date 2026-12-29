@@ -18,7 +18,9 @@ Use `#` for heading levels 1–6:
 ###### Heading 6
 ```
 
-Headings level 1–4 get automatic anchor IDs and appear in the on-page table of contents. IDs are derived from the heading text (lowercased; spaces and punctuation become `-`). Clicking a heading jumps to that anchor on the current page.
+Headings level 1–6 all get automatic anchor IDs. IDs are derived from the heading text (lowercased; spaces and punctuation become `-`), non-Latin text is preserved, HTML tags are ignored, and duplicate headings receive `-1`, `-2` suffixes. Clicking a heading jumps to that anchor on the current page.
+
+By default the on-page table of contents shows headings level 1–4. Configure [themeConfig.tocLevels](/en-us/configuration/global#themeconfigtoclevels) or page front matter [`tocLevels`](/en-us/configuration/front-matter#toclevels) to change the included range, for example `tocLevels: [2, 4]` shows levels 2–4 only, and `[1, 6]` includes level 5 and 6 headings.
 
 ## Links
 
@@ -47,6 +49,18 @@ Links starting with `http://` or `https://` open in a new tab (`target="_blank"`
 [Docgeni on GitHub](https://github.com/docgeni/docgeni)
 ```
 
+## Images
+
+Both Markdown image syntax and raw `<img>` tags in the body automatically receive native `loading="lazy"` when rendered, so the browser defers images outside the viewport:
+
+```markdown
+![Docgeni Logo](assets/images/logo.png)
+
+<img src="assets/images/logo.png" alt="Docgeni Logo" />
+```
+
+To turn off site-wide lazy loading, set [markdown.image.lazyLoading](/en-us/configuration/global#markdown) to `false`. Set `loading="eager"` on an individual image to opt out. Place image assets under `publicDir/assets` or publish them via `build.assets`.
+
 ## Front Matter
 
 YAML Front Matter at the top of each file configures page metadata. Separate it from the body with `---`:
@@ -63,7 +77,7 @@ toc: content
 Body content starts here…
 ```
 
-Common fields include `title`, `path`, `order`, `hidden`, and `toc`. See [Front Matter](/en-us/configuration/front-matter) for the full reference.
+Common fields include `title`, `path`, `order`, `hidden`, `toc`, and `tocLevels`. See [Front Matter](/en-us/configuration/front-matter) for the full reference.
 
 Docgeni reads Front Matter at build time for navigation, menus, routes, and titles. Only the body is passed to the Markdown renderer.
 

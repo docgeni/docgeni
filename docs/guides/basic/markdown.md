@@ -18,7 +18,9 @@ Docgeni 使用 [Marked](https://marked.js.org/) 解析 Markdown，默认开启 G
 ###### 六级标题
 ```
 
-一级至四级标题会自动生成稳定的锚点 ID，并在页面右侧目录中展示，便于页内跳转。锚点 ID 由标题纯文本转换而来：英文转为小写，空格与标点替换为 `-`，中文等非拉丁文字保留原样且不做百分号编码；标题中的 HTML 标签不会进入锚点 ID；重复标题会依次追加 `-1`、`-2` 等后缀。点击标题会跳转到当前页面的对应锚点。
+一级至六级标题都会自动生成稳定的锚点 ID，便于页内跳转。锚点 ID 由标题纯文本转换而来：英文转为小写，空格与标点替换为 `-`，中文等非拉丁文字保留原样且不做百分号编码；标题中的 HTML 标签不会进入锚点 ID；重复标题会依次追加 `-1`、`-2` 等后缀。点击标题会跳转到当前页面的对应锚点。
+
+页面目录（TOC）默认展示一级至四级标题，可通过 [themeConfig.tocLevels](/configuration/global#themeconfigtoclevels) 或页面 [Front Matter 的 tocLevels](/configuration/front-matter#toclevels) 配置收录的标题层级范围，例如 `tocLevels: [2, 4]` 只显示二至四级标题，`[1, 6]` 可包含五级、六级标题。
 
 需要在目录或分享链接中使用固定锚点时，可以在标题末尾添加 `{#自定义锚点}`，它会覆盖自动生成的 ID，并且不会显示在标题内容和目录中：
 
@@ -55,6 +57,18 @@ Docgeni 使用 [Marked](https://marked.js.org/) 解析 Markdown，默认开启 G
 [Docgeni GitHub](https://github.com/docgeni/docgeni)
 ```
 
+## 图片
+
+Markdown 图片语法和正文中的 `<img>` 标签都会在渲染时自动添加原生 `loading="lazy"` 属性，由浏览器延后加载视口外的图片：
+
+```markdown
+![Docgeni Logo](assets/images/logo.png)
+
+<img src="assets/images/logo.png" alt="Docgeni Logo" />
+```
+
+如需关闭站点级懒加载，可配置 [markdown.image.lazyLoading](/configuration/global#markdown) 为 `false`；单张图片可显式写 `loading="eager"` 跳过懒加载。图片资源放在 `publicDir/assets` 下，或通过 `build.assets` 发布。
+
 ## Front Matter
 
 每个 Markdown 文件顶部可使用 YAML Front Matter 配置页面元数据，与正文之间用 `---` 分隔：
@@ -71,7 +85,7 @@ toc: content
 正文从这里开始……
 ```
 
-常用字段包括 `title`、`path`、`order`、`hidden`、`toc` 等。完整说明见 [Front Matter 配置](/configuration/front-matter)。
+常用字段包括 `title`、`path`、`order`、`hidden`、`toc`、`tocLevels` 等。完整说明见 [Front Matter 配置](/configuration/front-matter)。
 
 Docgeni 在构建时会解析 Front Matter，用于生成导航、菜单、路由与页面标题；正文部分才参与 Markdown 渲染。
 
