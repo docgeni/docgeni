@@ -3,6 +3,8 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.1.0-next.4](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.4) (2026-12-29)
+
 # [3.1.0-next.3](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.3) (2026-12-28)
 
 
