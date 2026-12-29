@@ -1,7 +1,8 @@
-import { toolkit } from '@docgeni/toolkit';
+import { fs as docgeniFs, toolkit } from '@docgeni/toolkit';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { Subject } from 'rxjs';
 import { Docgeni } from '../docgeni';
 import { ValidationError } from '../errors';
 import { DocgeniConfig } from '../interfaces';
@@ -155,7 +156,7 @@ describe('#rewrites', () => {
         spyOn(docgeni.logger, 'error');
         const exit = spyOn(process, 'exit').and.stub();
         await docgeni.run();
-        expect(exit).toHaveBeenCalled();
+        expect(exit).toHaveBeenCalledWith(1);
         expect(docgeni.logger.error).toHaveBeenCalledWith(jasmine.stringMatching(/route "guide\/old" not found/));
     });
 
@@ -175,9 +176,11 @@ describe('#rewrites', () => {
         write('guide/a.md', '# A');
         write('guide/b.md', '# B');
         write('other/c.md', '# C');
-        spyOn(process, 'exit').and.throwError('exit');
+        const exit = spyOn(process, 'exit').and.stub();
 
         const cases: [Record<string, string>, RegExp][] = [
+            [{ '../invalid.md': 'x' }, /is invalid/],
+            [{ 'guide/a.md': 'x', 'guide/b.md': 'x' }, /both target the route/],
             [{ 'missing.md': 'x' }, /does not match any Markdown file/],
             [{ 'guide/a.md': 'guide/b' }, /conflicts with an existing route/],
             [{ 'guide/a.md': 'other' }, /conflicts with the navigation group/],
@@ -185,7 +188,9 @@ describe('#rewrites', () => {
         const error = spyOn(toolkit.print, 'error');
         for (const [rewrites, message] of cases) {
             error.calls.reset();
-            await expectAsync(create(rewrites).run()).toBeRejected();
+            exit.calls.reset();
+            await create(rewrites).run();
+            expect(exit).toHaveBeenCalledWith(1);
             expect(error).toHaveBeenCalledWith(jasmine.stringMatching(message));
         }
     });
@@ -201,5 +206,35 @@ describe('#rewrites', () => {
         await docgeni.compile({ docs: docgeni.docsBuilder.getDocs(), changes: [] });
         expect(docPaths()).toEqual(['start/new']);
         expect(readOutput('docs/guide/old.html')).toContain('Updated');
+    });
+
+    it('should report a deleted rewrite source during watch mode and recover when it returns', async () => {
+        write('guide/old.md', '# Old');
+        write('guide/page.md', '# Page');
+        const docgeni = create({ 'guide/old.md': 'start/new' }, {}, true);
+        const events = new Subject<docgeniFs.HostWatchEvent[]>();
+        spyOn(docgeni.host, 'watchAggregated').and.returnValue(events);
+        await docgeni.run();
+
+        const absPath = toolkit.path.normalize(path.join(cwd, 'docs/guide/old.md'));
+        const compile = spyOn(docgeni, 'compile').and.callThrough();
+        const change = async (type: docgeniFs.HostWatchEventType) => {
+            events.next([{ type, path: absPath, time: new Date() }]);
+            await compile.calls.mostRecent().returnValue;
+        };
+        const error = spyOn(docgeni.logger, 'error');
+
+        fs.rmSync(path.join(cwd, 'docs/guide/old.md'));
+        await expectAsync(change(docgeniFs.HostWatchEventType.Deleted)).toBeResolved();
+        expect(error).toHaveBeenCalledWith(
+            jasmine.objectContaining({ name: 'ValidationError', message: jasmine.stringMatching(/guide\/old\.md.*does not match/) }),
+        );
+
+        error.calls.reset();
+        write('guide/old.md', '# Back');
+        await change(docgeniFs.HostWatchEventType.Created);
+        expect(error).not.toHaveBeenCalled();
+        expect(docPaths()).toContain('start/new');
+        expect(readOutput('docs/guide/old.html')).toContain('Back');
     });
 });

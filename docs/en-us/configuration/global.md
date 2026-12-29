@@ -487,7 +487,7 @@ export default {
 - **Precedence over Front Matter `path`**: when a file has a `rewrites` entry, `rewrites` wins and replaces the Front Matter `path` of that file.
 - When a directory entry file such as `guide/index.md` is rewritten, the directory's nav item also points to the new route. Other pages in that directory keep their original routes.
 - Navigation, relative links, dead link checks, the search index, the sitemap, canonical URLs, and previous/next links all use the rewritten route. The original route is no longer valid, and absolute links to it are reported as dead links.
-- The page stays in its original navigation group. `rewrites` are reapplied during watch-mode incremental compilation.
+- The page stays in its original navigation group. `rewrites` are reapplied during watch-mode incremental compilation. If a source file referenced by `rewrites` is deleted while watching, incremental compilation reports a validation error and keeps the previous pages while the watcher stays alive; restoring the file recompiles automatically.
 - Invalid paths, missing source files, duplicate targets, and targets that conflict with an existing page or navigation group fail build validation.
 
 ## lib

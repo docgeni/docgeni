@@ -4,8 +4,8 @@ import * as os from 'os';
 import * as path from 'path';
 import yargs from 'yargs/yargs';
 import { AddressInfo } from 'net';
-import { previewCommand, resolvePreviewOptions } from './preview';
-import { PreviewServer, startPreviewServer } from './preview-server';
+import { previewCommand, readBuiltBaseHref, resolvePreviewOptions } from './preview';
+import { PreviewServer, resolvePreviewOutputDir, startPreviewServer } from './preview-server';
 import { buildCommand } from './build';
 import { serveCommand } from './serve';
 
@@ -130,6 +130,34 @@ describe('#cli preview', () => {
         expect((await request(server, '/docs/guide')).body).toBe('<html>guide</html>');
         expect((await request(server, '/docs/main.js')).body).toBe('console.log(1);');
         expect((await request(server, '/guide')).status).toBe(404);
+    });
+
+    for (const entry of ['index.csr.html', 'index.html']) {
+        it(`should serve the SSR browser output with ${entry}`, async () => {
+            fs.rmSync(outputDir, { recursive: true, force: true });
+            const shell = '<html><base href="/docs/">shell</html>';
+            write(`browser/${entry}`, shell);
+            write('browser/main.js', 'console.log(2);');
+            write('browser/assets/logo.svg', '<svg></svg>');
+            write('server/server.mjs', 'export {};');
+
+            const baseHref = readBuiltBaseHref(resolvePreviewOutputDir(outputDir));
+            expect(baseHref).toBe('/docs/');
+            const server = await start(baseHref);
+            expect((await request(server, '/')).headers.location).toBe('/docs/');
+            expect((await request(server, '/docs/')).body).toBe(shell);
+            expect((await request(server, '/docs/guide/intro')).body).toBe(shell);
+            const script = await request(server, '/docs/main.js');
+            expect(script.body).toBe('console.log(2);');
+            expect(script.headers['content-type']).toBe('text/javascript; charset=utf-8');
+            expect((await request(server, '/docs/assets/logo.svg')).body).toBe('<svg></svg>');
+            expect((await request(server, '/docs/server/server.mjs')).body).toBe(shell);
+        });
+    }
+
+    it('should prefer output in the root directory over a browser subdirectory', () => {
+        write('browser/index.html', '<html>nested</html>');
+        expect(resolvePreviewOutputDir(outputDir)).toBe(outputDir);
     });
 
     it('should fail when the build output is missing', async () => {

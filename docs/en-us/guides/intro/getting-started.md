@@ -156,6 +156,8 @@ npx docgeni preview --port 8080 --host 0.0.0.0
 
 `docgeni preview` serves the already built static files and does not rebuild. It reads `outputDir` (default `dist/docgeni-site`) and `baseHref` from the configuration and listens on `127.0.0.1:4173`. If no build output exists, the command exits with an error; run `docgeni build` first.
 
+When `renderMode` is `ssr`, `docgeni preview` uses `outputDir/browser` as the site root and serves `index.csr.html` as a static preview without server-side rendering. To check server-side rendering, run `outputDir/server/server.mjs`.
+
 ### Ignore generated output
 
 Add to `.gitignore`:

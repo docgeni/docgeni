@@ -134,7 +134,7 @@ export class Docgeni implements DocgeniContext {
             } else {
                 throw error;
             }
-            process.exit(0);
+            process.exit(1);
         }
     }
 

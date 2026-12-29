@@ -104,7 +104,7 @@ describe('#build-hooks', () => {
         spyOn(docgeni.logger, 'error');
         const exit = spyOn(process, 'exit').and.stub();
         await docgeni.run();
-        expect(exit).toHaveBeenCalled();
+        expect(exit).toHaveBeenCalledWith(1);
         expect(beforeBuild).not.toHaveBeenCalled();
     });
 

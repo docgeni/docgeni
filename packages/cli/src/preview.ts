@@ -6,6 +6,7 @@ import { getConfiguration } from './configuration';
 import {
     DEFAULT_PREVIEW_HOST,
     DEFAULT_PREVIEW_PORT,
+    findPreviewEntry,
     PreviewServerOptions,
     resolvePreviewOutputDir,
     startPreviewServer,
@@ -16,8 +17,8 @@ export interface PreviewArgv {
     host?: string;
 }
 
-function readBuiltBaseHref(outputDir: string): string | undefined {
-    const html = fs.readFileSync(path.join(outputDir, 'index.html'), 'utf8');
+export function readBuiltBaseHref(outputDir: string): string | undefined {
+    const html = fs.readFileSync(path.join(outputDir, findPreviewEntry(outputDir)), 'utf8');
     const match = /<base\s[^>]*href\s*=\s*["']([^"']*)["']/i.exec(html);
     return match?.[1] || undefined;
 }

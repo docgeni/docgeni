@@ -73,6 +73,13 @@ function isFile(filePath: string): boolean {
     }
 }
 
+// `index.csr.html` is the only HTML entry of an SSR browser build.
+const ENTRY_FILES = ['index.html', 'index.csr.html'];
+
+export function findPreviewEntry(root: string): string | undefined {
+    return ENTRY_FILES.find((file) => isFile(path.join(root, file)));
+}
+
 export function resolvePreviewOutputDir(outputDir: string): string {
     const root = path.resolve(outputDir);
     let isDirectory = false;
@@ -84,10 +91,15 @@ export function resolvePreviewOutputDir(outputDir: string): string {
     if (!isDirectory) {
         throw new Error(`[docgeni] Output directory "${root}" does not exist. Run "docgeni build" first.`);
     }
-    if (!isFile(path.join(root, 'index.html'))) {
-        throw new Error(`[docgeni] "index.html" was not found in "${root}". Run "docgeni build" first.`);
+    if (findPreviewEntry(root)) {
+        return root;
     }
-    return root;
+    // SSR builds put the browser output in `<outputDir>/browser`.
+    const browserRoot = path.join(root, 'browser');
+    if (findPreviewEntry(browserRoot)) {
+        return browserRoot;
+    }
+    throw new Error(`[docgeni] "index.html" was not found in "${root}". Run "docgeni build" first.`);
 }
 
 function isInside(root: string, target: string) {
@@ -96,6 +108,7 @@ function isInside(root: string, target: string) {
 
 export function createPreviewServer(options: PreviewServerOptions): http.Server {
     const root = fs.realpathSync(resolvePreviewOutputDir(options.outputDir));
+    const entry = findPreviewEntry(root);
     const base = normalizePreviewBaseHref(options.baseHref);
 
     const findFile = (relativePath: string): string | undefined => {
@@ -172,7 +185,7 @@ export function createPreviewServer(options: PreviewServerOptions): http.Server 
         if (pathname.startsWith(base)) {
             const relativePath = pathname.slice(base.length).replace(/\/+$/, '');
             if (!relativePath) {
-                filePath = findFile('index.html');
+                filePath = findFile(entry);
             } else {
                 filePath = findFile(relativePath) || findFile(`${relativePath}/index.html`) || findFile(`${relativePath}.html`);
             }
@@ -191,7 +204,7 @@ export function createPreviewServer(options: PreviewServerOptions): http.Server 
             sendText(res, 404, 'Not Found');
             return;
         }
-        const fallback = findFile('index.html');
+        const fallback = findFile(entry);
         if (!fallback) {
             sendText(res, 404, 'Not Found');
             return;
