@@ -1,0 +1,275 @@
+@use 'mixins/breakpoints';
+@use 'variables';
+
+// Code block line highlighting, line numbers, diff, focus and warning/error markers.
+// Loaded after the built-in themes so the shared layout applies to every theme.
+
+body {
+    --dg-code-line-padding-x: 1em;
+    --dg-code-line-padding-end: 4.5em;
+    --dg-code-line-gutter-gap: 0.9em;
+    --dg-code-line-number-color: #767676;
+    --dg-code-line-divider: rgba(0, 0, 0, 0.1);
+    --dg-code-line-highlight: #{variables.$dg-primary};
+    --dg-code-line-add: #1a7f37;
+    --dg-code-line-remove: #cf222e;
+    --dg-code-line-warning: #b26a00;
+    --dg-code-line-error: #cf222e;
+    --dg-code-line-header: #57606a;
+    --dg-code-line-bg-mix: 14%;
+    --dg-code-line-dim-opacity: 0.45;
+}
+
+:root[theme='dark'] body {
+    --dg-code-line-number-color: #a0a8b8;
+    --dg-code-line-divider: rgba(255, 255, 255, 0.12);
+    --dg-code-line-add: #7ee787;
+    --dg-code-line-remove: #ff8a84;
+    --dg-code-line-warning: #ffcd5d;
+    --dg-code-line-error: #ff8a84;
+    --dg-code-line-header: #b4bccb;
+    --dg-code-line-bg-mix: 16%;
+}
+
+body.dg-theme-angular {
+    --dg-code-line-padding-x: 1rem;
+    --dg-code-line-number-color: var(--quaternary-contrast);
+    --dg-code-line-divider: var(--senary-contrast);
+    --dg-code-line-highlight: var(--electric-violet);
+    --dg-code-line-add: #1a7f37;
+    --dg-code-line-remove: #cf222e;
+    --dg-code-line-warning: var(--amber-warning);
+    --dg-code-line-error: #d1242f;
+    --dg-code-line-header: var(--quaternary-contrast);
+    --dg-code-line-bg-mix: 12%;
+}
+
+:root[theme='dark'] body.dg-theme-angular {
+    --dg-code-line-number-color: var(--quaternary-contrast);
+    --dg-code-line-divider: var(--senary-contrast);
+    --dg-code-line-add: #85e89d;
+    --dg-code-line-remove: #f97583;
+    --dg-code-line-warning: var(--amber-warning-light);
+    --dg-code-line-error: #f97583;
+    --dg-code-line-header: var(--quaternary-contrast);
+    --dg-code-line-bg-mix: 16%;
+}
+
+body.dg-theme-vue {
+    --dg-code-line-padding-x: 24px;
+    --dg-code-line-padding-end: 24px;
+    --dg-code-line-number-color: var(--vp-c-text-3);
+    --dg-code-line-divider: var(--vp-c-divider);
+    --dg-code-line-highlight: var(--vp-c-info-icon);
+    --dg-code-line-add: var(--vp-c-tip-icon);
+    --dg-code-line-remove: var(--vp-c-danger-icon);
+    --dg-code-line-warning: var(--vp-c-warning-icon);
+    --dg-code-line-error: var(--vp-c-danger-icon);
+    --dg-code-line-header: var(--vp-code-token-comment);
+    --dg-code-line-bg-mix: 14%;
+}
+
+:root[theme='dark'] body.dg-theme-vue {
+    --dg-code-line-number-color: var(--vp-c-text-2);
+    --dg-code-line-divider: var(--vp-c-divider);
+    --dg-code-line-highlight: var(--vp-c-info-icon);
+    --dg-code-line-add: var(--vp-c-tip-icon);
+    --dg-code-line-remove: var(--vp-c-danger-icon);
+    --dg-code-line-warning: var(--vp-c-warning-icon);
+    --dg-code-line-error: var(--vp-c-danger-icon);
+    --dg-code-line-header: var(--vp-code-token-comment);
+    --dg-code-line-bg-mix: 16%;
+}
+
+body.dg-theme-react,
+:root[theme='dark'] body.dg-theme-react {
+    --dg-code-line-padding-x: 24px;
+    --dg-code-line-padding-end: 24px;
+    --dg-code-line-number-color: var(--react-text-tertiary);
+    --dg-code-line-divider: var(--react-border-strong);
+    --dg-code-line-highlight: var(--react-brand-bright);
+    --dg-code-line-add: var(--react-note-accent);
+    --dg-code-line-remove: var(--react-danger-accent);
+    --dg-code-line-warning: var(--react-pitfall-accent);
+    --dg-code-line-error: var(--react-danger-accent);
+    --dg-code-line-header: var(--react-text-tertiary);
+    --dg-code-line-bg-mix: 14%;
+}
+
+body.dg-theme-ai,
+:root[theme='dark'] body.dg-theme-ai {
+    --dg-code-line-padding-x: 24px;
+    --dg-code-line-padding-end: 24px;
+    --dg-code-line-number-color: var(--ai-text-dim);
+    --dg-code-line-divider: var(--ai-border);
+    --dg-code-line-highlight: var(--ai-purple);
+    --dg-code-line-add: var(--ai-green);
+    --dg-code-line-remove: var(--ai-red);
+    --dg-code-line-warning: var(--ai-amber);
+    --dg-code-line-error: var(--ai-red);
+    --dg-code-line-header: var(--ai-text-muted);
+    --dg-code-line-bg-mix: 16%;
+}
+
+@mixin dg-code-line-mark($color) {
+    background-color: color-mix(in srgb, var($color) var(--dg-code-line-bg-mix), transparent);
+    box-shadow: inset 3px 0 0 var($color);
+}
+
+// Higher specificity than the built-in theme selectors for `pre` and `pre > code`.
+html body .dg-doc-content pre:is(.dg-code-has-line-marks, .dg-code-line-numbers)[class]:not(.dg-example-viewer pre) {
+    --dg-code-line-gutter: var(--dg-code-line-padding-x);
+    padding-inline: 0;
+    overflow: hidden;
+
+    > code {
+        margin: 0;
+        padding-inline: 0;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-radius: 0;
+
+        > div {
+            display: grid;
+            grid-template-columns: minmax(max-content, 1fr);
+        }
+    }
+
+    .dg-code-line {
+        position: relative;
+        display: block;
+        box-sizing: border-box;
+        width: auto;
+        min-height: 1.5em;
+        min-height: 1lh;
+        margin: 0;
+        padding-inline: var(--dg-code-line-gutter) var(--dg-code-line-padding-end);
+        white-space: pre;
+    }
+
+    .dg-code-line-highlighted {
+        background-color: color-mix(in srgb, var(--dg-code-line-highlight) var(--dg-code-line-bg-mix), transparent);
+    }
+
+    .dg-code-line-add {
+        @include dg-code-line-mark(--dg-code-line-add);
+    }
+
+    .dg-code-line-remove {
+        @include dg-code-line-mark(--dg-code-line-remove);
+    }
+
+    .dg-code-line-warning {
+        @include dg-code-line-mark(--dg-code-line-warning);
+    }
+
+    .dg-code-line-error {
+        @include dg-code-line-mark(--dg-code-line-error);
+    }
+
+    &:not(.dg-code-diff):not(.dg-shell):has(.dg-code-line-add, .dg-code-line-remove) {
+        > code > div > .dg-code-line {
+            padding-inline-start: calc(var(--dg-code-line-gutter) + 1.2em);
+        }
+
+        .dg-code-line-add::before,
+        .dg-code-line-remove::before {
+            position: absolute;
+            inset-inline-start: var(--dg-code-line-gutter);
+            width: 0.7em;
+            font-weight: 600;
+            text-align: center;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .dg-code-line-add::before {
+            content: '+';
+            color: var(--dg-code-line-add);
+        }
+
+        .dg-code-line-remove::before {
+            content: '-';
+            color: var(--dg-code-line-remove);
+        }
+    }
+
+    &.dg-code-line-numbers {
+        > code > div {
+            --dg-code-line-number-width: calc(var(--dg-code-line-digits, 2) * 1ch);
+            --dg-code-line-gutter: calc(
+                var(--dg-code-line-padding-x) + var(--dg-code-line-number-width) + var(--dg-code-line-gutter-gap) * 2
+            );
+        }
+
+        .dg-code-line[data-dg-line]::after {
+            content: attr(data-dg-line);
+            position: absolute;
+            inset-block: 0;
+            padding-block: inherit;
+            inset-inline-start: var(--dg-code-line-padding-x);
+            box-sizing: content-box;
+            width: var(--dg-code-line-number-width);
+            padding-inline-end: var(--dg-code-line-gutter-gap);
+            border-inline-end: 1px solid var(--dg-code-line-divider);
+            color: var(--dg-code-line-number-color);
+            text-align: end;
+            text-decoration: none;
+            font-variant-numeric: tabular-nums;
+            user-select: none;
+        }
+    }
+
+    &.dg-code-diff {
+        .token.coord {
+            color: var(--dg-code-line-header);
+        }
+
+        .dg-code-line-add,
+        .dg-code-line-add .token {
+            color: var(--dg-code-line-add);
+        }
+
+        .dg-code-line-remove,
+        .dg-code-line-remove .token {
+            color: var(--dg-code-line-remove);
+        }
+    }
+
+    &.dg-code-focus {
+        .dg-code-line {
+            transition:
+                opacity 0.2s ease,
+                filter 0.2s ease;
+
+            @media (prefers-reduced-motion: reduce) {
+                transition: none;
+            }
+        }
+
+        .dg-code-line:not(.dg-code-line-focus) {
+            opacity: var(--dg-code-line-dim-opacity);
+            filter: blur(1px);
+        }
+
+        @media (hover: none) {
+            .dg-code-line:not(.dg-code-line-focus) {
+                opacity: 0.55;
+                filter: none;
+            }
+        }
+
+        &:hover .dg-code-line:not(.dg-code-line-focus),
+        &:focus-within .dg-code-line:not(.dg-code-line-focus) {
+            opacity: 1;
+            filter: none;
+        }
+    }
+
+    @include breakpoints.dg-media-breakpoint-down('md') {
+        --dg-code-line-padding-x: 0.75em;
+        --dg-code-line-padding-end: 0.75em;
+        --dg-code-line-gutter-gap: 0.6em;
+    }
+}

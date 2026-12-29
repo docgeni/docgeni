@@ -21,6 +21,24 @@ describe('#built-in-code-copy', () => {
         expect(copyText).toHaveBeenCalledWith('curl -X GET https://example.com');
     });
 
+    it('should copy marked and numbered code lines without line numbers', () => {
+        const spectator = createComponent();
+        const copyText = vi.spyOn(spectator.inject(CopierService), 'copyText').mockReturnValue(true);
+        const pre = document.createElement('pre');
+        pre.className = 'language-ts dg-code-has-line-marks dg-code-focus dg-code-line-numbers';
+        pre.innerHTML =
+            '<span class="code-block-actions"><span class="lang">ts</span></span>' +
+            '<code class="language-ts"><div class="dg-code-focus" style="--dg-code-line-digits: 2">' +
+            '<span class="dg-code-line dg-code-line-focus dg-code-line-add" data-dg-line="10"><span class="token keyword">const</span> a = 1;</span>\n' +
+            '<span class="dg-code-line" data-dg-line="11"></span>\n' +
+            '<span class="dg-code-line dg-code-line-error" data-dg-line="12">    run();</span>' +
+            '</div></code>';
+        pre.querySelector('.code-block-actions')!.appendChild(spectator.element);
+
+        spectator.click(spectator.element);
+        expect(copyText).toHaveBeenCalledWith('const a = 1;\n\n    run();');
+    });
+
     it('should fall back to the openapi code container when code-copy is outside pre', () => {
         const spectator = createComponent();
         const copyText = vi.spyOn(spectator.inject(CopierService), 'copyText').mockReturnValue(true);

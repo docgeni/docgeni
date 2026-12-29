@@ -321,16 +321,18 @@ Production bundle budgets of the generated site. Set only the fields you want to
 ## markdown <label>3.1.0+</label>
 
 - Type: `DocgeniMarkdownOptions`
-- Default: `{ image: { lazyLoading: true } }`
+- Default: `{ image: { lazyLoading: true }, lineNumbers: false }`
 
 Markdown rendering options:
 
 - `markdown.config`: receives the initialized `Marked` instance to register custom extensions or third-party plugins. See [Markdown Syntax](/en-us/guides/basic/markdown#custom-markdown-extensions)
 - `markdown.image.lazyLoading`: whether to add native `loading="lazy"` to body images, default `true`. Applies to both Markdown image syntax and raw `<img>` tags in document content; set it to `false` to disable, or set `loading="eager"` on an individual image to opt out
+- `markdown.lineNumbers`: whether to show line numbers in Markdown code blocks, default `false`. Individual blocks can override it with `:line-numbers` / `:no-line-numbers`. See [Line numbers](/en-us/guides/basic/markdown#line-numbers)
 
 ```ts
 export default {
     markdown: {
+        lineNumbers: true,
         image: {
             lazyLoading: true,
         },
