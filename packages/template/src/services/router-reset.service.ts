@@ -1,7 +1,10 @@
 import { GlobalContext } from './global-context';
 import { NavigationService } from './navigation.service';
-import { Injectable, inject } from '@angular/core';
-import { Route, Router, Routes } from '@angular/router';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { CanMatchFn, NavigationEnd, NavigationStart, RedirectCommand, Route, Router, Routes } from '@angular/router';
+import { NavbarService } from '../shared/navbar/navbar.service';
+import { SearchService } from './search.service';
 import { NavigationItem } from '../interfaces';
 import { DocViewer, DocViewerHome } from '../pages/doc-viewer/doc-viewer.component';
 import { ComponentOverview } from '../pages/component-page/overview/component-overview.component';
@@ -49,8 +52,99 @@ export class RouterResetService {
     private themeLayout = inject(THEME_LAYOUT, { optional: true });
     private themeOutlets = inject(THEME_OUTLETS, { optional: true });
 
+    private searchService = inject(SearchService);
+    private navbarService = inject(NavbarService);
+    private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+    private baseRoutes?: Routes;
+    private localeSwitchId = 0;
+    private localeByNavigation = new Map<number, string>();
+    private restoredLocale?: string;
+
+    private readonly syncLocale: CanMatchFn = async () => {
+        const navigation = this.router.currentNavigation();
+        if (!navigation) {
+            return true;
+        }
+        const urlTree = navigation.extractedUrl;
+        const firstSegment = urlTree.root.children['primary']?.segments[0]?.path;
+        const prefixLocale = (this.global.config.locales || []).find((locale) => locale.key === firstSegment)?.key;
+        const targetLocale = prefixLocale || (navigation.trigger === 'popstate' ? this.restoredLocale : undefined);
+        if (!targetLocale || targetLocale === this.global.locale) {
+            return true;
+        }
+        const url = this.router.serializeUrl(urlTree);
+        const switchId = ++this.localeSwitchId;
+        try {
+            const data = await this.global.loadLocaleNavigation(targetLocale);
+            if (switchId !== this.localeSwitchId || this.router.currentNavigation()?.id !== navigation.id) {
+                return false;
+            }
+            this.applyLocale(targetLocale, data, url);
+        } catch (error) {
+            console.error(error);
+            return false;
+        }
+        return new RedirectCommand(this.router.parseUrl(url), {
+            state: navigation.extras.state,
+            onSameUrlNavigation: 'reload',
+        });
+    };
+
+    /** Switch locales through the Angular router instead of reloading the page */
+    enableLocaleNavigation() {
+        const locales = this.global.config.locales || [];
+        if (!this.isBrowser || locales.length < 2) {
+            return;
+        }
+        this.global.localeNavigator = (locale, path) => this.navigateToLocale(locale, path);
+        this.router.events.subscribe((event) => {
+            if (event instanceof NavigationStart) {
+                const restoredId = event.restoredState?.navigationId;
+                this.restoredLocale = restoredId !== undefined ? this.localeByNavigation.get(restoredId) : undefined;
+            } else if (event instanceof NavigationEnd) {
+                this.localeByNavigation.set(event.id, this.global.locale);
+            }
+        });
+        this.resetRoutes();
+    }
+
+    async navigateToLocale(locale: string, path: string) {
+        const switchId = ++this.localeSwitchId;
+        try {
+            if (locale !== this.global.locale) {
+                const data = await this.global.loadLocaleNavigation(locale);
+                if (switchId !== this.localeSwitchId) {
+                    return false;
+                }
+                this.applyLocale(locale, data, path);
+            }
+            return await this.router.navigateByUrl(path, { onSameUrlNavigation: 'reload' });
+        } catch (error) {
+            console.error(error);
+            return false;
+        }
+    }
+
+    private applyLocale(locale: string, data: Awaited<ReturnType<GlobalContext['loadLocaleNavigation']>>, url: string) {
+        this.global.applyLocaleNavigation(locale, data);
+        this.searchService.reset();
+        this.navigationService.docItem.set(null);
+        this.navigationService.docPages.set(null);
+        this.navigationService.resetShowSidebar();
+        this.navbarService.showNav.set(false);
+        this.navigationService.syncStandalonePage(url);
+        if (this.global.channelNav) {
+            this.navigationService.selectChannelByPath(url);
+        } else {
+            this.navigationService.clearChannel();
+        }
+        this.resetRoutes();
+    }
+
     resetRoutes() {
-        const config = this.router.config;
+        this.baseRoutes = this.baseRoutes || this.router.config;
+        const config = this.baseRoutes;
+        const canMatch = this.global.localeNavigator ? [this.syncLocale] : undefined;
         const rootLayout = this.themeLayout ?? Layout;
         const homeComponent = this.themeOutlets?.home ?? Home;
         const routes: Routes = [
@@ -68,6 +162,7 @@ export class RouterResetService {
                     path: locale.key,
                     component: rootLayout,
                     children: routes,
+                    canMatch,
                 };
             }),
             {
@@ -78,6 +173,7 @@ export class RouterResetService {
                 path: '',
                 component: rootLayout,
                 children: routes,
+                canMatch,
             },
         ];
 

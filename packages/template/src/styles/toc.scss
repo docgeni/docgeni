@@ -4,12 +4,13 @@
     flex: 1;
     position: sticky;
     top: 20px;
-    margin: 20px 0 20px 20px;
+    margin-block: 20px 20px;
+    margin-inline: 20px 0;
 
     .dg-toc-container {
         font-size: 13px;
         width: 19%;
-        padding-left: 10px;
+        padding-inline-start: 10px;
         box-sizing: border-box;
         display: inline-flex;
         flex-direction: column;
@@ -37,19 +38,19 @@
             position: relative;
             padding: 0px;
             &[data-level='1'] {
-                padding-left: 12px;
+                padding-inline-start: 12px;
             }
 
             &[data-level='2'] {
-                padding-left: 24px;
+                padding-inline-start: 24px;
             }
 
             &[data-level='3'] {
-                padding-left: 36px;
+                padding-inline-start: 36px;
             }
 
             &[data-level='4'] {
-                padding-left: 48px;
+                padding-inline-start: 48px;
             }
 
             a {
@@ -70,10 +71,10 @@
         word-break: break-all;
 
         &::before {
-            border-left: 2px solid variables.$dg-gray-300;
+            border-inline-start: 2px solid variables.$dg-gray-300;
             bottom: 0;
             content: '';
-            left: 0;
+            inset-inline-start: 0;
             position: absolute;
             top: 0;
         }
@@ -102,7 +103,7 @@
         }
 
         .dg-toc-container {
-            padding-left: 20px;
+            padding-inline-start: 20px;
         }
         .dg-link {
             position: relative;
@@ -117,7 +118,7 @@
                     border-radius: 50%;
                     background: variables.$dg-primary;
                     top: 12px;
-                    left: -10px;
+                    inset-inline-start: -10px;
                 }
             }
         }

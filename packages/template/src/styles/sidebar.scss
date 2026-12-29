@@ -16,15 +16,15 @@
                 flex: 1 1 0;
                 padding: variables.$dg-sidebar-menu-item-space-y 30px;
                 color: variables.$dg-gray-600;
-                padding-right: 0;
+                padding-inline-end: 0;
             }
             .group-arrow {
-                margin-right: 30px;
+                margin-inline-end: 30px;
                 transition: all 0.5s;
             }
         }
         .group-body {
-            margin-left: variables.$dg-sidebar-item-indent;
+            margin-inline-start: variables.$dg-sidebar-item-indent;
             max-height: 0;
             opacity: 0;
             overflow: hidden;
@@ -32,7 +32,7 @@
         }
 
         .menu-item {
-            margin-left: variables.$dg-sidebar-item-indent;
+            margin-inline-start: variables.$dg-sidebar-item-indent;
         }
         &.menu-group--open {
             & > .group-body {
@@ -47,14 +47,15 @@
 
     .menu-item {
         display: block;
-        padding: 0px variables.$dg-sidebar-menu-item-space-x * 0.5 0 variables.$dg-sidebar-menu-item-space-x;
+        padding-block: 0;
+        padding-inline: variables.$dg-sidebar-menu-item-space-x variables.$dg-sidebar-menu-item-space-x * 0.5;
 
         &.active {
-            padding-right: variables.$dg-sidebar-menu-item-space-x * 0.5 - 3px;
+            padding-inline-end: variables.$dg-sidebar-menu-item-space-x * 0.5 - 3px;
         }
 
         &.active {
-            border-right: 3px solid variables.$dg-primary;
+            border-inline-end: 3px solid variables.$dg-primary;
             .item-content {
                 background: color-mix(in srgb, variables.$dg-primary 5%, transparent);
                 color: variables.$dg-primary;
@@ -72,7 +73,7 @@
             padding: variables.$dg-sidebar-menu-item-space-y 1000px;
             color: variables.$dg-text-color;
             .external-icon {
-                margin-right: 5px;
+                margin-inline-end: 5px;
             }
 
             & > .item-content-title {
@@ -89,7 +90,7 @@
         .subtitle {
             color: variables.$dg-gray-600;
             font-size: variables.$dg-font-size-sm;
-            margin-left: 4px;
+            margin-inline-start: 4px;
         }
 
         &:hover {

@@ -3,7 +3,7 @@
 .dg-dropdown {
     position: relative;
     display: inline-flex;
-    margin-right: 8px;
+    margin-inline-end: 8px;
 }
 
 .dg-dropdown-menu {
@@ -11,7 +11,7 @@
     flex-direction: column;
     position: absolute;
     top: calc(100% + 8px);
-    left: 0;
+    inset-inline-start: 0;
     min-width: 160px;
     padding: 6px 0;
     border-radius: 6px;
@@ -24,8 +24,8 @@
         content: '';
         position: absolute;
         top: -8px;
-        left: 0;
-        right: 0;
+        inset-inline-start: 0;
+        inset-inline-end: 0;
         height: 8px;
     }
 

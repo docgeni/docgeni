@@ -209,31 +209,31 @@ body.dg-theme-ai {
             }
 
             .dg-doc-viewer {
-                margin-left: var(--ai-sidebar-width);
+                margin-inline-start: var(--ai-sidebar-width);
 
                 &--single {
-                    margin-left: 0;
+                    margin-inline-start: 0;
                 }
             }
 
             &:has(.dg-sidebar) .dg-not-found {
-                margin-left: var(--ai-sidebar-width);
+                margin-inline-start: var(--ai-sidebar-width);
             }
 
             @include breakpoints.dg-media-breakpoint-down('md') {
                 .dg-sidebar {
-                    left: calc(var(--ai-sidebar-width) * -1);
+                    inset-inline-start: calc(var(--ai-sidebar-width) * -1);
                 }
 
                 &.dg-sidebar-show .dg-sidebar {
-                    left: 0;
+                    inset-inline-start: 0;
                     background-color: var(--ai-bg-elevated);
                 }
 
                 .dg-doc-viewer,
                 &:has(.dg-sidebar) .dg-not-found,
                 .dg-not-found {
-                    margin-left: 0;
+                    margin-inline-start: 0;
                 }
             }
         }
@@ -255,7 +255,7 @@ body.dg-theme-ai {
             .dg-home,
             &:has(.dg-sidebar) .dg-not-found,
             .dg-not-found {
-                margin-left: 0;
+                margin-inline-start: 0;
             }
         }
     }
@@ -279,7 +279,8 @@ body.dg-theme-ai {
             width: 38px;
             height: 38px;
             padding: 0;
-            margin: 0 4px 0 0;
+            margin-block: 0 0;
+            margin-inline: 0 4px;
             border: 1px solid var(--ai-border);
             border-radius: 12px;
             background: rgba(255, 255, 255, 0.045);
@@ -298,18 +299,18 @@ body.dg-theme-ai {
         }
 
         .navbar-toggler {
-            margin-left: 4px;
-            margin-right: 0;
+            margin-inline-start: 4px;
+            margin-inline-end: 0;
         }
 
         .navbar-brand {
-            margin-right: 12px;
+            margin-inline-end: 12px;
             flex: 0 0 auto;
 
             .logo {
                 width: 28px;
                 height: 28px;
-                margin-right: 9px;
+                margin-inline-end: 9px;
             }
 
             .title {
@@ -360,7 +361,7 @@ body.dg-theme-ai {
                 align-items: center;
                 box-sizing: border-box;
                 height: 38px;
-                margin-right: 0;
+                margin-inline-end: 0;
                 padding: 6px 14px;
                 border-radius: 999px;
                 background: transparent;
@@ -395,7 +396,7 @@ body.dg-theme-ai {
                 }
 
                 .nav-dropdown-icon {
-                    margin-left: 5px;
+                    margin-inline-start: 5px;
                     font-size: 12px;
                     color: var(--ai-text-dim);
                 }
@@ -434,12 +435,12 @@ body.dg-theme-ai {
             flex: 0 0 auto;
             align-items: center;
             gap: 4px;
-            margin-left: 4px;
+            margin-inline-start: 4px;
 
             .action-icon-item {
                 display: inline-flex;
                 align-items: center;
-                margin-left: 0;
+                margin-inline-start: 0;
             }
 
             .action-icon {
@@ -476,7 +477,7 @@ body.dg-theme-ai {
             gap: 0 6px;
 
             .navbar-brand {
-                margin-right: 8px;
+                margin-inline-end: 8px;
             }
 
             &:not(.show):not(:has(dg-navbar-nav)) .navbar-search {
@@ -505,9 +506,10 @@ body.dg-theme-ai {
                 }
 
                 .nav-dropdown .dg-dropdown-menu {
-                    padding: 2px 0 4px 12px;
+                    padding-block: 2px 4px;
+                    padding-inline: 12px 0;
                     border: none;
-                    border-left: 2px solid var(--ai-border);
+                    border-inline-start: 2px solid var(--ai-border);
                     border-radius: 0;
                     box-shadow: none;
                     background-color: transparent;
@@ -537,7 +539,7 @@ body.dg-theme-ai {
                     justify-content: flex-start;
                     gap: 8px;
                     padding: 10px 0 2px;
-                    margin-left: 0;
+                    margin-inline-start: 0;
                     border-top: 1px solid var(--ai-border);
                 }
             }
@@ -549,14 +551,15 @@ body.dg-theme-ai {
     // -------------------------------------------------------------------------
     .dg-search-container {
         .search-icon {
-            left: 16px;
+            inset-inline-start: 16px;
             color: var(--ai-text-dim);
             font-size: 15px;
         }
 
         .search {
             height: 40px;
-            padding: 0 16px 0 40px;
+            padding-block: 0 0;
+            padding-inline: 40px 16px;
             color: var(--ai-text);
             background-color: var(--ai-panel);
             border: 1px solid var(--ai-border);
@@ -648,8 +651,8 @@ body.dg-theme-ai {
     .dg-appearance-switcher {
         .locales-container,
         .themes-container {
-            left: auto;
-            right: 0;
+            inset-inline-start: auto;
+            inset-inline-end: 0;
             min-width: 112px;
             width: max-content;
         }
@@ -713,7 +716,7 @@ body.dg-theme-ai {
         background: var(--ai-sidebar-bg);
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
-        border-right: 1px solid var(--ai-border);
+        border-inline-end: 1px solid var(--ai-border);
 
         .dg-sidebar-header {
             position: relative;
@@ -728,7 +731,7 @@ body.dg-theme-ai {
             .logo {
                 width: 28px;
                 height: 28px;
-                margin-right: 9px;
+                margin-inline-end: 9px;
                 flex: 0 0 auto;
             }
 
@@ -785,7 +788,8 @@ body.dg-theme-ai {
                     }
 
                     .group-title {
-                        padding: 8px 10px 8px 12px;
+                        padding-block: 8px 8px;
+                        padding-inline: 12px 10px;
                         font-size: 13px;
                         font-weight: 700;
                         letter-spacing: 0.02em;
@@ -794,7 +798,7 @@ body.dg-theme-ai {
                     }
 
                     .group-arrow {
-                        margin-right: 10px;
+                        margin-inline-end: 10px;
                         color: var(--ai-text-dim);
                         font-size: 12px;
                         transition:
@@ -808,29 +812,29 @@ body.dg-theme-ai {
                 }
 
                 .group-body {
-                    margin-left: 0;
+                    margin-inline-start: 0;
 
                     .menu-group {
                         margin-top: 2px;
 
                         .group-title {
-                            padding-left: 22px;
+                            padding-inline-start: 22px;
                             font-size: 12px;
                             font-weight: 700;
                             color: var(--ai-text-muted);
                         }
 
                         .menu-item .item-content {
-                            padding-left: 30px;
+                            padding-inline-start: 30px;
                         }
                     }
                 }
 
                 .menu-item {
-                    margin-left: 0;
+                    margin-inline-start: 0;
 
                     .item-content {
-                        padding-left: 22px;
+                        padding-inline-start: 22px;
                     }
                 }
             }
@@ -876,7 +880,7 @@ body.dg-theme-ai {
 
                 &.active {
                     padding: 0;
-                    border-right: none;
+                    border-inline-end: none;
                     background: linear-gradient(90deg, rgba(255, 77, 141, 0.2), rgba(155, 107, 255, 0.12));
                     box-shadow: inset 3px 0 0 var(--ai-pink);
 
@@ -1018,7 +1022,8 @@ body.dg-theme-ai {
         h2:not(.dg-example-viewer h2):not(.dg-openapi-heading) {
             position: relative;
             margin: 44px 0 18px;
-            padding: 0 0 0 16px;
+            padding-block: 0 0;
+            padding-inline: 16px 0;
             border-top: none;
             font-family: $ai-font-display;
             font-size: clamp(25px, 2.5vw, 30px);
@@ -1032,7 +1037,7 @@ body.dg-theme-ai {
                 position: absolute;
                 top: 0.18em;
                 bottom: 0.18em;
-                left: 0;
+                inset-inline-start: 0;
                 width: 4px;
                 border-radius: 999px;
                 background: linear-gradient(180deg, var(--ai-amber), var(--ai-pink));
@@ -1075,7 +1080,7 @@ body.dg-theme-ai {
         ul:not(.dg-example-viewer ul):not(.dg-openapi ul),
         ol:not(.dg-example-viewer ol):not(.dg-openapi ol) {
             margin: 16px 0;
-            padding-left: 22px;
+            padding-inline-start: 22px;
 
             li {
                 padding: 4px 0;
@@ -1115,7 +1120,7 @@ body.dg-theme-ai {
                 &::after {
                     content: '#';
                     display: inline-block;
-                    margin-left: 0.35em;
+                    margin-inline-start: 0.35em;
                     color: var(--ai-text-dim);
                     font-weight: 500;
                     opacity: 0;
@@ -1145,7 +1150,7 @@ body.dg-theme-ai {
             &::after {
                 content: '#';
                 display: inline-block;
-                margin-left: 0.35em;
+                margin-inline-start: 0.35em;
                 color: var(--ai-text-dim);
                 font-weight: 500;
                 opacity: 0;
@@ -1189,7 +1194,7 @@ body.dg-theme-ai {
 
             > .code-block-actions {
                 top: 12px;
-                right: 14px;
+                inset-inline-end: 14px;
                 min-height: 34px;
 
                 .lang {
@@ -1230,8 +1235,11 @@ body.dg-theme-ai {
         blockquote:not(.dg-example-viewer blockquote) {
             margin: 22px 0;
             padding: 14px 20px;
-            border-left: 4px solid var(--ai-pink);
-            border-radius: 0 14px 14px 0;
+            border-inline-start: 4px solid var(--ai-pink);
+            border-start-start-radius: 0;
+            border-start-end-radius: 14px;
+            border-end-end-radius: 14px;
+            border-end-start-radius: 0;
             background: var(--ai-panel);
             color: var(--ai-text-secondary);
             font-size: 15px;
@@ -1273,7 +1281,7 @@ body.dg-theme-ai {
                 border: none;
                 border-bottom: 1px solid var(--ai-border);
                 color: var(--ai-text-secondary);
-                text-align: left;
+                text-align: start;
             }
 
             tr:last-child td {
@@ -1367,7 +1375,8 @@ body.dg-theme-ai {
     .dg-alert {
         position: relative;
         margin: 20px 0;
-        padding: 16px 20px 16px 46px;
+        padding-block: 16px 16px;
+        padding-inline: 46px 20px;
         border: 1px solid rgba(77, 227, 255, 0.26);
         border-radius: 16px;
         background: rgba(77, 227, 255, 0.08);
@@ -1383,7 +1392,7 @@ body.dg-theme-ai {
             content: '✦';
             position: absolute;
             top: 14px;
-            left: 18px;
+            inset-inline-start: 18px;
             color: var(--ai-cyan);
             font-size: 18px;
             line-height: 1.4;
@@ -1455,8 +1464,8 @@ body.dg-theme-ai {
         top: 32px;
 
         .dg-toc-container {
-            padding-left: 14px;
-            border-left: 1px solid var(--ai-border);
+            padding-inline-start: 14px;
+            border-inline-start: 1px solid var(--ai-border);
             font-size: 13px;
         }
 
@@ -1473,34 +1482,34 @@ body.dg-theme-ai {
             margin: 2px 0;
 
             &[data-level='1'] {
-                padding-left: 0;
+                padding-inline-start: 0;
 
                 > .dg-link {
-                    padding-left: 10px;
+                    padding-inline-start: 10px;
                 }
             }
 
             &[data-level='2'] {
-                padding-left: 0;
+                padding-inline-start: 0;
 
                 > .dg-link {
-                    padding-left: 20px;
+                    padding-inline-start: 20px;
                 }
             }
 
             &[data-level='3'] {
-                padding-left: 0;
+                padding-inline-start: 0;
 
                 > .dg-link {
-                    padding-left: 30px;
+                    padding-inline-start: 30px;
                 }
             }
 
             &[data-level='4'] {
-                padding-left: 0;
+                padding-inline-start: 0;
 
                 > .dg-link {
-                    padding-left: 40px;
+                    padding-inline-start: 40px;
                 }
             }
         }
@@ -1536,53 +1545,56 @@ body.dg-theme-ai {
             width: auto;
 
             .dg-toc-container {
-                padding-left: 16px;
-                border-left: none;
+                padding-inline-start: 16px;
+                border-inline-start: none;
             }
 
             ul li {
                 &[data-level='1'] {
-                    padding-left: 16px;
+                    padding-inline-start: 16px;
 
                     > .dg-link {
-                        padding-left: 8px;
+                        padding-inline-start: 8px;
                     }
                 }
 
                 &[data-level='2'] {
-                    padding-left: 28px;
+                    padding-inline-start: 28px;
 
                     > .dg-link {
-                        padding-left: 8px;
+                        padding-inline-start: 8px;
                     }
                 }
 
                 &[data-level='3'] {
-                    padding-left: 40px;
+                    padding-inline-start: 40px;
 
                     > .dg-link {
-                        padding-left: 8px;
+                        padding-inline-start: 8px;
                     }
                 }
 
                 &[data-level='4'] {
-                    padding-left: 52px;
+                    padding-inline-start: 52px;
 
                     > .dg-link {
-                        padding-left: 8px;
+                        padding-inline-start: 8px;
                     }
                 }
             }
 
             .dg-link {
                 position: relative;
-                border-radius: 0 10px 10px 0;
+                border-start-start-radius: 0;
+                border-start-end-radius: 10px;
+                border-end-end-radius: 10px;
+                border-end-start-radius: 0;
 
                 &::before {
                     display: block;
                     top: auto;
                     bottom: auto;
-                    left: -10px;
+                    inset-inline-start: -10px;
                     width: 0;
                     height: 0;
                     border-width: 0;
@@ -1595,7 +1607,7 @@ body.dg-theme-ai {
                     &::before {
                         top: 50%;
                         bottom: auto;
-                        left: -10px;
+                        inset-inline-start: -10px;
                         width: 5px;
                         height: 5px;
                         border-width: 0;
@@ -1617,7 +1629,7 @@ body.dg-theme-ai {
 
         .dg-page-link {
             &:first-child:not(:last-child) {
-                margin-right: 0;
+                margin-inline-end: 0;
             }
 
             a {
@@ -1742,7 +1754,7 @@ body.dg-theme-ai {
                     gap: 12px;
 
                     .dg-launch-action {
-                        margin-right: 0;
+                        margin-inline-end: 0;
                         padding: 11px 26px;
                         border-radius: 999px;
                         font-size: 15px;
@@ -1783,7 +1795,7 @@ body.dg-theme-ai {
                 border-radius: 20px;
                 background: linear-gradient(160deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.028));
                 box-shadow: 0 18px 46px rgba(0, 0, 0, 0.22);
-                text-align: left;
+                text-align: start;
                 transition:
                     transform 0.22s ease,
                     border-color 0.22s ease,
@@ -1920,7 +1932,7 @@ body.dg-theme-ai {
 
         .dg-tab-link {
             padding: 10px 16px;
-            margin-right: 8px;
+            margin-inline-end: 8px;
             border-bottom: 2px solid transparent;
             color: var(--ai-text-dim);
             font-size: 14px;
@@ -2272,7 +2284,8 @@ body.dg-theme-ai {
                 box-shadow: none;
 
                 .dg-source-code-content {
-                    padding: 0 44px 0 0;
+                    padding-block: 0 0;
+                    padding-inline: 0 44px;
                     color: #d8cdf2;
                     font-size: 14px;
                     line-height: 1.75;
@@ -2280,7 +2293,7 @@ body.dg-theme-ai {
 
                 .dg-copy {
                     top: 12px;
-                    right: 14px;
+                    inset-inline-end: 14px;
                     display: inline-flex;
                     align-items: center;
                     justify-content: center;

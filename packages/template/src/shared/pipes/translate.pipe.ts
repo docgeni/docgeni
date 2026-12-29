@@ -41,7 +41,7 @@ export function translateByLocale(key: string, locale: string): string {
     return langTranslates[key] ?? key;
 }
 
-@Pipe({ name: 'dgTranslate' })
+@Pipe({ name: 'dgTranslate', pure: false })
 export class TranslatePipe implements PipeTransform {
     private global = inject(GlobalContext);
 

@@ -260,6 +260,12 @@ export class Docgeni implements DocgeniContext {
             if (!locale || typeof locale.key !== 'string' || !locale.key.trim()) {
                 throw new ValidationError(`locale.key must be a non-empty string, current is ${String(locale?.key)}`);
             }
+            if (locale.lang !== undefined && (typeof locale.lang !== 'string' || !locale.lang.trim())) {
+                throw new ValidationError(`locales.${locale.key}.lang must be a non-empty string, current is ${String(locale.lang)}`);
+            }
+            if (locale.dir !== undefined && locale.dir !== 'ltr' && locale.dir !== 'rtl') {
+                throw new ValidationError(`locales.${locale.key}.dir must be ltr or rtl, current is ${String(locale.dir)}`);
+            }
             if (locale.title !== undefined && typeof locale.title !== 'string') {
                 throw new ValidationError(`locales.${locale.key}.title must be a string, current is ${String(locale.title)}`);
             }

@@ -96,8 +96,9 @@ export function bindOpenApiOperationAside(root: HTMLElement): () => void {
         const footerTop = footer instanceof HTMLElement ? footer.getBoundingClientRect().top : Number.POSITIVE_INFINITY;
         const bottomLimit = Math.min(layoutRect.bottom, scrollRect.bottom - BOTTOM_GAP, footerTop - BOTTOM_GAP);
         const maxHeight = Math.max(0, bottomLimit - stickyTop);
-        const left = mainRect.right + columnGap;
-        const width = Math.max(0, layoutRect.right - left);
+        const isRtl = getComputedStyle(layout).direction === 'rtl';
+        const left = isRtl ? layoutRect.left : mainRect.right + columnGap;
+        const width = Math.max(0, isRtl ? mainRect.left - columnGap - left : layoutRect.right - left);
 
         pinned = true;
         aside.classList.add(PINNED_CLASS);

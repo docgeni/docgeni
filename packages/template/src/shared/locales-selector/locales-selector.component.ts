@@ -34,8 +34,11 @@ export class LocalesSelector implements OnInit {
     }
 
     selectLocale(locale: string) {
-        this.locale = locale;
         this.isDropdownOpen = false;
+        if (locale === this.global.locale) {
+            return;
+        }
+        this.locale = locale;
         this.localeModelChange();
     }
 

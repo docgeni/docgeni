@@ -38,6 +38,8 @@ export interface DocgeniViewContext {
     readonly locale: Signal<string>;
     /** Whether the current locale is the default locale */
     readonly isDefaultLocale: Signal<boolean>;
+    /** Text direction of the current locale */
+    readonly localeDir: Signal<'ltr' | 'rtl'>;
     /** Current appearance mode ('light' | 'dark' | 'system') */
     readonly appearance: Signal<DocgeniAppearance>;
     /** Whether dark mode is currently active */
@@ -89,7 +91,7 @@ export interface DocgeniViewContext {
     setTheme(theme: string): void;
     /** Update resolved theme configuration at runtime */
     setThemeConfig(config: DocgeniThemeConfig): void;
-    /** Switch the active locale, updating the locale URL prefix and reloading navigation (pass `{ reload: false }` to skip page reload) */
+    /** Switch the active locale through client-side routing (pass `{ reload: true }` to force a full page reload) */
     setLocale(locale: string, options?: { reload?: boolean }): void;
     /** Toggle the responsive sidebar drawer */
     toggleSidebar(): void;
@@ -113,6 +115,7 @@ class DocgeniViewContextStore implements DocgeniViewContext {
     readonly theme = computed(() => this.global.theme);
     readonly locale = computed(() => this.global.locale);
     readonly isDefaultLocale = computed(() => this.global.isDefaultLocale);
+    readonly localeDir = computed(() => this.global.localeDir);
     readonly appearance = this.global.appearance.asReadonly();
     readonly isDark = this.global.isDarkTheme;
     readonly layout = computed(() => this.global.layout);

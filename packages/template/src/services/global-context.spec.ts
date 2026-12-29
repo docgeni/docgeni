@@ -156,6 +156,62 @@ describe('GlobalContext', () => {
         });
     });
 
+    describe('locale attributes', () => {
+        afterEach(() => {
+            window.localStorage.setItem('docgeni-locale', '');
+            document.documentElement.removeAttribute('dir');
+        });
+
+        it('should sync html lang and dir with the active locale', () => {
+            const context = createGlobalContext({
+                defaultLocale: 'zh-cn',
+                locales: [
+                    { key: 'zh-cn', name: '中文', lang: 'zh-Hans' },
+                    { key: 'ar-sa', name: 'العربية' },
+                    { key: 'he', name: 'Hebrew', dir: 'ltr' },
+                    { key: 'custom', name: 'Custom', dir: 'rtl' },
+                ],
+            } as DocgeniSiteConfig);
+
+            expect(document.documentElement.getAttribute('lang')).toBe('zh-Hans');
+            expect(document.documentElement.hasAttribute('dir')).toBe(false);
+
+            context.setLocale('ar-sa');
+            expect(document.documentElement.getAttribute('lang')).toBe('ar-sa');
+            expect(document.documentElement.getAttribute('dir')).toBe('rtl');
+            expect(context.localeDir).toBe('rtl');
+
+            context.setLocale('he');
+            expect(document.documentElement.hasAttribute('dir')).toBe(false);
+
+            context.setLocale('custom');
+            expect(document.documentElement.getAttribute('dir')).toBe('rtl');
+        });
+
+        it('should delegate locale switching to the registered navigator', () => {
+            const context = createGlobalContext(
+                {
+                    defaultLocale: 'zh-cn',
+                    locales: [
+                        { key: 'zh-cn', name: '中文' },
+                        { key: 'en-us', name: 'English' },
+                    ],
+                } as DocgeniSiteConfig,
+                { url: '/guides/intro' },
+            );
+            const reloadSpy = vi.spyOn(context, 'reloadPage').mockImplementation(() => undefined);
+            const navigator = vi.fn(() => Promise.resolve(true));
+            context.localeNavigator = navigator;
+
+            expect(context.switchLocale('en-us')).toBe('/en-us/guides/intro');
+            expect(navigator).toHaveBeenCalledWith('en-us', '/en-us/guides/intro');
+            expect(reloadSpy).not.toHaveBeenCalled();
+
+            context.switchLocale('en-us', { reload: true });
+            expect(reloadSpy).toHaveBeenCalledTimes(1);
+        });
+    });
+
     describe('locale config', () => {
         beforeEach(() => {
             document.body.className = '';

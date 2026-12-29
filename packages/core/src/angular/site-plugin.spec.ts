@@ -283,6 +283,20 @@ describe('#site-plugin', () => {
         expect(await context.host.exists(`${sitePath}/src/assets/stack-blitz/bundle.json`)).toBeTruthy();
     });
 
+    it('should inject locale attributes and appearance bootstrap into custom index.html', async () => {
+        updateContextConfig(context, { defaultLocale: 'he', locales: [{ key: 'he', name: 'עברית' }], appearance: true });
+        await writeFilesToHost(context.host, {
+            [`${PUBLIC_PATH}/index.html`]: '<html lang="en"><head><title>Custom</title></head><body></body></html>',
+        });
+
+        await context.hooks.beforeRun.promise();
+
+        const html = await context.host.readFile(`${DEFAULT_SITE_PATH}/src/index.html`);
+        expect(html).toContain('<html lang="he" dir="rtl">');
+        expect(html).toContain('<script data-docgeni-bootstrap>');
+        expect(html).toContain('<title>Custom</title>');
+    });
+
     it('should copy public dir success', async () => {
         const text1 = toolkit.strings.generateRandomId();
         const text2 = toolkit.strings.generateRandomId();

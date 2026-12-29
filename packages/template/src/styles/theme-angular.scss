@@ -47,9 +47,9 @@ $dg-angular-menu-indicator: 2px;
         &::after {
             content: '';
             position: absolute;
-            right: 0;
+            inset-inline-end: 0;
             bottom: 0;
-            left: 0;
+            inset-inline-start: 0;
             height: 2px;
             background: var(--purple-to-blue-horizontal-gradient);
             background-clip: border-box;
@@ -151,13 +151,13 @@ body.dg-theme-angular {
 
     .dg-sidebar {
         box-sizing: border-box;
-        border-right: 1px solid var(--senary-contrast);
+        border-inline-end: 1px solid var(--senary-contrast);
     }
 
     .dg-menu {
-        margin-left: 16px;
-        padding-left: 0;
-        border-left: 0;
+        margin-inline-start: 16px;
+        padding-inline-start: 0;
+        border-inline-start: 0;
 
         .dg-menu-body {
             display: block;
@@ -166,21 +166,21 @@ body.dg-theme-angular {
         }
 
         .menu-group .group-header .group-title {
-            padding-left: 16px;
-            padding-right: 8px;
+            padding-inline-start: 16px;
+            padding-inline-end: 8px;
             font-size: 13px;
             font-weight: 600;
             color: var(--primary-contrast);
         }
 
         .menu-group .group-header .group-arrow {
-            margin-right: 16px;
+            margin-inline-end: 16px;
             color: var(--quaternary-contrast);
         }
 
         .menu-group .group-body,
         .menu-group .menu-item {
-            margin-left: 0;
+            margin-inline-start: 0;
         }
 
         .menu-group.menu-group--open > .group-body {
@@ -188,23 +188,23 @@ body.dg-theme-angular {
         }
 
         .group-body .menu-item > .item-content {
-            padding-left: 32px;
+            padding-inline-start: 32px;
         }
 
         .group-body .group-body .menu-item > .item-content {
-            padding-left: 48px;
+            padding-inline-start: 48px;
         }
 
         .group-body .group-body .group-body .menu-item > .item-content {
-            padding-left: 64px;
+            padding-inline-start: 64px;
         }
 
         .group-body .menu-group > .group-header .group-title {
-            padding-left: 32px;
+            padding-inline-start: 32px;
         }
 
         .group-body .group-body .menu-group > .group-header .group-title {
-            padding-left: 48px;
+            padding-inline-start: 48px;
         }
 
         .menu-item {
@@ -224,7 +224,7 @@ body.dg-theme-angular {
 
             &.active {
                 padding: 0;
-                border-right: 0;
+                border-inline-end: 0;
 
                 &::before {
                     content: '';
@@ -232,7 +232,7 @@ body.dg-theme-angular {
                     z-index: 1;
                     top: 0;
                     bottom: 0;
-                    left: 0;
+                    inset-inline-start: 0;
                     width: $dg-angular-menu-indicator;
                     background: var(--pink-to-purple-vertical-gradient);
                     pointer-events: none;
@@ -270,7 +270,7 @@ body.dg-theme-angular {
             font-size: 13px;
 
             &::before {
-                border-left-width: 0;
+                border-inline-start-width: 0;
             }
 
             &:hover {
@@ -286,7 +286,7 @@ body.dg-theme-angular {
                 font-weight: 600;
 
                 &::before {
-                    border-left-width: 0;
+                    border-inline-start-width: 0;
                 }
             }
         }
@@ -321,7 +321,7 @@ body.dg-theme-angular {
                 display: inline-block;
                 width: 0.9em;
                 height: 0.9em;
-                margin-left: 0.35em;
+                margin-inline-start: 0.35em;
                 vertical-align: -0.08em;
                 opacity: 0;
                 background-color: var(--quaternary-contrast);
@@ -553,7 +553,7 @@ body.dg-theme-angular {
                 color: var(--dg-angular-code-fg);
 
                 .dg-source-code-content {
-                    padding-right: 2.5em;
+                    padding-inline-end: 2.5em;
                 }
 
                 .dg-copy {
@@ -651,7 +651,8 @@ body.dg-theme-angular {
         --alert-accent: var(--bright-blue);
         --alert-gradient: var(--blue-to-teal-vertical-gradient);
         margin: 12px 0;
-        padding: 0.75rem 1rem 0.75rem 2.5rem;
+        padding-block: 0.75rem 0.75rem;
+        padding-inline: 2.5rem 1rem;
         font-size: 14px;
         line-height: 1.5rem;
         border: 0;
@@ -682,7 +683,7 @@ body.dg-theme-angular {
             content: '';
             position: absolute;
             top: 0;
-            left: 0;
+            inset-inline-start: 0;
             bottom: 0;
             width: 3px;
             border-radius: 0;
@@ -695,7 +696,7 @@ body.dg-theme-angular {
             );
             position: absolute;
             top: calc(0.75rem + (1.5rem - 1.15rem) / 2);
-            left: 0.85rem;
+            inset-inline-start: 0.85rem;
             color: var(--alert-accent);
         }
     }
@@ -929,7 +930,7 @@ body.dg-theme-angular {
                 min-width: 80px;
                 height: 100%;
                 padding: 0 14px;
-                margin-right: 4px;
+                margin-inline-end: 4px;
                 border-radius: 0;
                 background: transparent;
                 color: var(--quaternary-contrast);
@@ -939,9 +940,9 @@ body.dg-theme-angular {
                 &::after {
                     content: '';
                     position: absolute;
-                    right: 0;
+                    inset-inline-end: 0;
                     bottom: 0;
-                    left: 0;
+                    inset-inline-start: 0;
                     height: 2px;
                     background-color: var(--primary-contrast);
                     opacity: 0;
@@ -1019,7 +1020,7 @@ body.dg-theme-angular {
                     min-width: 0;
                     height: auto;
                     padding: 10px 12px;
-                    margin-right: 0;
+                    margin-inline-end: 0;
                     border-radius: 6px;
 
                     &::after {
@@ -1041,7 +1042,7 @@ body.dg-theme-angular {
                             position: absolute;
                             top: 6px;
                             bottom: 6px;
-                            left: 0;
+                            inset-inline-start: 0;
                             width: 2px;
                             border-radius: 2px;
                             background: var(--pink-to-purple-vertical-gradient);
@@ -1064,7 +1065,7 @@ body.dg-theme-angular {
                     .dg-dropdown-menu {
                         background: transparent;
                         border: none;
-                        border-left: 1px solid var(--senary-contrast);
+                        border-inline-start: 1px solid var(--senary-contrast);
                         border-radius: 0;
                         box-shadow: none;
                     }

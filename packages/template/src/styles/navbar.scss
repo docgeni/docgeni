@@ -4,8 +4,8 @@
 .dg-navbar {
     position: fixed;
     top: 0;
-    left: 0;
-    right: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
     box-sizing: border-box;
     height: variables.$dg-navbar-height;
     display: flex;
@@ -27,10 +27,10 @@
     .navbar-brand {
         display: inline-flex;
         align-items: center;
-        margin-right: 1rem;
+        margin-inline-end: 1rem;
 
         .logo {
-            margin-right: 10px;
+            margin-inline-end: 10px;
             width: 30px;
             height: 30px;
         }
@@ -72,11 +72,11 @@
     }
 
     .sidebar-toggler {
-        margin-right: 10px;
+        margin-inline-end: 10px;
     }
 
     .navbar-toggler {
-        margin-left: 10px;
+        margin-inline-start: 10px;
     }
 
     .nav {
@@ -84,7 +84,7 @@
         > a,
         .nav-dropdown-trigger {
             padding: 6px 18px;
-            margin-right: 8px;
+            margin-inline-end: 8px;
             text-decoration: none;
 
             &.active {
@@ -98,7 +98,7 @@
         }
 
         .nav-dropdown {
-            margin-right: 0;
+            margin-inline-end: 0;
 
             &.active .nav-dropdown-trigger {
                 border-radius: 4px;
@@ -112,7 +112,7 @@
             }
 
             .nav-dropdown-icon {
-                margin-left: 8px;
+                margin-inline-start: 8px;
                 transition: transform 0.2s;
                 margin-top: 2px;
                 transform: rotate(90deg);
@@ -173,7 +173,7 @@
         }
 
         .action-icon-item {
-            margin-left: 12px;
+            margin-inline-start: 12px;
         }
     }
 
@@ -244,7 +244,7 @@
                 width: 100%;
                 box-sizing: border-box;
                 padding: 10px 12px;
-                margin-right: 0;
+                margin-inline-end: 0;
                 border-radius: 6px;
             }
 
@@ -252,18 +252,19 @@
                 display: flex;
                 flex-direction: column;
                 width: 100%;
-                margin-right: 0;
+                margin-inline-end: 0;
 
                 .dg-dropdown-menu {
                     position: static;
                     top: auto;
-                    left: auto;
+                    inset-inline-start: auto;
                     min-width: 0;
                     width: 100%;
                     margin: 4px 0 6px;
-                    padding: 4px 0 4px 12px;
+                    padding-block: 4px 4px;
+                    padding-inline: 12px 0;
                     border: none;
-                    border-left: 2px solid variables.$dg-gray-200;
+                    border-inline-start: 2px solid variables.$dg-gray-200;
                     border-radius: 0;
                     box-shadow: none;
                     background: transparent;
@@ -295,7 +296,7 @@
             border-top: 1px solid variables.$dg-gray-200;
 
             .action-icon-item {
-                margin-left: 0;
+                margin-inline-start: 0;
             }
 
             .action-item {

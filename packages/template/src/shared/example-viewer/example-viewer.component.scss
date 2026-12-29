@@ -7,8 +7,8 @@
         position: absolute;
         content: attr(title);
         top: 0;
-        left: 1em;
-        margin-left: -4px;
+        inset-inline-start: 1em;
+        margin-inline-start: -4px;
         padding: 0 4px;
         color: variables.$dg-gray-700;
         font-weight: 500;
@@ -49,8 +49,8 @@
 
     .dg-example-viewer-header {
         border-bottom: 1px solid variables.$dg-border-color;
-        border-top-left-radius: calc(#{variables.$dg-border-radius} - 1px);
-        border-top-right-radius: calc(#{variables.$dg-border-radius} - 1px);
+        border-start-start-radius: calc(#{variables.$dg-border-radius} - 1px);
+        border-start-end-radius: calc(#{variables.$dg-border-radius} - 1px);
         padding: 5px 20px;
         background: variables.$dg-gray-100;
         color: variables.$dg-gray-700;
@@ -83,7 +83,7 @@
         .action-item {
             color: variables.$dg-gray-500;
             padding: 5px;
-            margin-right: 10px;
+            margin-inline-end: 10px;
             cursor: pointer;
             &:hover {
                 color: variables.$dg-primary;
@@ -94,8 +94,8 @@
 
     .dg-example-viewer-sources {
         border-top: 1px solid variables.$dg-border-color;
-        border-bottom-left-radius: calc(#{variables.$dg-border-radius} - 1px);
-        border-bottom-right-radius: calc(#{variables.$dg-border-radius} - 1px);
+        border-end-start-radius: calc(#{variables.$dg-border-radius} - 1px);
+        border-end-end-radius: calc(#{variables.$dg-border-radius} - 1px);
         overflow: hidden;
         display: block;
         flex-direction: column;

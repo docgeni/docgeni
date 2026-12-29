@@ -39,6 +39,8 @@ export class SearchService {
 
     private indexRequested = false;
 
+    private searchGeneration = 0;
+
     private lastKeywords = '';
 
     private docsearchInstances: Array<{ destroy?: () => void }> = [];
@@ -82,6 +84,18 @@ export class SearchService {
         } else {
             this.initInnerSearch(searchSelector);
         }
+    }
+
+    /** Drop cached search data, for example after switching locales */
+    public reset() {
+        this.searchGeneration++;
+        this.allPages = [];
+        this.searchIndex = null;
+        this.indexRequested = false;
+        this.lastKeywords = '';
+        this.result.set([]);
+        this.docsearchInitialization++;
+        this.destroyAlgoliaInstances();
     }
 
     public search(keywords: string) {
@@ -177,6 +191,7 @@ export class SearchService {
             return;
         }
         this.indexRequested = true;
+        const generation = this.searchGeneration;
         try {
             const request = loadSearchIndex.call(this.global, this.global.locale);
             if (!request || typeof request.subscribe !== 'function') {
@@ -185,6 +200,9 @@ export class SearchService {
             }
             request.subscribe({
                 next: (index: SearchIndex) => {
+                    if (generation !== this.searchGeneration) {
+                        return;
+                    }
                     if (index && Array.isArray(index.entries)) {
                         this.searchIndex = index;
                         const keywords = this.lastKeywords.trim();
@@ -194,7 +212,9 @@ export class SearchService {
                     }
                 },
                 error: () => {
-                    this.indexRequested = false;
+                    if (generation === this.searchGeneration) {
+                        this.indexRequested = false;
+                    }
                 },
             });
         } catch {

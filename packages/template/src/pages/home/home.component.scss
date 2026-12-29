@@ -27,7 +27,7 @@
 
             .dg-launch-actions {
                 .dg-launch-action {
-                    margin-right: 20px;
+                    margin-inline-end: 20px;
                     border-radius: 8888px;
                     &:hover {
                         text-decoration: none;
@@ -44,8 +44,8 @@
         .dg-hero-banner {
             position: absolute;
             top: 0;
-            left: 0;
-            right: 0;
+            inset-inline-start: 0;
+            inset-inline-end: 0;
             bottom: 0;
             overflow: hidden;
             z-index: -1;

@@ -178,7 +178,7 @@ body.dg-theme-vue {
                 width: var(--vp-sidebar-width);
                 padding-top: 0;
                 background-color: var(--vp-c-bg-alt);
-                border-right: 1px solid var(--vp-c-gutter);
+                border-inline-end: 1px solid var(--vp-c-gutter);
             }
 
             .dg-body {
@@ -190,7 +190,7 @@ body.dg-theme-vue {
             .dg-home,
             &:has(.dg-sidebar) .dg-not-found,
             .dg-not-found {
-                margin-left: 0;
+                margin-inline-start: 0;
             }
         }
     }
@@ -210,7 +210,7 @@ body.dg-theme-vue {
                 width: var(--vp-sidebar-width);
                 padding-top: 16px;
                 background-color: var(--vp-c-bg-alt);
-                border-right: 1px solid var(--vp-c-gutter);
+                border-inline-end: 1px solid var(--vp-c-gutter);
             }
 
             &.dg-navbar-hidden .dg-sidebar {
@@ -218,30 +218,30 @@ body.dg-theme-vue {
             }
 
             .dg-doc-viewer {
-                margin-left: var(--vp-sidebar-width);
+                margin-inline-start: var(--vp-sidebar-width);
 
                 &--single {
-                    margin-left: 0;
+                    margin-inline-start: 0;
                 }
             }
 
             &:has(.dg-sidebar) .dg-not-found {
-                margin-left: var(--vp-sidebar-width);
+                margin-inline-start: var(--vp-sidebar-width);
             }
 
             @include breakpoints.dg-media-breakpoint-down('md') {
                 .dg-sidebar {
-                    left: calc(var(--vp-sidebar-width) * -1);
+                    inset-inline-start: calc(var(--vp-sidebar-width) * -1);
                 }
 
                 &.dg-sidebar-show .dg-sidebar {
-                    left: 0;
+                    inset-inline-start: 0;
                 }
 
                 .dg-doc-viewer,
                 &:has(.dg-sidebar) .dg-not-found,
                 .dg-not-found {
-                    margin-left: 0;
+                    margin-inline-start: 0;
                 }
             }
         }
@@ -263,7 +263,7 @@ body.dg-theme-vue {
             width: 34px;
             height: 34px;
             padding: 0;
-            margin-right: 12px;
+            margin-inline-end: 12px;
             border: 1px solid var(--vp-c-divider);
             border-radius: 8px;
             background-color: var(--vp-c-bg-soft);
@@ -283,13 +283,13 @@ body.dg-theme-vue {
 
         .navbar-brand {
             order: 1;
-            margin-right: 24px;
+            margin-inline-end: 24px;
             flex: 0 0 auto;
 
             .logo {
                 width: 24px;
                 height: 24px;
-                margin-right: 8px;
+                margin-inline-end: 8px;
             }
 
             .title {
@@ -334,7 +334,7 @@ body.dg-theme-vue {
             > a,
             .nav-dropdown-trigger {
                 padding: 0 12px;
-                margin-right: 0;
+                margin-inline-end: 0;
                 height: var(--vp-nav-height);
                 display: inline-flex;
                 align-items: center;
@@ -365,7 +365,7 @@ body.dg-theme-vue {
                 }
 
                 .nav-dropdown-icon {
-                    margin-left: 4px;
+                    margin-inline-start: 4px;
                     font-size: 12px;
                     color: var(--vp-c-text-3);
                 }
@@ -401,7 +401,7 @@ body.dg-theme-vue {
             gap: 4px;
 
             .action-icon-item {
-                margin-left: 4px;
+                margin-inline-start: 4px;
                 display: inline-flex;
                 align-items: center;
             }
@@ -425,13 +425,13 @@ body.dg-theme-vue {
 
         // VitePress-style vertical divider between channel links and right-side actions
         &:has(dg-navbar-nav) .action-items {
-            margin-left: 12px;
-            padding-left: 16px;
+            margin-inline-start: 12px;
+            padding-inline-start: 16px;
 
             &::before {
                 content: '';
                 position: absolute;
-                left: 0;
+                inset-inline-start: 0;
                 top: 50%;
                 transform: translateY(-50%);
                 width: 1px;
@@ -445,7 +445,7 @@ body.dg-theme-vue {
             width: 34px;
             height: 34px;
             padding: 0;
-            margin-left: 8px;
+            margin-inline-start: 8px;
             border: 1px solid var(--vp-c-divider);
             border-radius: 8px;
             background-color: var(--vp-c-bg-soft);
@@ -475,7 +475,7 @@ body.dg-theme-vue {
             padding: 10px 16px;
 
             .navbar-brand {
-                margin-right: 12px;
+                margin-inline-end: 12px;
             }
 
             &:not(.show):not(:has(dg-navbar-nav)) .navbar-search {
@@ -488,8 +488,8 @@ body.dg-theme-vue {
             }
 
             &:has(dg-navbar-nav) .action-items {
-                margin-left: 0;
-                padding-left: 0;
+                margin-inline-start: 0;
+                padding-inline-start: 0;
 
                 &::before {
                     display: none;
@@ -527,11 +527,12 @@ body.dg-theme-vue {
 
                     .dg-dropdown-menu {
                         border: none;
-                        border-left: 1px solid var(--vp-c-divider);
+                        border-inline-start: 1px solid var(--vp-c-divider);
                         border-radius: 0;
                         box-shadow: none;
                         background-color: transparent;
-                        padding: 2px 0 4px 12px;
+                        padding-block: 2px 4px;
+                        padding-inline: 12px 0;
                     }
                 }
             }
@@ -558,12 +559,12 @@ body.dg-theme-vue {
                     flex-wrap: wrap;
                     justify-content: flex-start;
                     gap: 8px;
-                    margin-left: 0;
+                    margin-inline-start: 0;
                     padding: 10px 0 2px;
                     border-top: 1px solid var(--vp-c-divider);
 
                     .action-icon-item {
-                        margin-left: 0;
+                        margin-inline-start: 0;
                     }
                 }
             }
@@ -575,14 +576,15 @@ body.dg-theme-vue {
     // -------------------------------------------------------------------------
     .dg-search-container {
         .search-icon {
-            left: 12px;
+            inset-inline-start: 12px;
             color: var(--vp-c-text-2);
             font-size: 14px;
         }
 
         .search {
             height: 38px;
-            padding: 0 12px 0 34px;
+            padding-block: 0 0;
+            padding-inline: 34px 12px;
             font-size: 13px;
             font-weight: 500;
             color: var(--vp-c-text-1);
@@ -667,8 +669,8 @@ body.dg-theme-vue {
     .dg-appearance-switcher {
         .locales-container,
         .themes-container {
-            left: auto;
-            right: 0;
+            inset-inline-start: auto;
+            inset-inline-end: 0;
             min-width: 108px;
             width: max-content;
         }
@@ -710,7 +712,7 @@ body.dg-theme-vue {
     // -------------------------------------------------------------------------
     .dg-sidebar {
         background-color: var(--vp-c-bg-alt);
-        border-right: 1px solid var(--vp-c-gutter);
+        border-inline-end: 1px solid var(--vp-c-gutter);
 
         .dg-sidebar-header {
             position: relative;
@@ -725,8 +727,8 @@ body.dg-theme-vue {
             &::after {
                 content: '';
                 position: absolute;
-                left: 24px;
-                right: 24px;
+                inset-inline-start: 24px;
+                inset-inline-end: 24px;
                 bottom: 0;
                 height: 1px;
                 background-color: var(--vp-c-divider);
@@ -735,7 +737,7 @@ body.dg-theme-vue {
             .logo {
                 width: 24px;
                 height: 24px;
-                margin-right: 8px;
+                margin-inline-end: 8px;
                 flex: 0 0 auto;
             }
 
@@ -799,7 +801,7 @@ body.dg-theme-vue {
                     }
 
                     .group-arrow {
-                        margin-right: 0;
+                        margin-inline-end: 0;
                         color: var(--vp-c-text-3);
                         font-size: 12px;
                         transition: transform 0.25s ease;
@@ -807,12 +809,12 @@ body.dg-theme-vue {
                 }
 
                 .group-body {
-                    margin-left: 0;
+                    margin-inline-start: 0;
 
                     .menu-group {
                         margin-top: 4px;
                         padding-top: 4px;
-                        padding-left: 12px;
+                        padding-inline-start: 12px;
                         border-top: none;
 
                         .group-title {
@@ -823,7 +825,7 @@ body.dg-theme-vue {
                 }
 
                 .menu-item {
-                    margin-left: 0;
+                    margin-inline-start: 0;
                 }
             }
 
@@ -857,7 +859,7 @@ body.dg-theme-vue {
 
                 &.active {
                     padding: 0;
-                    border-right: none;
+                    border-inline-end: none;
 
                     &::after {
                         display: none;
@@ -1029,7 +1031,7 @@ body.dg-theme-vue {
         ul:not(.dg-example-viewer ul):not(.dg-openapi ul),
         ol:not(.dg-example-viewer ol):not(.dg-openapi ol) {
             margin: 16px 0;
-            padding-left: 20px;
+            padding-inline-start: 20px;
 
             li {
                 padding: 3px 0;
@@ -1065,9 +1067,9 @@ body.dg-theme-vue {
                 &::before {
                     content: '#';
                     position: absolute;
-                    left: -0.85em;
+                    inset-inline-start: -0.85em;
                     top: 0;
-                    padding-right: 0.25em;
+                    padding-inline-end: 0.25em;
                     color: var(--vp-c-brand-1);
                     font-weight: 500;
                     opacity: 0;
@@ -1099,7 +1101,7 @@ body.dg-theme-vue {
             &::before {
                 content: '#';
                 position: absolute;
-                left: -0.85em;
+                inset-inline-start: -0.85em;
                 color: var(--vp-c-brand-1);
                 font-weight: 500;
                 opacity: 0;
@@ -1141,7 +1143,7 @@ body.dg-theme-vue {
 
             > .code-block-actions {
                 top: 10px;
-                right: 12px;
+                inset-inline-end: 12px;
                 min-height: 34px;
 
                 .lang {
@@ -1176,8 +1178,9 @@ body.dg-theme-vue {
 
         blockquote:not(.dg-example-viewer blockquote) {
             margin: 16px 0;
-            padding: 4px 0 4px 16px;
-            border-left: 2px solid var(--vp-c-divider);
+            padding-block: 4px 4px;
+            padding-inline: 16px 0;
+            border-inline-start: 2px solid var(--vp-c-divider);
             color: var(--vp-c-text-2);
             font-size: 15px;
 
@@ -1212,7 +1215,7 @@ body.dg-theme-vue {
             td {
                 border: 1px solid var(--vp-c-divider);
                 padding: 10px 16px;
-                text-align: left;
+                text-align: start;
             }
 
             th {
@@ -1295,7 +1298,8 @@ body.dg-theme-vue {
         --vp-alert-icon-color: var(--vp-c-info-icon);
         position: relative;
         margin: 12px 0;
-        padding: 12px 16px 12px 40px;
+        padding-block: 12px 12px;
+        padding-inline: 40px 16px;
         border: 1px solid var(--vp-c-info-border);
         border-radius: 8px;
         background-color: var(--vp-c-info-bg);
@@ -1325,7 +1329,7 @@ body.dg-theme-vue {
             content: '';
             position: absolute;
             top: 15px;
-            left: 14px;
+            inset-inline-start: 14px;
             width: 16px;
             height: 16px;
             background-color: var(--vp-alert-icon-color);
@@ -1394,8 +1398,8 @@ body.dg-theme-vue {
         top: 32px;
 
         .dg-toc-container {
-            padding-left: 16px;
-            border-left: 1px solid var(--vp-c-divider);
+            padding-inline-start: 16px;
+            border-inline-start: 1px solid var(--vp-c-divider);
             font-size: 13px;
         }
 
@@ -1409,19 +1413,19 @@ body.dg-theme-vue {
 
         ul li {
             &[data-level='1'] {
-                padding-left: 0;
+                padding-inline-start: 0;
             }
 
             &[data-level='2'] {
-                padding-left: 12px;
+                padding-inline-start: 12px;
             }
 
             &[data-level='3'] {
-                padding-left: 24px;
+                padding-inline-start: 24px;
             }
 
             &[data-level='4'] {
-                padding-left: 36px;
+                padding-inline-start: 36px;
             }
         }
 
@@ -1432,8 +1436,8 @@ body.dg-theme-vue {
             transition: color 0.2s ease;
 
             &::before {
-                left: -17px;
-                border-left: 2px solid transparent;
+                inset-inline-start: -17px;
+                border-inline-start: 2px solid transparent;
             }
 
             &:hover {
@@ -1456,25 +1460,25 @@ body.dg-theme-vue {
             width: auto;
 
             .dg-toc-container {
-                border-left: none;
-                padding-left: 12px;
+                border-inline-start: none;
+                padding-inline-start: 12px;
             }
 
             ul li {
                 &[data-level='1'] {
-                    padding-left: 12px;
+                    padding-inline-start: 12px;
                 }
 
                 &[data-level='2'] {
-                    padding-left: 24px;
+                    padding-inline-start: 24px;
                 }
 
                 &[data-level='3'] {
-                    padding-left: 36px;
+                    padding-inline-start: 36px;
                 }
 
                 &[data-level='4'] {
-                    padding-left: 48px;
+                    padding-inline-start: 48px;
                 }
             }
 
@@ -1482,11 +1486,11 @@ body.dg-theme-vue {
                 position: relative;
 
                 &::before {
-                    border-left: 0;
+                    border-inline-start: 0;
                     border-width: 0;
                     top: auto;
                     bottom: auto;
-                    left: -10px;
+                    inset-inline-start: -10px;
                     width: 0;
                     height: 0;
                     background: transparent;
@@ -1496,7 +1500,7 @@ body.dg-theme-vue {
                     border-width: 0;
                     top: 50%;
                     bottom: auto;
-                    left: -10px;
+                    inset-inline-start: -10px;
                     width: 5px;
                     height: 5px;
                     border-radius: 50%;
@@ -1516,7 +1520,7 @@ body.dg-theme-vue {
 
         .dg-page-link {
             &:first-child:not(:last-child) {
-                margin-right: 0;
+                margin-inline-end: 0;
             }
 
             a {
@@ -1626,7 +1630,7 @@ body.dg-theme-vue {
                     gap: 12px;
 
                     .dg-launch-action {
-                        margin-right: 0;
+                        margin-inline-end: 0;
                         padding: 10px 22px;
                         border-radius: 20px;
                         font-size: 14px;
@@ -1670,7 +1674,7 @@ body.dg-theme-vue {
                 display: flex;
                 flex-direction: column;
                 align-items: flex-start;
-                text-align: left;
+                text-align: start;
                 padding: 24px;
                 border-radius: 12px;
                 background-color: var(--vp-c-bg-soft);
@@ -1801,7 +1805,7 @@ body.dg-theme-vue {
 
         .dg-tab-link {
             padding: 10px 16px;
-            margin-right: 12px;
+            margin-inline-end: 12px;
             font-size: 14px;
             font-weight: 500;
             color: var(--vp-c-text-2);
@@ -2058,7 +2062,8 @@ body.dg-theme-vue {
                 color: var(--vp-code-block-fg);
 
                 .dg-source-code-content {
-                    padding: 0 44px 0 0;
+                    padding-block: 0 0;
+                    padding-inline: 0 44px;
                     font-size: 14px;
                     line-height: 1.7;
                     color: var(--vp-code-block-fg);
@@ -2068,7 +2073,7 @@ body.dg-theme-vue {
                 .dg-copy {
                     position: absolute;
                     top: 10px;
-                    right: 12px;
+                    inset-inline-end: 12px;
                     display: inline-flex;
                     align-items: center;
                     justify-content: center;
