@@ -87,6 +87,28 @@ tocLevels: [2, 3]
 ---
 ```
 
+## prev / next <label>3.1.0+</label>
+
+- 类型：`false | { text: string; link: string }`
+- 默认：按当前频道页面顺序自动计算
+
+控制当前页面底部的上一页 / 下一页链接。未配置时保持自动计算；配置仅影响当前页，不会改变相邻页面的自动上下页结果。
+
+- `false`：隐藏对应链接
+- `{ text, link }`：改写标题与目标链接。`link` 支持站内路径（如 `/guides/overview` 或 `guides/overview`）和 `http(s)` 外部链接，外链会在新窗口打开
+
+```yaml
+---
+title: 快速开始
+prev: false
+next:
+    text: GitHub 仓库
+    link: https://github.com/docgeni/docgeni
+---
+```
+
+构建期会校验非法值。
+
 ## label <label>1.1.0+</label>
 
 - 类型：`string`

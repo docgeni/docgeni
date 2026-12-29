@@ -8,18 +8,27 @@ import { ValidationError } from './errors';
 import {
     DocgeniBuiltinTheme,
     DocgeniSearchConfig,
+    DocgeniSocialLink,
     DocgeniThemeConfig,
     DocgeniThemeNavbarObjectConfig,
     DocgeniTocLevels,
     DocItemToc,
 } from './interfaces';
-import { isDocgeniLayout, isDocgeniSearchProvider, isDocgeniTocLevels, isDocItemToc, normalizeThemeNavbarInput } from './theme-config';
+import {
+    isDocgeniLayout,
+    isDocgeniSearchProvider,
+    isDocgeniSocialLink,
+    isDocgeniSocialLinks,
+    isDocgeniTocLevels,
+    isDocItemToc,
+    normalizeThemeNavbarInput,
+} from './theme-config';
 
 export const BUILTIN_THEME_NAMES: readonly DocgeniBuiltinTheme[] = ['default', 'angular', 'vue', 'react', 'ai'];
 
 const ALLOWED_THEME_KEYS = new Set(['name', 'extends', 'themeConfig', 'layout', 'outlets', 'providers', 'styles']);
 const ALLOWED_OUTLET_KEYS = new Set(['navbar', 'sidebar', 'toc', 'footer', 'home', 'docPage', 'componentPage']);
-const ALLOWED_THEME_CONFIG_KEYS = new Set(['layout', 'navbar', 'toc', 'tocLevels', 'footer', 'search']);
+const ALLOWED_THEME_CONFIG_KEYS = new Set(['layout', 'navbar', 'toc', 'tocLevels', 'footer', 'search', 'socialLinks']);
 const ALLOWED_NAVBAR_KEYS = new Set(['nav', 'actions']);
 const ALLOWED_SEARCH_KEYS = new Set(['disable', 'provider']);
 
@@ -181,6 +190,9 @@ export function mergeThemeConfigDefaults(...configs: Array<Partial<DocgeniThemeC
                 ...merged.search,
                 ...config.search,
             };
+        }
+        if (config.socialLinks !== undefined) {
+            merged.socialLinks = config.socialLinks;
         }
     }
     return merged;
@@ -1183,6 +1195,19 @@ function parseThemeConfigObject(expr: ts.Expression, specifier: string, entryPat
                 }
                 break;
             }
+            case 'socialLinks': {
+                if (!ts.isArrayLiteralExpression(value)) {
+                    throw new ValidationError(`Theme "${specifier}" themeConfig.socialLinks must be an array literal`);
+                }
+                const socialLinks: DocgeniSocialLink[] = value.elements.map((element, index) =>
+                    parseSocialLinkLiteral(element, specifier, index),
+                );
+                if (!isDocgeniSocialLinks(socialLinks)) {
+                    throw new ValidationError(`Theme "${specifier}" themeConfig.socialLinks is invalid`);
+                }
+                config.socialLinks = socialLinks;
+                break;
+            }
             case 'search': {
                 if (!ts.isObjectLiteralExpression(value)) {
                     throw new ValidationError(`Theme "${specifier}" themeConfig.search must be an object literal`);
@@ -1212,6 +1237,57 @@ function parseThemeConfigObject(expr: ts.Expression, specifier: string, entryPat
         }
     }
     return config;
+}
+
+function parseSocialLinkLiteral(expr: ts.Expression, specifier: string, index: number): DocgeniSocialLink {
+    const value = unwrapExpression(expr);
+    if (!ts.isObjectLiteralExpression(value)) {
+        throw new ValidationError(`Theme "${specifier}" themeConfig.socialLinks[${index}] must be an object literal`);
+    }
+    const socialLink: Partial<DocgeniSocialLink> = {};
+    for (const prop of value.properties) {
+        const key = getPropertyKey(prop, specifier, '');
+        const propValue = getPropertyInitializer(prop);
+        if (key === 'link') {
+            socialLink.link = readStringLiteral(propValue, `themeConfig.socialLinks[${index}].link`, specifier);
+        } else if (key === 'ariaLabel') {
+            socialLink.ariaLabel = readStringLiteral(propValue, `themeConfig.socialLinks[${index}].ariaLabel`, specifier);
+        } else if (key === 'icon') {
+            if (ts.isStringLiteral(propValue) || ts.isNoSubstitutionTemplateLiteral(propValue)) {
+                if (!propValue.text.trim()) {
+                    throw new ValidationError(`Theme "${specifier}" themeConfig.socialLinks[${index}].icon must be a non-empty string`);
+                }
+                socialLink.icon = propValue.text;
+            } else if (ts.isObjectLiteralExpression(propValue)) {
+                let svg: string | undefined;
+                for (const iconProp of propValue.properties) {
+                    const iconKey = getPropertyKey(iconProp, specifier, '');
+                    if (iconKey !== 'svg') {
+                        throw new ValidationError(
+                            `Theme "${specifier}" themeConfig.socialLinks[${index}].icon has unknown property "${iconKey}"`,
+                        );
+                    }
+                    svg = readStringLiteral(getPropertyInitializer(iconProp), `themeConfig.socialLinks[${index}].icon.svg`, specifier);
+                }
+                if (!svg) {
+                    throw new ValidationError(`Theme "${specifier}" themeConfig.socialLinks[${index}].icon must define svg`);
+                }
+                socialLink.icon = { svg };
+            } else {
+                throw new ValidationError(
+                    `Theme "${specifier}" themeConfig.socialLinks[${index}].icon must be a string or { svg } object literal`,
+                );
+            }
+        } else {
+            throw new ValidationError(`Theme "${specifier}" themeConfig.socialLinks[${index}] has unknown property "${key}"`);
+        }
+    }
+    if (!isDocgeniSocialLink(socialLink)) {
+        throw new ValidationError(
+            `Theme "${specifier}" themeConfig.socialLinks[${index}] must define icon and link with non-empty strings`,
+        );
+    }
+    return socialLink;
 }
 
 function validateOutletsObject(expr: ts.Expression, specifier: string, entryPath: string): void {

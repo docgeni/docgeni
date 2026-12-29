@@ -1,6 +1,19 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { isExternalUrl } from '../../utils/is-external-url';
 import { Locale, NavigationItem } from '../../interfaces/public-api';
 import { GlobalContext, NavigationService } from '../../services/public-api';
+
+export interface ResolvedNavbarSocialLink {
+    link: string;
+    ariaLabel: string;
+    iconName: string;
+    customSvg?: string;
+}
+
+function normalizeLinkForComparison(url?: string): string {
+    const trimmed = (url || '').trim().replace(/\/+$/, '');
+    return trimmed.replace(/^(https?:\/\/[^/?#]+)/i, (origin) => origin.toLowerCase());
+}
 
 @Injectable({
     providedIn: 'root',
@@ -34,6 +47,35 @@ export class NavbarService {
         return this.global.config.repoUrl;
     }
 
+    readonly socialLinks = computed<ResolvedNavbarSocialLink[]>(() => {
+        const links = this.global.resolveThemeConfig().socialLinks || [];
+        const normalizedRepoUrl = normalizeLinkForComparison(this.global.config.repoUrl);
+        return links
+            .filter((item) => item && typeof item.link === 'string' && item.link.trim().length > 0 && item.icon)
+            .filter((item) => {
+                if (!normalizedRepoUrl || typeof item.icon !== 'string' || item.icon.trim().toLowerCase() !== 'github') {
+                    return true;
+                }
+                return normalizeLinkForComparison(item.link) !== normalizedRepoUrl;
+            })
+            .map((item) => {
+                const icon = item.icon;
+                if (typeof icon === 'string') {
+                    return {
+                        link: item.link,
+                        ariaLabel: item.ariaLabel || icon,
+                        iconName: icon,
+                    };
+                }
+                return {
+                    link: item.link,
+                    ariaLabel: item.ariaLabel || 'Social link',
+                    iconName: '',
+                    customSvg: icon.svg,
+                };
+            });
+    });
+
     get locales(): Locale[] {
         return this.global.config.locales || [];
     }
@@ -63,7 +105,11 @@ export class NavbarService {
     }
 
     isExternalNav(item: unknown): boolean {
-        return !!(item && typeof item === 'object' && 'isExternal' in item && (item as { isExternal?: boolean }).isExternal);
+        if (!item || typeof item !== 'object') {
+            return false;
+        }
+        const nav = item as { isExternal?: boolean; path?: string };
+        return !!nav.isExternal || isExternalUrl(nav.path);
     }
 
     private sidebarShown(): boolean {

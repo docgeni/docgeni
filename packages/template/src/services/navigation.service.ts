@@ -1,6 +1,8 @@
 import { computed, Injectable, signal, inject } from '@angular/core';
 import { NavigationItem, DocItem, ChannelItem, CategoryItem, ComponentDocItem } from '../interfaces/public-api';
 import { GlobalContext } from './global-context';
+import { isExternalUrl } from '../utils/is-external-url';
+import { isDocNavigationItem } from '../utils/doc-navigation';
 
 @Injectable({
     providedIn: 'root',
@@ -44,7 +46,7 @@ export class NavigationService {
     }
 
     getDocItemByPath(path: string) {
-        const docItems = this.docItems();
+        const docItems = this.docItems().filter((docItem) => isDocNavigationItem(docItem));
         const channel = this.channel();
         let index: number;
         if (channel) {
@@ -57,14 +59,33 @@ export class NavigationService {
             });
         }
         if (index > -1) {
+            const currentDocItem = docItems[index];
             const preDocItem = index ? docItems[index - 1] : undefined;
             const nextDocItem = docItems.length - 1 === index ? undefined : docItems[index + 1];
             this.docPages.set({
-                pre: preDocItem!,
-                next: nextDocItem!,
+                pre: this.resolveDocPageItem(preDocItem, currentDocItem.prev),
+                next: this.resolveDocPageItem(nextDocItem, currentDocItem.next),
             });
         }
         return docItems[index];
+    }
+
+    /** Apply the current page Front Matter `prev` / `next` override without affecting neighbor pages */
+    private resolveDocPageItem(autoItem: NavigationItem | undefined, override: DocItem['prev']): NavigationItem | undefined {
+        if (override === false) {
+            return undefined;
+        }
+        if (override && typeof override === 'object') {
+            const link = override.link.trim();
+            const external = isExternalUrl(link);
+            return {
+                id: `custom-page-link:${link}`,
+                title: override.text,
+                path: external ? link : link.replace(/^\/+/, ''),
+                isExternal: external,
+            } as NavigationItem;
+        }
+        return autoItem;
     }
 
     syncStandalonePage(path: string) {
@@ -122,6 +143,9 @@ export class NavigationService {
     searchFirstDocItem(items: NavigationItem[] = this.channels() as NavigationItem[]) {
         let docItem: DocItem;
         for (const nav of items) {
+            if (!nav || this.isExternalNavItem(nav)) {
+                continue;
+            }
             if (this.isDocItem(nav)) {
                 docItem = nav;
             } else {
@@ -136,8 +160,11 @@ export class NavigationService {
 
     getNavFirstDocItem(nav: NavigationItem) {
         let docItem: DocItem;
-        for (const item of nav.items!) {
-            if (item && this.isCategoryItem(item)) {
+        for (const item of nav.items || []) {
+            if (!item || this.isExternalNavItem(item)) {
+                continue;
+            }
+            if (this.isCategoryItem(item)) {
                 docItem = this.getNavFirstDocItem(item as NavigationItem);
             } else {
                 docItem = item as DocItem;
@@ -147,6 +174,14 @@ export class NavigationService {
             }
         }
         return docItem!;
+    }
+
+    private isExternalNavItem(item: unknown): boolean {
+        if (!item || typeof item !== 'object') {
+            return false;
+        }
+        const nav = item as { isExternal?: boolean; path?: string };
+        return !!nav.isExternal || isExternalUrl(nav.path);
     }
 
     toggleSidebar() {
@@ -162,7 +197,14 @@ export class NavigationService {
         for (const nav of navs) {
             const channel = nav as ChannelItem;
             if (!channel.path && channel.items?.length) {
-                channels.push(...(channel.items as ChannelItem[]));
+                // Skip link-group wrappers (no path) used by grouped external dropdowns;
+                // keep flattening single-level dropdown children that represent channels.
+                channel.items.forEach((child) => {
+                    const childChannel = child as ChannelItem;
+                    if (childChannel.path) {
+                        channels.push(childChannel);
+                    }
+                });
             } else {
                 channels.push(channel);
             }

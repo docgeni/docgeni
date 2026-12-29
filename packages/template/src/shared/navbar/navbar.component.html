@@ -38,10 +38,27 @@
       <dg-appearance-switcher class="action-icon-item"></dg-appearance-switcher>
     }
     @if (navbar.repoUrl) {
-      <a class="action-icon-item" href="{{ navbar.repoUrl }}" target="_blank">
+      <a class="action-icon-item" href="{{ navbar.repoUrl }}" target="_blank" rel="noopener noreferrer">
         <button type="button" class="action-icon">
           <dg-icon iconName="github"></dg-icon>
         </button>
+      </a>
+    }
+    @for (social of navbar.socialLinks(); track social.link) {
+      <a
+        class="action-icon-item social-link-item"
+        [href]="social.link"
+        target="_blank"
+        rel="noopener noreferrer"
+        [attr.aria-label]="social.ariaLabel"
+      >
+        <span class="action-icon">
+          @if (social.customSvg) {
+            <dg-icon [svg]="social.customSvg"></dg-icon>
+          } @else {
+            <dg-icon [iconName]="social.iconName"></dg-icon>
+          }
+        </span>
       </a>
     }
     <ng-container [ngTemplateOutlet]="templates.resolve('navbar-actions-after')" />

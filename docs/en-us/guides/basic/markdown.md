@@ -77,7 +77,7 @@ toc: content
 Body content starts here…
 ```
 
-Common fields include `title`, `path`, `order`, `hidden`, `toc`, and `tocLevels`. See [Front Matter](/en-us/configuration/front-matter) for the full reference.
+Common fields include `title`, `path`, `order`, `hidden`, `toc`, `tocLevels`, `prev`, and `next`. Use `prev` / `next` with `false` or `{ text, link }` to hide or rewrite the bottom previous / next page links (`3.1.0+`). See [Front Matter](/en-us/configuration/front-matter#prev-next-3-1-0) for the full reference.
 
 Docgeni reads Front Matter at build time for navigation, menus, routes, and titles. Only the body is passed to the Markdown renderer.
 

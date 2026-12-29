@@ -16,6 +16,7 @@ import {
 import { HttpClient } from '@angular/common/http';
 import { languageCompare } from '../utils/language-compare';
 import { resolveLocaleDir, resolveLocaleLang } from '../utils/locale-attributes';
+import { isDocNavigationItem } from '../utils/doc-navigation';
 import { Location } from '@angular/common';
 import { DOCGENI_THEME, DOCGENI_THEME_CHAIN } from '../theme/theme';
 
@@ -68,6 +69,7 @@ export class GlobalContext {
         tocLevels: undefined,
         footer: undefined,
         search: { disable: false, provider: 'local' },
+        socialLinks: undefined,
     });
 
     get config(): DocgeniSiteConfig {
@@ -201,6 +203,7 @@ export class GlobalContext {
                 disable: patch.search?.disable ?? base.search.disable,
                 provider: patch.search?.provider ?? base.search.provider,
             },
+            socialLinks: patch.socialLinks ?? base.socialLinks,
         };
     }
 
@@ -224,6 +227,7 @@ export class GlobalContext {
                 disable: config.themeConfig?.search?.disable ?? false,
                 provider: config.themeConfig?.search?.provider ?? (hasAlgolia ? 'algolia' : 'local'),
             },
+            socialLinks: config.themeConfig?.socialLinks,
         };
     }
 
@@ -396,6 +400,7 @@ export class GlobalContext {
                 disable: patch.search?.disable ?? current.search.disable,
                 provider: patch.search?.provider ?? current.search.provider,
             },
+            socialLinks: patch.socialLinks ?? current.socialLinks,
         };
         this.baseConfig.themeConfig = next;
         this._themeConfig.set(next);
@@ -599,12 +604,14 @@ export class GlobalContext {
             const item = navs.shift();
             if (item) {
                 if (item.items) {
-                    item.items.forEach((child: CategoryItem) => {
-                        child.ancestors = child.ancestors || [];
-                        child.ancestors.push(...(item.ancestors || []), item);
-                    });
-                    navs.unshift(...(item.items as NavigationItem[]));
-                } else if (!item.hidden) {
+                    if (item.items.length) {
+                        item.items.forEach((child: CategoryItem) => {
+                            child.ancestors = child.ancestors || [];
+                            child.ancestors.push(...(item.ancestors || []), item);
+                        });
+                        navs.unshift(...(item.items as NavigationItem[]));
+                    }
+                } else if (isDocNavigationItem(item)) {
                     list.push(item);
                 }
             }

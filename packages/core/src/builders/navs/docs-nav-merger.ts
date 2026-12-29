@@ -1,12 +1,13 @@
 import { toolkit } from '@docgeni/toolkit';
 import { NavigationItem } from '../../interfaces';
+import { isExternalNavPath } from '../../utils';
 
 function normalizeNavPath(path?: string): string {
     return (path || '').toLowerCase();
 }
 
 function isMergeableConfigNav(nav: NavigationItem): boolean {
-    return !nav.isExternal && !nav.lib;
+    return !nav.isExternal && !nav.lib && !isExternalNavPath(nav.path);
 }
 
 function buildMergeTargetMap(configNavs: NavigationItem[]): Map<string, NavigationItem> {
@@ -25,6 +26,9 @@ function buildMergeTargetMap(configNavs: NavigationItem[]): Map<string, Navigati
 
         (configNav.items || []).forEach((child) => {
             const childNav = child as NavigationItem;
+            if (childNav.isExternal || isExternalNavPath(childNav.path)) {
+                return;
+            }
             const childPath = normalizeNavPath(childNav.path);
             if (childPath) {
                 mergeTargetMap.set(childPath, childNav);

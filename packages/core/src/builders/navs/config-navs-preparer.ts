@@ -1,5 +1,5 @@
 import { Locale, NavigationItem } from '../../interfaces';
-import { getItemLocaleProperty } from '../../utils';
+import { getItemLocaleProperty, isExternalNavPath } from '../../utils';
 
 export class ConfigNavsPreparer {
     rootNavs: NavigationItem[] = [];
@@ -47,8 +47,11 @@ export class ConfigNavsPreparer {
                 title: getItemLocaleProperty(rawNav, locale.key, 'title'),
                 subtitle: getItemLocaleProperty(rawNav, locale.key, 'subtitle'),
             };
+            if (isExternalNavPath(rawNav.path)) {
+                nav.isExternal = true;
+            }
             if (rawNav.items) {
-                nav.items = this.buildNavsForLocale(locale, rawNav.items);
+                nav.items = this.buildNavsForLocale(locale, rawNav.items) as NavigationItem[];
             }
             delete nav.locales;
             return nav;

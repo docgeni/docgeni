@@ -60,6 +60,37 @@ describe('#theme-resolver', () => {
         });
     });
 
+    it('should parse themeConfig.socialLinks from a local theme and reject invalid literals', async () => {
+        const host = createTestDocgeniFsHost({
+            [`${cwd}/themes/social/index.ts`]: `
+                export default {
+                    name: 'social',
+                    themeConfig: {
+                        socialLinks: [
+                            { icon: 'github', link: 'https://github.com/docgeni/docgeni' },
+                            { icon: { svg: '<svg></svg>' }, link: 'https://example.com', ariaLabel: 'Custom' },
+                        ],
+                    },
+                };
+            `,
+            [`${cwd}/themes/bad-social/index.ts`]: `
+                export default {
+                    name: 'bad-social',
+                    themeConfig: {
+                        socialLinks: [{ icon: 'github' }],
+                    },
+                };
+            `,
+        });
+        const resolver = new ThemeResolver(host, cwd);
+        const resolved = await resolver.resolve('./themes/social');
+        expect(resolved.defaults.socialLinks).toEqual([
+            { icon: 'github', link: 'https://github.com/docgeni/docgeni' },
+            { icon: { svg: '<svg></svg>' }, link: 'https://example.com', ariaLabel: 'Custom' },
+        ]);
+        await expectAsync(resolver.resolve('./themes/bad-social')).toBeRejectedWithError(/socialLinks\[0\]/);
+    });
+
     it('should resolve a local directory theme with explicit styles and extends', async () => {
         const host = createTestDocgeniFsHost({
             [`${cwd}/themes/brand/index.ts`]: `

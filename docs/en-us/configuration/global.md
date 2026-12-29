@@ -51,6 +51,10 @@ export default {
             disable: false,
             provider: 'local',
         },
+        socialLinks: [
+            { icon: 'github', link: 'https://github.com/docgeni/docgeni' },
+            { icon: 'discord', link: 'https://discord.gg/docgeni', ariaLabel: 'Join Discord' },
+        ],
     },
 };
 ```
@@ -76,8 +80,8 @@ Controls the top-level navigation links and action items in the top navbar. Acce
   - `true`: first-level navigation is shown at the top, and the sidebar shows only the current channel
   - `false`: first-level folders are shown as categories in the sidebar
 - `navbar.actions` (default: `false` for `lite`, `true` for `full`):
-  - `true`: search, locale switch, appearance switch, and repo link stay on the right of the navbar
-  - `false`: document pages hide those actions in the navbar. The sidebar shows search, and the locale, appearance, and repo icons sit in one row after the menu, visible when the menu is scrolled to the end
+  - `true`: search, locale switch, appearance switch, repo link, and `themeConfig.socialLinks` stay on the right of the navbar
+  - `false`: document pages hide those actions in the navbar. The sidebar shows search, and the locale, appearance, repo, and social link icons sit in one row after the menu, visible when the menu is scrolled to the end
 
 When `navbar` is `false` (or both `navbar.nav` and `navbar.actions` are `false`), document pages hide the whole navbar. The homepage ignores both settings and always shows first-level navigation and the action buttons.
 
@@ -141,6 +145,35 @@ export default {
             disable: false,
             provider: 'local', // 'local' | 'algolia'
         },
+    },
+};
+```
+
+### themeConfig.socialLinks <label>3.1.0+</label>
+
+- Type: `DocgeniSocialLink[]`
+- Default: `[]`
+
+Renders social icon links in the right-side actions area of the navbar. Each entry supports:
+
+- `icon`: built-in icon name or `{ svg: '<svg ...>' }` custom SVG markup. Built-in icons include `github`, `x`, `twitter`, `discord`, `facebook`, `instagram`, `linkedin`, `youtube`, `slack`, and `telegram`;
+- `link`: target URL; opens in a new window with `target="_blank"` and `rel="noopener noreferrer"`;
+- `ariaLabel`: optional accessible name; defaults to the icon name.
+
+The existing `repoUrl` GitHub icon behavior is preserved. When `repoUrl` and a `socialLinks` entry using the `github` icon point to the same URL (ignoring surrounding whitespace and trailing `/`), only the `repoUrl` icon is rendered; different URLs keep both icons. `locales.<key>.themeConfig.socialLinks` overrides the root list for that locale.
+
+```ts
+export default {
+    themeConfig: {
+        socialLinks: [
+            { icon: 'github', link: 'https://github.com/docgeni/docgeni' },
+            { icon: 'x', link: 'https://x.com/docgeni', ariaLabel: 'Docgeni on X' },
+            {
+                icon: { svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>' },
+                link: 'https://example.com/community',
+                ariaLabel: 'Community',
+            },
+        ],
     },
 };
 ```
@@ -428,6 +461,8 @@ module.exports = {
 > Top-level navigation generated from the `docs` directory is appended to the end of the `navs` array by default. Insert `null` as a placeholder to control the order. In the example above, the generated navigation appears before the GitHub link.
 >
 > A nav item can also use `lib: '<library-name>'` to bind a component library channel. An OpenAPI channel can use `openapi: true` when `openapi` is a single object, or `openapi: '<path>'` to bind the spec with that `path`. Specs that are not bound to a nav channel are inserted after the docs navigation at the `null` placeholder by default.
+
+External links can set `isExternal: true` or simply use an `http(s)://` / protocol-relative `//` URL; both are detected automatically, open in a new window, and show an external-link icon. Dropdown navs can also contain multiple link groups (`title` + `items`); see [Navigation & Menu](/en-us/guides/basic/nav-menu#grouped-dropdown-links-3-1-0).
 
 ## lib
 

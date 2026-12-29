@@ -446,6 +446,8 @@ export class LibraryComponentImpl extends FileEmitter implements LibraryComponen
                     editLink: createEditLink(this.docgeni.config.repoUrl, overviewSourceFile?.relative, this.docgeni.config.editBranch),
                     toc: toolkit.utils.isUndefinedOrNull(this.meta.toc) ? 'content' : this.meta.toc,
                     tocLevels: this.meta.tocLevels,
+                    prev: this.getMetaProperty(overviewSourceFile, 'prev'),
+                    next: this.getMetaProperty(overviewSourceFile, 'next'),
                     headings: overviewSourceFile?.headings,
                 };
                 this.localeDocItemsMap[locale.key] = componentNav;

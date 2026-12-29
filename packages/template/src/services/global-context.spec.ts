@@ -156,6 +156,40 @@ describe('GlobalContext', () => {
         });
     });
 
+    it('should override themeConfig.socialLinks at locale level and update via setThemeConfig', () => {
+        const baseSocialLinks = [{ icon: 'github', link: 'https://github.com/docgeni/docgeni' }];
+        const zhSocialLinks = [{ icon: 'discord', link: 'https://discord.gg/docgeni' }];
+        const context = createGlobalContext({
+            defaultLocale: 'en-us',
+            locales: [
+                { key: 'en-us', name: 'English' },
+                {
+                    key: 'zh-cn',
+                    name: '中文',
+                    themeConfig: {
+                        socialLinks: zhSocialLinks,
+                    },
+                },
+            ],
+            themeConfig: {
+                layout: 'site',
+                navbar: { nav: true, actions: true },
+                toc: 'content',
+                search: { disable: false, provider: 'local' },
+                socialLinks: baseSocialLinks,
+            },
+        } as DocgeniSiteConfig);
+
+        expect(context.resolveThemeConfig().socialLinks).toEqual(baseSocialLinks);
+        context.setLocale('zh-cn');
+        expect(context.resolveThemeConfig().socialLinks).toEqual(zhSocialLinks);
+
+        context.setLocale('en-us');
+        const updatedSocialLinks = [{ icon: 'x', link: 'https://x.com/docgeni' }];
+        context.setThemeConfig({ socialLinks: updatedSocialLinks });
+        expect(context.resolveThemeConfig().socialLinks).toEqual(updatedSocialLinks);
+    });
+
     describe('locale attributes', () => {
         afterEach(() => {
             window.localStorage.setItem('docgeni-locale', '');
@@ -745,20 +779,61 @@ describe('GlobalContext', () => {
                 id: '',
                 title: '',
                 path: '',
-                items: [{ id: '', title: '', path: '', items: [{ id: '1', title: '', path: '' }] }],
+                items: [{ id: '', title: '', path: '', items: [{ id: '1', title: '', path: '', channelPath: '' }] }],
             },
-            { id: '2', title: '', path: '' },
+            { id: '2', title: '', path: '', channelPath: '' },
             {
                 id: '',
                 title: '',
                 path: '',
-                items: [{ id: '3', title: '', path: '' }],
+                items: [{ id: '3', title: '', path: '', channelPath: '' }],
             },
-            { id: '', title: '', path: '', items: [{ id: '4', title: '', path: '', hidden: true }] },
+            { id: '', title: '', path: '', items: [{ id: '4', title: '', path: '', hidden: true, channelPath: '' }] },
         ] as NavigationItem[];
         const globalContext = createGlobalContext({} as DocgeniSiteConfig);
         const result = globalContext.sortDocItems(list);
         expect(result.length).toBe(3);
         expect(result.map((item) => item.id)).toEqual(['1', '2', '3']);
+    });
+
+    it('should exclude external links and grouped navigation leaves from doc items', () => {
+        const list: NavigationItem[] = [
+            { id: 'external-top', title: 'GitHub', path: 'https://github.com/docgeni/docgeni', isExternal: true },
+            { id: 'protocol-top', title: 'Discord', path: '//discord.gg/docgeni' },
+            {
+                id: 'community',
+                title: 'Community',
+                path: '',
+                items: [
+                    {
+                        id: 'repos',
+                        title: 'Repositories',
+                        path: '',
+                        items: [
+                            { id: 'github', title: 'GitHub', path: 'https://github.com/docgeni/docgeni' },
+                            { id: 'guides-link', title: 'Guides', path: 'guides' },
+                        ],
+                    },
+                ],
+            },
+            {
+                id: 'guides',
+                title: 'Guides',
+                path: 'guides',
+                items: [
+                    {
+                        id: 'intro',
+                        title: 'Intro',
+                        path: 'guides/intro',
+                        channelPath: 'guides',
+                        contentPath: 'docs/guides/intro.html',
+                    },
+                ],
+            },
+        ] as NavigationItem[];
+        const globalContext = createGlobalContext({} as DocgeniSiteConfig);
+        const result = globalContext.sortDocItems(list);
+        expect(result.map((item) => item.id)).toEqual(['intro']);
+        expect(result[0].path).toBe('guides/intro');
     });
 });

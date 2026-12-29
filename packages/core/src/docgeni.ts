@@ -7,7 +7,14 @@ import { toolkit, fs, debug } from '@docgeni/toolkit';
 
 import { DocgeniContext, DocgeniHooks, DocgeniOptions } from './docgeni.interface';
 import { ALLOWED_STYLE_LANGUAGES, DEFAULT_CONFIG, normalizeBuildConfig } from './defaults';
-import { isDocgeniLayout, isDocgeniSearchProvider, isDocgeniTocLevels, isDocItemToc, normalizeThemeConfig } from './theme-config';
+import {
+    isDocgeniLayout,
+    isDocgeniSearchProvider,
+    isDocgeniSocialLink,
+    isDocgeniTocLevels,
+    isDocItemToc,
+    normalizeThemeConfig,
+} from './theme-config';
 import {
     getBuiltinThemeDefaults,
     isBuiltinTheme,
@@ -256,6 +263,18 @@ export class Docgeni implements DocgeniContext {
             throw new ValidationError(
                 `${prefix}.tocLevels must be a [min, max] heading level pair between 1 and 6, current is ${JSON.stringify(themeConfig.tocLevels)}`,
             );
+        }
+        if (themeConfig?.socialLinks !== undefined) {
+            if (!Array.isArray(themeConfig.socialLinks)) {
+                throw new ValidationError(`${prefix}.socialLinks must be an array, current is ${JSON.stringify(themeConfig.socialLinks)}`);
+            }
+            themeConfig.socialLinks.forEach((socialLink, index) => {
+                if (!isDocgeniSocialLink(socialLink)) {
+                    throw new ValidationError(
+                        `${prefix}.socialLinks[${index}] must be an object with icon (string or { svg }) and non-empty link, current is ${JSON.stringify(socialLink)}`,
+                    );
+                }
+            });
         }
         if (themeConfig?.search?.disable !== undefined && typeof themeConfig.search.disable !== 'boolean') {
             throw new ValidationError(`${prefix}.search.disable must be a boolean, current is ${themeConfig.search.disable}`);

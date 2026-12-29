@@ -8,7 +8,7 @@ toc: content
 The Docgeni theme system is built around three options: `theme`, `themeConfig`, and `appearance`:
 
 - `theme`: selects the site theme. Built-in themes are `default`, `angular`, `vue`, `react`, and `ai`; local paths and npm theme packages are also supported
-- `themeConfig`: configures the site layout (`layout`), navbar (`navbar`), table of contents (`toc` and `tocLevels`), footer (`footer`), and search (`search`)
+- `themeConfig`: configures the site layout (`layout`), navbar (`navbar`), table of contents (`toc` and `tocLevels`), footer (`footer`), search (`search`), and social links (`socialLinks`)
 - `appearance`: enables light / dark / system appearance switching
 
 ## Quick Start
@@ -104,7 +104,7 @@ The screenshots below are taken from the Docgeni documentation site started loca
 
 ## Configure the Site with `themeConfig`
 
-`themeConfig` is the unified configuration entry for layout and presentation. It supports `layout`, `navbar`, `toc`, `tocLevels`, `footer`, and `search`. Every field is optional; omitted fields use the defaults provided by the active theme:
+`themeConfig` is the unified configuration entry for layout and presentation. It supports `layout`, `navbar`, `toc`, `tocLevels`, `footer`, `search`, and `socialLinks`. Every field is optional; omitted fields use the defaults provided by the active theme:
 
 ```ts
 export default {
@@ -122,6 +122,7 @@ export default {
             disable: false,
             provider: 'local',
         },
+        socialLinks: [{ icon: 'github', link: 'https://github.com/docgeni/docgeni' }],
     },
 };
 ```
@@ -154,7 +155,7 @@ export default {
 | `navbar: false` | Shorthand for `{ nav: false, actions: false }`; hides the whole navbar on document pages |
 | `navbar: true` | Shorthand for `{ nav: true, actions: true }` |
 | `navbar.nav` | When `true`, first-level channel navigation appears in the top navbar; when `false`, first-level folders appear as categories in the sidebar |
-| `navbar.actions` | When `true`, search, locale, appearance, and repo link appear on the right of the navbar; when `false`, they move to the bottom of the sidebar and the navbar actions area is hidden (the homepage is unaffected) |
+| `navbar.actions` | When `true`, search, locale, appearance, repo link, and `socialLinks` icons appear on the right of the navbar; when `false`, they move to the bottom of the sidebar and the navbar actions area is hidden (the homepage is unaffected) |
 
 ```ts
 export default {
@@ -225,6 +226,23 @@ export default {
             disable: false,
             provider: 'local',
         },
+    },
+};
+```
+
+### themeConfig.socialLinks <label>3.1.0+</label>
+
+- Type: `DocgeniSocialLink[]`
+- Default: `[]`
+- Renders social icon links in the right-side navbar actions. Built-in icons include `github`, `x`, `twitter`, `discord`, `facebook`, `instagram`, `linkedin`, `youtube`, `slack`, and `telegram`; use `{ svg: '<svg ...>' }` for a custom icon. Each link opens in a new window with `rel="noopener noreferrer"` and uses `ariaLabel` (falling back to the icon name) as its accessible name. `repoUrl` GitHub icon behavior is preserved; when `repoUrl` and a `socialLinks` `github` entry point to the same URL (ignoring surrounding whitespace and trailing `/`), only one icon is rendered, while different URLs keep both icons, and `locales.<key>.themeConfig.socialLinks` overrides the root list
+
+```ts
+export default {
+    themeConfig: {
+        socialLinks: [
+            { icon: 'github', link: 'https://github.com/docgeni/docgeni' },
+            { icon: 'x', link: 'https://x.com/docgeni', ariaLabel: 'Docgeni on X' },
+        ],
     },
 };
 ```

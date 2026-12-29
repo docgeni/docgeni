@@ -17,8 +17,10 @@ import { NavbarService } from './navbar.service';
     template: `
         <ng-container [ngTemplateOutlet]="templates?.resolve('navbar-nav-before') ?? null" />
         @for (channel of items(); track channel) {
-            @if (channel.isExternal) {
-                <a href="{{ channel.path }}" target="_blank">{{ channel.title }} <dg-icon iconName="external"></dg-icon></a>
+            @if (navbar.isExternalNav(channel)) {
+                <a [href]="channel.path" target="_blank" rel="noopener noreferrer">
+                    {{ channel.title }} <dg-icon iconName="external"></dg-icon>
+                </a>
             } @else if (!channel.path && channel.items?.length) {
                 <div dgDropdown class="nav-dropdown" routerLinkActive="active">
                     <span class="nav-dropdown-trigger">
@@ -27,8 +29,23 @@ import { NavbarService } from './navbar.service';
                     </span>
                     <dg-dropdown-menu>
                         @for (child of channel.items; track child) {
-                            @if (navbar.isExternalNav(child)) {
-                                <a class="dg-dropdown-item" href="{{ child.path }}" target="_blank">
+                            @if (!child.path && childItems(child).length) {
+                                <div class="dg-dropdown-group">
+                                    <div class="dg-dropdown-group-title">{{ child.title }}</div>
+                                    @for (leaf of childItems(child); track leaf) {
+                                        @if (navbar.isExternalNav(leaf)) {
+                                            <a class="dg-dropdown-item" [href]="leaf.path" target="_blank" rel="noopener noreferrer">
+                                                {{ leaf.title }} <dg-icon iconName="external"></dg-icon>
+                                            </a>
+                                        } @else {
+                                            <a class="dg-dropdown-item" [routerLink]="[leaf.path]" routerLinkActive="active">{{
+                                                leaf.title
+                                            }}</a>
+                                        }
+                                    }
+                                </div>
+                            } @else if (navbar.isExternalNav(child)) {
+                                <a class="dg-dropdown-item" [href]="child.path" target="_blank" rel="noopener noreferrer">
                                     {{ child.title }} <dg-icon iconName="external"></dg-icon>
                                 </a>
                             } @else {
@@ -49,4 +66,8 @@ export class NavbarNav {
     protected readonly templates = inject(ThemeTemplateRegistry, { optional: true });
     readonly navs = input<NavigationItem[]>();
     readonly items = computed(() => this.navs() ?? this.navbar.navs());
+
+    protected childItems(item: unknown): NavigationItem[] {
+        return ((item as { items?: NavigationItem[] })?.items ?? []) as NavigationItem[];
+    }
 }

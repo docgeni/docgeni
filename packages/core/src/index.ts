@@ -4,6 +4,9 @@ export {
     DocgeniNavItem,
     DocgeniConfig,
     DocgeniSiteConfig,
+    DocgeniSocialLink,
+    DocgeniSocialLinkCustomIcon,
+    DocgeniSocialLinkIcon,
     DocgeniBuiltinTheme,
     DocgeniThemeSpecifier,
     DocgeniLayout,
@@ -21,6 +24,7 @@ export {
 } from './interfaces';
 export * from './defaults';
 export * from './theme-config';
+export * from './doc-page-link';
 export * from './theme-resolver';
 export * from './builders';
 export * from './openapi';

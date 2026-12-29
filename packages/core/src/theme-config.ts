@@ -3,6 +3,8 @@ import {
     DocgeniLayout,
     DocgeniMode,
     DocgeniSearchProvider,
+    DocgeniSocialLink,
+    DocgeniSocialLinkIcon,
     DocgeniThemeConfig,
     DocgeniThemeNavbarConfig,
     DocgeniThemeNavbarObjectConfig,
@@ -90,6 +92,7 @@ export function normalizeThemeConfig(config: DocgeniConfig, options: NormalizeTh
     const toc = (config.themeConfig?.toc ?? config.toc ?? themeDefaults?.toc ?? 'content') as DocItemToc;
     const tocLevels = config.themeConfig?.tocLevels ?? config.tocLevels ?? themeDefaults?.tocLevels;
     const footer = config.themeConfig?.footer ?? config.footer ?? themeDefaults?.footer;
+    const socialLinks = config.themeConfig?.socialLinks ?? themeDefaults?.socialLinks;
     const hasAlgolia = !!(config.algolia && config.algolia.apiKey && config.algolia.indexName);
     const search = {
         disable:
@@ -110,6 +113,9 @@ export function normalizeThemeConfig(config: DocgeniConfig, options: NormalizeTh
     if (tocLevels !== undefined) {
         resolved.tocLevels = tocLevels;
     }
+    if (socialLinks !== undefined) {
+        resolved.socialLinks = socialLinks;
+    }
     return resolved;
 }
 
@@ -123,6 +129,38 @@ export function isDocItemToc(value: unknown): value is DocItemToc {
 
 export function isDocgeniSearchProvider(value: unknown): value is DocgeniSearchProvider {
     return SEARCH_PROVIDER_VALUES.includes(value as DocgeniSearchProvider);
+}
+
+export function isDocgeniSocialLinkIcon(value: unknown): value is DocgeniSocialLinkIcon {
+    if (typeof value === 'string') {
+        return value.trim().length > 0;
+    }
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return false;
+    }
+    const svg = (value as { svg?: unknown }).svg;
+    return typeof svg === 'string' && svg.trim().length > 0;
+}
+
+export function isDocgeniSocialLink(value: unknown): value is DocgeniSocialLink {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return false;
+    }
+    const socialLink = value as { icon?: unknown; link?: unknown; ariaLabel?: unknown };
+    if (!isDocgeniSocialLinkIcon(socialLink.icon)) {
+        return false;
+    }
+    if (typeof socialLink.link !== 'string' || socialLink.link.trim().length === 0) {
+        return false;
+    }
+    if (socialLink.ariaLabel !== undefined && typeof socialLink.ariaLabel !== 'string') {
+        return false;
+    }
+    return true;
+}
+
+export function isDocgeniSocialLinks(value: unknown): value is DocgeniSocialLink[] {
+    return Array.isArray(value) && value.every((item) => isDocgeniSocialLink(item));
 }
 
 export function isDocgeniTocLevels(value: unknown): value is DocgeniTocLevels {

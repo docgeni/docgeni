@@ -326,6 +326,93 @@ describe('#config', () => {
             expect(fromThemeConfig.config.themeConfig?.tocLevels).toEqual([2, 5]);
         });
 
+        it('should normalize themeConfig.socialLinks and keep locale overrides', () => {
+            const socialLinks = [
+                { icon: 'github', link: 'https://github.com/docgeni/docgeni' },
+                { icon: { svg: '<svg viewBox="0 0 24 24"></svg>' }, link: 'https://example.com', ariaLabel: 'Custom' },
+            ];
+            const docgeni = new Docgeni({
+                config: {
+                    themeConfig: {
+                        socialLinks,
+                    },
+                    locales: [
+                        { key: 'en-us', name: 'English' },
+                        {
+                            key: 'zh-cn',
+                            name: '中文',
+                            themeConfig: {
+                                socialLinks: [{ icon: 'discord', link: 'https://discord.gg/docgeni' }],
+                            },
+                        },
+                    ],
+                },
+            });
+            expect(docgeni.config.themeConfig?.socialLinks).toEqual(socialLinks);
+            expect(docgeni.config.locales?.[1].themeConfig?.socialLinks).toEqual([{ icon: 'discord', link: 'https://discord.gg/docgeni' }]);
+        });
+
+        it('should validate themeConfig.socialLinks', () => {
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            themeConfig: {
+                                socialLinks: 'github' as any,
+                            },
+                        },
+                    }),
+            ).toThrowError(/themeConfig\.socialLinks must be an array/);
+
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            themeConfig: {
+                                socialLinks: [{ icon: 'github' }] as any,
+                            },
+                        },
+                    }),
+            ).toThrowError(/themeConfig\.socialLinks\[0\]/);
+
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            themeConfig: {
+                                socialLinks: [{ icon: { svg: '' }, link: 'https://example.com' }] as any,
+                            },
+                        },
+                    }),
+            ).toThrowError(/themeConfig\.socialLinks\[0\]/);
+
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            themeConfig: {
+                                socialLinks: [{ icon: 'github', link: '' }] as any,
+                            },
+                        },
+                    }),
+            ).toThrowError(/themeConfig\.socialLinks\[0\]/);
+
+            expect(
+                () =>
+                    new Docgeni({
+                        config: {
+                            locales: [
+                                {
+                                    key: 'en-us',
+                                    name: 'English',
+                                    themeConfig: { socialLinks: [{ icon: 'x', link: '', ariaLabel: 1 as any }] },
+                                },
+                            ],
+                        },
+                    }),
+            ).toThrowError(/locales\.en-us\.themeConfig\.socialLinks\[0\]/);
+        });
+
         it('should keep navbar actions off when themeConfig.navbar.actions is false', () => {
             const docgeni = new Docgeni({
                 config: {

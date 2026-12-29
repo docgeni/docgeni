@@ -228,6 +228,33 @@ describe('#library-component', () => {
             );
         });
 
+        it('should keep prev / next front matter on component doc items', async () => {
+            const component = new LibraryComponentImpl(context, library, 'button', `${DEFAULT_TEST_ROOT_PATH}/alib/button`);
+            await writeFilesToHost(context.host, {
+                [`${buttonDirPath}/doc/en-us.md`]: `---
+title: New Button
+label: new
+order: 100
+hidden: false
+category: layout
+description: New Button component description
+prev: false
+next:
+  text: External Guide
+  link: https://example.com/guide
+---
+This is button
+`,
+            });
+            await component.build();
+            const enDocItem = component.getDocItem('en-us');
+            expect(enDocItem.prev).toBe(false);
+            expect(enDocItem.next).toEqual({ text: 'External Guide', link: 'https://example.com/guide' });
+            const zhDocItem = component.getDocItem('zh-cn');
+            expect(zhDocItem.prev).toBeUndefined();
+            expect(zhDocItem.next).toBeUndefined();
+        });
+
         it('should emit lib component success', async () => {
             const component = new LibraryComponentImpl(context, library, 'button', `${DEFAULT_TEST_ROOT_PATH}/alib/button`);
             expect(component.getDocItem('zh-cn')).toBeFalsy();
