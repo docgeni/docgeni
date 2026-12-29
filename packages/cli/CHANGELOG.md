@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.1.0-next.4](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* #XUHA-13 complete and align the config JSON schema ([#862](https://github.com/docgeni/docgeni/issues/862)) ([37a052a](https://github.com/docgeni/docgeni/commit/37a052ac94e65de49d56bd451289a2c4e4a374f1)), closes [#XUHA-13](https://github.com/docgeni/docgeni/issues/XUHA-13)
+
+
+### Features
+
+* #XUHA-10 navbar social links, grouped navs and page prev/next ([#860](https://github.com/docgeni/docgeni/issues/860)) ([7d82853](https://github.com/docgeni/docgeni/commit/7d828539c1b61c6ff0e034b4e62b8e8b2bda44cd)), closes [#XUHA-10](https://github.com/docgeni/docgeni/issues/XUHA-10) [#XUHA-10](https://github.com/docgeni/docgeni/issues/XUHA-10)
+* #XUHA-11 configurable TOC levels and lazy-loaded images ([#857](https://github.com/docgeni/docgeni/issues/857)) ([9f26223](https://github.com/docgeni/docgeni/commit/9f262235d39f7fd17d4bf500ee58f6aca46eb537)), closes [#XUHA-11](https://github.com/docgeni/docgeni/issues/XUHA-11) [#XUHA-11](https://github.com/docgeni/docgeni/issues/XUHA-11)
+* #XUHA-13 add docgeni preview command ([6c6bf1c](https://github.com/docgeni/docgeni/commit/6c6bf1c03d57a07221c91e5506cd4afd29b90bfb)), closes [#XUHA-13](https://github.com/docgeni/docgeni/issues/XUHA-13)
+* #XUHA-5 complete docs site capabilities ([#854](https://github.com/docgeni/docgeni/issues/854)) ([8b9389d](https://github.com/docgeni/docgeni/commit/8b9389db7c2a451fc3f1572e82fde53c31fd849f)), closes [#XUHA-5](https://github.com/docgeni/docgeni/issues/XUHA-5)
+* #XUHA-7 complete code block line numbers, diff and markers ([cc37d20](https://github.com/docgeni/docgeni/commit/cc37d20fab630f50f1ddbe3a5811af48b8ceb4e7)), closes [#XUHA-7](https://github.com/docgeni/docgeni/issues/XUHA-7)
+* #XUHA-9 support html lang, rtl, theme bootstrap and spa locale switch ([#858](https://github.com/docgeni/docgeni/issues/858)) ([fedeeb2](https://github.com/docgeni/docgeni/commit/fedeeb248f548cfdb7f4bc1567bab5dfb2f5690b)), closes [#XUHA-9](https://github.com/docgeni/docgeni/issues/XUHA-9)
+* **core:** support standalone HTML pages via htmlPages config ([3807614](https://github.com/docgeni/docgeni/commit/3807614207cc21d4b2847ce5e431c2ad404105e9))
+
 # [3.1.0-next.3](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.3) (2026-12-28)
 
 
