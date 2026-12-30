@@ -117,7 +117,7 @@ function appendCommit(info: GitFileInfo, line: string) {
     }
 }
 
-const HISTORY_CACHE_VERSION = 1;
+const HISTORY_CACHE_VERSION = 2;
 const COMMIT_MARKER = '\x1e';
 
 interface GitHistoryCache {
@@ -284,6 +284,10 @@ export async function preloadFileInfo(cwd: string, options: PreloadFileInfoOptio
             '--relative',
             '--no-renames',
             '--format=%x1e%at%x09%an%x09%ae',
+            // Combined diff lists files changed by a merge commit (for example a
+            // conflict resolution). Plain --name-only omits those files, so the
+            // index would drop the merge author and could roll lastUpdatedTime back.
+            '--cc',
             '--name-only',
             '--',
             ...pathspecs,

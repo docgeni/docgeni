@@ -277,6 +277,70 @@ describe('git.preloadFileInfo', () => {
         expect(fileInfo('docs/guide.md', dir).contributors[0].name).toBe('Carol');
     });
 
+    it('should keep conflict-resolution merge commits in the history index', async () => {
+        const repo = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'docgeni-git-merge-')));
+        const run = (args: string[], author: string, timestamp: number) => {
+            const date = `${timestamp} +0000`;
+            const result = shell.spawnSync(
+                'git',
+                [
+                    '-c',
+                    `user.name=${author}`,
+                    '-c',
+                    `user.email=${author.toLowerCase()}@example.com`,
+                    '-c',
+                    'commit.gpgsign=false',
+                    ...args,
+                ],
+                {
+                    cwd: repo,
+                    stdio: 'pipe',
+                    env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
+                },
+            );
+            expect(result.status)
+                .withContext(result.stderr ? result.stderr.toString() : args.join(' '))
+                .toBe(0);
+        };
+        try {
+            run(['init', '-q'], 'Base', 1700000000);
+            fs.writeFileSync(path.join(repo, 'f.md'), 'base\n');
+            run(['add', 'f.md'], 'Base', 1700000000);
+            run(['commit', '-q', '-m', 'docs: base'], 'Base', 1700000000);
+            run(['checkout', '-q', '-b', 'feat'], 'Feat', 1700000100);
+            fs.writeFileSync(path.join(repo, 'f.md'), 'feat\n');
+            run(['commit', '-q', '-am', 'docs: feat'], 'Feat', 1700000100);
+            run(['checkout', '-q', '-'], 'Main', 1700000200);
+            fs.writeFileSync(path.join(repo, 'f.md'), 'main\n');
+            run(['commit', '-q', '-am', 'docs: main'], 'Main', 1700000200);
+            const merge = shell.spawnSync(
+                'git',
+                ['-c', 'user.name=Merger', '-c', 'user.email=merger@example.com', '-c', 'commit.gpgsign=false', 'merge', 'feat'],
+                {
+                    cwd: repo,
+                    stdio: 'pipe',
+                    env: { ...process.env, GIT_AUTHOR_DATE: '1700000300 +0000', GIT_COMMITTER_DATE: '1700000300 +0000' },
+                },
+            );
+            expect(merge.status).not.toBe(0);
+            fs.writeFileSync(path.join(repo, 'f.md'), 'resolved\n');
+            run(['add', 'f.md'], 'Merger', 1700000300);
+            run(['commit', '-q', '-m', 'docs: resolve conflict'], 'Merger', 1700000300);
+
+            const expected = fileInfo('f.md', repo);
+            expect(expected.contributors.map((item) => item.name)).toContain('Merger');
+            expect(expected.lastUpdatedTime).toBe(1700000300 * 1000);
+
+            await preloadFileInfo(repo, { scopes: ['.'] });
+            const spawnSpy = spyOn(shell, 'spawnSync').and.callThrough();
+            expect(fileInfo('f.md', repo)).toEqual(expected);
+            expect(spawnSpy).not.toHaveBeenCalled();
+        } finally {
+            clearFileInfoIndex(repo);
+            fs.rmSync(repo, { recursive: true, force: true });
+        }
+    });
+
     it('should fall back to per-file lookup outside a git repository', async () => {
         const plain = fs.mkdtempSync(path.join(os.tmpdir(), 'docgeni-git-none-'));
         try {

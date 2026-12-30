@@ -79,7 +79,7 @@ docgeni.run()
 ### 3.3 构建性能与缓存
 跨构建缓存存放在项目的 `node_modules/.cache/docgeni/`（`packages/core/src/build-cache.ts`），项目没有 `node_modules` 时跳过磁盘缓存。缓存读写失败不会中断构建。
 
-- **Git 元信息**：`toolkit.git.preloadFileInfo()` 用一次 `git log` 建立 `docsDir` 与各 `lib.rootDir` 下 Markdown 文件的历史索引，`fileInfo()` 优先读取该索引，范围外的文件仍按单文件查询。索引按 `HEAD` 缓存在 `git-history.json`。
+- **Git 元信息**：`toolkit.git.preloadFileInfo()` 用一次 `git log --cc --name-only` 建立 `docsDir` 与各 `lib.rootDir` 下 Markdown 文件的历史索引。`--cc` 会列出合并提交中相对所有父提交都有改动的文件，因此冲突解决提交的作者和时间与单文件 `git log` 一致。`fileInfo()` 优先读取该索引，范围外的文件仍按单文件查询。索引按 `HEAD` 缓存在 `git-history.json`。
 - **GitHub 贡献者登录名**：Git 历史索引就绪后即在后台开始解析，与文档和组件库编译并行；`NavsBuilder.build()` 汇总全部文档与组件概览的贡献者并统一回填。先批量读取仓库近期提交，剩余邮箱再并发搜索；单个仓库的网络请求总预算为 3 秒，遇到限流或请求失败即停止。结果缓存在 `github-logins.json`，未找到的邮箱缓存 7 天。watch 模式只读取缓存。
 - **API 解析**：`DefaultNgParserHost` 加载 TypeScript 内置 lib，并为每次创建 `Program` 使用模块解析缓存；watch 重建时复用内容未变化的 `SourceFile`。多个语言共享的 API 声明只渲染一次描述。
 - **模板**：`toolkit.template` 按模板路径缓存编译后的 Handlebars 模板。
