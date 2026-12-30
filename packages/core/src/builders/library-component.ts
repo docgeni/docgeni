@@ -14,7 +14,6 @@ import { DocType } from '../enums';
 import { ApiDeclaration, ComponentDocItem, ExampleSourceFile, LiveExample } from '../interfaces';
 import { Markdown } from '../markdown';
 import { ComponentDocMeta, Library, LibraryComponent } from '../types';
-import { resolveGithubContributorLogins } from '../github-contributor-login';
 import { createDocContributors, createEditLink, highlight } from '../utils';
 import { DocSourceFile } from './doc-file';
 import { FileEmitter } from './emitter';
@@ -224,22 +223,22 @@ export class LibraryComponentImpl extends FileEmitter implements LibraryComponen
             this.localeApiDocsMap = await this.tryGetApiDocsByManual();
         }
 
+        // Locales without their own API docs share the same declarations, so render each one once.
+        const declarations = new Set<ApiDeclaration>();
+        this.docgeni.config.locales.forEach((locale) => {
+            (this.localeApiDocsMap[locale.key] || []).forEach((item) => declarations.add(item));
+        });
         await Promise.all(
-            this.docgeni.config.locales.map(async (locale) => {
-                const apiDocs = this.localeApiDocsMap[locale.key];
+            Array.from(declarations).map(async (item) => {
+                item.description = item.description ? await Markdown.toHTML(item.description) : '';
                 await Promise.all(
-                    (apiDocs || []).map(async (item) => {
-                        item.description = item.description ? await Markdown.toHTML(item.description) : '';
-                        await Promise.all(
-                            (item.properties || []).map(async (property) => {
-                                property.default = !toolkit.utils.isUndefinedOrNull(property.default) ? property.default : '';
-                                property.description = property.description ? await Markdown.toHTML(property.description) : '';
-                                // Extract the type's name from the PropertyType object
-                                if (property.type && typeof property.type === 'object' && property.type.name) {
-                                    property.type = property.type.name;
-                                }
-                            }),
-                        );
+                    (item.properties || []).map(async (property) => {
+                        property.default = !toolkit.utils.isUndefinedOrNull(property.default) ? property.default : '';
+                        property.description = property.description ? await Markdown.toHTML(property.description) : '';
+                        // Extract the type's name from the PropertyType object
+                        if (property.type && typeof property.type === 'object' && property.type.name) {
+                            property.type = property.type.name;
+                        }
                     }),
                 );
             }),
@@ -404,10 +403,15 @@ export class LibraryComponentImpl extends FileEmitter implements LibraryComponen
         return exampleSourceFiles;
     }
 
-    private async buildDocItems() {
-        for (const overviewSourceFile of Object.values(this.localeOverviewsMap)) {
-            await resolveGithubContributorLogins(this.docgeni.config.repoUrl, overviewSourceFile?.contributors);
+    /** Re-read contributors after GitHub logins have been resolved. */
+    public refreshContributors() {
+        for (const [locale, docItem] of Object.entries(this.localeDocItemsMap)) {
+            const overviewSourceFile = this.localeOverviewsMap[locale] || this.localeOverviewsMap[this.docgeni.config.defaultLocale];
+            docItem.contributors = createDocContributors(this.docgeni.config.repoUrl, overviewSourceFile?.contributors);
         }
+    }
+
+    private async buildDocItems() {
         this.docgeni.config.locales.forEach((locale) => {
             let overviewSourceFile = this.localeOverviewsMap[locale.key];
             // Use default locale's data when locale is not found

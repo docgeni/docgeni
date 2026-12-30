@@ -17,5 +17,6 @@ export interface LibraryComponent {
     getApiDocs(locale: string): ApiDeclaration[];
     getOverviewContent(locale: string): string;
     getOverviewSourceFiles?(): DocSourceFile[];
+    refreshContributors?(): void;
     getModuleKey(): string;
 }

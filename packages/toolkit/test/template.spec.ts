@@ -17,6 +17,14 @@ describe('#toolkit.template', () => {
         expect(result).eq(`This is template First Name${EOL}`);
     });
 
+    it('should reuse the compiled template', () => {
+        const readSpy = spyOn(require('../src/filesystem'), 'throwErrorWhenNotExists').and.callThrough();
+        toolkit.template.compile('module.hbs', { name: 'First' });
+        const result = toolkit.template.compile('module.hbs', { name: 'Second' });
+        expect(result).eq(`This is template Second${EOL}`);
+        expect(readSpy.calls.count()).eq(1);
+    });
+
     it('should compile json success', () => {
         const result = toolkit.template.compile('config.hbs', {
             config: JSON.stringify(

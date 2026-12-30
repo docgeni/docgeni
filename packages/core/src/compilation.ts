@@ -1,6 +1,8 @@
 import { toolkit } from '@docgeni/toolkit';
 import { SyncHook } from 'tapable';
 import { DocgeniContext } from './docgeni.interface';
+import { getBuildCacheFile, getGithubContributorLoginOptions } from './build-cache';
+import { resolveGithubContributorLogins } from './github-contributor-login';
 import { CompilationResult, CompilationIncrement, DocgeniCompilation, EmitFile, EmitFiles } from './types';
 
 export class DocgeniCompilationImpl implements DocgeniCompilation {
@@ -68,8 +70,10 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
                 }
                 await this.docgeni.navsBuilder.emit();
             } else {
+                const gitHistory = this.preloadGitHistory();
                 await this.docgeni.docsBuilder.initialize();
                 await this.docgeni.librariesBuilder.initialize();
+                await gitHistory;
 
                 await this.docgeni.docsBuilder.build();
                 await this.docgeni.librariesBuilder.build();
@@ -107,6 +111,31 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
             await this.seal();
             this.hooks.finish.call();
             this.finished = true;
+        }
+    }
+
+    private async preloadGitHistory() {
+        const { paths, config } = this.docgeni;
+        if (!paths?.cwd) {
+            return;
+        }
+        const scopes = [paths.absDocsPath, ...toolkit.utils.coerceArray(config.libs || config.lib || []).map((lib) => lib?.rootDir)]
+            .filter((scope): scope is string => !!scope)
+            .map((scope) => toolkit.path.getSystemPath(paths.getAbsPath(scope)));
+        try {
+            await toolkit.git.preloadFileInfo(paths.cwd, {
+                scopes,
+                cacheFile: getBuildCacheFile(paths.cwd, 'git-history.json'),
+            });
+        } catch {
+            // Fall back to per-file Git lookups.
+            return;
+        }
+        // Resolve GitHub logins in the background while docs and libraries are built.
+        // NavsBuilder waits for this lookup before filling in contributors.
+        const loginOptions = getGithubContributorLoginOptions(this.docgeni);
+        if (config.repoUrl && !loginOptions.offline) {
+            resolveGithubContributorLogins(config.repoUrl, toolkit.git.indexedContributors(paths.cwd), loginOptions).catch(() => {});
         }
     }
 

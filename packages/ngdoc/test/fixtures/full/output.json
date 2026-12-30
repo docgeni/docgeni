@@ -281,7 +281,7 @@
       {
         "name": "class",
         "type": {
-          "name": "string | {}",
+          "name": "string | string[]",
           "options": null,
           "kindName": "UnionType"
         },

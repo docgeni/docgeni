@@ -67,6 +67,33 @@ describe('#ng-parser-host', () => {
         expect(sourceFiles.length > 0).toBeTruthy();
     });
 
+    it('should load the TypeScript default lib and reuse unchanged source files on rebuild', () => {
+        const tsConfigPath = toolkit.path.resolve(fixtureRootDir, './tsconfig.json');
+        const watchSpy = spyOn(toolkit.fs, 'watch');
+        const parserHost = createNgParserHost({
+            tsConfigPath: tsConfigPath,
+            watch: true,
+            rootDir: fixtureRootDir,
+            watcher: () => {},
+        });
+        const previous = parserHost.program;
+        const libFile = previous.getSourceFiles().find((sourceFile) => previous.isSourceFileDefaultLibrary(sourceFile));
+        expect(libFile).toBeTruthy();
+
+        const compPath = toolkit.utils.getTSSystemPath(`${fixtureRootDir}/src/button/button.component.ts`);
+        const readFile = ts.sys.readFile;
+        spyOn(ts.sys, 'readFile').and.callFake((fileName: string, encoding?: string) => {
+            const content = readFile(fileName, encoding);
+            return fileName === compPath ? `${content}\n// changed` : content;
+        });
+        watchSpy.calls.argsFor(1)[2]!('change', compPath);
+
+        const current = parserHost.program;
+        expect(current).not.toBe(previous);
+        expect(current.getSourceFile(compPath).text).toContain('// changed');
+        expect(current.getSourceFile(libFile.fileName)).toBe(libFile);
+    });
+
     it('should cache latest content when trigger multiple changes', async () => {
         const tsConfigPath = toolkit.path.resolve(fixtureRootDir, './tsconfig.json');
         const watchSpy = spyOn(toolkit.fs, 'watch');

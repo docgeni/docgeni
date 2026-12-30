@@ -3,6 +3,7 @@ import { DocgeniContext } from '../../docgeni.interface';
 import { ComponentDocItem, DocItem, HomeDocMeta, Locale, NavigationItem } from '../../interfaces';
 import { isHomepageConfigured } from '../../theme-config';
 import { resolveGithubContributorLogins } from '../../github-contributor-login';
+import { getGithubContributorLoginOptions } from '../../build-cache';
 import { ascendingSortByOrder, createDocContributors, createEditLink, DOCS_ENTRY_FILE_NAMES, getDocTitle, isEntryDoc } from '../../utils';
 import { DocSourceFile } from '../doc-file';
 import { ConfigNavsPreparer } from './config-navs-preparer';
@@ -91,9 +92,17 @@ export class NavsBuilder {
     public async build() {
         this.ensureConfigNavsPrepared();
         this.navigationArtifact = {};
-        for (const doc of this.docgeni.docsBuilder?.getDocs() || []) {
-            await resolveGithubContributorLogins(this.config.repoUrl, doc.contributors);
-        }
+        const components = (this.docgeni.librariesBuilder?.libraries || []).flatMap((library) => Array.from(library.components.values()));
+        const sourceFiles = [
+            ...(this.docgeni.docsBuilder?.getDocs() || []),
+            ...components.flatMap((component) => component.getOverviewSourceFiles?.() || []),
+        ];
+        await resolveGithubContributorLogins(
+            this.config.repoUrl,
+            sourceFiles.flatMap((file) => file.contributors || []),
+            getGithubContributorLoginOptions(this.docgeni),
+        );
+        components.forEach((component) => component.refreshContributors?.());
 
         const localeKeys = this.config.locales.map((locale) => locale.key);
 

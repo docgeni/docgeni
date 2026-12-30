@@ -33,6 +33,9 @@ export class DefaultNgParserHost implements NgParserHost {
     private moduleWatchersMap = new Map<string, FSWatcher>();
     private latestFileContents = new Map<string, string>();
     private rootDir: string;
+    private moduleResolutionCache: ts.ModuleResolutionCache;
+    private moduleResolutionHost: ts.ModuleResolutionHost;
+    private readonly customFsHost: boolean;
 
     static create(options: DefaultNgParserHostOptions): NgParserHost {
         return new DefaultNgParserHost(options);
@@ -46,6 +49,7 @@ export class DefaultNgParserHost implements NgParserHost {
     }
 
     constructor(private options: DefaultNgParserHostOptions) {
+        this.customFsHost = !!options.fsHost;
         this.initialize();
     }
 
@@ -53,7 +57,7 @@ export class DefaultNgParserHost implements NgParserHost {
         const program = ts.createProgram(
             this.rootFileNames,
             { ...this.compileOptions, types: [] },
-            this.tsProgram ? undefined : this.createCompilerHost(),
+            this.createCompilerHost(),
             this.tsProgram,
         );
         debug(`Program created, sourceFiles count: ${program.getSourceFiles().length}`, 'ng-parser');
@@ -159,15 +163,46 @@ export class DefaultNgParserHost implements NgParserHost {
     }
 
     private getSourceFile(fileName: string, languageVersion: ts.ScriptTarget, onError?: (message: string) => void) {
-        const sourceText = this.options.fsHost.readFile(fileName);
+        const sourceText = this.readSource(fileName);
+        const previous = this.tsProgram?.getSourceFile(fileName);
+        if (previous && previous.text === sourceText) {
+            return previous;
+        }
         this.latestFileContents.set(fileName, sourceText);
         return sourceText !== undefined ? ts.createSourceFile(fileName, sourceText, languageVersion) : undefined;
     }
 
+    private readSource(fileName: string): string {
+        // Built-in TypeScript lib files live on disk even when a custom fsHost is used.
+        if (this.customFsHost && !this.options.fsHost.fileExists(fileName) && ts.sys.fileExists(fileName)) {
+            return ts.sys.readFile(fileName);
+        }
+        return this.options.fsHost.readFile(fileName);
+    }
+
     private createCompilerHost(): ts.CompilerHost {
+        const useCaseSensitiveFileNames = ts.sys.useCaseSensitiveFileNames;
+        const getCanonicalFileName = (fileName: string) => (useCaseSensitiveFileNames ? fileName : fileName.toLowerCase());
+        this.moduleResolutionCache = ts.createModuleResolutionCache(
+            ts.sys.getCurrentDirectory(),
+            getCanonicalFileName,
+            this.compileOptions,
+        );
+        this.moduleResolutionHost = {
+            fileExists: this.options.fsHost.fileExists,
+            readFile: this.options.fsHost.readFile,
+            getCurrentDirectory: () => ts.sys.getCurrentDirectory(),
+            useCaseSensitiveFileNames,
+            ...(this.customFsHost
+                ? {}
+                : {
+                      directoryExists: (dirPath: string) => ts.sys.directoryExists(dirPath),
+                      getDirectories: (dirPath: string) => ts.sys.getDirectories(dirPath),
+                  }),
+        };
         return {
             getSourceFile: this.getSourceFile.bind(this),
-            getDefaultLibFileName: () => '',
+            getDefaultLibFileName: (options) => ts.getDefaultLibFilePath(options),
             writeFile: this.options.fsHost.writeFile,
             getCurrentDirectory: () => {
                 const result = ts.sys.getCurrentDirectory();
@@ -182,8 +217,10 @@ export class DefaultNgParserHost implements NgParserHost {
             useCaseSensitiveFileNames: () => {
                 return ts.sys.useCaseSensitiveFileNames;
             },
-            fileExists: this.options.fsHost.fileExists,
-            readFile: this.options.fsHost.readFile,
+            fileExists: this.customFsHost
+                ? (fileName) => this.options.fsHost.fileExists(fileName) || (fileName.endsWith('.d.ts') && ts.sys.fileExists(fileName))
+                : this.options.fsHost.fileExists,
+            readFile: this.readSource.bind(this),
             resolveModuleNames: this.resolveModuleNames.bind(this),
             directoryExists: (dirPath) => {
                 return ts.sys.directoryExists(dirPath);
@@ -195,10 +232,13 @@ export class DefaultNgParserHost implements NgParserHost {
         const resolvedModules: ts.ResolvedModule[] = [];
         for (const moduleName of moduleNames) {
             // try to use standard resolution
-            const result = ts.resolveModuleName(moduleName, containingFile, this.compileOptions, {
-                fileExists: this.options.fsHost.fileExists,
-                readFile: this.options.fsHost.readFile,
-            });
+            const result = ts.resolveModuleName(
+                moduleName,
+                containingFile,
+                this.compileOptions,
+                this.moduleResolutionHost,
+                this.moduleResolutionCache,
+            );
             if (result.resolvedModule) {
                 this.allResolvedModules.push(result.resolvedModule);
                 resolvedModules.push(result.resolvedModule);
