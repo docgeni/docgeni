@@ -2,6 +2,7 @@ import { CommandModule } from 'yargs';
 import { Docgeni, DocgeniConfig, readNgServeOptions } from '@docgeni/core';
 import { getConfiguration } from './configuration';
 import { yargsOptionsGenerate } from './util/yargs-options-generate';
+import { parseOnlyOption } from './util/only-option';
 import { VERSION } from './version';
 
 export const serveCommand: CommandModule = {
@@ -18,6 +19,11 @@ export const serveCommand: CommandModule = {
                 desc: `Build progress`,
                 default: true,
             })
+            .option('only', {
+                desc: `Compile only matching components or examples (for example: button, alib/button, alib/button/basic). Repeatable or comma-separated.`,
+                array: true,
+                string: true,
+            })
             .config(getConfiguration())
             .pkgConf('docgeni');
 
@@ -29,6 +35,7 @@ export const serveCommand: CommandModule = {
         const docgeni = new Docgeni({
             watch: true,
             config,
+            only: parseOnlyOption((argv as any).only),
             version: VERSION,
             progress: config.progress,
         });

@@ -34,14 +34,19 @@ export class NavsBuilder {
     }
 
     public async emit() {
+        await this.emitNavigation();
+        await this.emitSearchIndex();
+        this.notifyNavsEmitSucceed();
+    }
+
+    /** Emit navigation manifests and route metadata required by the generated Angular site. */
+    public async emitNavigation() {
         const navsByLocale: Record<string, NavigationItem[]> = {};
-        const docItemsByLocale: Record<string, DocItem[]> = {};
 
         for (const localeKey of Object.keys(this.navigationArtifact)) {
             const artifact = this.navigationArtifact[localeKey];
             navsByLocale[localeKey] = artifact.navs;
             const publicDocs = artifact.docs.map((doc) => toNavigationDocItem(doc));
-            docItemsByLocale[localeKey] = publicDocs;
 
             const contents = this.docgeni.openApiBuilder?.getContents(localeKey);
             let contentsPath: string | undefined;
@@ -72,9 +77,17 @@ export class NavsBuilder {
             `${this.docgeni.paths.absSiteContentPath}/navigations.json`,
             JSON.stringify(navsByLocale, null, 2),
         );
+    }
 
+    public async emitSearchIndex() {
         await new SearchIndexBuilder(this.docgeni).emit(this.navigationArtifact);
+    }
 
+    public notifyNavsEmitSucceed() {
+        const docItemsByLocale: Record<string, DocItem[]> = {};
+        for (const localeKey of Object.keys(this.navigationArtifact)) {
+            docItemsByLocale[localeKey] = this.navigationArtifact[localeKey].docs.map((doc) => toNavigationDocItem(doc));
+        }
         this.docgeni.hooks.navsEmitSucceed.call(this, docItemsByLocale);
     }
 

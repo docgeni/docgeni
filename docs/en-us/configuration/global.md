@@ -248,7 +248,7 @@ The directory that contains Markdown documentation. Docgeni scans folders and Ma
 - Type: `string`
 - Default: `.docgeni/site`
 
-The generated site workspace directory. Docgeni syncs component examples and documentation into this directory. If `siteProjectName` is set, the custom site directory takes precedence and this option is ignored.
+The generated site workspace directory. Docgeni writes documentation artifacts and generated example entry files into this directory; component example sources are referenced in place instead of being copied here. If `siteProjectName` is set, the custom site directory takes precedence and this option is ignored.
 
 ## outputDir
 
@@ -381,7 +381,7 @@ export default {
 Sets how the documentation site is rendered. Docgeni generates the corresponding Angular build options based on this value:
 
 - `csr`: Client-Side Rendering. Pages render in the browser and the build output is static files only, suitable for CDN deployment
-- `ssg`: Static Site Generation. Documentation pages are pre-rendered to HTML at build time, which improves SEO and first paint; embedded component examples also include the example title, source tabs, and highlighted source in the pre-rendered HTML
+- `ssg`: Static Site Generation. Documentation pages are pre-rendered to HTML at build time, which improves SEO and first paint; embedded component examples also include the example title, source tabs, and highlighted source in the pre-rendered HTML. SSG only prerenders actual pages and existing component sub-routes (overview / examples / api), skips the duplicate prefixed route for the default locale, and writes the final route manifest to `dist/docgeni-site/prerendered-routes.json`
 - `ssr`: Server-Side Rendering. Requires a Node.js server at runtime, suitable when you need dynamic server capabilities
 
 ```ts

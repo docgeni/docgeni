@@ -15,7 +15,7 @@ import {
 } from '@angular/router';
 import { NavbarService } from '../shared/navbar/navbar.service';
 import { SearchService } from './search.service';
-import { NavigationItem } from '../interfaces';
+import { ComponentDocItem, NavigationItem } from '../interfaces';
 import { isDocNavigationItem } from '../utils/doc-navigation';
 import { DocViewer, DocViewerHome } from '../pages/doc-viewer/doc-viewer.component';
 import { ComponentOverview } from '../pages/component-page/overview/component-overview.component';
@@ -26,32 +26,47 @@ import { NotFound } from '../pages/not-found/not-found.component';
 import { Layout } from '../pages/root/root.component';
 import { THEME_LAYOUT, THEME_OUTLETS } from '../theme/theme';
 
-const componentChildrenRoutes: Routes = [
-    {
-        path: '',
-        component: DocViewerHome,
-    },
-    {
-        path: 'overview',
-        component: ComponentOverview,
-    },
-    {
-        path: 'api',
-        component: ComponentApi,
-    },
-    {
-        path: 'examples',
-        component: ComponentExamples,
-    },
-    {
-        path: 'empty',
-        component: ComponentEmpty,
-    },
-    {
+/**
+ * Build component child routes from the actual component content.
+ * Only register overview / api / examples routes that exist so SSG only prerenders real pages.
+ */
+function getComponentChildrenRoutes(docItem: ComponentDocItem): Routes {
+    const routes: Routes = [
+        {
+            path: '',
+            component: DocViewerHome,
+        },
+    ];
+    if (docItem.overview) {
+        routes.push({
+            path: 'overview',
+            component: ComponentOverview,
+        });
+    }
+    if (docItem.api) {
+        routes.push({
+            path: 'api',
+            component: ComponentApi,
+        });
+    }
+    if (Array.isArray(docItem.examples) && docItem.examples.length > 0) {
+        routes.push({
+            path: 'examples',
+            component: ComponentExamples,
+        });
+    }
+    if (!docItem.overview && !docItem.api && !(Array.isArray(docItem.examples) && docItem.examples.length > 0)) {
+        routes.push({
+            path: 'empty',
+            component: ComponentEmpty,
+        });
+    }
+    routes.push({
         path: '**',
         component: ComponentExamples,
-    },
-];
+    });
+    return routes;
+}
 
 @Injectable({
     providedIn: 'root',
@@ -193,15 +208,18 @@ export class RouterResetService {
                 },
             },
         ];
+        const defaultLocale = this.global.config.defaultLocale;
         const rootRoutes: Routes = [
-            ...this.global.config.locales!.map((locale) => {
-                return {
-                    path: locale.key,
-                    component: rootLayout,
-                    children: routes,
-                    canMatch,
-                };
-            }),
+            ...(this.global.config.locales || [])
+                .filter((locale) => locale.key !== defaultLocale)
+                .map((locale) => {
+                    return {
+                        path: locale.key,
+                        component: rootLayout,
+                        children: routes,
+                        canMatch,
+                    };
+                }),
             {
                 path: '~examples/:name',
                 component: ExampleIsolatedViewer,
@@ -240,7 +258,7 @@ export class RouterResetService {
                     ? {
                           path: docItem.path,
                           component: DocViewer,
-                          children: componentChildrenRoutes,
+                          children: getComponentChildrenRoutes(docItem),
                       }
                     : {
                           path: docItem.path,
@@ -270,7 +288,7 @@ export class RouterResetService {
                     ? {
                           path: docItem.path,
                           component: DocViewer,
-                          children: componentChildrenRoutes,
+                          children: getComponentChildrenRoutes(docItem),
                       }
                     : {
                           path: docItem.path,

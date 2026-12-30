@@ -5,6 +5,7 @@ import { toolkit } from '@docgeni/toolkit';
 import { LibraryBuilderImpl } from './library-builder';
 import { normalizeLibConfig } from './normalize';
 import { FileEmitter } from './emitter';
+import { normalizeOnlySelectors } from './only-filter';
 
 export class LibrariesBuilder extends FileEmitter {
     private libraryBuilders: LibraryBuilderImpl[] = [];
@@ -49,6 +50,15 @@ export class LibrariesBuilder extends FileEmitter {
         });
         for (const libraryBuilder of this.libraryBuilders) {
             await libraryBuilder.initialize();
+        }
+        const selectors = normalizeOnlySelectors(this.docgeni.only);
+        if (selectors.length) {
+            const matched = new Set<string>();
+            this.libraryBuilders.forEach((builder) => builder.matchedOnlySelectors.forEach((selector) => matched.add(selector)));
+            const unmatched = selectors.filter((selector) => !matched.has(selector));
+            if (unmatched.length) {
+                throw new ValidationError(`--only selector(s) did not match any component or example: ${unmatched.join(', ')}`);
+            }
         }
     }
 
@@ -124,6 +134,16 @@ export class LibrariesBuilder extends FileEmitter {
         const rootDirExists = await this.docgeni.host.pathExists(lib.rootDir);
         if (!rootDirExists) {
             throw new ValidationError(`${lib.name} lib's rootDir(${lib.rootDir}) has not exists`);
+        }
+        if (lib.prebuiltDir) {
+            const prebuiltDir = toolkit.path.resolve(this.docgeni.paths.cwd, lib.prebuiltDir);
+            if (!(await this.docgeni.host.pathExists(prebuiltDir))) {
+                throw new ValidationError(`${lib.name} lib's prebuiltDir(${lib.prebuiltDir}) has not exists`);
+            }
+            const prebuiltPackageJson = toolkit.path.resolve(prebuiltDir, 'package.json');
+            if (!(await this.docgeni.host.pathExists(prebuiltPackageJson))) {
+                throw new ValidationError(`${lib.name} lib's prebuiltDir(${lib.prebuiltDir}) has no package.json`);
+            }
         }
         if (lib.apiMode !== 'manual') {
             const tsConfigPath = toolkit.path.resolve(lib.rootDir, lib.tsConfig!);

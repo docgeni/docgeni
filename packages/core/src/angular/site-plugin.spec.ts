@@ -415,6 +415,83 @@ describe('#site-plugin', () => {
         });
     });
 
+    it('should map prebuiltDir package output in tsconfig.app.json', async () => {
+        updateContextConfig(context, {
+            libs: [
+                {
+                    name: 'lib1',
+                    rootDir: 'lib1-src',
+                    prebuiltDir: 'dist/lib1',
+                },
+            ],
+        });
+        await writeFilesToHost(context.host, {
+            [`${DEFAULT_TEST_ROOT_PATH}/lib1-src/package.json`]: `{"name": "@test/lib1"}`,
+            [`${DEFAULT_TEST_ROOT_PATH}/dist/lib1/package.json`]: `{"name": "@test/lib1"}`,
+        });
+        await context.hooks.beforeRun.promise();
+        const tsConfig = parseJsonc(await context.host.readFile(`${DEFAULT_SITE_PATH}/tsconfig.app.json`));
+        expect(tsConfig.compilerOptions.paths).toEqual({
+            '@test/lib1/*': ['../../dist/lib1/*'],
+            '@test/lib1': ['../../dist/lib1'],
+        });
+    });
+
+    it('should reject prebuiltDir without package.json', async () => {
+        updateContextConfig(context, {
+            libs: [{ name: 'lib1', rootDir: 'lib1-src', prebuiltDir: 'dist/lib1' }],
+        });
+        await writeFilesToHost(context.host, {
+            [`${DEFAULT_TEST_ROOT_PATH}/lib1-src/package.json`]: `{"name": "@test/lib1"}`,
+            [`${DEFAULT_TEST_ROOT_PATH}/dist/lib1/index.js`]: '',
+        });
+        await expectAsync(context.hooks.beforeRun.promise()).toBeRejectedWithError(
+            `Can't find package.json in lib1 lib's prebuiltDir(dist/lib1), please check the configuration of prebuiltDir`,
+        );
+    });
+
+    it('should start angular command on contentReady and await it in done', async () => {
+        await context.hooks.beforeRun.promise();
+        let exitHandler: ((code: number | null, signal: string | null) => void) | undefined;
+        let spawnCount = 0;
+        ngSitePlugin.siteBuilder.spawn = function () {
+            spawnCount++;
+            const emitter = new EventEmitter();
+            exitHandler = (code, signal) => emitter.emit('exit', code, signal);
+            return emitter;
+        } as any;
+        context.hooks.contentReady.call();
+        expect(spawnCount).toBe(1);
+        let doneResolved = false;
+        const donePromise = context.hooks.done.promise().then(() => (doneResolved = true));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(doneResolved).toBeFalse();
+        exitHandler!(0, null);
+        await donePromise;
+        expect(doneResolved).toBeTrue();
+        // Firing contentReady again (for example on an incremental compile) must not spawn another ng command.
+        context.hooks.contentReady.call();
+        expect(spawnCount).toBe(1);
+    });
+
+    it('should copy deferred search index assets to build output after ng build', async () => {
+        const outputPath = `${DEFAULT_TEST_ROOT_PATH}/dist/docgeni-site`;
+        await context.hooks.beforeRun.promise();
+        await writeFilesToHost(context.host, {
+            [`${DEFAULT_SITE_PATH}/src/assets/content/search-index-en-us.json`]: `{"entries":[]}`,
+            [`${outputPath}/index.html`]: '<html></html>',
+        });
+        ngSitePlugin.siteBuilder.spawn = function () {
+            const emitter = new EventEmitter();
+            process.nextTick(() => {
+                emitter.emit('exit', 0, null);
+            });
+            return emitter;
+        } as any;
+        await context.hooks.done.promise();
+        expect(await context.host.readFile(`${outputPath}/assets/content/search-index-en-us.json`)).toEqual(`{"entries":[]}`);
+    });
+
     it('should exec angular command success', async () => {
         const deployUrl = `/${toolkit.strings.generateRandomId()}/`;
         updateContextConfig(context, { deployUrl: deployUrl });

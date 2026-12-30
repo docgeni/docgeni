@@ -74,6 +74,7 @@ export class SiteBuilder {
     private publicDirPath: string;
     private srcAppDirPath: string;
     private siteProject: SiteProject;
+    private outputRoots: string[] = [];
 
     spawn = spawn;
 
@@ -111,6 +112,7 @@ export class SiteBuilder {
         const argv = this.parseCommandOptionsToArgs(cmdOptions);
         await this.execAngularCommand(this.docgeni.watch ? 'serve' : 'build', argv);
         if (!this.docgeni.watch) {
+            await this.syncDeferredContentAssetsToOutput();
             await this.emitStaticNotFoundPage();
         }
     }
@@ -131,6 +133,11 @@ export class SiteBuilder {
                 siteProject.name = this.docgeni.config.siteProjectName;
                 siteProject.custom = true;
                 this.siteProject = siteProject;
+                this.outputRoots = this.resolveAngularOutputRoots(
+                    path.dirname(toolkit.path.getSystemPath(angularJsonPath)),
+                    angularJsonPath,
+                    siteProject,
+                );
             }
         }
 
@@ -255,43 +262,80 @@ export class SiteBuilder {
             },
         ];
         await this.docgeni.host.writeFile(angularJSONPath, `${JSON.stringify(angularJson, null, 2)}\n`);
+        this.outputRoots = this.resolveAngularOutputRoots(this.siteProject.root, angularJSONPath, angularJson.projects.site);
+    }
+
+    private resolveAngularOutputRoots(workspaceRoot: string, angularJsonPath: string, project: SiteProject): string[] {
+        const options = (project as SiteProject & { architect?: { build?: { options?: { outputPath?: unknown } } } })?.architect?.build
+            ?.options;
+        const outputPath = options?.outputPath;
+        if (!outputPath) {
+            return [];
+        }
+        const roots: string[] = [];
+        const addRoot = (value: string) => {
+            const absPath = toolkit.path.resolve(workspaceRoot, value);
+            if (!roots.includes(absPath)) {
+                roots.push(absPath);
+            }
+        };
+        if (typeof outputPath === 'string') {
+            addRoot(outputPath);
+        } else if (outputPath && typeof outputPath === 'object') {
+            const { base, browser } = outputPath as { base?: string; browser?: string };
+            if (base) {
+                const basePath = toolkit.path.resolve(workspaceRoot, base);
+                addRoot(basePath);
+                if (browser) {
+                    addRoot(toolkit.path.resolve(basePath, browser));
+                } else {
+                    addRoot(toolkit.path.resolve(basePath, 'browser'));
+                }
+            }
+        }
+        return roots;
     }
 
     private async syncTsconfig() {
         const tsPaths: { key: string; value: Handlebars.SafeString }[] = [];
         for (const lib of toolkit.utils.coerceArray(this.docgeni.config.libs || this.docgeni.config.lib || [])) {
-            const packageJsonPath = this.docgeni.paths.getAbsPath(`${lib.rootDir}/package.json`);
+            const prebuiltDir = lib.prebuiltDir ? toolkit.path.resolve(this.docgeni.paths.cwd, lib.prebuiltDir) : undefined;
+            const libraryRootDir = prebuiltDir || toolkit.path.resolve(this.docgeni.paths.cwd, lib.rootDir);
+            const packageJsonPath = prebuiltDir
+                ? toolkit.path.resolve(prebuiltDir, 'package.json')
+                : this.docgeni.paths.getAbsPath(`${lib.rootDir}/package.json`);
             if (!(await this.docgeni.host.exists(packageJsonPath))) {
+                const location = prebuiltDir ? `prebuiltDir(${lib.prebuiltDir})` : `rootDir(${lib.rootDir})`;
                 throw new ValidationError(
-                    `Can't find package.json in ${lib.name} lib's rootDir(${lib.rootDir}), please check the configuration of rootDir`,
+                    `Can't find package.json in ${lib.name} lib's ${location}, please check the configuration of ${prebuiltDir ? 'prebuiltDir' : 'rootDir'}`,
                 );
             }
             const packageJson = await this.docgeni.host.readJSON<{ name: string }>(packageJsonPath);
-            tsPaths.push(
-                {
-                    key: `${packageJson.name}/*`,
-                    value: new Handlebars.SafeString(
-                        [
-                            `"${toolkit.path.relative(this.siteProject.root, toolkit.path.resolve(this.docgeni.paths.cwd, lib.rootDir))}/*"`,
-                        ].join(','),
-                    ),
-                },
-                {
-                    key: packageJson.name,
-                    value: new Handlebars.SafeString(
-                        [
-                            `"${toolkit.path.relative(
-                                this.siteProject.root,
-                                toolkit.path.resolve(this.docgeni.paths.cwd, lib.rootDir),
-                            )}/index.ts"`,
-                            `"${toolkit.path.relative(
-                                this.siteProject.root,
-                                toolkit.path.resolve(this.docgeni.paths.cwd, lib.rootDir),
-                            )}/public-api.ts"`,
-                        ].join(','),
-                    ),
-                },
-            );
+            if (prebuiltDir) {
+                const relPrebuiltDir = toolkit.path.relative(this.siteProject.root, prebuiltDir);
+                tsPaths.push(
+                    {
+                        key: `${packageJson.name}/*`,
+                        value: new Handlebars.SafeString(`"${relPrebuiltDir}/*"`),
+                    },
+                    {
+                        key: packageJson.name,
+                        value: new Handlebars.SafeString(`"${relPrebuiltDir}"`),
+                    },
+                );
+            } else {
+                const relRootDir = toolkit.path.relative(this.siteProject.root, libraryRootDir);
+                tsPaths.push(
+                    {
+                        key: `${packageJson.name}/*`,
+                        value: new Handlebars.SafeString(`"${relRootDir}/*"`),
+                    },
+                    {
+                        key: packageJson.name,
+                        value: new Handlebars.SafeString(`"${relRootDir}/index.ts","${relRootDir}/public-api.ts"`),
+                    },
+                );
+            }
         }
         const { includes, excludes } = this.getLocalThemeTsconfigGlobs();
         const tsconfigAppJsonPath = toolkit.path.resolve(this.siteProject.root, './tsconfig.app.json');
@@ -643,6 +687,46 @@ export class SiteBuilder {
                 reject(error);
             }
         });
+    }
+
+    /**
+     * Search index files are generated after the generated site inputs are ready and may finish while
+     * `ng build` is running. Ensure they are present in the build output even if Angular copied assets earlier.
+     */
+    public async syncDeferredContentAssetsToOutput() {
+        const assetsContentPath = this.docgeni.paths.absSiteAssetsContentPath;
+        if (!assetsContentPath || !this.outputRoots.length) {
+            return;
+        }
+        const localeKeys = (this.docgeni.config.locales || []).map((locale) => locale.key);
+        if (!localeKeys.length && this.docgeni.config.defaultLocale) {
+            localeKeys.push(this.docgeni.config.defaultLocale);
+        }
+        const files: string[] = [];
+        for (const localeKey of localeKeys) {
+            const fileName = `search-index-${localeKey}.json`;
+            if (await this.docgeni.host.pathExists(toolkit.path.resolve(assetsContentPath, fileName))) {
+                files.push(fileName);
+            }
+        }
+        if (!files.length) {
+            return;
+        }
+        for (const outputRoot of this.outputRoots) {
+            const outputRootExists =
+                (await this.docgeni.host.pathExists(outputRoot)) ||
+                (await this.docgeni.host.pathExists(toolkit.path.resolve(outputRoot, 'index.html'))) ||
+                (await this.docgeni.host.pathExists(toolkit.path.resolve(outputRoot, 'index.csr.html')));
+            if (!outputRootExists) {
+                continue;
+            }
+            for (const file of files) {
+                await this.docgeni.host.writeFile(
+                    toolkit.path.resolve(toolkit.path.resolve(outputRoot, 'assets/content'), file),
+                    await this.docgeni.host.readFile(toolkit.path.resolve(assetsContentPath, file)),
+                );
+            }
+        }
     }
 
     private async emitStaticNotFoundPage() {

@@ -7,6 +7,7 @@ import { LibraryComponentImpl } from './library-component';
 import { Library, LibraryBuilder, LibraryComponent } from '../types';
 import { FileEmitter } from './emitter';
 import { NgDocParser, DefaultNgParserHost } from '@docgeni/ngdoc';
+import { getOnlySelectorExample, matchOnlySelector, parseOnlySelectors } from './only-filter';
 
 const NAMESPACE = 'library-builder';
 export class LibraryBuilderImpl extends FileEmitter implements LibraryBuilder {
@@ -14,6 +15,7 @@ export class LibraryBuilderImpl extends FileEmitter implements LibraryBuilder {
     private localeCategoriesMap: Record<string, CategoryItem[]> = {};
     private componentsMap = new Map<string, LibraryComponent>();
     private ngDocParser: NgDocParser;
+    public matchedOnlySelectors = new Set<string>();
 
     constructor(
         private docgeni: DocgeniContext,
@@ -49,16 +51,71 @@ export class LibraryBuilderImpl extends FileEmitter implements LibraryBuilder {
             const dirExists = await this.docgeni.host.pathExists(includeAbsPath);
             if (dirExists) {
                 const subDirs = await this.docgeni.host.getDirs(includeAbsPath, { exclude: excludes });
-                subDirs.forEach((dir) => {
+                for (const dir of subDirs) {
                     const absComponentPath = toolkit.path.resolve(includeAbsPath, dir);
+                    const selection = await this.resolveOnlySelection(dir, absComponentPath);
+                    if (!selection.selected) {
+                        continue;
+                    }
                     const component = new LibraryComponentImpl(this.docgeni, this.lib, dir, absComponentPath);
+                    if (selection.examples) {
+                        component.setExampleFilter(selection.examples);
+                    }
                     this.componentsMap.set(absComponentPath, component);
-                });
+                }
             }
         }
 
         this.watch();
         await this.initializeNgDocParser();
+    }
+
+    private async resolveOnlySelection(
+        componentName: string,
+        absComponentPath: string,
+    ): Promise<{ selected: boolean; examples?: string[] }> {
+        const selectors = parseOnlySelectors(this.docgeni.only);
+        if (!selectors.length) {
+            return { selected: true };
+        }
+        let selected = false;
+        let wholeComponent = false;
+        const selectedExamples = new Set<string>();
+        const exampleDirs = new Set<string>();
+        for (const selector of selectors) {
+            const matched = matchOnlySelector(selector, this.lib.name, componentName);
+            if (matched === 'none') {
+                continue;
+            }
+            if (matched === 'component') {
+                selected = true;
+                wholeComponent = true;
+                this.matchedOnlySelectors.add(selector.raw);
+                continue;
+            }
+            const example = getOnlySelectorExample(selector, this.lib.name, componentName);
+            if (!example) {
+                continue;
+            }
+            if (exampleDirs.size === 0) {
+                const absExamplesPath = toolkit.path.resolve(absComponentPath, this.lib.examplesDir);
+                if (await this.docgeni.host.pathExists(absExamplesPath)) {
+                    (await this.docgeni.host.getDirs(absExamplesPath)).forEach((dir) => exampleDirs.add(dir));
+                }
+            }
+            if (exampleDirs.has(example)) {
+                selected = true;
+                selectedExamples.add(example);
+                this.matchedOnlySelectors.add(selector.raw);
+            }
+        }
+        if (!selected) {
+            return { selected: false };
+        }
+        return {
+            selected: true,
+            examples: wholeComponent ? undefined : Array.from(selectedExamples),
+        };
     }
 
     private async initializeNgDocParser() {
@@ -125,6 +182,9 @@ export class LibraryBuilderImpl extends FileEmitter implements LibraryBuilder {
             watchedDirs.push(component.absDocPath);
             watchedDirs.push(component.absApiPath);
             watchedDirs.push(component.absExamplesPath);
+        }
+        if (!watchedDirs.length) {
+            return;
         }
         this.docgeni.host.watchAggregated(watchedDirs).subscribe(async (changes) => {
             const changeComponents = new Map<string, LibraryComponent>();

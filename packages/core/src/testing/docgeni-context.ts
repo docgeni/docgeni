@@ -15,6 +15,7 @@ export interface TestDocgeniContextOptions {
     initialFiles?: Record<string, string>;
     libs?: DocgeniLibrary[] | DocgeniLibrary;
     watch?: boolean;
+    only?: string[];
 }
 
 const DEFAULT_OPTIONS = {
@@ -52,6 +53,7 @@ export function createTestDocgeniContext(options?: TestDocgeniContextOptions): D
             navs: [],
         },
         watch: options.watch,
+        only: options.only || [],
         paths: paths,
         hooks: Docgeni.createHooks(),
         logger: toolkit.print,

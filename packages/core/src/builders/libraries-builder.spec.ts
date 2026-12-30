@@ -169,6 +169,55 @@ describe('libraries-builder', () => {
     });
 
     describe('verify', () => {
+        it('should throw error when only selector does not match any component or example', async () => {
+            const context = createTestDocgeniContext({
+                libs: {
+                    name: 'alib',
+                    rootDir: `${DEFAULT_TEST_ROOT_PATH}/a-lib`,
+                    include: ['', 'common'],
+                    exclude: '',
+                    categories: [],
+                },
+                only: ['alib/missing', 'alib/button/missing-example'],
+                initialFiles: {
+                    [`${DEFAULT_TEST_ROOT_PATH}/a-lib/button/doc/zh-cn.md`]: 'button',
+                },
+            });
+            const librariesBuilder = new LibrariesBuilder(context);
+            await expectThrowAsync(
+                () => librariesBuilder.initialize(),
+                '--only selector(s) did not match any component or example: alib/missing, alib/button/missing-example',
+            );
+        });
+
+        it('should validate prebuiltDir exists and contains package.json', async () => {
+            const context = createTestDocgeniContext({
+                libs: {
+                    name: 'alib',
+                    rootDir: `${DEFAULT_TEST_ROOT_PATH}/a-lib`,
+                    prebuiltDir: `${DEFAULT_TEST_ROOT_PATH}/dist/missing`,
+                    include: [''],
+                    exclude: '',
+                    categories: [],
+                },
+                initialFiles: {
+                    [`${DEFAULT_TEST_ROOT_PATH}/a-lib/package.json`]: `{"name":"@test/alib"}`,
+                },
+            });
+            const librariesBuilder = new LibrariesBuilder(context);
+            await expectThrowAsync(
+                () => librariesBuilder.initialize(),
+                `alib lib's prebuiltDir(${DEFAULT_TEST_ROOT_PATH}/dist/missing) has not exists`,
+            );
+
+            context.config.libs![0].prebuiltDir = `${DEFAULT_TEST_ROOT_PATH}/dist/alib`;
+            context.host.writeFile(`${DEFAULT_TEST_ROOT_PATH}/dist/alib/index.js`, '');
+            await expectThrowAsync(
+                () => librariesBuilder.initialize(),
+                `alib lib's prebuiltDir(${DEFAULT_TEST_ROOT_PATH}/dist/alib) has no package.json`,
+            );
+        });
+
         it('should throw error when name is undefined or null or empty', async () => {
             await expectThrowAsync(async () => {
                 const context = createTestDocgeniContext({

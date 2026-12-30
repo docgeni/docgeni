@@ -144,6 +144,24 @@ mkdir docs && echo 'Hello Docgeni!' > docs/getting-started.md
 
 执行 `npm run start:docs` 运行并打开 `http://127.0.0.1:4600` 地址访问试试。
 
+### 只编译关注的组件
+
+组件较多时，开发阶段可以用 `docgeni serve --only` 只编译关注的组件或示例，未选中的组件不会参与编译、导航和路由生成：
+
+```bash
+npx docgeni serve --only button
+npx docgeni serve --only button,alib/card
+npx docgeni serve --only alib/button/basic
+npx docgeni serve --only button --only alib/card
+```
+
+参数支持重复传入，也支持逗号分隔。选择器语义：
+
+- `<component>`：匹配任意类库中该名称的组件，编译其全部示例
+- `<lib>/<component>`：匹配指定类库中的组件
+- `<lib>/<component>/<example>` 或 `<component>/<example>`：只编译指定示例
+- 无法匹配任何组件或示例时会直接报错并列出未匹配的选择器
+
 ### 构建与预览
 
 执行 `npm run build:docs` 构建站点，然后使用 `docgeni preview` 在本地预览构建产物：

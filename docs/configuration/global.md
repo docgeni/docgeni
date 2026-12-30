@@ -248,7 +248,7 @@ Markdown 文档所在目录。Docgeni 会扫描其中的文件夹与 Markdown �
 - 类型：`string`
 - 默认：`.docgeni/site`
 
-自动生成的站点工作目录。Docgeni 会将组件示例与文档同步到该目录。若已配置 `siteProjectName`，则以自定义站点目录为准，此项不生效。
+自动生成的站点工作目录。Docgeni 会将文档产物与生成的示例入口写入该目录；组件示例源码原地引用，不再复制到站点目录。若已配置 `siteProjectName`，则以自定义站点目录为准，此项不生效。
 
 ## outputDir
 
@@ -381,7 +381,7 @@ export default {
 设定文档站点的渲染模式。Docgeni 会根据该配置生成对应的 Angular 构建选项：
 
 - `csr`：客户端渲染（Client-Side Rendering），页面在浏览器端渲染，构建产物为纯静态文件，适合 CDN 部署
-- `ssg`：静态站点生成（Static Site Generation），构建时预渲染文档页面为 HTML，有利于 SEO 与首屏加载；文档中嵌入的组件示例也会将示例标题、源码 Tab 与高亮源码写入预渲染 HTML
+- `ssg`：静态站点生成（Static Site Generation），构建时预渲染文档页面为 HTML，有利于 SEO 与首屏加载；文档中嵌入的组件示例也会将示例标题、源码 Tab 与高亮源码写入预渲染 HTML。SSG 只为实际存在的页面和组件子路由（overview / examples / api）生成预渲染页面，并跳过默认语言的重复语言前缀路由，`dist/docgeni-site/prerendered-routes.json` 可查看最终预渲染路由清单
 - `ssr`：服务端渲染（Server-Side Rendering），需在 Node.js 环境中运行服务端，适合需要动态服务端能力的场景
 
 ```ts

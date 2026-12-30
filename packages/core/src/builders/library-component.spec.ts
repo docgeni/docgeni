@@ -309,11 +309,12 @@ This is button
                 [`${absDestAssetsOverviewsPath}/button/en-us.html`]: fixture.output['doc/en-us.html'],
                 [`${absDestSiteContentComponentsPath}/button/index.ts`]: fixture.output['index.ts'],
                 [`${absDestSiteContentComponentsPath}/button/module.ts`]: fixture.output['module.ts'],
-                [`${absDestSiteContentComponentsPath}/button/basic/basic.component.ts`]: fixture.output['basic/basic.component.ts'],
-                [`${absDestSiteContentComponentsPath}/button/basic/basic.component.html`]: fixture.output['basic/basic.component.html'],
                 [`${absDestAssetsApiDocsPath}/button/en-us.json`]: `[{"name":"Button","type":"component","description":"<p>This is button desc</p>\\n","properties":[]}]`,
                 [`${absDestAssetsApiDocsPath}/button/zh-cn.json`]: `[{"name":"Button","type":"component","description":"<p>This is button zh-cn desc</p>\\n","properties":[]}]`,
             });
+            expect(await context.host.exists(`${absDestSiteContentComponentsPath}/button/basic/basic.component.ts`)).toBeFalsy();
+            expect(await context.host.exists(`${absDestSiteContentComponentsPath}/button/basic/basic.component.html`)).toBeFalsy();
+            expect(fixture.output['index.ts']).toContain(`alib/button/examples/basic/basic.component`);
             const baseExamples = [
                 `${absDestAssetsExamplesHighlightedPath}/button/basic/basic-component-ts.html`,
                 `${absDestAssetsExamplesHighlightedPath}/button/basic/basic-component-html.html`,
@@ -328,12 +329,6 @@ This is button
             await expectFiles(context.host, {
                 [`${absDestSiteContentComponentsPath}/button/module.ts`]: aliasBundleJsonFiles.find(
                     (item) => item.path === 'examples.module.ts',
-                )?.content,
-                [`${absDestSiteContentComponentsPath}/button/basic/basic.component.ts`]: aliasBundleJsonFiles.find(
-                    (item) => item.path === 'basic/basic.component.ts',
-                )?.content,
-                [`${absDestSiteContentComponentsPath}/button/basic/basic.component.html`]: aliasBundleJsonFiles.find(
-                    (item) => item.path === 'basic/basic.component.html',
                 )?.content,
             } as Record<string, string>);
         });
@@ -356,10 +351,8 @@ This is button
                 [`${absDestAssetsOverviewsPath}/alias-button/en-us.html`]: fixture.output['doc/en-us.html'],
                 [`${absDestSiteContentComponentsPath}/alias-button/index.ts`]: fixture.output['index-alias.ts'],
                 [`${absDestSiteContentComponentsPath}/alias-button/module.ts`]: fixture.output['module.ts'],
-                [`${absDestSiteContentComponentsPath}/alias-button/basic/basic.component.ts`]: fixture.output['basic/basic.component.ts'],
-                [`${absDestSiteContentComponentsPath}/alias-button/basic/basic.component.html`]:
-                    fixture.output['basic/basic.component.html'],
             });
+            expect(await context.host.exists(`${absDestSiteContentComponentsPath}/alias-button/basic/basic.component.ts`)).toBeFalsy();
             const baseExamples = [
                 `${absDestAssetsExamplesHighlightedPath}/alias-button/basic/basic-component-ts.html`,
                 `${absDestAssetsExamplesHighlightedPath}/alias-button/basic/basic-component-html.html`,
@@ -599,9 +592,9 @@ This is button`;
             await expectFiles(context.host, {
                 [`${absDestSiteContentComponentsPath}/button/index.ts`]: fixture.output['index.ts'],
                 [`${absDestSiteContentComponentsPath}/button/module.ts`]: fixture.output['module.ts.txt'],
-                [`${absDestSiteContentComponentsPath}/button/basic/basic.component.ts`]: fixture.output['basic/basic.component.ts'],
-                [`${absDestSiteContentComponentsPath}/button/basic/basic.component.html`]: fixture.output['basic/basic.component.html'],
             });
+            expect(await context.host.exists(`${absDestSiteContentComponentsPath}/button/basic/basic.component.ts`)).toBeFalsy();
+            expect(await context.host.exists(`${absDestSiteContentComponentsPath}/button/basic/basic.component.html`)).toBeFalsy();
         });
     });
 });
