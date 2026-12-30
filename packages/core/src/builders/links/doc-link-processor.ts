@@ -121,6 +121,53 @@ export class DocLinkProcessor {
         localeKeys.forEach((localeKey) => {
             this.validRoutes.add(normalizeRoutePath(localeKey));
         });
+
+        this.collectExcludedComponentRoutes(localeKeys);
+    }
+
+    private collectExcludedComponentRoutes(localeKeys: Set<string>) {
+        if (!this.docgeni.only?.length || !this.docgeni.librariesBuilder?.getExcludedComponentNamesByLib) {
+            return;
+        }
+        const excludedByLib = this.docgeni.librariesBuilder.getExcludedComponentNamesByLib();
+        if (!Object.keys(excludedByLib).length) {
+            return;
+        }
+        const channelPathByLib = new Map<string, string>();
+        const findChannel = (navs: NavigationItem[]) => {
+            (navs || []).forEach((nav) => {
+                if (!nav) {
+                    return;
+                }
+                if (nav.lib && nav.path && !channelPathByLib.has(nav.lib)) {
+                    channelPathByLib.set(nav.lib, nav.path);
+                }
+                if (nav.items?.length) {
+                    findChannel(nav.items as NavigationItem[]);
+                }
+            });
+        };
+        Object.values(this.artifacts || {}).forEach((artifact) => findChannel(artifact?.navs || []));
+        findChannel((this.docgeni.config.navs || []) as NavigationItem[]);
+
+        const addExcludedRoute = (routePath: string) => {
+            const normalized = normalizeRoutePath(routePath);
+            this.validRoutes.add(normalized);
+            localeKeys.forEach((localeKey) => {
+                if (localeKey !== this.defaultLocale) {
+                    this.validRoutes.add(normalizeRoutePath(`${localeKey}/${normalized}`));
+                }
+            });
+        };
+
+        Object.entries(excludedByLib).forEach(([libName, componentNames]) => {
+            const channelPath = normalizeRoutePath(channelPathByLib.get(libName) || libName);
+            componentNames.forEach((componentName) => {
+                const basePath = normalizeRoutePath(`${channelPath}/${componentName}`);
+                addExcludedRoute(basePath);
+                COMPONENT_SUB_ROUTES.forEach((subRoute) => addExcludedRoute(`${basePath}/${subRoute}`));
+            });
+        });
     }
 
     private registerOriginPath(originPath: string, target: RouteTarget): void {

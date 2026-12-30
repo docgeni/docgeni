@@ -6,6 +6,12 @@ export interface DocgeniLibrary {
     abbrName?: string;
     rootDir: string;
     /**
+     * Optional prebuilt library output directory (for example `dist/alib`).
+     * When set, the generated site resolves this package from the prebuilt output instead of compiling library sources.
+     * Defaults to compiling from `rootDir` source.
+     */
+    prebuiltDir?: string;
+    /**
      * default is `tsconfig.lib.json`
      */
     tsConfig?: string;

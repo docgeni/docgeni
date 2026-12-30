@@ -39,7 +39,8 @@ docgeni.run()
   ├─ 5. hooks.run               // [AsyncSeriesHook] BuiltInComponentPlugin 编译并监听自定义组件
   ├─ 6. createCompilation()     // 触发 hooks.compilation，创建 DocgeniCompilationImpl
   │     └─ compilation.run()    // 执行全量编译、写出所有产物并启动文件监听
-  └─ 7. hooks.done              // [AsyncSeriesHook] AngularSitePlugin 执行 ng build 或 ng serve
+  ├─ 6.1 hooks.contentReady     // [SyncHook] 生成站点文件与路由就绪后立即启动 ng build / ng serve，与剩余内容任务重叠
+  └─ 7. hooks.done              // [AsyncSeriesHook] AngularSitePlugin 等待已启动的 ng build / ng serve 完成
 ```
 
 ### 2.1 `DocgeniHooks` 清单
@@ -54,8 +55,11 @@ docgeni.run()
 | `componentBuild` / `componentBuildSucceed` | `SyncHook<LibraryComponent>` | 单个组件库组件构建前 / 后 |
 | `libraryBuild` / `libraryBuildSucceed` | `SyncHook<LibraryBuilder, LibraryComponent[]>` | 整个组件库构建前 / 后 |
 | `emit` | `AsyncSeriesHook` | 预留的产物输出钩子 |
-| `navsEmitSucceed` | `SyncHook<NavsBuilder, Record<string, DocItem[]>>` | 多语言导航与搜索索引写出完成后；`SitemapPlugin` 在此生成 `sitemap.xml` |
-| `done` | `AsyncSeriesHook` | 首次编译完成后；`AngularSitePlugin` 在此拉起 `ng build` 或 `ng serve` |
+| `navsEmitSucceed` | `SyncHook<NavsBuilder, Record<string, DocItem[]>>` | 多语言导航清单写出完成后触发（此时搜索索引可能尚未写出，需要等待索引的插件请使用 `searchIndexEmitSucceed`）；`SitemapPlugin` 在此生成 `sitemap.xml` |
+| `contentReady` | `SyncHook` | 本次编译的站点模块、导航与路由文件写完、延迟内容任务（搜索索引）开始前；`AngularSitePlugin` 在此提前拉起 `ng build` 或 `ng serve`，使内容编译尾部与 Angular 构建阶段并行重叠 |
+| `contentReadyFailed` | `AsyncSeriesHook` | 触发 `contentReady` 后发生致命编译错误时、抛出原始错误前；`AngularSitePlugin` 在此终止并等待已启动的 Angular 子进程 |
+| `searchIndexEmitSucceed` | `SyncHook` | 搜索索引 JSON 写出完成后触发 |
+| `done` | `AsyncSeriesHook` | 编译与延迟任务全部完成后；`AngularSitePlugin` 在此等待 `contentReady` 阶段启动的 `ng build` 或 `ng serve` 结束，并同步延迟内容产物与 `404.html` |
 
 ---
 
@@ -68,9 +72,11 @@ docgeni.run()
 2. `docsBuilder.build()` & `librariesBuilder.build()`：解析 Markdown、提取组件 API 与编译示例源码。
 3. `openApiBuilder.run()`：若配置了 `openapi`，解析所有 OpenAPI 规范、渲染页面并注册 watch。
 4. `navsBuilder.build()`：汇总 docs、libs、openapi 与 `config.navs`，构建多语言导航树、路由映射、内部链接规范化/死链检测与本地搜索索引。
-5. `docsBuilder.emit()` → `librariesBuilder.emit()` → `navsBuilder.emit()`：写出 HTML、示例模块、API JSON、导航 JSON 与搜索索引 JSON。
+5. `docsBuilder.emit()` → `librariesBuilder.emit()` → `navsBuilder.emitNavigation()`：写出 HTML、示例模块、API JSON 与导航 JSON，并触发 `navsEmitSucceed`。
 6. `docsBuilder.watch()`：在 watch 模式下监听文档变更并触发 `docgeni.compile(increment)`。
-7. 触发 `compilation.hooks.buildSucceed`（`ConfigPlugin` 在此通过 `addEmitFiles` 注入 `config.ts` 与 `theme.ts`），随后批量写入 `preparedEmitFiles`，最后依次触发 `seal` 与 `finish`。
+7. 触发 `compilation.hooks.buildSucceed`（`ConfigPlugin` 在此通过 `addEmitFiles` 注入 `config.ts` 与 `theme.ts`），随后批量写入 `preparedEmitFiles`；此时站点模块、导航 JSON、文档/示例静态产物和路由均已就绪，触发 `hooks.contentReady` 让 Angular 构建/开发服务器提前启动。
+8. 延迟内容任务（当前为搜索索引 `SearchIndexBuilder`）与 Angular 构建并行执行，完成后触发 `searchIndexEmitSucceed`；随后 `done` 等待 `contentReady` 阶段启动的 Angular 命令与编译都结束后，由 `SiteBuilder` 将延迟产出的 `search-index-*.json` 兜底同步到构建产物并生成静态 `404.html`，最后依次触发 `seal` 与 `finish`。
+9. 若触发 `contentReady` 后编译/延迟任务失败（非 watch 增量容错场景），先触发 `contentReadyFailed` 终止并等待已启动的 Angular 子进程，再抛出原始错误。
 
 ### 3.2 Watch 增量编译与容错
 - 当文档、组件库或 OpenAPI 文件变更时，通过 `CompilationIncrement`（`docs` / `libraryBuilder + libraryComponents` / `openapi`）仅重建变更子集，再统一重算 `navsBuilder.build()` 与 `navsBuilder.emit()`。
@@ -93,7 +99,7 @@ docgeni.run()
 | 模块 | 文件位置 | 核心职责 |
 | --- | --- | --- |
 | **`DocsBuilder`** | `builders/docs-builder.ts`, `builders/doc-file.ts` | 扫描多语言 `docs/` 目录，解析 Front Matter（`title`、`path`、`order`、`toc`、`hidden`、`hero`、`features` 等），使用 `Markdown`（`marked` + `prismjs` + 自定义扩展 `tabs`/`code-group`/`embed`）转换为 HTML，提取标题锚点与 Git 元信息（最后更新时间、贡献者） |
-| **`LibrariesBuilder`** | `builders/libraries-builder.ts`, `library-builder.ts`, `library-component.ts`, `examples-module.ts` | 遍历 `config.libs`，按 `apiMode`（`compatible` / `automatic`）调用 `@docgeni/ngdoc` 解析组件/指令/服务/管道/接口 API；扫描各组件的 `doc/` 概览与 `examples/` 示例，生成懒加载示例模块（`example-modules.ts`、`component-examples.ts`、`example-loader.ts`）、语法高亮 HTML 与源码 bundle JSON |
+| **`LibrariesBuilder`** | `builders/libraries-builder.ts`, `library-builder.ts`, `library-component.ts`, `examples-module.ts`, `example-imports.ts`, `only-filter.ts` | 遍历 `config.libs`，按 `apiMode`（`compatible` / `automatic`）调用 `@docgeni/ngdoc` 解析组件/指令/服务/管道/接口 API；扫描各组件的 `doc/` 概览与 `examples/` 示例，生成懒加载示例模块（`example-modules.ts`、`component-examples.ts`、`example-loader.ts`）、语法高亮 HTML 与源码 bundle JSON。示例源码原地引用：生成站点只写入 `index.ts` / `module.ts`，通过相对路径导入仓库原示例源码，不再把 `examples/` 复制到 `.docgeni/site`；`--only` 选择器在扫描阶段过滤组件与示例 |
 | **`OpenApiBuilder`** | `openapi/builder.ts`, `resolver.ts`, `model.ts`, `renderer.ts` | 支持单份或多份 OpenAPI 3.x YAML/JSON 规范及多语言覆盖，递归解析内部与外部 `$ref`，按 `tag` 或 `path` 分组生成概览页、Operation 页、Schema 模型页、Webhook 与 Callback 页；SSG 下支持内联内容文件（`openapi-contents-<locale>.json`）减少水合请求 |
 | **`NavsBuilder`** | `builders/navs/navs-builder.ts`, `docs-nav-merger.ts` | 依据 `isChannelNavEnabled()`（由 `themeConfig.navbar.nav` 推导）将 `docs` 目录、组件库与 OpenAPI 频道与用户配置的 `navs` 合并（支持 `null` 占位符及下拉菜单导航合并）；串联 `DocLinkProcessor`（`builders/links/`）规范化站内链接与执行死链校验；调用 `SearchIndexBuilder`（`builders/search-index-builder.ts`）生成 `search-index-<locale>.json` |
 
@@ -106,8 +112,9 @@ docgeni.run()
 1. **`MarkdownPlugin`**（`packages/core/src/plugins/markdown.ts`）：历史遗留的 Markdown 钩子占位插件（当前 Markdown 编译逻辑已直接内聚在 `DocSourceFile` 与 `Markdown` 类中）。
 2. **`ConfigPlugin`**（`packages/core/src/plugins/config.ts`）：监听 `compilation.hooks.buildSucceed`，生成 `.docgeni/site/src/app/content/config.ts`（站点运行期配置 `DocgeniSiteConfig`）与 `theme.ts`（主题注册与继承链 `provideDocgeniTheme`）。
 3. **`AngularSitePlugin`**（`packages/core/src/angular/site-plugin.ts` + `site-builder.ts` + `site-build-config.ts`）：
-   - `beforeRun` 阶段：基于 `packages/core/src/site-template/` 创建或同步 `.docgeni/site` 工程；复制 `publicDir` 与 `.docgeni/app` 自定义应用文件；根据 `renderMode`（`csr` / `ssg` / `ssr`）生成或清理 `app.config.server.ts`、`main.server.ts`、`server.ts`、`app.routes.server.ts`；将 `config.libs` 路径映射写入 `tsconfig.app.json`；同步主题样式、`publicDir` 样式（含 `styles.less`）以及 `build.styles` / `build.assets` / `build.budgets` / `build.inlineStyleLanguage` 到站点 `angular.json`。
-   - `done` 阶段：提取并透传 Angular CLI 参数，执行 `ng build` 或 `ng serve`；SSG 模式下构建完成后自动从预渲染的 `404` 路由产出静态 `404.html`。
+   - `beforeRun` 阶段：基于 `packages/core/src/site-template/` 创建或同步 `.docgeni/site` 工程；复制 `publicDir` 与 `.docgeni/app` 自定义应用文件；根据 `renderMode`（`csr` / `ssg` / `ssr`）生成或清理 `app.config.server.ts`、`main.server.ts`、`server.ts`、`app.routes.server.ts`；将 `config.libs` 路径映射写入 `tsconfig.app.json`（配置了 `prebuiltDir` 的类库映射到预编译包目录，默认仍映射到 `rootDir` 源码）；同步主题样式、`publicDir` 样式（含 `styles.less`）以及 `build.styles` / `build.assets` / `build.budgets` / `build.inlineStyleLanguage` 到站点 `angular.json`。
+   - `contentReady` / `done` 阶段：提取并透传 Angular CLI 参数，在 `contentReady` 时提前启动 `ng build` 或 `ng serve`；`contentReadyFailed` 时终止并等待 Angular 子进程；`done` 阶段等待同一个命令 Promise 及全部延迟任务完成后再把搜索索引同步到输出目录，并从预渲染的 `404` 路由产出静态 `404.html`。
+   - CLI：`docgeni serve --only <selector>` 支持重复或逗号分隔，选择器可为 `<component>`、`<lib>/<component>`、`<lib>/<component>/<example>` 或 `<component>/<example>`，未匹配时会报错退出。
 4. **`CustomComponentsPlugin`（`built-in-component`）**（`packages/core/src/plugins/built-in-component/plugin.ts`）：在 `run` 阶段扫描 `componentsDir`（默认 `.docgeni/components`），生成并监听用户自定义内置组件入口模块，使其可在 Markdown 中以自定义标签使用。
 5. **`SitemapPlugin`**（`packages/core/src/plugins/sitemap.ts`）：配置了 `sitemap.host` 时监听 `navsEmitSucceed`，根据所有语言路由生成 `.docgeni/site/src/sitemap.xml`。
 
@@ -131,7 +138,7 @@ docgeni.run()
     │   ├── component-examples.ts       # 组件示例元信息映射
     │   ├── example-modules.ts          # 示例懒加载模块表
     │   ├── example-loader.ts           # ExampleLoader 实现
-    │   └── components/<lib>/<comp>/    # 复制并生成的组件示例源码与 NgModule
+    │   └── components/<lib>/<comp>/    # 仅生成 index.ts / module.ts，示例源码从仓库原位置相对引用
     └── assets/content/                 # 运行期按需加载的静态 JSON / HTML 产物
         ├── navigations-<locale>.json   # 按语言的导航树、docs 列表、homeMeta、contentsPath
         ├── search-index-<locale>.json  # 本地全文搜索索引
@@ -150,7 +157,7 @@ docgeni.run()
 
 - **渲染模式（`renderMode`）**：
   - `csr`（默认）：纯客户端渲染。
-  - `ssg`：基于 `@angular/ssr` 与 `app.routes.server.ts` 对全部多语言文档、组件、OpenAPI 路由及 `/404` 执行构建期静态预渲染，并将 `/404/index.html` 复制为产物根目录 `404.html`。
+  - `ssg`：基于 `@angular/ssr` 与 `app.routes.server.ts` 对文档、OpenAPI 页面及实际存在的组件子路由（`''` / `overview` / `examples` / `api`，无内容时回退 `empty`）执行构建期静态预渲染；默认语言只注册无前缀路由，不再生成重复的默认语言前缀路由；`/404/index.html` 复制为产物根目录 `404.html`，最终路由清单写入 `prerendered-routes.json`。
   - `ssr`：生成 Express 服务端入口 `server.ts`，支持服务端动态渲染。
 - **样式与预处理器（`build`）**：
   - 支持通过 `build.styles` 注入相对路径或 `node_modules` 样式，通过 `build.inlineStyleLanguage` 指定组件内联样式语言（`css` / `scss` / `sass` / `less`）。

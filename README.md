@@ -31,6 +31,7 @@ English | [中文文档](https://github.com/docgeni/docgeni/blob/master/README.z
 - 🔍 Built-in local full-text search, SEO metadata, sitemap, and build-time dead link checks
 - 🌍 Multi-language support with per-locale site configuration and RTL layouts
 - 🚀 Powerful site customization (HTML, assets, components, and more) with CSR, SSG, and SSR
+- ⚡️ Build performance: in-place example references, optional `prebuiltDir` library output, `docgeni serve --only` component/example filtering, overlapped content compilation and trimmed SSG prerender routes
 
 ## 📖 Documentation
 Get started with Docgeni, learn the fundamentals and explore advanced topics on our documentation website.

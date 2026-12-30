@@ -33,6 +33,7 @@ import { OpenApiBuilder } from './openapi/builder';
 
 export class Docgeni implements DocgeniContext {
     watch: boolean;
+    only: string[];
     paths: DocgeniPaths;
     config: DocgeniConfig;
     resolvedTheme?: ResolvedDocgeniTheme;
@@ -58,6 +59,9 @@ export class Docgeni implements DocgeniContext {
             beforeRun: new AsyncSeriesHook([]),
             run: new AsyncSeriesHook([]),
             done: new AsyncSeriesHook([]),
+            contentReady: new SyncHook([]),
+            contentReadyFailed: new AsyncSeriesHook([]),
+            searchIndexEmitSucceed: new SyncHook([]),
             docBuild: new SyncHook<DocSourceFile>(['docSourceFile']),
             docBuildSucceed: new SyncHook<DocSourceFile>(['docSourceFile']),
             docsBuild: new SyncHook<DocsBuilder, DocSourceFile[]>(['docsBuilder', 'docs']),
@@ -80,6 +84,7 @@ export class Docgeni implements DocgeniContext {
         this.config = this.normalizeConfig(options.config);
         this.paths = new DocgeniPaths(options.cwd || process.cwd(), this.config.docsDir, this.config.outputDir);
         this.watch = options.watch || false;
+        this.only = options.only || [];
         this.presets = options.presets || [];
         this.fs = new fs.DocgeniScopedHost(new fs.DocgeniNodeJsAsyncHost(), this.paths.cwd);
         this.host = options.host || fs.createDocgeniFsHost(this.fs);

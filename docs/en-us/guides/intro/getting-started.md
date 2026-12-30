@@ -145,6 +145,24 @@ echo '# Hello Docgeni' > docs/getting-started.md
 
 Run `npm run start:docs` and open [http://127.0.0.1:4600](http://127.0.0.1:4600).
 
+### Compile only selected components
+
+When a library has many components, use `docgeni serve --only` during development to compile only the components or examples you are working on. Unselected components are excluded from compilation, navigation and route generation:
+
+```bash
+npx docgeni serve --only button
+npx docgeni serve --only button,alib/card
+npx docgeni serve --only alib/button/basic
+npx docgeni serve --only button --only alib/card
+```
+
+Selectors can be repeated or comma-separated:
+
+- `<component>`: matches the component in any library and compiles all of its examples
+- `<lib>/<component>`: matches the component in the specified library
+- `<lib>/<component>/<example>` or `<component>/<example>`: compiles only the specified example
+- Unknown selectors fail fast with the list of unmatched selectors
+
 ### Build and preview
 
 Run `npm run build:docs` to build the site, then use `docgeni preview` to preview the build output locally:

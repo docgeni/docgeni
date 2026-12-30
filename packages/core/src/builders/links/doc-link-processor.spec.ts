@@ -144,6 +144,78 @@ describe('#doc-link-processor', () => {
         expect(html).toContain('<a href="/en-us/guides/basic/nav-menu">Navigation</a>');
     });
 
+    it('should treat excluded components as valid link targets when only is active', async () => {
+        const files: Record<string, string> = {
+            ...baseFiles,
+            [`${DEFAULT_TEST_ROOT_PATH}/docs/index.md`]: `---
+title: Home
+---
+
+[Selected](/components/selected)
+[Excluded](/components/excluded)
+[Excluded sub page](/components/excluded/overview)
+`,
+            [`${DEFAULT_TEST_ROOT_PATH}/a-lib/package.json`]: `{"name":"@test/alib"}`,
+            [`${DEFAULT_TEST_ROOT_PATH}/a-lib/selected/doc/zh-cn.md`]: `---
+title: Selected
+---
+Selected component.
+`,
+            [`${DEFAULT_TEST_ROOT_PATH}/a-lib/excluded/doc/zh-cn.md`]: `---
+title: Excluded
+---
+Excluded component.
+`,
+        };
+        spyOn(toolkit.fs, 'globSync').and.callFake(() => Object.keys(files).filter((file) => file.endsWith('.md')));
+        const context = createTestDocgeniContext({
+            initialFiles: files,
+            only: ['alib/selected'],
+            libs: [
+                {
+                    name: 'alib',
+                    rootDir: `${DEFAULT_TEST_ROOT_PATH}/a-lib`,
+                    include: [''],
+                    exclude: '',
+                    categories: [],
+                },
+            ],
+        });
+        updateContextConfig(context, {
+            defaultLocale: 'zh-cn',
+            libs: [
+                {
+                    name: 'alib',
+                    rootDir: `${DEFAULT_TEST_ROOT_PATH}/a-lib`,
+                    include: [''],
+                    exclude: '',
+                    categories: [],
+                },
+            ],
+            navs: [
+                {
+                    title: 'Components',
+                    path: 'components',
+                    lib: 'alib',
+                },
+            ],
+        });
+        // createTestDocgeniContext stores libs on config but populates normalized config when Docgeni is used;
+        // set the field used by LibrariesBuilder directly.
+        context.config.lib = context.config.libs;
+        updateContext(context, { navsBuilder: new NavsBuilder(context) });
+        spyOn(context.logger, 'error');
+        const compilation = new DocgeniCompilationImpl(context);
+        await expectAsync(compilation.run()).toBeResolved();
+        const docs = context.docsBuilder.getDocs();
+        const home = docs.find((doc) => doc.relative === 'docs/index.md')!;
+        expect(home.output).toContain('href="/components/excluded"');
+        expect(home.output).toContain('href="/components/excluded/overview"');
+        const navs = JSON.parse(await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/navigations-zh-cn.json`));
+        expect(navs.docs.some((item: any) => item.path === 'components/selected')).toBeTrue();
+        expect(navs.docs.some((item: any) => item.path === 'components/excluded')).toBeFalse();
+    });
+
     it('should throw a validation error when dead page or asset links exist', async () => {
         const files = {
             ...baseFiles,

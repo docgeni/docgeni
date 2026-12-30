@@ -18,6 +18,7 @@ import { createDocContributors, createEditLink, highlight } from '../utils';
 import { DocSourceFile } from './doc-file';
 import { FileEmitter } from './emitter';
 import { generateComponentExamplesModule } from './examples-module';
+import { filterExamplesModuleSource, toRelativeModuleSpecifier } from './example-imports';
 
 const NAMESPACE = 'library-builder';
 const EXAMPLES_REGEX = /<examples\W*\/>/g;
@@ -59,6 +60,7 @@ export class LibraryComponentImpl extends FileEmitter implements LibraryComponen
     // entry file index.ts
     private examplesEntrySource: string;
     private examplesModuleSource: string;
+    private onlyExamples?: Set<string>;
 
     constructor(
         private docgeni: DocgeniContext,
@@ -73,6 +75,11 @@ export class LibraryComponentImpl extends FileEmitter implements LibraryComponen
         this.absExamplesPath = toolkit.path.resolve(this.absPath, this.lib.examplesDir);
         this.absDocPath = toolkit.path.resolve(this.absPath, this.lib.docDir);
         this.absApiPath = toolkit.path.resolve(this.absPath, this.lib.apiDir);
+    }
+
+    /** Limit examples built/emitted for this component when `--only` selects specific examples. */
+    public setExampleFilter(names?: string[]) {
+        this.onlyExamples = names ? new Set(names) : undefined;
     }
 
     public async build(): Promise<void> {
@@ -253,7 +260,8 @@ export class LibraryComponentImpl extends FileEmitter implements LibraryComponen
 
         let examplesModuleName = toolkit.strings.pascalCase(`${this.getLibAbbrName(this.lib)}-${this.name}-examples-module`);
 
-        const dirs = await this.docgeni.host.getDirs(this.absExamplesPath);
+        const allDirs = await this.docgeni.host.getDirs(this.absExamplesPath);
+        const dirs = this.onlyExamples ? allDirs.filter((dir) => this.onlyExamples!.has(dir)) : allDirs;
         const exampleOrderMap: WeakMap<LiveExample, number> = new WeakMap();
         for (const exampleName of dirs) {
             const { order, liveExample } = await this.buildExample(exampleName, examplesModuleName);
@@ -265,13 +273,21 @@ export class LibraryComponentImpl extends FileEmitter implements LibraryComponen
         this.examples = toolkit.utils.sortByOrderMap(this.examples, exampleOrderMap);
 
         const moduleFilePath = toolkit.path.resolve(this.absExamplesPath, 'module.ts');
+        const destModuleFilePath = toolkit.path.resolve(this.absDestSiteContentComponentsPath, 'module.ts');
         let exportedExamplesModule: NgModuleInfo;
         let exampleModuleSourceFile: NgSourceFile;
         if (await this.docgeni.host.pathExists(moduleFilePath)) {
             const moduleSourceText = await this.docgeni.host.readFile(moduleFilePath);
-            exampleModuleSourceFile = createNgSourceFile(moduleFilePath, moduleSourceText);
+            const excludedExampleNames = this.onlyExamples ? allDirs.filter((dir) => !this.onlyExamples!.has(dir)) : [];
+            this.examplesModuleSource = filterExamplesModuleSource(
+                moduleSourceText,
+                moduleFilePath,
+                destModuleFilePath,
+                this.absExamplesPath,
+                excludedExampleNames,
+            );
+            exampleModuleSourceFile = createNgSourceFile(moduleFilePath, this.examplesModuleSource);
             exportedExamplesModule = exampleModuleSourceFile.getExportedNgModule();
-            this.examplesModuleSource = moduleSourceText;
         } else {
             exampleModuleSourceFile = createNgSourceFile(moduleFilePath, '');
         }
@@ -284,7 +300,7 @@ export class LibraryComponentImpl extends FileEmitter implements LibraryComponen
                 this.examples.map((example) => {
                     return {
                         name: example.componentName,
-                        moduleSpecifier: `./${example.name}/${example.name}.component`,
+                        moduleSpecifier: this.getExampleModuleSpecifier(example.name),
                         standalone: example.standalone,
                     };
                 }),
@@ -292,7 +308,12 @@ export class LibraryComponentImpl extends FileEmitter implements LibraryComponen
         }
 
         this.examplesEntrySource = toolkit.template.compile('component-examples-entry.hbs', {
-            examples: this.examples,
+            examples: this.examples.map((example) => {
+                return {
+                    ...example,
+                    importPath: this.getExampleModuleSpecifier(example.name),
+                };
+            }),
             examplesModule: examplesModuleName,
         });
 
@@ -494,7 +515,6 @@ export class LibraryComponentImpl extends FileEmitter implements LibraryComponen
             return;
         }
         const examplesEntryPath = toolkit.path.resolve(this.absDestSiteContentComponentsPath, 'index.ts');
-        await this.docgeni.host.copy(this.absExamplesPath, this.absDestSiteContentComponentsPath);
         await this.docgeni.host.writeFile(
             toolkit.path.resolve(this.absDestSiteContentComponentsPath, 'module.ts'),
             this.examplesModuleSource,
@@ -524,6 +544,13 @@ export class LibraryComponentImpl extends FileEmitter implements LibraryComponen
         const content = JSON.stringify(allExampleSources);
         await this.addEmitFile(bundlePath, content);
         await this.docgeni.host.writeFile(bundlePath, content);
+    }
+
+    private getExampleModuleSpecifier(exampleName: string): string {
+        return toRelativeModuleSpecifier(
+            toolkit.path.resolve(this.absDestSiteContentComponentsPath, 'entry.ts'),
+            toolkit.path.resolve(this.absExamplesPath, `${exampleName}/${exampleName}.component`),
+        );
     }
 
     private getLibAbbrName(lib: Library): string {

@@ -132,6 +132,10 @@
         "rootDir": {
           "type": "string"
         },
+        "prebuiltDir": {
+          "type": "string",
+          "description": "Optional prebuilt library output directory (for example dist/alib) consumed by the generated site instead of compiling library sources"
+        },
         "categories": {
           "type": "array",
           "items": {

@@ -11,6 +11,7 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
     private preparedEmitFiles: EmitFiles = {};
 
     public finished = false;
+    private contentReadyCalled = false;
 
     public hooks = {
         docBuild: this.docgeni.hooks.docBuild,
@@ -38,6 +39,7 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
     }
 
     async run() {
+        this.contentReadyCalled = false;
         this.preparedEmitFiles = {};
         this.emits = {
             docs: [],
@@ -68,7 +70,7 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
                 if (hasLibraryIncrement) {
                     this.emits.componentFiles = await this.docgeni.librariesBuilder.emit();
                 }
-                await this.docgeni.navsBuilder.emit();
+                await this.emitNavigation();
             } else {
                 const gitHistory = this.preloadGitHistory();
                 await this.docgeni.docsBuilder.initialize();
@@ -85,7 +87,7 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
 
                 await this.docgeni.docsBuilder.emit();
                 this.emits.componentFiles = await this.docgeni.librariesBuilder.emit();
-                await this.docgeni.navsBuilder.emit();
+                await this.emitNavigation();
 
                 this.emits.components = [];
                 this.docgeni.librariesBuilder.libraries.forEach((libraryBuilder) => {
@@ -100,11 +102,26 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
                 const file = this.preparedEmitFiles[path];
                 await this.docgeni.host.writeFile(path, toolkit.utils.isString(file) ? file : (file as EmitFile).content);
             }
+            // Generated site modules, navigation files and routes are now on disk. Angular build/serve
+            // can start while deferred content work (search index) continues in parallel.
+            this.contentReadyCalled = true;
+            this.docgeni.hooks.contentReady.call();
+            if (typeof this.docgeni.navsBuilder.emitSearchIndex === 'function') {
+                await this.docgeni.navsBuilder.emitSearchIndex();
+            }
         } catch (error) {
+            const shouldRethrow = !this.docgeni.watch || !this.increment;
+            if (shouldRethrow && this.contentReadyCalled) {
+                try {
+                    await this.docgeni.hooks.contentReadyFailed.promise();
+                } catch {
+                    // Preserve the original compilation error when cleanup hooks fail.
+                }
+            }
             this.docgeni.logger.error(error);
             // Keep the dev server alive when a watch-mode incremental compilation fails.
             // Initial builds and non-watch builds (CI) still fail fast.
-            if (!this.docgeni.watch || !this.increment) {
+            if (shouldRethrow) {
                 throw error;
             }
         } finally {
@@ -112,6 +129,16 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
             this.hooks.finish.call();
             this.finished = true;
         }
+    }
+
+    private async emitNavigation() {
+        const navsBuilder = this.docgeni.navsBuilder as any;
+        if (typeof navsBuilder.emitNavigation === 'function') {
+            await navsBuilder.emitNavigation();
+            navsBuilder.notifyNavsEmitSucceed?.();
+            return;
+        }
+        await navsBuilder.emit();
     }
 
     private async preloadGitHistory() {

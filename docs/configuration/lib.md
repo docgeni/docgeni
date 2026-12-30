@@ -35,6 +35,33 @@ toc: menu
 
 组件类库根目录，需确保该目录下存在 `package.json`。Docgeni 会扫描此目录下的一级文件夹作为组件，并自动查找各组件下的文档、API 与示例。默认目录分别为 `doc`、`api`、`examples`。
 
+## prebuiltDir <label>3.1.0+</label>
+
+- 类型：`string`
+- 默认：未设置（从 `rootDir` 源码编译）
+
+可选的预编译库产物目录，填相对仓库根目录的路径，例如 `'./dist/alib'`。配置后，生成站点会从该目录读取已构建的 Angular 库包（包含 `package.json` 的 ng-packagr 输出），而不是把 `rootDir` 下的库源码重复编译进站点。文档、API 与示例元数据仍从 `rootDir` 读取；示例源码仍原地引用。
+
+典型用法是先构建组件库，再在文档配置中启用预编译产物：
+
+```bash
+ng build alib --configuration production
+```
+
+```ts
+export default {
+    lib: [
+        {
+            name: 'alib',
+            rootDir: './packages/a-lib',
+            prebuiltDir: './dist/alib',
+        },
+    ],
+};
+```
+
+> 默认不设置 `prebuiltDir`，保持从源码解析的兼容行为。若 `publicDir/tsconfig.json` 覆盖了站点 `tsconfig.app.json`，请在该文件中把库包路径同时指向预编译目录。
+
 ## include
 
 - 类型：`string | Array<string>`

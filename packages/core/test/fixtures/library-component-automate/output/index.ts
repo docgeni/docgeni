@@ -1,4 +1,4 @@
-import { AlibButtonBasicExampleComponent } from './basic/basic.component';
+import { AlibButtonBasicExampleComponent } from '../../../../../../../../alib/button/examples/basic/basic.component';
 import { AlibButtonExamplesModule } from './module';
 
 export const EXAMPLE_COMPONENTS = {

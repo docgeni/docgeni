@@ -35,6 +35,33 @@ If the abbreviation is `thy`, modules and components typically use that prefix, 
 
 The library root directory. It must contain `package.json`. Docgeni scans first-level folders under this directory as components and looks for documentation, API definitions, and examples in each one. The default folders are `doc`, `api`, and `examples`.
 
+## prebuiltDir <label>3.1.0+</label>
+
+- Type: `string`
+- Default: not set (compile from `rootDir` source)
+
+Optional prebuilt library output directory, relative to the repository root, for example `'./dist/alib'`. When set, the generated site resolves the built Angular library package from this directory (an ng-packagr output containing `package.json`) instead of compiling the library sources under `rootDir` again. Documentation, API and example metadata are still read from `rootDir`; example source files are still referenced in place.
+
+Typical usage is to build the library first and then enable the prebuilt output in the docs config:
+
+```bash
+ng build alib --configuration production
+```
+
+```ts
+export default {
+    lib: [
+        {
+            name: 'alib',
+            rootDir: './packages/a-lib',
+            prebuiltDir: './dist/alib',
+        },
+    ],
+};
+```
+
+> Leave `prebuiltDir` unset to keep the default source-based behavior. If `publicDir/tsconfig.json` overrides the site `tsconfig.app.json`, also point the library package paths in that file to the prebuilt directory.
+
 ## include
 
 - Type: `string | Array<string>`

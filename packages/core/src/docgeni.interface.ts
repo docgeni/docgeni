@@ -13,6 +13,12 @@ export interface DocgeniHooks {
     beforeRun: AsyncSeriesHook;
     run: AsyncSeriesHook;
     done: AsyncSeriesHook;
+    /** Fired after generated site files and routes are ready, before deferred content tasks finish */
+    contentReady: SyncHook;
+    /** Fired when a fatal compilation error happens after contentReady; plugins should stop started processes */
+    contentReadyFailed: AsyncSeriesHook;
+    /** Fired after search index files finished emitting */
+    searchIndexEmitSucceed: SyncHook;
     docBuild: SyncHook<DocSourceFile>;
     docBuildSucceed: SyncHook<DocSourceFile>;
     docsBuild: SyncHook<DocsBuilder, DocSourceFile[]>;
@@ -28,6 +34,8 @@ export interface DocgeniHooks {
 export interface DocgeniContext {
     readonly version: string;
     readonly watch: boolean;
+    /** Component/example selectors passed by `docgeni serve --only` */
+    readonly only?: string[];
     readonly config: DocgeniConfig;
     resolvedTheme?: ResolvedDocgeniTheme;
     readonly paths: DocgeniPaths;
@@ -49,6 +57,8 @@ export interface DocgeniOptions {
     presets?: string[];
     plugins?: string[];
     config?: DocgeniConfig;
+    /** Component/example selectors passed by `docgeni serve --only` */
+    only?: string[];
     host?: fs.DocgeniFsHost;
     version?: string;
     progress?: boolean;

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { AlibButtonModule } from '@docgeni/alib/button';
-import { AlibButtonOtherExampleComponent } from './basic/other.component';
-import { AlibButtonBasicExampleComponent } from './basic/basic.component';
+import { AlibButtonOtherExampleComponent } from '../../../../../../../../alib/button/examples/basic/other.component';
+import { AlibButtonBasicExampleComponent } from '../../../../../../../../alib/button/examples/basic/basic.component';
 import { NgModule } from '@angular/core';
 @NgModule({
     declarations: [ AlibButtonOtherExampleComponent ],

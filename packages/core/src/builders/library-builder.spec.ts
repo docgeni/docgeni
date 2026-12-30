@@ -1,6 +1,6 @@
 import { toolkit } from '@docgeni/toolkit';
 import { DocgeniContext } from '../docgeni.interface';
-import { createTestDocgeniContext, DEFAULT_TEST_ROOT_PATH, FixtureResult, loadFixture, NgParserSpectator } from '../testing';
+import { createTestDocgeniContext, DEFAULT_TEST_ROOT_PATH, FixtureResult, loadFixture, NgParserSpectator, updateContext } from '../testing';
 import { LibraryBuilderImpl } from './library-builder';
 import { normalizeLibConfig } from './normalize';
 import * as systemPath from 'path';
@@ -193,6 +193,39 @@ describe('#library-builder', () => {
         expect(libraryBuilder.components.size).toEqual(0);
         await libraryBuilder.initialize();
         expect(libraryBuilder.components.size).toEqual(2);
+    });
+
+    it('should initialize only matching components when only selectors are configured', async () => {
+        updateContext(context, { only: ['alib/alert'] });
+        const libraryBuilder = new LibraryBuilderImpl(context, library);
+        await libraryBuilder.initialize();
+        expect(Array.from(libraryBuilder.components.keys())).toEqual([`${libDirPath}/alert`]);
+    });
+
+    it('should initialize components matched by component name and filter examples by example selector', async () => {
+        updateContext(context, { only: ['button', 'alib/button/nonexistent'] });
+        // invalid example selectors must not drop the component selector match
+        const libraryBuilder = new LibraryBuilderImpl(context, library);
+        await libraryBuilder.initialize();
+        expect(Array.from(libraryBuilder.components.keys())).toEqual([`${libDirPath}/button`]);
+        expect(libraryBuilder.matchedOnlySelectors.has('button')).toBeTrue();
+        expect(libraryBuilder.matchedOnlySelectors.has('alib/button/nonexistent')).toBeFalse();
+    });
+
+    it('should filter examples when only selects a specific example', async () => {
+        updateContext(context, { only: ['alib/button/basic'] });
+        const libraryBuilder = new LibraryBuilderImpl(context, library);
+        await libraryBuilder.initialize();
+        const button = libraryBuilder.components.get(`${libDirPath}/button`)!;
+        expect(button).toBeTruthy();
+        await libraryBuilder.build();
+        expect(button.examples.map((example) => example.name)).toEqual(['basic']);
+        await libraryBuilder.emit();
+        const siteRoot = `${DEFAULT_TEST_ROOT_PATH}/.docgeni/site/src`;
+        const moduleSource = await context.host.readFile(`${siteRoot}/app/content/components/alib/button/module.ts`);
+        expect(moduleSource).toContain(`a-lib/button/examples/basic/basic.component`);
+        expect(moduleSource).not.toContain('advance.component');
+        expect(await context.host.exists(`${siteRoot}/assets/content/examples-highlighted/alib/button/advance`)).toBeFalse();
     });
 
     it('should build components success', async () => {
