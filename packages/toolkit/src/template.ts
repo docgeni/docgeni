@@ -7,6 +7,8 @@ export interface TemplateOptions {
 }
 
 export class Template {
+    private compiledTemplates = new Map<string, ReturnType<typeof handlebars.compile>>();
+
     constructor(protected options: TemplateOptions) {}
 
     private getAbsPath(templatePath: string) {
@@ -15,9 +17,13 @@ export class Template {
 
     public compile<T>(templatePath: string, data?: T) {
         const absPath = this.getAbsPath(templatePath);
-        throwErrorWhenNotExists(absPath);
-        const content = readFileSync(absPath, 'utf-8');
-        const template = handlebars.compile(content);
+        let template = this.compiledTemplates.get(absPath);
+        if (!template) {
+            throwErrorWhenNotExists(absPath);
+            const content = readFileSync(absPath, 'utf-8');
+            template = handlebars.compile(content);
+            this.compiledTemplates.set(absPath, template);
+        }
         return template(data);
     }
 

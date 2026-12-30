@@ -6,6 +6,7 @@ import * as systemPath from 'path';
 import { DocgeniContext } from '../docgeni.interface';
 import { ApiDeclaration } from '../interfaces';
 import { createTestDocgeniContext, DEFAULT_TEST_ROOT_PATH, FixtureResult, loadFixture, writeFilesToHost } from '../testing';
+import { Markdown } from '../markdown';
 import { LibraryComponentImpl } from './library-component';
 import { normalizeLibConfig } from './normalize';
 
@@ -194,6 +195,16 @@ describe('#library-component', () => {
                     additionalComponents: [],
                 }),
             );
+        });
+
+        it('should refresh contributors after GitHub logins are resolved', async () => {
+            context.config.repoUrl = 'https://github.com/docgeni/docgeni';
+            spyOn(toolkit.git, 'fileInfo').and.callFake(() => ({ contributors: [{ name: 'Alice', email: 'alice@example.com' }] }));
+            const component = new LibraryComponentImpl(context, library, 'button', `${DEFAULT_TEST_ROOT_PATH}/alib/button`);
+            await component.build();
+            component.getOverviewSourceFiles().forEach((file) => (file.contributors[0].login = 'alice-gh'));
+            component.refreshContributors();
+            expect(component.getDocItem('en-us').contributors).toEqual([{ name: 'Alice', avatarUrl: 'https://github.com/alice-gh.png' }]);
         });
 
         it('should build overview success', async () => {
@@ -498,6 +509,24 @@ This is button`;
                 }),
             ]);
             expect(zhApiDocs[0].description).toContain(`This is button zh-cn desc`);
+        });
+
+        it('should render shared api descriptions only once across locales', async () => {
+            library.apiMode = 'automatic';
+            const component = new LibraryComponentImpl(context, library, 'button', `${DEFAULT_TEST_ROOT_PATH}/alib/button`);
+            const spectator = new LibraryComponentSpectator(component, {});
+            spectator.ngDocParseSpy.and.returnValue([
+                {
+                    name: 'Button',
+                    type: 'component',
+                    description: 'Button desc',
+                    properties: [{ name: 'type', type: 'string', description: 'Type desc' }],
+                },
+            ]);
+            const toHTMLSpy = spyOn(Markdown, 'toHTML').and.callThrough();
+            await component.build();
+            expect(toHTMLSpy).toHaveBeenCalledTimes(2);
+            expect(component.getApiDocs('zh-cn')).toBe(component.getApiDocs('en-us'));
         });
 
         it('should build api docs for automatic mode', async () => {

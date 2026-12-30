@@ -64,7 +64,7 @@ docgeni.run()
 `packages/core/src/compilation.ts` 定义了单次编译执行器，同时支持**全量编译**与 **watch 模式增量编译**：
 
 ### 3.1 全量编译流程
-1. `docsBuilder.initialize()` & `librariesBuilder.initialize()`：扫描 `docsDir` 下的 Markdown 文档与 `config.libs` 中的组件库目录。
+1. 启动 `toolkit.git.preloadFileInfo()` 预加载 Git 历史，同时执行 `docsBuilder.initialize()` & `librariesBuilder.initialize()`：扫描 `docsDir` 下的 Markdown 文档与 `config.libs` 中的组件库目录。
 2. `docsBuilder.build()` & `librariesBuilder.build()`：解析 Markdown、提取组件 API 与编译示例源码。
 3. `openApiBuilder.run()`：若配置了 `openapi`，解析所有 OpenAPI 规范、渲染页面并注册 watch。
 4. `navsBuilder.build()`：汇总 docs、libs、openapi 与 `config.navs`，构建多语言导航树、路由映射、内部链接规范化/死链检测与本地搜索索引。
@@ -75,6 +75,14 @@ docgeni.run()
 ### 3.2 Watch 增量编译与容错
 - 当文档、组件库或 OpenAPI 文件变更时，通过 `CompilationIncrement`（`docs` / `libraryBuilder + libraryComponents` / `openapi`）仅重建变更子集，再统一重算 `navsBuilder.build()` 与 `navsBuilder.emit()`。
 - **错误边界**：全量构建与非 watch（CI）构建遇到错误直接 fail-fast；watch 模式的增量编译报错仅记录日志，不中断 `ng serve` 开发服务器。
+
+### 3.3 构建性能与缓存
+跨构建缓存存放在项目的 `node_modules/.cache/docgeni/`（`packages/core/src/build-cache.ts`），项目没有 `node_modules` 时跳过磁盘缓存。缓存读写失败不会中断构建。
+
+- **Git 元信息**：`toolkit.git.preloadFileInfo()` 用一次 `git log` 建立 `docsDir` 与各 `lib.rootDir` 下 Markdown 文件的历史索引，`fileInfo()` 优先读取该索引，范围外的文件仍按单文件查询。索引按 `HEAD` 缓存在 `git-history.json`。
+- **GitHub 贡献者登录名**：Git 历史索引就绪后即在后台开始解析，与文档和组件库编译并行；`NavsBuilder.build()` 汇总全部文档与组件概览的贡献者并统一回填。先批量读取仓库近期提交，剩余邮箱再并发搜索；单个仓库的网络请求总预算为 3 秒，遇到限流或请求失败即停止。结果缓存在 `github-logins.json`，未找到的邮箱缓存 7 天。watch 模式只读取缓存。
+- **API 解析**：`DefaultNgParserHost` 加载 TypeScript 内置 lib，并为每次创建 `Program` 使用模块解析缓存；watch 重建时复用内容未变化的 `SourceFile`。多个语言共享的 API 声明只渲染一次描述。
+- **模板**：`toolkit.template` 按模板路径缓存编译后的 Handlebars 模板。
 
 ---
 
