@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.1.0-next.5](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.5) (2026-12-30)
+
+
+### Performance Improvements
+
+* #XUHA-17 speed up git metadata and API parsing ([#866](https://github.com/docgeni/docgeni/issues/866)) ([89f85f0](https://github.com/docgeni/docgeni/commit/89f85f09477ad4f0ca25134f58217550c3a61219)), closes [#XUHA-17](https://github.com/docgeni/docgeni/issues/XUHA-17) [#XUHA-17](https://github.com/docgeni/docgeni/issues/XUHA-17) [#XUHA-17](https://github.com/docgeni/docgeni/issues/XUHA-17)
+* #XUHA-19 optimize Angular site build and SSG routes ([#867](https://github.com/docgeni/docgeni/issues/867)) ([03ee46a](https://github.com/docgeni/docgeni/commit/03ee46af38a1427588edae76a67e898ac19c90e1)), closes [#XUHA-19](https://github.com/docgeni/docgeni/issues/XUHA-19) [#XUHA-19](https://github.com/docgeni/docgeni/issues/XUHA-19) [#XUHA-19](https://github.com/docgeni/docgeni/issues/XUHA-19)
+
 # [3.1.0-next.4](https://github.com/docgeni/docgeni/compare/v2.8.0-next.9...v3.1.0-next.4) (2026-12-29)
 
 
