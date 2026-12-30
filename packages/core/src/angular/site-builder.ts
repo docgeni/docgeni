@@ -75,6 +75,9 @@ export class SiteBuilder {
     private srcAppDirPath: string;
     private siteProject: SiteProject;
     private outputRoots: string[] = [];
+    private runningChild?: any;
+    private runningExitPromise?: Promise<void>;
+    private resolveRunningExit?: () => void;
 
     spawn = spawn;
 
@@ -111,10 +114,6 @@ export class SiteBuilder {
     public async runNgCommand(cmdOptions: AngularCommandOptions) {
         const argv = this.parseCommandOptionsToArgs(cmdOptions);
         await this.execAngularCommand(this.docgeni.watch ? 'serve' : 'build', argv);
-        if (!this.docgeni.watch) {
-            await this.syncDeferredContentAssetsToOutput();
-            await this.emitStaticNotFoundPage();
-        }
     }
 
     private async detect() {
@@ -280,7 +279,9 @@ export class SiteBuilder {
             }
         };
         if (typeof outputPath === 'string') {
-            addRoot(outputPath);
+            const basePath = toolkit.path.resolve(workspaceRoot, outputPath);
+            addRoot(basePath);
+            addRoot(toolkit.path.resolve(basePath, 'browser'));
         } else if (outputPath && typeof outputPath === 'object') {
             const { base, browser } = outputPath as { base?: string; browser?: string };
             if (base) {
@@ -664,14 +665,33 @@ export class SiteBuilder {
                     cwd: commandCwd,
                     shell: process.platform === 'win32', // 仅在当前运行环境为 Windows 时，才使用 shell
                 });
+                this.runningChild = child;
+                let settled = false;
+                this.runningExitPromise = new Promise<void>((resolveExit) => {
+                    this.resolveRunningExit = resolveExit;
+                });
+                const markExited = () => {
+                    if (settled) {
+                        return;
+                    }
+                    settled = true;
+                    if (this.runningChild === child) {
+                        this.runningChild = undefined;
+                        this.runningExitPromise = undefined;
+                        this.resolveRunningExit?.();
+                        this.resolveRunningExit = undefined;
+                    }
+                };
                 child.on('data', (data) => {
                     this.docgeni.logger.info(data);
                 });
                 child.on('error', (error) => {
+                    markExited();
                     this.docgeni.logger.error(error);
                     reject(error);
                 });
                 child.on('exit', (code, signal) => {
+                    markExited();
                     if (code) {
                         reject(new Error(`Child exited with code ${code}`));
                         return;
@@ -686,6 +706,37 @@ export class SiteBuilder {
                 this.docgeni.logger.error(error);
                 reject(error);
             }
+        });
+    }
+
+    /** Terminate the running Angular command and wait until its process exits. */
+    public async stopNgCommand(): Promise<void> {
+        const child = this.runningChild;
+        const exitPromise = this.runningExitPromise;
+        if (!child || !exitPromise) {
+            return;
+        }
+        if (typeof child.kill !== 'function') {
+            return;
+        }
+        try {
+            child.kill();
+        } catch {
+            return;
+        }
+        await new Promise<void>((resolve) => {
+            const timer = setTimeout(() => {
+                try {
+                    child.kill('SIGKILL');
+                } catch {
+                    // Ignore errors when the process already exited.
+                }
+                resolve();
+            }, 5000);
+            exitPromise.then(() => {
+                clearTimeout(timer);
+                resolve();
+            });
         });
     }
 
@@ -714,7 +765,6 @@ export class SiteBuilder {
         }
         for (const outputRoot of this.outputRoots) {
             const outputRootExists =
-                (await this.docgeni.host.pathExists(outputRoot)) ||
                 (await this.docgeni.host.pathExists(toolkit.path.resolve(outputRoot, 'index.html'))) ||
                 (await this.docgeni.host.pathExists(toolkit.path.resolve(outputRoot, 'index.csr.html')));
             if (!outputRootExists) {
@@ -729,7 +779,7 @@ export class SiteBuilder {
         }
     }
 
-    private async emitStaticNotFoundPage() {
+    public async emitStaticNotFoundPage() {
         if (this.getRenderMode() === 'ssr') {
             return;
         }

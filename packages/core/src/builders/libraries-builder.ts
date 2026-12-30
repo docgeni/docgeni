@@ -62,6 +62,17 @@ export class LibrariesBuilder extends FileEmitter {
         }
     }
 
+    /** Components excluded by `--only`, grouped by library name, for dead-link validation. */
+    public getExcludedComponentNamesByLib(): Record<string, string[]> {
+        const result: Record<string, string[]> = {};
+        this.libraryBuilders.forEach((libraryBuilder) => {
+            if (libraryBuilder.excludedComponentNames.size) {
+                result[libraryBuilder.lib.name] = Array.from(libraryBuilder.excludedComponentNames);
+            }
+        });
+        return result;
+    }
+
     public async build() {
         if (this.building) {
             throw new Error(`LibrariesBuilder is building`);

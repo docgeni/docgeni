@@ -7,6 +7,7 @@ import { LibraryComponentImpl } from './library-component';
 import { Library, LibraryBuilder, LibraryComponent } from '../types';
 import { FileEmitter } from './emitter';
 import { NgDocParser, DefaultNgParserHost } from '@docgeni/ngdoc';
+import fm from 'front-matter';
 import { getOnlySelectorExample, matchOnlySelector, parseOnlySelectors } from './only-filter';
 
 const NAMESPACE = 'library-builder';
@@ -16,6 +17,8 @@ export class LibraryBuilderImpl extends FileEmitter implements LibraryBuilder {
     private componentsMap = new Map<string, LibraryComponent>();
     private ngDocParser: NgDocParser;
     public matchedOnlySelectors = new Set<string>();
+    public excludedComponentNames = new Set<string>();
+    private allLibNames: string[];
 
     constructor(
         private docgeni: DocgeniContext,
@@ -23,6 +26,13 @@ export class LibraryBuilderImpl extends FileEmitter implements LibraryBuilder {
     ) {
         super();
         this.absLibPath = toolkit.path.resolve(this.docgeni.paths.cwd, lib.rootDir);
+        this.allLibNames = toolkit.utils
+            .coerceArray(this.docgeni.config.libs || this.docgeni.config.lib || [])
+            .map((item) => item?.name)
+            .filter(Boolean);
+        if (!this.allLibNames.includes(lib.name)) {
+            this.allLibNames.push(lib.name);
+        }
     }
 
     public get components(): Map<string, LibraryComponent> {
@@ -55,6 +65,8 @@ export class LibraryBuilderImpl extends FileEmitter implements LibraryBuilder {
                     const absComponentPath = toolkit.path.resolve(includeAbsPath, dir);
                     const selection = await this.resolveOnlySelection(dir, absComponentPath);
                     if (!selection.selected) {
+                        this.excludedComponentNames.add(dir);
+                        await this.collectExcludedComponentAliases(dir, absComponentPath);
                         continue;
                     }
                     const component = new LibraryComponentImpl(this.docgeni, this.lib, dir, absComponentPath);
@@ -74,7 +86,7 @@ export class LibraryBuilderImpl extends FileEmitter implements LibraryBuilder {
         componentName: string,
         absComponentPath: string,
     ): Promise<{ selected: boolean; examples?: string[] }> {
-        const selectors = parseOnlySelectors(this.docgeni.only);
+        const selectors = parseOnlySelectors(this.docgeni.only, this.allLibNames);
         if (!selectors.length) {
             return { selected: true };
         }
@@ -93,7 +105,7 @@ export class LibraryBuilderImpl extends FileEmitter implements LibraryBuilder {
                 this.matchedOnlySelectors.add(selector.raw);
                 continue;
             }
-            const example = getOnlySelectorExample(selector, this.lib.name, componentName);
+            const example = getOnlySelectorExample(selector);
             if (!example) {
                 continue;
             }
@@ -116,6 +128,29 @@ export class LibraryBuilderImpl extends FileEmitter implements LibraryBuilder {
             selected: true,
             examples: wholeComponent ? undefined : Array.from(selectedExamples),
         };
+    }
+
+    private async collectExcludedComponentAliases(componentName: string, absComponentPath: string) {
+        const defaultLocale = this.docgeni.config.defaultLocale;
+        if (!defaultLocale) {
+            return;
+        }
+        const docPath = toolkit.path.resolve(toolkit.path.resolve(absComponentPath, this.lib.docDir), `${defaultLocale}.md`);
+        if (!(await this.docgeni.host.pathExists(docPath))) {
+            return;
+        }
+        try {
+            const content = await this.docgeni.host.readFile(docPath);
+            const { attributes } = fm<{ name?: string; path?: string }>(content);
+            if (attributes.name?.trim()) {
+                this.excludedComponentNames.add(attributes.name.trim());
+            }
+            if (attributes.path?.trim()) {
+                this.excludedComponentNames.add(attributes.path.trim());
+            }
+        } catch {
+            // Keep the component directory name as the route fallback.
+        }
     }
 
     private async initializeNgDocParser() {

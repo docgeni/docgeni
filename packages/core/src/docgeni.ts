@@ -60,6 +60,8 @@ export class Docgeni implements DocgeniContext {
             run: new AsyncSeriesHook([]),
             done: new AsyncSeriesHook([]),
             contentReady: new SyncHook([]),
+            contentReadyFailed: new AsyncSeriesHook([]),
+            searchIndexEmitSucceed: new SyncHook([]),
             docBuild: new SyncHook<DocSourceFile>(['docSourceFile']),
             docBuildSucceed: new SyncHook<DocSourceFile>(['docSourceFile']),
             docsBuild: new SyncHook<DocsBuilder, DocSourceFile[]>(['docsBuilder', 'docs']),

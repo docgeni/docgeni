@@ -15,6 +15,10 @@ export interface DocgeniHooks {
     done: AsyncSeriesHook;
     /** Fired after generated site files and routes are ready, before deferred content tasks finish */
     contentReady: SyncHook;
+    /** Fired when a fatal compilation error happens after contentReady; plugins should stop started processes */
+    contentReadyFailed: AsyncSeriesHook;
+    /** Fired after search index files finished emitting */
+    searchIndexEmitSucceed: SyncHook;
     docBuild: SyncHook<DocSourceFile>;
     docBuildSucceed: SyncHook<DocSourceFile>;
     docsBuild: SyncHook<DocsBuilder, DocSourceFile[]>;

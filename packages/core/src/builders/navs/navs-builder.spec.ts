@@ -137,6 +137,22 @@ describe('#navs-builder', () => {
                 });
             });
 
+            it('should emit navigation before deferred search index and notify the index hook', async () => {
+                spyOn(toolkit.fs, 'globSync').and.callFake(() => Object.keys(initialFiles));
+                await context.docsBuilder.run();
+                const navsBuilder = new NavsBuilder(context);
+                await navsBuilder.build();
+                const order: string[] = [];
+                context.hooks.navsEmitSucceed.tap('test', () => order.push('navs'));
+                context.hooks.searchIndexEmitSucceed.tap('test', () => order.push('searchIndex'));
+                await navsBuilder.emitNavigation();
+                navsBuilder.notifyNavsEmitSucceed();
+                await navsBuilder.emitSearchIndex();
+                expect(order).toEqual(['navs', 'searchIndex']);
+                const indexJson = await context.host.readFile(`${context.paths.absSiteAssetsContentPath}/search-index-en-us.json`);
+                expect(JSON.parse(indexJson).entries.length).toBeGreaterThan(0);
+            });
+
             it('should attach git metadata and edit link to doc items', async () => {
                 spyOn(toolkit.fs, 'globSync').and.callFake(() => {
                     return Object.keys(initialFiles);

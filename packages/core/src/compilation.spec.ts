@@ -82,6 +82,47 @@ describe('#compilation', () => {
         expect(await context.host.readFile(toolkit.path.resolve(context.paths.absSiteContentPath, 'navigations.json'))).toEqual('{}');
     });
 
+    it('should invoke contentReadyFailed and preserve the original error when deferred work fails', async () => {
+        const context = createTestDocgeniContext({ watch: false });
+        const order: string[] = [];
+        const originalError = new Error('search index failed');
+        spyOn(context.docsBuilder, 'initialize').and.returnValue(Promise.resolve());
+        spyOn(context.docsBuilder, 'build').and.returnValue(Promise.resolve());
+        spyOn(context.docsBuilder, 'emit').and.returnValue(Promise.resolve({}));
+        spyOn(context.docsBuilder, 'watch').and.returnValue(undefined);
+        spyOn(context.librariesBuilder, 'initialize').and.returnValue(Promise.resolve());
+        spyOn(context.librariesBuilder, 'build').and.returnValue(Promise.resolve());
+        spyOn(context.librariesBuilder, 'emit').and.returnValue(Promise.resolve({}));
+        spyOn(context.logger, 'error');
+        const navsBuilder = {
+            build: jasmine.createSpy('build').and.returnValue(Promise.resolve()),
+            emitNavigation: jasmine.createSpy('emitNavigation').and.callFake(async () => {
+                order.push('emitNavigation');
+            }),
+            notifyNavsEmitSucceed: jasmine.createSpy('notifyNavsEmitSucceed'),
+            emitSearchIndex: jasmine.createSpy('emitSearchIndex').and.callFake(async () => {
+                order.push('emitSearchIndex');
+                throw originalError;
+            }),
+        };
+        (context as any).navsBuilder = navsBuilder;
+        context.hooks.contentReady.tap('test', () => order.push('contentReady'));
+        context.hooks.contentReadyFailed.tapPromise('test', async () => {
+            order.push('contentReadyFailed:start');
+            await toolkit.utils.wait(10);
+            order.push('contentReadyFailed:end');
+        });
+        const compilation = new DocgeniCompilationImpl(context);
+        let thrown: Error | undefined;
+        try {
+            await compilation.run();
+        } catch (error) {
+            thrown = error as Error;
+        }
+        expect(thrown).toBe(originalError);
+        expect(order).toEqual(['emitNavigation', 'contentReady', 'emitSearchIndex', 'contentReadyFailed:start', 'contentReadyFailed:end']);
+    });
+
     it('should rebuild openapi artifacts during incremental compilation', async () => {
         const context = createTestDocgeniContext({ watch: true });
         const openApiRunSpy = spyOn(context.openApiBuilder!, 'run').and.returnValue(Promise.resolve());

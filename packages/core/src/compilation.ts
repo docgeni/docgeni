@@ -11,6 +11,7 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
     private preparedEmitFiles: EmitFiles = {};
 
     public finished = false;
+    private contentReadyCalled = false;
 
     public hooks = {
         docBuild: this.docgeni.hooks.docBuild,
@@ -38,6 +39,7 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
     }
 
     async run() {
+        this.contentReadyCalled = false;
         this.preparedEmitFiles = {};
         this.emits = {
             docs: [],
@@ -102,15 +104,24 @@ export class DocgeniCompilationImpl implements DocgeniCompilation {
             }
             // Generated site modules, navigation files and routes are now on disk. Angular build/serve
             // can start while deferred content work (search index) continues in parallel.
+            this.contentReadyCalled = true;
             this.docgeni.hooks.contentReady.call();
             if (typeof this.docgeni.navsBuilder.emitSearchIndex === 'function') {
                 await this.docgeni.navsBuilder.emitSearchIndex();
             }
         } catch (error) {
+            const shouldRethrow = !this.docgeni.watch || !this.increment;
+            if (shouldRethrow && this.contentReadyCalled) {
+                try {
+                    await this.docgeni.hooks.contentReadyFailed.promise();
+                } catch {
+                    // Preserve the original compilation error when cleanup hooks fail.
+                }
+            }
             this.docgeni.logger.error(error);
             // Keep the dev server alive when a watch-mode incremental compilation fails.
             // Initial builds and non-watch builds (CI) still fail fast.
-            if (!this.docgeni.watch || !this.increment) {
+            if (shouldRethrow) {
                 throw error;
             }
         } finally {

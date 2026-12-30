@@ -22,9 +22,33 @@ export default class AngularSitePlugin implements Plugin {
             this.startNgCommand(context);
         });
 
-        context.hooks.done.tapPromise(NAME, async () => {
-            await this.startNgCommand(context);
+        context.hooks.contentReadyFailed.tapPromise(NAME, async () => {
+            await this.stopNgCommand();
         });
+
+        context.hooks.done.tapPromise(NAME, async () => {
+            const { skipSite } = context.config as { skipSite: boolean };
+            if (skipSite) {
+                return;
+            }
+            await this.startNgCommand(context);
+            if (!context.watch && this.siteBuilder) {
+                await this.siteBuilder.syncDeferredContentAssetsToOutput();
+                await this.siteBuilder.emitStaticNotFoundPage();
+            }
+        });
+    }
+
+    private async stopNgCommand(): Promise<void> {
+        const promise = this.ngCommandPromise;
+        if (!this.siteBuilder) {
+            return;
+        }
+        await this.siteBuilder.stopNgCommand();
+        if (promise) {
+            await promise.catch(() => {});
+        }
+        this.ngCommandPromise = undefined;
     }
 
     private startNgCommand(context: DocgeniContext): Promise<void> | undefined {

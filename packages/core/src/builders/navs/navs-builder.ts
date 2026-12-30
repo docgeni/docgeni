@@ -81,6 +81,7 @@ export class NavsBuilder {
 
     public async emitSearchIndex() {
         await new SearchIndexBuilder(this.docgeni).emit(this.navigationArtifact);
+        this.docgeni.hooks.searchIndexEmitSucceed.call(this);
     }
 
     public notifyNavsEmitSucceed() {

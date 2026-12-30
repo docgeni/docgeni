@@ -492,6 +492,88 @@ describe('#site-plugin', () => {
         expect(await context.host.readFile(`${outputPath}/assets/content/search-index-en-us.json`)).toEqual(`{"entries":[]}`);
     });
 
+    it('should sync deferred search index even when ng build exits before the index is emitted', async () => {
+        const outputPath = `${DEFAULT_TEST_ROOT_PATH}/dist/docgeni-site`;
+        await context.hooks.beforeRun.promise();
+        await writeFilesToHost(context.host, {
+            [`${outputPath}/index.html`]: '<html></html>',
+        });
+        let exitHandler: ((code: number | null, signal: string | null) => void) | undefined;
+        ngSitePlugin.siteBuilder.spawn = function () {
+            const emitter = new EventEmitter();
+            exitHandler = (code, signal) => emitter.emit('exit', code, signal);
+            return emitter;
+        } as any;
+        context.hooks.contentReady.call();
+        exitHandler!(0, null);
+        await toolkit.utils.wait(20);
+        // ng build has already finished while the deferred search index is not ready yet.
+        expect(await context.host.exists(`${DEFAULT_SITE_PATH}/src/assets/content/search-index-en-us.json`)).toBeFalsy();
+        await writeFilesToHost(context.host, {
+            [`${DEFAULT_SITE_PATH}/src/assets/content/search-index-en-us.json`]: `{"entries":[]}`,
+        });
+        await context.hooks.done.promise();
+        expect(await context.host.readFile(`${outputPath}/assets/content/search-index-en-us.json`)).toEqual(`{"entries":[]}`);
+    });
+
+    it('should copy deferred search index into browser directory for custom site string outputPath', async () => {
+        await writeFilesToHost(context.host, {
+            [`${DEFAULT_TEST_ROOT_PATH}/angular.json`]: JSON.stringify({
+                projects: {
+                    customSite: {
+                        root: 'custom/site',
+                        sourceRoot: 'custom/site/src',
+                        architect: {
+                            build: {
+                                options: {
+                                    outputPath: 'dist/custom-site',
+                                },
+                            },
+                        },
+                    },
+                },
+            }),
+        });
+        updateContextConfig(context, { siteProjectName: 'customSite' });
+        await context.hooks.beforeRun.promise();
+        const assetsContentPath = context.paths.absSiteAssetsContentPath!;
+        await writeFilesToHost(context.host, {
+            [`${assetsContentPath}/search-index-en-us.json`]: `{"entries":[]}`,
+            [`${DEFAULT_TEST_ROOT_PATH}/dist/custom-site/browser/index.html`]: '<html></html>',
+        });
+        ngSitePlugin.siteBuilder.spawn = function () {
+            const emitter = new EventEmitter();
+            process.nextTick(() => emitter.emit('exit', 0, null));
+            return emitter;
+        } as any;
+        await context.hooks.done.promise();
+        expect(
+            await context.host.readFile(`${DEFAULT_TEST_ROOT_PATH}/dist/custom-site/browser/assets/content/search-index-en-us.json`),
+        ).toEqual(`{"entries":[]}`);
+        expect(await context.host.exists(`${DEFAULT_TEST_ROOT_PATH}/dist/custom-site/assets/content/search-index-en-us.json`)).toBeFalsy();
+    });
+
+    it('should stop the angular process and wait for exit when contentReadyFailed fires', async () => {
+        await context.hooks.beforeRun.promise();
+        let killed = false;
+        let exited = false;
+        ngSitePlugin.siteBuilder.spawn = function () {
+            const emitter = new EventEmitter() as EventEmitter & { kill: () => void };
+            emitter.kill = () => {
+                killed = true;
+                setTimeout(() => {
+                    exited = true;
+                    emitter.emit('exit', null, 'SIGTERM');
+                }, 10);
+            };
+            return emitter;
+        } as any;
+        context.hooks.contentReady.call();
+        await context.hooks.contentReadyFailed.promise();
+        expect(killed).toBeTrue();
+        expect(exited).toBeTrue();
+    });
+
     it('should exec angular command success', async () => {
         const deployUrl = `/${toolkit.strings.generateRandomId()}/`;
         updateContextConfig(context, { deployUrl: deployUrl });
