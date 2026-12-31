@@ -32,6 +32,7 @@ describe('#cli schema', () => {
             [configFile, 'DocgeniMarkdownOptions', schema.properties.markdown],
             [configFile, 'DocgeniMarkdownImageOptions', schema.properties.markdown.properties.image],
             [configFile, 'DocgeniOpenApiConfig', schema.definitions.DocgeniOpenApiConfig],
+            [configFile, 'DocgeniServerRoute', schema.definitions.DocgeniServerRoute],
             [configFile, 'DocgeniAlgoliaConfig', schema.properties.algolia],
             [configFile, 'DocgeniSitemapConfig', schema.properties.sitemap],
             [configFile, 'DocgeniThemeConfig', schema.properties.themeConfig],
@@ -61,6 +62,7 @@ describe('#cli schema', () => {
     it('should declare matching enums and shapes', () => {
         const { properties, definitions } = schema;
         expect(properties.renderMode.enum).toEqual(['csr', 'ssg', 'ssr']);
+        expect(definitions.DocgeniServerRoute.properties.renderMode.enum).toEqual(['client', 'prerender', 'server']);
         expect(properties.build.properties.inlineStyleLanguage.enum).toEqual(['css', 'scss', 'sass', 'less']);
         expect(definitions.DocgeniLibrary.properties.apiMode.enum).toEqual(['compatible', 'manual', 'automatic']);
         expect(definitions.DocItemToc.enum).toEqual(['content', 'menu', 'hidden', false]);

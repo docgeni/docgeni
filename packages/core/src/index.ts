@@ -18,6 +18,8 @@ export {
     Locale,
     NgModuleInfo,
     DocgeniRenderMode,
+    DocgeniServerRoute,
+    DocgeniServerRouteRenderMode,
     DocgeniOpenApiConfig,
     DocgeniOpenApiGroupBy,
     DocgeniHtmlPageConfig,

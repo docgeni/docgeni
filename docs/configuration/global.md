@@ -392,6 +392,39 @@ module.exports = {
 
 > 切换 `renderMode` 后需重新执行 `docgeni build`，Docgeni 会自动同步站点模板与 Angular 构建配置。
 
+## serverRoutes <label>3.2.0+</label>
+
+- 类型：`Array<{ path: string; renderMode: 'client' | 'prerender' | 'server' }>`
+- 默认：不配置
+
+自定义 `ssg` / `ssr` 的 Angular 服务端路由。两种模式共用生成站点里的 `app.routes.server.ts`：
+
+- 未配置时，`~examples/:name` 为客户端渲染；其余路由在 `ssg` 下预渲染，在 `ssr` 下服务端渲染
+- 自定义路由写在内置路由之前，按 Angular 规则先匹配先生效
+- 使用与内置路由相同的 `path` 可以覆盖默认行为，例如把某个示例页改为预渲染
+- `path` 不要以 `/` 开头，语法与 Angular 路由一致，例如 `guides/playground`、`components/**`、`**`
+- `renderMode: 'server'` 仅在站点 `renderMode` 为 `ssr` 时可用
+- 每条服务端路由都必须能匹配到站点里真实存在的 Angular 路由
+
+```ts
+export default {
+    renderMode: 'ssg',
+    serverRoutes: [
+        { path: 'guides/playground', renderMode: 'client' },
+        { path: '~examples/:name', renderMode: 'prerender' },
+    ],
+};
+```
+
+`ssr` 同样通过该配置决定哪些路由走服务端渲染、预渲染或客户端渲染：
+
+```ts
+export default {
+    renderMode: 'ssr',
+    serverRoutes: [{ path: 'admin/**', renderMode: 'client' }],
+};
+```
+
 ## publicDir
 
 - 类型：`string`

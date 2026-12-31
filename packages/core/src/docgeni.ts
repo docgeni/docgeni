@@ -7,6 +7,7 @@ import { toolkit, fs, debug } from '@docgeni/toolkit';
 
 import { DocgeniContext, DocgeniHooks, DocgeniOptions } from './docgeni.interface';
 import { ALLOWED_STYLE_LANGUAGES, DEFAULT_CONFIG, normalizeBuildConfig } from './defaults';
+import { assertServerRoutesConfig } from './angular/server-routes';
 import {
     isDocgeniLayout,
     isDocgeniSearchProvider,
@@ -180,6 +181,7 @@ export class Docgeni implements DocgeniContext {
         if (!['csr', 'ssg', 'ssr'].includes(this.config.renderMode!)) {
             throw new ValidationError(`renderMode must be csr, ssg or ssr, current is ${this.config.renderMode}`);
         }
+        assertServerRoutesConfig(this.config.renderMode, this.config.serverRoutes);
 
         if (
             this.config.build?.inlineStyleLanguage !== undefined &&

@@ -392,6 +392,39 @@ module.exports = {
 
 > After changing `renderMode`, run `docgeni build` again. Docgeni will sync the site template and Angular build configuration automatically.
 
+## serverRoutes <label>3.2.0+</label>
+
+- Type: `Array<{ path: string; renderMode: 'client' | 'prerender' | 'server' }>`
+- Default: unset
+
+Customizes Angular server routes for both `ssg` and `ssr`. Both modes share the generated `app.routes.server.ts`:
+
+- When unset, `~examples/:name` stays client-rendered; every other route is prerendered for `ssg` and server-rendered for `ssr`
+- Custom routes are written before the built-in routes, and Angular uses the first matching route
+- A custom route with the same `path` as a built-in route overrides that default, for example prerendering an example page
+- `path` must not start with `/` and uses Angular route syntax, such as `guides/playground`, `components/**` or `**`
+- `renderMode: 'server'` is only valid when the site `renderMode` is `ssr`
+- Each server route must match a real Angular route in the generated site
+
+```ts
+export default {
+    renderMode: 'ssg',
+    serverRoutes: [
+        { path: 'guides/playground', renderMode: 'client' },
+        { path: '~examples/:name', renderMode: 'prerender' },
+    ],
+};
+```
+
+`ssr` uses the same option to choose server rendering, prerendering, or client rendering per route:
+
+```ts
+export default {
+    renderMode: 'ssr',
+    serverRoutes: [{ path: 'admin/**', renderMode: 'client' }],
+};
+```
+
 ## publicDir
 
 - Type: `string`

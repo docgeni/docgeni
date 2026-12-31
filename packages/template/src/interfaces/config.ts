@@ -98,6 +98,20 @@ export interface ResolvedDocgeniThemeConfig {
 
 export type DocgeniRenderMode = 'csr' | 'ssg' | 'ssr';
 
+/** Render mode of one Angular server route used by `ssg` and `ssr`. **/
+export type DocgeniServerRouteRenderMode = 'client' | 'prerender' | 'server';
+
+export interface DocgeniServerRoute {
+    /**
+     * Angular server route path without a leading slash.
+     * Use the same pattern syntax as the router, for example `components/button`, `guides/**` or `**`.
+     * An empty string matches the site root.
+     **/
+    path: string;
+    /** How this route is rendered. `server` is only valid when the site `renderMode` is `ssr`. **/
+    renderMode: DocgeniServerRouteRenderMode;
+}
+
 export enum DocgeniAppearance {
     light = 'light',
     dark = 'dark',
@@ -280,6 +294,13 @@ export interface DocgeniConfig {
     progress?: boolean;
     /** Site render mode, default is csr */
     renderMode?: DocgeniRenderMode;
+    /**
+     * Extra Angular server routes for `ssg` and `ssr`.
+     * Custom routes are written before Docgeni's built-in routes, and the first matching route wins.
+     * Built-in defaults stay in place unless a custom route uses the same path:
+     * `~examples/:name` is client-rendered, and `**` is prerendered for `ssg` or server-rendered for `ssr`.
+     **/
+    serverRoutes?: DocgeniServerRoute[];
     markdown?: DocgeniMarkdownOptions;
     /** Build options of the generated site **/
     build?: DocgeniBuildConfig;
