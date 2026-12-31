@@ -159,6 +159,7 @@ docgeni.run()
   - `csr`（默认）：纯客户端渲染。
   - `ssg`：基于 `@angular/ssr` 与 `app.routes.server.ts` 对文档、OpenAPI 页面及实际存在的组件子路由（`''` / `overview` / `examples` / `api`，无内容时回退 `empty`）执行构建期静态预渲染；默认语言只注册无前缀路由，不再生成重复的默认语言前缀路由；`/404/index.html` 复制为产物根目录 `404.html`，最终路由清单写入 `prerendered-routes.json`。
   - `ssr`：生成 Express 服务端入口 `server.ts`，支持服务端动态渲染。
+  - `serverRoutes`：`ssg` 与 `ssr` 共用生成的 `app.routes.server.ts`。默认 `~examples/:name` 为客户端渲染，其余路由按渲染模式预渲染或服务端渲染；用户自定义路由写在内置路由之前，同 path 可覆盖默认行为。
 - **样式与预处理器（`build`）**：
   - 支持通过 `build.styles` 注入相对路径或 `node_modules` 样式，通过 `build.inlineStyleLanguage` 指定组件内联样式语言（`css` / `scss` / `sass` / `less`）。
   - 使用 `.less` 样式或 `inlineStyleLanguage: 'less'` 时依赖可选 peerDependency `less`（未安装时给出明确错误提示）。

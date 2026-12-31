@@ -14,6 +14,7 @@ import { SITE_ASSETS_RELATIVE_PATH } from '../constants';
 import { getNgModuleMetadataFromDefaultExport } from '../ast-utils';
 import { NgSourceUpdater } from '../ng-source-updater';
 import { resolveGeneratedSiteBuildOptions } from './site-build-config';
+import { buildServerRoutesFile } from './server-routes';
 import { applySiteIndexHtmlBootstrap } from './site-index-html';
 import { resolveDocgeniTheme } from '../theme-resolver';
 
@@ -205,12 +206,11 @@ export class SiteBuilder {
         if (!(await this.docgeni.host.exists(serverRoutesPath))) {
             return;
         }
-        const content = await this.docgeni.host.readFile(serverRoutesPath);
-        const wildcardRenderMode = this.getRenderMode() === 'ssr' ? 'Server' : 'Prerender';
-        await this.docgeni.host.writeFile(
-            serverRoutesPath,
-            content.replace('RenderMode.__WILDCARD_RENDER_MODE__', `RenderMode.${wildcardRenderMode}`),
-        );
+        const renderMode = this.getRenderMode();
+        if (renderMode !== 'ssg' && renderMode !== 'ssr') {
+            return;
+        }
+        await this.docgeni.host.writeFile(serverRoutesPath, buildServerRoutesFile(renderMode, this.docgeni.config.serverRoutes));
     }
 
     private getSiteRenderModeOptions() {

@@ -97,6 +97,32 @@ describe('#site-plugin', () => {
         expect(serverRoutes).toContain('RenderMode.Prerender');
     });
 
+    it('should write custom server routes for ssg and ssr', async () => {
+        updateContextConfig(context, {
+            renderMode: 'ssg',
+            serverRoutes: [{ path: 'guides/playground', renderMode: 'client' }],
+        });
+        await context.hooks.beforeRun.promise();
+        const ssgRoutes = await context.host.readFile(`${DEFAULT_SITE_PATH}/src/app/app.routes.server.ts`);
+        expect(ssgRoutes.indexOf(`path: 'guides/playground'`)).toBeLessThan(ssgRoutes.indexOf(`path: '~examples/:name'`));
+        expect(ssgRoutes).toContain('RenderMode.Client');
+        expect(ssgRoutes).toContain('RenderMode.Prerender');
+
+        updateContextConfig(context, {
+            renderMode: 'ssr',
+            serverRoutes: [
+                { path: 'guides/playground', renderMode: 'client' },
+                { path: '~examples/:name', renderMode: 'server' },
+            ],
+        });
+        await context.hooks.beforeRun.promise();
+        const ssrRoutes = await context.host.readFile(`${DEFAULT_SITE_PATH}/src/app/app.routes.server.ts`);
+        expect(ssrRoutes).toContain(`path: 'guides/playground'`);
+        expect(ssrRoutes).toContain(`path: '~examples/:name'`);
+        expect(ssrRoutes).toContain('RenderMode.Server');
+        expect(ssrRoutes).not.toContain('RenderMode.Prerender');
+    });
+
     it('should create site with ssr renderMode', async () => {
         updateContextConfig(context, { renderMode: 'ssr' });
         await context.hooks.beforeRun.promise();

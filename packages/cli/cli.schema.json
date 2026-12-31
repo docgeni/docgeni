@@ -270,6 +270,22 @@
         }
       ]
     },
+    "DocgeniServerRoute": {
+      "type": "object",
+      "description": "Angular server route used by ssg and ssr",
+      "required": ["path", "renderMode"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Angular server route path without a leading slash"
+        },
+        "renderMode": {
+          "type": "string",
+          "enum": ["client", "prerender", "server"],
+          "description": "How this route is rendered. server is only valid when the site renderMode is ssr"
+        }
+      }
+    },
     "DocgeniOpenApiConfig": {
       "type": "object",
       "required": ["spec"],
@@ -724,6 +740,13 @@
       "type": "string",
       "enum": ["csr", "ssg", "ssr"],
       "description": "Site render mode, default is csr"
+    },
+    "serverRoutes": {
+      "type": "array",
+      "description": "Extra Angular server routes for ssg and ssr. Custom routes are matched before Docgeni built-in routes",
+      "items": {
+        "$ref": "#/definitions/DocgeniServerRoute"
+      }
     },
     "openapi": {
       "description": "OpenAPI 3.x docs. Accepts one spec or an array of specs",

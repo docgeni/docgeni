@@ -800,6 +800,19 @@ describe('#config', () => {
             }, `mode must be full or lite, current is full1`);
         });
 
+        it('should throw error when serverRoutes is used with csr', async () => {
+            await expectThrowAsync(async () => {
+                const docgeni = new Docgeni({
+                    config: {
+                        renderMode: 'csr',
+                        serverRoutes: [{ path: 'guides/playground', renderMode: 'client' }],
+                    },
+                    host: docgeniHost,
+                });
+                await docgeni.verifyConfig();
+            }, `serverRoutes requires renderMode ssg or ssr`);
+        });
+
         it('should throw error when renderMode is not match', async () => {
             await expectThrowAsync(async () => {
                 const docgeni = new Docgeni({

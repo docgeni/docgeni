@@ -55,6 +55,8 @@ export {
     type DocgeniMode,
     type DocgeniNavItem,
     type DocgeniRenderMode,
+    type DocgeniServerRoute,
+    type DocgeniServerRouteRenderMode,
     type DocgeniSearchConfig,
     type DocgeniSearchProvider,
     type DocgeniSiteConfig,
